@@ -55,7 +55,7 @@ export default function RashiSetup({ compact = false }: { compact?: boolean }) {
   }
 
   return (
-    <div className="card space-y-4 p-5">
+    <div className="card relative space-y-4 p-5 focus-within:z-30">
       {!compact && (
         <div>
           <div className="font-display text-xl font-extrabold">First, your Moon rashi 🌙</div>

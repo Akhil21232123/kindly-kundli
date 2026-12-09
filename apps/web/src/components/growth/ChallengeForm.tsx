@@ -87,7 +87,7 @@ export default function ChallengeForm({ scanId, sharerNick }: { scanId: string; 
           </button>
         ))}
       </div>
-      <div className="card space-y-3 p-4">
+      <div className="card relative space-y-3 p-4 focus-within:z-30">
         <div className="text-sm font-semibold uppercase tracking-widest text-haldi">You</div>
         <input className="field" placeholder="Your name or nickname" maxLength={24} value={nick} onChange={(e) => setNick(e.target.value)} />
         <label className="block text-xs text-cream/60">Date of birth</label>

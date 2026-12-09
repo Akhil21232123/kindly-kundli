@@ -51,7 +51,7 @@ function PlaceInput({ value, onChange }: { value: P["place"]; onChange: (p: P["p
 
 function PersonFields({ title, p, set, nickPh }: { title: string; p: P; set: (p: P) => void; nickPh: string }) {
   return (
-    <div className="card space-y-3 p-4">
+    <div className="card relative space-y-3 p-4 focus-within:z-30">
       <div className="text-sm font-semibold uppercase tracking-widest text-haldi">{title}</div>
       <input className="field" aria-label={`${title}: name or nickname`} autoComplete="off" placeholder={nickPh} maxLength={24} value={p.nick} onChange={(e) => set({ ...p, nick: e.target.value })} />
       <label className="block text-xs text-cream/60">Date of birth</label>
