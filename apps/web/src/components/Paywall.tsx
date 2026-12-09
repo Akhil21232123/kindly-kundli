@@ -19,17 +19,37 @@ function loadRazorpay() {
   });
 }
 
-export default function Paywall({ scanId, a, b }: { scanId: string; a: string; b: string }) {
+type Props = {
+  /** product id from lib/products.ts (default compat_scan) */
+  product?: string;
+  /** row id of the thing being unlocked */
+  targetId?: string;
+  /** back-compat */
+  scanId?: string;
+  a?: string; b?: string;
+  /** list price in paise, shown on the button */
+  pricePaise?: number;
+  /** button text before the price, e.g. "Unlock full report" */
+  cta?: string;
+  /** Razorpay description line */
+  description?: string;
+  /** small text in the sticky bar */
+  stickyNote?: string;
+};
+
+export default function Paywall({ product = "compat_scan", targetId, scanId: legacy, a, b, pricePaise = 4900, cta = "Unlock full report", description, stickyNote = "Exact score + full kalesh report" }: Props) {
+  const scanId = (targetId ?? legacy)!;
+  const price = `₹${Math.round(pricePaise / 100)}`;
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
   const [mockOrder, setMockOrder] = useState<string | null>(null);
 
-  useEffect(() => { track("paywall_viewed", scanId); loadRazorpay(); }, [scanId]);
+  useEffect(() => { track("paywall_viewed", scanId, { product }); loadRazorpay(); }, [scanId, product]);
 
   async function pay() {
     setErr(""); setBusy(true);
-    const r = await fetch("/api/checkout", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ scanId }) });
+    const r = await fetch("/api/checkout", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ product, targetId: scanId }) });
     const o = await r.json().catch(() => ({}));
     if (o.alreadyPaid) return router.refresh();
     if (!r.ok) { setErr("Couldn't start payment. Try again."); setBusy(false); return; }
@@ -38,7 +58,7 @@ export default function Paywall({ scanId, a, b }: { scanId: string; a: string; b
     if (!(await loadRazorpay()) || !window.Razorpay) { setErr("Payment window didn't load. Check your connection."); setBusy(false); return; }
     const rzp = new window.Razorpay({
       key: o.keyId, order_id: o.orderId, amount: o.amount, currency: "INR",
-      name: "AstroApocalypse", description: `Full kalesh report: ${a} × ${b}`,
+      name: "AstroApocalypse", description: description ?? (a && b ? `Full kalesh report: ${a} × ${b}` : cta),
       theme: { color: "#e8743b" },
       config: { display: { preferences: { show_default_blocks: true }, sequence: ["block.upi"], blocks: { upi: { name: "Pay with UPI", instruments: [{ method: "upi" }] } } } },
       handler: async (resp: object) => {
@@ -59,7 +79,7 @@ export default function Paywall({ scanId, a, b }: { scanId: string; a: string; b
   return (
     <div className="space-y-3">
       <button className="btn-primary" disabled={busy} onClick={pay}>
-        {busy ? "Opening UPI…" : "Unlock full report · ₹49"}
+        {busy ? "Opening UPI…" : `${cta} · ${price}`}
       </button>
       {mockOrder && (
         <button className="w-full rounded-full border border-dashed border-haldi px-4 py-3 text-sm text-haldi" onClick={simulate}>
@@ -67,12 +87,12 @@ export default function Paywall({ scanId, a, b }: { scanId: string; a: string; b
         </button>
       )}
       {err && <p className="text-center text-sm font-semibold text-coral">{err}</p>}
-      <p className="text-center text-xs text-cream/55">One-time ₹49. No subscription. GPay, PhonePe, Paytm or any UPI app.</p>
+      <p className="text-center text-xs text-cream/55">One-time {price}. No subscription. GPay, PhonePe, Paytm or any UPI app.</p>
       {/* sticky CTA: always one thumb-tap away while they read the free roast */}
       <div className="fixed inset-x-0 bottom-0 z-30 border-t border-white/10 bg-ink/90 px-5 py-3 backdrop-blur">
         <div className="mx-auto flex max-w-md items-center gap-3">
-          <div className="text-xs leading-tight text-cream/70">Exact score + full<br />kalesh report</div>
-          <button className="btn-primary !w-auto flex-1 !py-3 !text-base" disabled={busy} onClick={pay}>Unlock · ₹49</button>
+          <div className="max-w-[9rem] text-xs leading-tight text-cream/70">{stickyNote}</div>
+          <button className="btn-primary !w-auto flex-1 !py-3 !text-base" disabled={busy} onClick={pay}>Unlock · {price}</button>
         </div>
       </div>
     </div>

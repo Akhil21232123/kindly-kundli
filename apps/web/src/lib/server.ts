@@ -2,6 +2,8 @@ import "server-only";
 import crypto from "node:crypto";
 import { cookies } from "next/headers";
 import { q } from "./db";
+import { onOrderPaid } from "./discounts";
+import { PRODUCTS, type ProductId } from "./products";
 
 export const PRICE_PAISE = 4900; // ₹49
 
@@ -29,27 +31,26 @@ export function safeEqual(a: string, b: string) {
 }
 export const hmac = (secret: string, data: string) => crypto.createHmac("sha256", secret).update(data).digest("hex");
 
-/** Idempotent: safe to call from both the client verify call and the webhook. */
+/** Idempotent: safe to call from both the client verify call and the webhook.
+ *  Returns the paid target id (scan/roast/decode/squad id). */
 export async function markPaid(razorpayOrderId: string, paymentId: string | null) {
-  const rows = await q<{ scan_id: string }>(
+  const rows = await q<{ id: number; anon_id: string | null; product: ProductId; target_id: string; discount_paise: number }>(
     `update orders set status='paid', razorpay_payment_id=coalesce(razorpay_payment_id,$2), paid_at=coalesce(paid_at, now())
-     where razorpay_order_id=$1 and status in ('created','failed') returning scan_id`,
+     where razorpay_order_id=$1 and status in ('created','failed') returning id, anon_id, product, target_id, discount_paise`,
     [razorpayOrderId, paymentId],
   );
-  const scanId = rows[0]?.scan_id;
-  if (scanId) {
-    await q(`update scans set paid=true where id=$1`, [scanId]);
-    await track("payment_success", { scanId });
-  }
-  return scanId ?? null;
+  const o = rows[0];
+  if (!o) return null;
+  const spec = PRODUCTS[o.product];
+  if (spec) await q(`update ${spec.table} set paid=true where id=$1`, [o.target_id]);
+  await onOrderPaid(o);
+  await track("payment_success", { anon: o.anon_id, scanId: o.target_id, props: { product: o.product } });
+  return o.target_id;
 }
 
-const ALLOWED_EVENTS = new Set([
-  "landing_view", "input_started", "hook_viewed", "paywall_viewed", "checkout_opened", "payment_success",
-  "payment_failed", "report_viewed", "share_tapped", "share_completed", "card_downloaded", "invite_sent", "refund",
-]);
+// Event names: lowercase snake_case, no PII in props.
 export async function track(name: string, o: { anon?: string | null; scanId?: string | null; props?: object } = {}) {
-  if (!ALLOWED_EVENTS.has(name)) return;
+  if (!/^[a-z][a-z0-9_]{2,40}$/.test(name)) return;
   try {
     await q(`insert into events(name, anon_id, scan_id, props) values ($1,$2,$3,$4)`, [name, o.anon ?? null, o.scanId ?? null, o.props ?? {}]);
   } catch (e) {
