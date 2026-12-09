@@ -20,13 +20,13 @@ VARNA_BY_RASHI = [3, 2, 1, 4, 3, 2, 1, 4, 3, 2, 1, 4]
 CHATUSH, MANAVA, JALA, VANA, KEETA = range(5)
 VASHYA_NAMES = ["Chatushpada (quadruped)", "Manava (human)", "Jalachara (water)",
                 "Vanachara (wild)", "Keeta (insect)"]
-# groom row, bride col
+# BRIDE row, GROOM col. Saravali tradition (matches OnlineJyotish; verified in tests)
 VASHYA_TABLE = [
-    [2.0, 1.0, 1.0, 0.5, 1.0],
-    [1.0, 2.0, 0.5, 0.0, 1.0],
-    [1.0, 0.5, 2.0, 1.0, 1.0],
-    [0.0, 0.0, 0.0, 2.0, 0.0],
-    [1.0, 1.0, 1.0, 0.0, 2.0],
+    [2.0, 0.5, 1.0, 0.0, 2.0],
+    [0.5, 2.0, 0.0, 0.0, 0.0],
+    [1.0, 0.0, 2.0, 2.0, 2.0],
+    [0.0, 0.0, 2.0, 2.0, 0.0],
+    [1.0, 0.0, 1.0, 0.0, 2.0],
 ]
 
 
@@ -91,8 +91,8 @@ MAITRI_TABLE = [
 DEVA, MANUSHYA, RAKSHASA = 0, 1, 2
 GANA_NAMES = ["Deva", "Manushya", "Rakshasa"]
 GANA_BY_NAK = [0, 1, 2, 1, 0, 1, 0, 0, 2, 2, 1, 1, 0, 2, 0, 2, 0, 2, 2, 1, 1, 0, 2, 2, 1, 1, 0]
-GANA_TABLE = [  # groom row, bride col
-    [6, 6, 1],
+GANA_TABLE = [  # groom row, bride col (Saravali; Deva groom + Rakshasa bride = 0)
+    [6, 6, 0],
     [5, 6, 0],
     [1, 0, 6],
 ]
@@ -118,7 +118,7 @@ def _directional(groom: dict, bride: dict) -> dict:
     g_n, b_n = groom["nak"], bride["nak"]
 
     varna = 1.0 if VARNA_BY_RASHI[g_r] >= VARNA_BY_RASHI[b_r] else 0.0
-    vashya = VASHYA_TABLE[vashya_class(g_r, groom.get("lon"))][vashya_class(b_r, bride.get("lon"))]
+    vashya = VASHYA_TABLE[vashya_class(b_r, bride.get("lon"))][vashya_class(g_r, groom.get("lon"))]
     gana = float(GANA_TABLE[GANA_BY_NAK[g_n]][GANA_BY_NAK[b_n]])
     return {"varna": varna, "vashya": vashya, "gana": gana}
 

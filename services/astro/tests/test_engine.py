@@ -111,3 +111,26 @@ def test_api_match():
     gm = r.json()["guna_milan"]
     assert 0 <= gm["score_100"] <= 100 and len(gm["kootas"]) == 8
     assert client.post("/match", json=body).status_code == 401
+
+
+# ---------- reference validation (PRD 5.1) ----------
+def test_reference_onlinejyotish_mrigashira_chitra():
+    """Outlook India example couple: boy 07-05-1989 22:01 Pune, girl 09-01-1991 01:45 Patna.
+    Our charts: boy Taurus/Mrigashira-1 (Sagittarius lagna), girl Libra/Chitra-4 (Libra lagna) — matches article.
+    OnlineJyotish star-match result: 11.5/36 = 1 + 0.5 + 3 + 2 + 5 + 0 + 0 + 0."""
+    b = compute_chart(BirthInput(date(1989, 5, 7), time(22, 1), 18.52, 73.86, "Asia/Kolkata"))
+    g = compute_chart(BirthInput(date(1991, 1, 9), time(1, 45), 25.59, 85.14, "Asia/Kolkata"))
+    assert (b["moon"]["sign"], b["moon"]["nakshatra"], b["lagna"]["sign"]) == ("Taurus", "Mrigashira", "Sagittarius")
+    assert (g["moon"]["sign"], g["moon"]["nakshatra"], g["lagna"]["sign"]) == ("Libra", "Chitra", "Libra")
+    r = guna_milan({"rashi": b["moon"]["sign_index"], "nak": b["moon"]["nakshatra_index"]},
+                   {"rashi": g["moon"]["sign_index"], "nak": g["moon"]["nakshatra_index"]}, symmetric=False)
+    assert [k["score"] for k in r["kootas"]] == [1, 0.5, 3, 2, 5, 0, 0, 0]
+    assert r["total"] == 11.5
+
+
+def test_reference_onlinejyotish_jyeshtha_pushya():
+    """OnlineJyotish: boy Scorpio/Jyeshtha-1, girl Cancer/Pushya-1 → 21/36
+    (varna 1, vashya 2 [Keeta groom, Jalachara bride], tara 3, yoni 2, maitri 4, gana 1, bhakoot 0, nadi 8)."""
+    r = guna_milan({"rashi": 7, "nak": 17, "lon": 7 * 30 + 17.0}, {"rashi": 3, "nak": 7, "lon": 3 * 30 + 4.0}, symmetric=False)
+    assert [k["score"] for k in r["kootas"]] == [1, 2, 3, 2, 4, 1, 0, 8]
+    assert r["total"] == 21
