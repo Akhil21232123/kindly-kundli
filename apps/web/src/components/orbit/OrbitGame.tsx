@@ -36,6 +36,7 @@ type Phase = "loading" | "title" | "play" | "dying" | "dead" | "paused";
 const QUICK = 8 * TICK_HZ;
 const BREAK_MS = 30 * 60 * 1000;
 const STEP_MS = 1000 / TICK_HZ;
+const now = () => performance.now(); // only ever called from input/loop callbacks, never during render
 
 const UNLOCK_NAMES: Record<string, string> = {
   "hat:cap": "Backwards cap", "hat:party": "Party cone", "hat:shades": "Shades", "hat:crown": "Crown", "hat:headphones": "Lofi headphones",
@@ -71,6 +72,7 @@ export default function OrbitGame() {
   const gsRef = useRef<GameState | null>(null);
   const fpsRef = useRef({ frames: 0, total: 0, worst: 0 });
   const hudRef = useRef<{ score: number; pb: number }>({ score: 0, pb: 0 });
+  const loopRef = useRef<{ onDeath: () => void; drawHud: (r: Renderer, s: SimState) => void }>({ onDeath: () => {}, drawHud: () => {} });
 
   const [phase, setPhase] = useState<Phase>("loading");
   const [gs, setGs] = useState<GameState | null>(null);
@@ -101,6 +103,7 @@ export default function OrbitGame() {
 
   useEffect(() => {
     lookRef.current.reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- state is set after the fetch resolves, not synchronously
     loadState().then((s) => {
       if (s.duel && !s.duel.mine) { modeRef.current = "duel"; setMode("duel"); }
       setPhaseBoth("title");
@@ -137,7 +140,7 @@ export default function OrbitGame() {
           const ev = step(sim, flip);
           if (ev.length) fxRef.current.onEvents(ev, lookRef.current.reducedMotion);
           if (ev.some((e) => e.t === "near") && !lookRef.current.reducedMotion) navigator.vibrate?.(8);
-          if (!sim.alive) { onDeath(); break; }
+          if (!sim.alive) { loopRef.current.onDeath(); break; }
         }
       } else if (ph === "title" || ph === "loading") {
         idleThetaRef.current += 0.012;
@@ -145,7 +148,7 @@ export default function OrbitGame() {
       const target = ph === "title" || ph === "loading" ? 0.4 : 0.5;
       if (Math.abs(r.cyFrac - target) > 0.001) { r.cyFrac += (target - r.cyFrac) * 0.12; r.recenter(); }
       r.draw(ph === "title" || ph === "loading" ? null : sim, fxRef.current, lookRef.current, { idleTheta: idleThetaRef.current, dead: ph === "dying" || ph === "dead" });
-      if (sim && (ph === "play" || ph === "dying" || ph === "paused")) drawHud(r, sim);
+      if (sim && (ph === "play" || ph === "dying" || ph === "paused")) loopRef.current.drawHud(r, sim);
     };
     raf = requestAnimationFrame(frame);
     if (process.env.NODE_ENV !== "production") {
@@ -160,7 +163,6 @@ export default function OrbitGame() {
     };
     document.addEventListener("visibilitychange", vis);
     return () => { cancelAnimationFrame(raf); ro.disconnect(); document.removeEventListener("visibilitychange", vis); };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   function drawHud(r: Renderer, s: SimState) {
@@ -213,8 +215,8 @@ export default function OrbitGame() {
   const startRun = useCallback(() => {
     const seed = nextSeed();
     if (!seed) return;
-    const now = performance.now();
-    if (now - lastEndRef.current > 5 * 60 * 1000 || !sessionStartRef.current) sessionStartRef.current = now;
+    const t0 = now();
+    if (t0 - lastEndRef.current > 5 * 60 * 1000 || !sessionStartRef.current) sessionStartRef.current = t0;
     const rt = recentTicksRef.current;
     easeRef.current = rt.length >= 3 && rt.slice(-3).every((t) => t < QUICK) ? 1 : 0;
     seedRef.current = seed;
@@ -236,8 +238,8 @@ export default function OrbitGame() {
   function onDeath() {
     const sim = simRef.current!;
     setPhaseBoth("dying");
-    deadAtRef.current = performance.now();
-    lastEndRef.current = performance.now();
+    deadAtRef.current = now();
+    lastEndRef.current = now();
     sessionRunsRef.current++;
     recentTicksRef.current = [...recentTicksRef.current.slice(-4), sim.tick];
     const g = gsRef.current;
@@ -256,7 +258,7 @@ export default function OrbitGame() {
     setDeath(d);
 
     // Post-run extras: at most ONE promo per session, never during a run. Break nudge after 30 min.
-    if (performance.now() - sessionStartRef.current > BREAK_MS && !sessionStorage.getItem("orbit_break")) {
+    if (now() - sessionStartRef.current > BREAK_MS && !sessionStorage.getItem("orbit_break")) {
       sessionStorage.setItem("orbit_break", "1"); setExtra("break");
     } else if (sessionRunsRef.current >= 2 && !sessionStorage.getItem("orbit_promo")) {
       sessionStorage.setItem("orbit_promo", "1");
@@ -300,7 +302,7 @@ export default function OrbitGame() {
     if (ph === "play") { if (pendingRef.current < 2) pendingRef.current++; return; }
     if (ph === "paused") { lastRef.current = 0; accRef.current = 0; setPhaseBoth("play"); return; }
     if (ph === "title") { startRun(); return; }
-    if (ph === "dead" && performance.now() - deadAtRef.current > 650) startRun();
+    if (ph === "dead" && now() - deadAtRef.current > 650) startRun();
   }, [startRun]);
 
   useEffect(() => {
@@ -316,6 +318,8 @@ export default function OrbitGame() {
     window.addEventListener("keydown", key);
     return () => window.removeEventListener("keydown", key);
   }, [tap]);
+
+  useEffect(() => { loopRef.current = { onDeath, drawHud }; });
 
   const chooseMode = (m: Mode) => { modeRef.current = m; setMode(m); };
 

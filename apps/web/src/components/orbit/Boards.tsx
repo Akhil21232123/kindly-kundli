@@ -16,6 +16,7 @@ export default function Boards() {
 
   useEffect(() => {
     let live = true;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- show the loader while the new tab fetches
     setLoading(true);
     fetch(`/api/orbit/leaderboard?board=${tab}`, { cache: "no-store" }).then((r) => r.json()).then((d) => { if (live) { setData(d); setLoading(false); } }).catch(() => setLoading(false));
     return () => { live = false; };

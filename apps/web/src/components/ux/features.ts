@@ -1,5 +1,6 @@
 /** Feature routes shown in the header menu and the landing grid. Prices mirror lib/products.ts (display only). */
 export const FEATURES = [
+  { href: "/orbit", emoji: "🪐", title: "Last Orbit", blurb: "Tap. Don't die. Daily Doomsday + Zodiac Wars.", tag: "New game" },
   { href: "/#check", emoji: "💞", title: "Compatibility", blurb: "Your kundli × theirs. Free peek, ₹49 full report.", tag: "Free peek" },
   { href: "/roast", emoji: "🔥", title: "Rashi Roast", blurb: "Get roasted by your own chart. Then roast a friend.", tag: "₹29 pack" },
   { href: "/decode", emoji: "🧯", title: "Kalesh Decoder", blurb: "Why are they like this today? The planets explain.", tag: "₹29" },

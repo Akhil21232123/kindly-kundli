@@ -10,7 +10,13 @@ import crypto from "node:crypto";
 const IST_MS = 5.5 * 3600 * 1000;
 export const GRACE_MS = 15 * 60 * 1000; // a run that started before midnight may finish after it
 
-export const orbitSecret = () => process.env.ORBIT_SEED_SECRET || "dev-orbit";
+// Prefer ORBIT_SEED_SECRET. Otherwise derive from DATABASE_URL (server-only, never sent to clients) so the
+// daily seed stays unguessable in production even when no extra secret was configured.
+export const orbitSecret = () =>
+  process.env.ORBIT_SEED_SECRET ||
+  (process.env.DATABASE_URL && process.env.NODE_ENV === "production"
+    ? crypto.createHash("sha256").update("orbit-seed:" + process.env.DATABASE_URL).digest("hex")
+    : "dev-orbit");
 const sig = (secret: string, data: string) => crypto.createHmac("sha256", secret).update(data).digest("hex").slice(0, 10);
 
 export const istDay = (now = Date.now()) => new Date(now + IST_MS).toISOString().slice(0, 10);

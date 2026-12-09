@@ -28,6 +28,7 @@ async function Duel({ params }: Props) {
       <a href="/orbit" className="btn-primary">Play Last Orbit</a>
     </div>
   );
+  // eslint-disable-next-line react-hooks/purity -- request-time server render (params + DB already make it dynamic)
   const left = Math.max(0, Date.parse(run.createdAt) + 86_400_000 - Date.now());
   return (
     <div className="space-y-5 py-6 text-center">

@@ -8,7 +8,7 @@ import { signName } from "@/lib/orbit/content";
 // No emoji/zodiac glyphs on the card: next/og would fetch them from a CDN at render time.
 import { obitById } from "@/lib/orbit/obituaries";
 
-const SITE = process.env.NEXT_PUBLIC_SITE_URL ?? "https://astroapocalypse.com";
+const SITE = process.env.NEXT_PUBLIC_SITE_URL || (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "https://astroapocalypse.com");
 
 // GET /api/orbit/card/:runId?fmt=square -> PNG share card (9:16 default, 1:1 with fmt=square)
 export async function GET(req: Request, ctx: { params: Promise<{ runId: string }> }) {
