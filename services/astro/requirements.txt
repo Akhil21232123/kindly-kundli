@@ -1,7 +1,7 @@
-fastapi==0.*
-uvicorn[standard]==0.*
-pyswisseph>=2.10
-geonamescache>=2.0
-tzdata
-pytest
-httpx
+fastapi==0.166.0
+uvicorn[standard]==0.54.0
+pyswisseph==2.10.3.2
+geonamescache==3.0.2
+tzdata==2026.6
+pytest==9.1.1
+httpx==0.29.0
