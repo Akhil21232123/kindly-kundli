@@ -5,7 +5,7 @@ import QRCode from "qrcode";
 import { MODE_LABEL } from "@/lib/copy";
 import { fullReport, getScan, hookView } from "@/lib/scan";
 
-const SITE = process.env.NEXT_PUBLIC_SITE_URL ?? "https://astroapocalypse.com";
+const SITE = process.env.NEXT_PUBLIC_SITE_URL || (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "https://astroapocalypse.com");
 
 // GET /api/card/:id?fmt=story|square  -> PNG share card (9:16 or 1:1)
 export async function GET(req: Request, ctx: { params: Promise<{ id: string }> }) {

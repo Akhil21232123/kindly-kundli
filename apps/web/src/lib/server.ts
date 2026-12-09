@@ -44,6 +44,7 @@ export async function markPaid(razorpayOrderId: string, paymentId: string | null
   const spec = PRODUCTS[o.product];
   if (spec) await q(`update ${spec.table} set paid=true where id=$1`, [o.target_id]);
   await onOrderPaid(o);
+  if (o.anon_id) await import("./engagement/progress").then((m) => m.recordAction(o.anon_id!, "payment_success", { product: o.product, orderId: o.id })).catch((e) => console.error("xp", e));
   await track("payment_success", { anon: o.anon_id, scanId: o.target_id, props: { product: o.product } });
   return o.target_id;
 }

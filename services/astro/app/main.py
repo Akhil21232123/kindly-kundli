@@ -5,20 +5,42 @@ from __future__ import annotations
 import os
 from datetime import date, time
 
-from fastapi import Depends, FastAPI, Header, HTTPException
+from fastapi import Depends, FastAPI, Header, HTTPException, Request
 from pydantic import BaseModel, Field
 
 from . import geo
 from .engine import BirthInput, compute_chart, current_transits
 from .match import band, guna_milan
+from . import extra
 
 app = FastAPI(title="Kindly Kundli Astro", version="1.0.0")
-SECRET = os.environ.get("ASTRO_SERVICE_SECRET", "dev-secret")
+SECRET = os.environ.get("ASTRO_SERVICE_SECRET", "")
+if not SECRET and not os.environ.get("RAILWAY_ENVIRONMENT"):
+    SECRET = "dev-secret"  # local dev only
+# The service is stateless pure maths (no database, no personal data stored). If no secret is configured in
+# production it runs OPEN but rate-limited per client IP; set ASTRO_SERVICE_SECRET on both Railway and Vercel to lock it.
+_hits: dict[str, list[float]] = {}
 
 
-def auth(x_service_secret: str = Header(default="")):
-    if x_service_secret != SECRET:
-        raise HTTPException(401, "bad service secret")
+def _rate_ok(ip: str, limit: int = 1500, window: float = 60.0) -> bool:
+    import time as _t
+    now = _t.monotonic()
+    q = [t for t in _hits.get(ip, []) if now - t < window]
+    q.append(now)
+    _hits[ip] = q
+    if len(_hits) > 50_000:
+        _hits.clear()
+    return len(q) <= limit
+
+
+def auth(request: Request, x_service_secret: str = Header(default="")):
+    if SECRET:
+        if x_service_secret != SECRET:
+            raise HTTPException(401, "bad service secret")
+        return
+    ip = (request.headers.get("x-forwarded-for") or (request.client.host if request.client else "?")).split(",")[0].strip()
+    if not _rate_ok(ip):
+        raise HTTPException(429, "slow down")
 
 
 class Person(BaseModel):
@@ -85,3 +107,9 @@ def match(req: MatchReq):
 @app.get("/transits", dependencies=[Depends(auth)])
 def transits():
     return current_transits()
+
+from .engage import make_router as _engage_router  # noqa: E402
+app.include_router(_engage_router(auth))
+
+
+app.include_router(extra.router, dependencies=[Depends(auth)])

@@ -1,0 +1,97 @@
+/**
+ * Daily Kalesh Forecast. Pure + deterministic per (moon rashi, date): the transits are fixed for
+ * a date (06:00 IST, sidereal Lahiri) and the only randomness is seeded by `${rashi}:${date}`.
+ * Classical rules used (house counted from the natal Moon, i.e. Chandra lagna):
+ *  - Transit Moon in 8th = Chandrashtama (tense day); 4th/12th mildly tense; 1/3/6/7/10/11 good.
+ *  - Saturn in 12th/1st/2nd = Sade Sati; 8th = Ashtama Shani; 4th = Kantaka Shani.
+ *  - Mars in 1/4/7/8/12 = heated; Rahu/Ketu in 1/7 = confusing.
+ *  - Jupiter in 2/5/7/9/11 = protective (Guru bala).
+ *  - Retrograde Mercury/Venus/Mars add chaos to texts, romance and tempers.
+ */
+import { rng } from "../copy";
+import { RASHIS, SIGNS } from "./archetype";
+
+export type TransitPlanet = { sign: string; rashi: string; sign_index: number; retrograde: boolean; nakshatra?: string };
+export type Transits = { date: string; planets: Record<string, TransitPlanet> };
+
+export type Factor = { label: string; weight: number; key: string };
+
+const CHAI = [
+  "Adrak chai, extra kadak", "Elaichi chai in a kulhad", "Masala chai, two sugars, no regrets", "Irani chai with bun maska",
+  "Cutting chai, shared with a stranger", "Tulsi chai (healing era)", "Gur wali chai", "Kesar chai, because you deserve it",
+  "Lemongrass chai, calm and classy", "Sulaimani, no milk, no drama", "Kashmiri noon chai (pink, iconic)", "Butter chai, Ladakh style",
+];
+
+const METER = [
+  { max: 25, label: "Zen Mode", emoji: "🧘" },
+  { max: 50, label: "Mild Masala", emoji: "🌶️" },
+  { max: 75, label: "Spicy Kalesh", emoji: "🔥" },
+  { max: 101, label: "Full Daily Soap", emoji: "📺" },
+];
+
+const LINES: Record<string, string[]> = {
+  chandrashtama: ["Moon is 8th from yours. Everything feels personal today, even the weather app.", "Chandrashtama day: don't start fights, don't start group projects, don't start reading the comments."],
+  sadesati: ["Shani is doing a slow audit of your life. Be on time. Shani notices.", "Sade Sati vibes: lessons today, results later. Very 'character development arc'."],
+  ashtama_shani: ["Saturn in your 8th: pressure builds quietly. Do the boring task first."],
+  kantaka: ["Saturn in your 4th: home turf feels heavy. Call your mom anyway."],
+  mars: ["Mars is in a fight-y spot from your Moon. Type the reply, then don't send it.", "Mars energy is loud today. Channel it into the gym, the deadline, or the dishes."],
+  nodes: ["Rahu-Ketu are scrambling the signal. Double-check plans before you leave."],
+  merc_rx: ["Mercury retrograde: your texts will be read in the worst possible tone.", "Mercury retrograde: your ex has your number and a reason. Stay strong."],
+  venus_rx: ["Venus retrograde: old crushes resurface. Old crushes are old for a reason."],
+  mars_rx: ["Mars retrograde: anger arrives late and with receipts."],
+  moon_bad: ["Moon's in a moody spot from yours. Low battery mode is allowed."],
+  jupiter: ["Jupiter has your back today. Ask for the thing.", "Guru bala is on: good day to apologise first and look mature doing it."],
+  moon_good: ["Moon is friendly today. Say yes to the plan.", "Good Moon day: your vibe is contagious. Use it for good."],
+  calm: ["The sky is quiet for you. Suspicious. Enjoy it anyway."],
+};
+
+const house = (from: number, to: number) => ((to - from + 12) % 12) + 1;
+
+export function kaleshFactors(moon: number, t: Transits): Factor[] {
+  const p = t.planets, f: Factor[] = [];
+  const hm = house(moon, p.Moon.sign_index), hs = house(moon, p.Saturn.sign_index), hma = house(moon, p.Mars.sign_index);
+  const hj = house(moon, p.Jupiter.sign_index), hr = house(moon, p.Rahu.sign_index), hk = house(moon, p.Ketu.sign_index);
+  if (hm === 8) f.push({ key: "chandrashtama", weight: 25, label: "Chandrashtama: transit Moon is 8th from your Moon" });
+  else if (hm === 4 || hm === 12) f.push({ key: "moon_bad", weight: 10, label: `Transit Moon is ${ord(hm)} from your Moon` });
+  else if ([1, 3, 6, 7, 10, 11].includes(hm)) f.push({ key: "moon_good", weight: -6, label: `Transit Moon is ${ord(hm)} from your Moon (supportive)` });
+  if ([12, 1, 2].includes(hs)) f.push({ key: "sadesati", weight: 12, label: `Sade Sati: Saturn is ${ord(hs)} from your Moon` });
+  else if (hs === 8) f.push({ key: "ashtama_shani", weight: 12, label: "Ashtama Shani: Saturn is 8th from your Moon" });
+  else if (hs === 4) f.push({ key: "kantaka", weight: 8, label: "Kantaka Shani: Saturn is 4th from your Moon" });
+  if ([1, 4, 7, 8, 12].includes(hma)) f.push({ key: "mars", weight: 8, label: `Mars is ${ord(hma)} from your Moon` });
+  if ([1, 7].includes(hr) || [1, 7].includes(hk)) f.push({ key: "nodes", weight: 6, label: "Rahu/Ketu on your 1st–7th axis from the Moon" });
+  if (p.Mercury.retrograde) f.push({ key: "merc_rx", weight: 10, label: "Mercury is retrograde" });
+  if (p.Venus.retrograde) f.push({ key: "venus_rx", weight: 8, label: "Venus is retrograde" });
+  if (p.Mars.retrograde) f.push({ key: "mars_rx", weight: 8, label: "Mars is retrograde" });
+  if ([2, 5, 7, 9, 11].includes(hj)) f.push({ key: "jupiter", weight: -10, label: `Jupiter is ${ord(hj)} from your Moon (protective)` });
+  return f;
+}
+
+export function ord(n: number) {
+  return n + (n === 1 ? "st" : n === 2 ? "nd" : n === 3 ? "rd" : "th");
+}
+
+export function forecast(moon: number, day: string, t: Transits) {
+  const r = rng(`${RASHIS[moon]}:${day}:forecast`);
+  const factors = kaleshFactors(moon, t);
+  const jitter = Math.round(r() * 12) - 6;
+  const kalesh = Math.max(3, Math.min(97, 30 + factors.reduce((s, x) => s + x.weight, 0) + jitter));
+  const meter = METER.find((m) => kalesh < m.max)!;
+  const top = [...factors].sort((a, b) => Math.abs(b.weight) - Math.abs(a.weight))[0];
+  const pool = LINES[top?.key ?? "calm"];
+  const oneLiner = pool[Math.floor(r() * pool.length)];
+  // Avoid: the shadashtaka (6th / 8th) moon signs from yours, the classic 6-8 friction pair.
+  const avoidIdx = (moon + (r() < 0.5 ? 5 : 7)) % 12;
+  // Vibe with: the sign the Moon is transiting if it's friendly to you, else a trine (5th/9th).
+  const tm = t.planets.Moon.sign_index;
+  const vibeIdx = [1, 3, 6, 7, 10, 11].includes(house(moon, tm)) && tm !== avoidIdx ? tm : (moon + (r() < 0.5 ? 4 : 8)) % 12;
+  return {
+    day, rashi: RASHIS[moon], sign: SIGNS[moon], kalesh, meter, oneLiner,
+    chai: CHAI[Math.floor(r() * CHAI.length)],
+    avoid: { rashi: RASHIS[avoidIdx], sign: SIGNS[avoidIdx] },
+    vibe: { rashi: RASHIS[vibeIdx], sign: SIGNS[vibeIdx] },
+    factors: factors.sort((a, b) => b.weight - a.weight),
+    moonTransit: { rashi: t.planets.Moon.rashi, nakshatra: t.planets.Moon.nakshatra ?? null },
+    retro: Object.entries(t.planets).filter(([, v]) => v.retrograde).map(([k]) => k),
+  };
+}
+export type Forecast = ReturnType<typeof forecast>;

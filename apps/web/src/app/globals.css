@@ -63,3 +63,78 @@ input[type="date"].field, input[type="time"].field { color-scheme: dark; }
 
 @keyframes rise { from { opacity: 0; transform: translateY(12px) } to { opacity: 1; transform: none } }
 .rise { animation: rise .5s ease both; }
+
+/* ---------- UX layer ---------- */
+html { scroll-behavior: smooth; scroll-padding-top: 72px; }
+:focus-visible { outline: 2px solid var(--color-haldi); outline-offset: 3px; border-radius: 10px; }
+button, a { -webkit-tap-highlight-color: transparent; }
+
+/* Pages that still render <Logo /> as their own header: the global SiteHeader already shows it. */
+main > .page-logo:first-child { display: none; }
+
+.chip { display: inline-flex; align-items: center; gap: 4px; border-radius: 999px; background: rgba(255,255,255,.1); padding: 4px 10px; font-size: 12px; }
+.tap { min-height: 44px; }
+
+.btn-ghost {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 48px; padding: 12px 18px; border-radius: 999px;
+  background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.16);
+  font-weight: 700; color: var(--color-cream); transition: transform .15s ease, background .15s;
+}
+.btn-ghost:active { transform: scale(.98); }
+.btn-ghost:hover { background: rgba(255,255,255,.14); }
+
+/* soft shimmer on the main pay CTA (honest motion, no countdowns) */
+.btn-shine { position: relative; overflow: hidden; }
+.btn-shine::after {
+  content: ""; position: absolute; inset: 0; transform: translateX(-120%);
+  background: linear-gradient(100deg, transparent 30%, rgba(255,255,255,.55) 50%, transparent 70%);
+  animation: shine 3.2s ease-in-out 1s infinite;
+}
+@keyframes shine { 0% { transform: translateX(-120%) } 35%,100% { transform: translateX(120%) } }
+
+.glow-ring { box-shadow: 0 0 0 1px rgba(255,209,102,.35), 0 20px 60px -20px rgba(255,95,109,.55); }
+
+.text-gradient { background: linear-gradient(90deg, #ffd166, #ff5f6d); -webkit-background-clip: text; background-clip: text; color: transparent; }
+
+/* starfield used by the reveal + story mode */
+.starfield {
+  background:
+    radial-gradient(1.5px 1.5px at 20% 30%, #fff7ec 50%, transparent 51%),
+    radial-gradient(1px 1px at 70% 20%, #fff7ec 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 40% 80%, #ffd166 50%, transparent 51%),
+    radial-gradient(1px 1px at 85% 65%, #fff7ec 50%, transparent 51%),
+    radial-gradient(1px 1px at 10% 75%, #fff7ec 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 55% 45%, #fff7ec 50%, transparent 51%),
+    radial-gradient(800px 500px at 50% 110%, rgba(232,116,59,.35), transparent 60%),
+    radial-gradient(600px 400px at 50% -10%, rgba(255,209,102,.18), transparent 60%),
+    #18143d;
+}
+
+@keyframes orbit { to { transform: rotate(360deg) } }
+.orbit { animation: orbit 6s linear infinite; }
+@keyframes floaty { 0%,100% { transform: translateY(0) } 50% { transform: translateY(-8px) } }
+.floaty { animation: floaty 3.2s ease-in-out infinite; }
+@keyframes pop { 0% { opacity: 0; transform: scale(.85) } 60% { transform: scale(1.04) } 100% { opacity: 1; transform: none } }
+.pop { animation: pop .45s cubic-bezier(.2,.9,.3,1.2) both; }
+@keyframes fadeIn { from { opacity: 0 } to { opacity: 1 } }
+.fade-in { animation: fadeIn .3s ease both; }
+@keyframes meteor { 0% { transform: translate(0,0) rotate(35deg); opacity: 0 } 10% { opacity: 1 } 100% { transform: translate(-260px,260px) rotate(35deg); opacity: 0 } }
+.meteor { position: absolute; width: 90px; height: 2px; border-radius: 2px; background: linear-gradient(90deg, #ffd166, transparent); animation: meteor 2.6s linear infinite; }
+
+/* story progress bars */
+@keyframes fill { from { transform: scaleX(0) } to { transform: scaleX(1) } }
+.story-fill { transform-origin: left; animation: fill linear forwards; }
+
+/* confetti */
+@keyframes confetti-fall {
+  0% { transform: translate3d(0,-10vh,0) rotate(0); opacity: 1 }
+  100% { transform: translate3d(var(--dx), 105vh, 0) rotate(var(--rot)); opacity: .9 }
+}
+.confetti-piece { position: fixed; top: 0; width: 8px; height: 14px; border-radius: 2px; z-index: 60; pointer-events: none; animation: confetti-fall var(--dur) cubic-bezier(.2,.6,.4,1) var(--delay) forwards; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
+  .btn-shine::after, .meteor, .confetti-piece { display: none; }
+}

@@ -3,6 +3,7 @@
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { track } from "./track";
+import { queueReveal } from "./ux/StarReveal";
 
 const MODES = [
   { id: "partner", label: "Partner", emoji: "💞" },
@@ -32,13 +33,13 @@ function PlaceInput({ value, onChange }: { value: P["place"]; onChange: (p: P["p
   }, [q, value]);
   return (
     <div className="relative">
-      <input className="field" placeholder="Birth city (e.g. Bengaluru)" value={q} autoComplete="off"
+      <input className="field" placeholder="Birth city (e.g. Bengaluru)" aria-label="Birth city" role="combobox" aria-expanded={open && opts.length > 0 && !value} aria-autocomplete="list" value={q} autoComplete="off"
         onChange={(e) => { setQ(e.target.value); onChange(null); }} onFocus={() => opts.length && setOpen(true)} />
       {open && opts.length > 0 && !value && (
         <ul className="absolute z-20 mt-2 w-full overflow-hidden rounded-2xl border border-white/15 bg-plum shadow-2xl">
           {opts.map((o) => (
             <li key={o.id}>
-              <button type="button" className="w-full px-4 py-3 text-left hover:bg-white/10"
+              <button type="button" className="tap w-full px-4 py-3 text-left hover:bg-white/10"
                 onClick={() => { onChange(o); setQ(o.label); setOpen(false); }}>{o.label}</button>
             </li>
           ))}
@@ -52,14 +53,14 @@ function PersonFields({ title, p, set, nickPh }: { title: string; p: P; set: (p:
   return (
     <div className="card space-y-3 p-4">
       <div className="text-sm font-semibold uppercase tracking-widest text-haldi">{title}</div>
-      <input className="field" placeholder={nickPh} maxLength={24} value={p.nick} onChange={(e) => set({ ...p, nick: e.target.value })} />
+      <input className="field" aria-label={`${title}: name or nickname`} autoComplete="off" placeholder={nickPh} maxLength={24} value={p.nick} onChange={(e) => set({ ...p, nick: e.target.value })} />
       <label className="block text-xs text-cream/60">Date of birth</label>
-      <input className="field" type="date" min="1940-01-01" max={new Date().toISOString().slice(0, 10)} value={p.birth_date}
+      <input className="field" aria-label={`${title}: date of birth`} type="date" min="1940-01-01" value={p.birth_date}
         onChange={(e) => set({ ...p, birth_date: e.target.value })} />
       <div className="flex items-center gap-3">
-        <input className="field" type="time" disabled={p.noTime} value={p.birth_time} onChange={(e) => set({ ...p, birth_time: e.target.value })} />
-        <label className="flex shrink-0 items-center gap-2 text-sm text-cream/80">
-          <input type="checkbox" checked={p.noTime} onChange={(e) => set({ ...p, noTime: e.target.checked, birth_time: "" })} />
+        <input className="field" aria-label={`${title}: birth time`} type="time" disabled={p.noTime} value={p.birth_time} onChange={(e) => set({ ...p, birth_time: e.target.value })} />
+        <label className="tap flex shrink-0 items-center gap-2 text-sm text-cream/80">
+          <input type="checkbox" className="h-5 w-5 accent-[#ffd166]" checked={p.noTime} onChange={(e) => set({ ...p, noTime: e.target.checked, birth_time: "" })} />
           Don&apos;t know
         </label>
       </div>
@@ -93,15 +94,17 @@ export default function ScanForm() {
       body: JSON.stringify({ mode, a: toBody(a), b: toBody(b), hide_names: hide, consent: true, ref }) });
     const j = await r.json().catch(() => ({}));
     if (!r.ok) { setErr(j.error ?? "Something broke. Try again."); setBusy(false); return; }
+    queueReveal(j.id);
     router.push(`/s/${j.id}`);
   }
 
   return (
     <div id="check" className="space-y-4" onChangeCapture={onAny}>
-      <div className="flex flex-wrap gap-2">
+      <div className="text-sm font-semibold text-cream/80">Who are we checking?</div>
+      <div className="flex flex-wrap gap-2" role="group" aria-label="Who are we checking">
         {MODES.map((m) => (
-          <button key={m.id} type="button" onClick={() => setMode(m.id)}
-            className={`rounded-full px-4 py-2 text-sm font-semibold transition ${mode === m.id ? "bg-haldi text-ink" : "bg-white/10 text-cream/90"}`}>
+          <button key={m.id} type="button" onClick={() => setMode(m.id)} aria-pressed={mode === m.id}
+            className={`tap rounded-full px-4 py-2 text-sm font-semibold transition ${mode === m.id ? "bg-haldi text-ink" : "bg-white/10 text-cream/90"}`}>
             {m.emoji} {m.label}
           </button>
         ))}
@@ -110,19 +113,19 @@ export default function ScanForm() {
       <PersonFields title={`Your ${MODES.find((m) => m.id === mode)!.label.toLowerCase()}`} p={b} set={setB} nickPh="Their name or nickname" />
 
       <label className="flex items-start gap-3 text-sm text-cream/80">
-        <input type="checkbox" className="mt-1" checked={hide} onChange={(e) => setHide(e.target.checked)} />
+        <input type="checkbox" className="mt-0.5 h-5 w-5 shrink-0 accent-[#ffd166]" checked={hide} onChange={(e) => setHide(e.target.checked)} />
         Hide names on share cards (shows &quot;Person A × Person B&quot;)
       </label>
       <label className="flex items-start gap-3 text-sm text-cream/80">
-        <input type="checkbox" className="mt-1" checked={consent} onChange={(e) => setConsent(e.target.checked)} />
+        <input type="checkbox" className="mt-0.5 h-5 w-5 shrink-0 accent-[#ffd166]" checked={consent} onChange={(e) => setConsent(e.target.checked)} />
         <span>I&apos;m 18+, and I&apos;m okay using the other person&apos;s birth details for a just-for-fun check. Details auto-delete in 30 days. <a className="underline" href="/privacy">Privacy</a></span>
       </label>
 
-      {err && <p className="text-sm font-semibold text-coral">{err}</p>}
-      <button className="btn-primary" disabled={busy} onClick={submit}>
+      {err && <p role="alert" className="text-sm font-semibold text-coral">{err}</p>}
+      <button className="btn-primary btn-shine" disabled={busy} onClick={submit}>
         {busy ? "Reading the stars…" : "Check our kundli · free"}
       </button>
-      <p className="text-center text-xs text-cream/50">Free result in 3 seconds. No login. For entertainment only.</p>
+      <p className="text-center text-xs text-cream/50">Free result in seconds. No login, no card. For entertainment only.</p>
     </div>
   );
 }

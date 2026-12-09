@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { astro } from "@/lib/astro";
 import { q } from "@/lib/db";
+import { recordAction } from "@/lib/engagement/progress";
 import { anonId, rateLimit, shortId, track } from "@/lib/server";
 
 const Person = z.object({
@@ -43,5 +44,6 @@ export async function POST(req: Request) {
     [id, anon, mode, a.nick, b.nick, hide_names, strip(a), strip(b), result, ref ?? null],
   );
   await track("hook_viewed", { anon, scanId: id, props: { mode, ref: !!ref } });
+  if (anon) await recordAction(anon, "scan_created", { scanId: id, mode }).catch((e) => console.error("xp", e));
   return Response.json({ id });
 }

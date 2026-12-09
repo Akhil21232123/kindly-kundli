@@ -1,4 +1,5 @@
 import { q } from "@/lib/db";
+import { reverseReferralForOrder } from "@/lib/referral";
 import { hmac, markPaid, safeEqual, track } from "@/lib/server";
 
 // Razorpay Dashboard → Webhooks → URL: https://<domain>/api/razorpay/webhook
@@ -25,7 +26,8 @@ export async function POST(req: Request) {
       break;
     case "refund.processed": {
       const pid = body.payload?.refund?.entity?.payment_id;
-      const rows = await q<{ scan_id: string }>(`update orders set status='refunded' where razorpay_payment_id=$1 returning scan_id`, [pid]);
+      const rows = await q<{ id: number; scan_id: string }>(`update orders set status='refunded' where razorpay_payment_id=$1 returning id, scan_id`, [pid]);
+      if (rows[0]) await reverseReferralForOrder(Number(rows[0].id));
       if (rows[0]) await track("refund", { scanId: rows[0].scan_id });
       break;
     }

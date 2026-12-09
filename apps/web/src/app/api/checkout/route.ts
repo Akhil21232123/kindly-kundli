@@ -2,6 +2,7 @@ import Razorpay from "razorpay";
 import { z } from "zod";
 import { q } from "@/lib/db";
 import { getDiscountPaise } from "@/lib/discounts";
+import { squadProductFor } from "@/lib/features/squad";
 import { isProduct, PRODUCTS } from "@/lib/products";
 import { anonId, mockPayments, track } from "@/lib/server";
 
@@ -24,7 +25,11 @@ export async function POST(req: Request) {
   const rows = await q<{ paid: boolean }>(`select paid from ${spec.table} where id=$1`, [targetId]);
   if (!rows.length) return Response.json({ error: "not found" }, { status: 404 });
   if (rows[0].paid) return Response.json({ alreadyPaid: true });
+  if (spec.table === "squads" && product !== (await squadProductFor(targetId))) return Response.json({ error: "Squad needs 3–6 members, and the price must match the size" }, { status: 400 });
 
+  if (!mockPayments() && !(process.env.RAZORPAY_KEY_ID && process.env.RAZORPAY_KEY_SECRET)) {
+    return Response.json({ error: "UPI payments open in a few hours. Everything free works right now!" }, { status: 503 });
+  }
   const anon = await anonId(true);
   const disc = await getDiscountPaise(anon, product, targetId);
   const discount = Math.max(0, Math.min(disc.paise, spec.paise - 100)); // never below ₹1

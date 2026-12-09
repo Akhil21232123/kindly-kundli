@@ -1,7 +1,8 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { track } from "./track";
 
 declare global {
@@ -39,20 +40,37 @@ type Props = {
 
 export default function Paywall({ product = "compat_scan", targetId, scanId: legacy, a, b, pricePaise = 4900, cta = "Unlock full report", description, stickyNote = "Exact score + full kalesh report" }: Props) {
   const scanId = (targetId ?? legacy)!;
-  const price = `₹${Math.round(pricePaise / 100)}`;
+  const [quote, setQuote] = useState<{ payPaise: number; discountPaise: number; reason: string | null } | null>(null);
+  useEffect(() => {
+    fetch(`/api/price?product=${product}&targetId=${targetId ?? legacy ?? ""}`).then((r) => (r.ok ? r.json() : null)).then((q) => q && q.discountPaise > 0 && setQuote(q)).catch(() => {});
+  }, [product, targetId, legacy]);
+  const price = `₹${Math.round((quote?.payPaise ?? pricePaise) / 100)}`;
+  const listPrice = `₹${Math.round(pricePaise / 100)}`;
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
   const [mockOrder, setMockOrder] = useState<string | null>(null);
 
+  const inlineRef = useRef<HTMLDivElement>(null);
+  const [inlineVisible, setInlineVisible] = useState(false);
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
+
   useEffect(() => { track("paywall_viewed", scanId, { product }); loadRazorpay(); }, [scanId, product]);
+  useEffect(() => {
+    const el = inlineRef.current;
+    if (!el || typeof IntersectionObserver === "undefined") return;
+    const io = new IntersectionObserver(([e]) => setInlineVisible(e.isIntersecting), { threshold: 0.6 });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
 
   async function pay() {
     setErr(""); setBusy(true);
     const r = await fetch("/api/checkout", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ product, targetId: scanId }) });
     const o = await r.json().catch(() => ({}));
     if (o.alreadyPaid) return router.refresh();
-    if (!r.ok) { setErr("Couldn't start payment. Try again."); setBusy(false); return; }
+    if (!r.ok) { setErr(o.error ?? "Couldn't start payment. Try again."); setBusy(false); return; }
     if (o.mock) { setMockOrder(o.orderId); setBusy(false); return; }
 
     if (!(await loadRazorpay()) || !window.Razorpay) { setErr("Payment window didn't load. Check your connection."); setBusy(false); return; }
@@ -78,23 +96,33 @@ export default function Paywall({ product = "compat_scan", targetId, scanId: leg
 
   return (
     <div className="space-y-3">
-      <button className="btn-primary" disabled={busy} onClick={pay}>
-        {busy ? "Opening UPI…" : `${cta} · ${price}`}
-      </button>
+      <div ref={inlineRef}>
+        <button className="btn-primary btn-shine min-h-14" disabled={busy} onClick={pay} aria-label={`${cta}, ${price} one-time, pay with UPI`}>
+          {busy ? "Opening UPI…" : <>{cta} <span className="rounded-full bg-ink/15 px-2.5 py-0.5 text-base">{price}</span></>}
+        </button>
+      </div>
       {mockOrder && (
-        <button className="w-full rounded-full border border-dashed border-haldi px-4 py-3 text-sm text-haldi" onClick={simulate}>
+        <button className="tap w-full rounded-full border border-dashed border-haldi px-4 py-3 text-sm text-haldi" onClick={simulate}>
           DEV MODE: simulate successful UPI payment
         </button>
       )}
-      {err && <p className="text-center text-sm font-semibold text-coral">{err}</p>}
-      <p className="text-center text-xs text-cream/55">One-time {price}. No subscription. GPay, PhonePe, Paytm or any UPI app.</p>
-      {/* sticky CTA: always one thumb-tap away while they read the free roast */}
-      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-white/10 bg-ink/90 px-5 py-3 backdrop-blur">
+      {err && <p role="alert" className="text-center text-sm font-semibold text-coral">{err}</p>}
+      <div className="flex flex-wrap items-center justify-center gap-1.5 text-[11px] text-cream/65" aria-label="Payment options">
+        {["GPay", "PhonePe", "Paytm", "BHIM", "any UPI"].map((u) => <span key={u} className="rounded-md border border-white/15 px-2 py-0.5">{u}</span>)}
+      </div>
+      {quote && <p className="text-center text-sm font-semibold text-haldi"><s className="text-cream/50">{listPrice}</s> {price} · {quote.reason ?? "discount applied"}</p>}
+      <p className="text-center text-xs text-cream/55">One-time {price}. No subscription, no auto-renew, no login.</p>
+      {/* sticky CTA: portalled to <body> so a parent with backdrop-filter/transform can't trap position:fixed */}
+      {mounted && createPortal(
+        /* one thumb-tap away while they read the free part; hides while the main button is on screen */
+      <div aria-hidden={inlineVisible} className={`fixed inset-x-0 bottom-0 z-30 border-t border-white/10 bg-ink/90 px-4 pt-3 backdrop-blur transition-transform duration-300 ${inlineVisible ? "translate-y-full" : "translate-y-0"}`}
+        style={{ paddingBottom: "max(12px, env(safe-area-inset-bottom))" }}>
         <div className="mx-auto flex max-w-md items-center gap-3">
-          <div className="max-w-[9rem] text-xs leading-tight text-cream/70">{stickyNote}</div>
-          <button className="btn-primary !w-auto flex-1 !py-3 !text-base" disabled={busy} onClick={pay}>Unlock · {price}</button>
+          <div className="max-w-[9.5rem] text-xs leading-tight text-cream/75">{stickyNote}</div>
+          <button tabIndex={inlineVisible ? -1 : 0} className="btn-primary !w-auto min-h-12 flex-1 !py-3 !text-base" disabled={busy} onClick={pay}>Unlock · {price}</button>
         </div>
       </div>
+      , document.body)}
     </div>
   );
 }
