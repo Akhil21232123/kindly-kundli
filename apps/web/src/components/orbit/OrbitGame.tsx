@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { track } from "@/components/track";
 import { CRATE_ODDS, SIGNS, SIGN_HUE, narrator, signEmoji } from "@/lib/orbit/content";
@@ -259,7 +260,7 @@ export default function OrbitGame() {
       sessionStorage.setItem("orbit_break", "1"); setExtra("break");
     } else if (sessionRunsRef.current >= 2 && !sessionStorage.getItem("orbit_promo")) {
       sessionStorage.setItem("orbit_promo", "1");
-      const kind = g?.playedToday && Math.random() < 0.5 ? "promo-daily" : "promo-check";
+      const kind = g?.playedToday && sessionRunsRef.current % 2 === 0 ? "promo-daily" : "promo-check";
       setExtra(kind);
       track("orbit_promo_view", undefined, { promo: kind });
     }
@@ -544,9 +545,9 @@ function DeathScreen({ death, gs, extra, onAgain, mode, onMode, onProfile }: {
         </div>
 
         {(r?.streak ?? gs.streak) >= 7 && (
-          <a href="/roast" onClick={() => track("orbit_promo_click", undefined, { promo: "streak7_roast" })} className="card block p-3 text-center text-sm">
+          <Link href="/roast" onClick={() => track("orbit_promo_click", undefined, { promo: "streak7_roast" })} className="card block p-3 text-center text-sm">
             🔥 7-day streak perk: a free Rashi Roast line is waiting for you →
-          </a>
+          </Link>
         )}
 
         {extra === "break" && (
@@ -555,11 +556,11 @@ function DeathScreen({ death, gs, extra, onAgain, mode, onMode, onProfile }: {
           </div>
         )}
         {extra === "promo-check" && (
-          <a href="/#check" onClick={() => track("orbit_promo_click", undefined, { promo: "check" })} className="card block p-4">
+          <Link href="/#check" onClick={() => track("orbit_promo_click", undefined, { promo: "check" })} className="card block p-4">
             <div className="text-xs font-bold text-haldi">WHILE SATURN RESPAWNS</div>
             <div className="mt-1 font-display text-lg font-extrabold">Is your situationship also doomed?</div>
             <div className="text-sm text-cream/70">Real kundli maths, free peek, ₹49 for the full report →</div>
-          </a>
+          </Link>
         )}
         {extra === "promo-daily" && (
           <a href="/daily" onClick={() => track("orbit_promo_click", undefined, { promo: "daily" })} className="card block p-4">

@@ -64,7 +64,7 @@ async function visible(me: string | null) {
 
 export async function getBoard(board: Board, me: string | null): Promise<BoardResult | ZodiacResult> {
   if (board === "zodiac") return zodiacWars();
-  let where: string, params: unknown[], title: string, resets: string, join = "";
+  let where: string, params: unknown[], title: string, resets: string;
   if (board === "daily") {
     where = `r.mode = 'daily' and r.day = $1`; params = [istDay()]; title = "Daily Doomsday"; resets = "Resets 00:00 IST";
   } else if (board === "alltime") {
@@ -74,7 +74,7 @@ export async function getBoard(board: Board, me: string | null): Promise<BoardRe
     where = `r.created_at > now() - interval '7 days' and (r.anon_id = $1 or r.anon_id in (select friend_id from orbit_friends where anon_id = $1))`;
     params = [me ?? ""]; title = "Friends (7 days)"; resets = "Rolling 7 days";
   }
-  const all = await bestPerPlayer(where, params, me, 20, join);
+  const all = await bestPerPlayer(where, params, me, 20);
   return { board, title, resets, ...window(all), myBest: await myBest(where, params, me), visible: await visible(me) };
 }
 

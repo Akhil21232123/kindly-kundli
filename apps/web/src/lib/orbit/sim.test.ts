@@ -2,13 +2,13 @@
  * Determinism + server validation tests for Last Orbit. No framework:
  *   cd apps/web && node --experimental-strip-types src/lib/orbit/sim.test.ts
  */
-// @ts-ignore -- explicit .ts extensions for plain Node
+// @ts-expect-error -- explicit .ts extensions for plain Node
 import { MAX_TICKS, createSim, fcos, fsin, replay, scoreOf, step, type SimState } from "./sim.ts";
-// @ts-ignore
+// @ts-expect-error -- explicit .ts extension for plain Node
 import { checkInputs, verifyRun } from "./validate.ts";
-// @ts-ignore
+// @ts-expect-error -- explicit .ts extension for plain Node
 import { dailySeed, istDay, parseSeed, practiceSeed, startToken } from "./seed.ts";
-// @ts-ignore
+// @ts-expect-error -- explicit .ts extension for plain Node
 import { OBITUARIES, OBIT_COUNT, pickObituary } from "./obituaries.ts";
 
 let pass = 0, fail = 0;

@@ -2,7 +2,7 @@ import "server-only";
 import type { Chart, PersonInput } from "@/lib/astro";
 
 // Same contract as lib/astro.ts, for the feature endpoints in services/astro/app/extra.py.
-const BASE = process.env.ASTRO_SERVICE_URL ?? "http://127.0.0.1:8000";
+const BASE = (process.env.ASTRO_SERVICE_URL?.trim() || (process.env.VERCEL ? "https://kindly-kundli-production.up.railway.app" : "http://127.0.0.1:8000"));
 const SECRET = process.env.ASTRO_SERVICE_SECRET ?? "dev-secret";
 
 async function call<T>(path: string, body: unknown): Promise<T> {

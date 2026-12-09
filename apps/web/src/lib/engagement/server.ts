@@ -6,7 +6,7 @@ import type { Transits } from "./forecast";
 import type { QuestChart } from "./quest";
 import { isDay } from "./time";
 
-const BASE = process.env.ASTRO_SERVICE_URL ?? "http://127.0.0.1:8000";
+const BASE = (process.env.ASTRO_SERVICE_URL?.trim() || (process.env.VERCEL ? "https://kindly-kundli-production.up.railway.app" : "http://127.0.0.1:8000"));
 const SECRET = process.env.ASTRO_SERVICE_SECRET ?? "dev-secret";
 
 async function astroCall<T>(path: string, init?: RequestInit): Promise<T> {

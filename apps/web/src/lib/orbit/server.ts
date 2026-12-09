@@ -146,7 +146,7 @@ export async function cosmicWeather(): Promise<Weather[]> {
   if (g.__orbitWeather && Date.now() - g.__orbitWeather.at < 3600_000) return g.__orbitWeather.data;
   let data: Weather[] = [];
   try {
-    const res = await fetch((process.env.ASTRO_SERVICE_URL ?? "http://127.0.0.1:8000") + "/transits", {
+    const res = await fetch(((process.env.ASTRO_SERVICE_URL?.trim() || (process.env.VERCEL ? "https://kindly-kundli-production.up.railway.app" : "http://127.0.0.1:8000"))) + "/transits", {
       headers: { "x-service-secret": process.env.ASTRO_SERVICE_SECRET ?? "dev-secret" },
       cache: "no-store", signal: AbortSignal.timeout(2500),
     });

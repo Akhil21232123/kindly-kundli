@@ -2,9 +2,9 @@
  * Server-authoritative run validation. Pure (no DB) so sim.test.ts can run it under plain Node.
  * The API route adds the DB-dependent checks (rate limit, ease eligibility, duel lookup).
  */
-// @ts-ignore -- explicit .ts extension so `node --experimental-strip-types` can run the test
+// @ts-expect-error -- explicit .ts extension so `node --experimental-strip-types` can run the test
 import { MAX_FLIPS_PER_SEC, MAX_TICKS, TICK_HZ, replay, type Kind, type Stats } from "./sim.ts";
-// @ts-ignore -- see above
+// @ts-expect-error -- explicit .ts extension for plain Node
 import { dailyIsCurrent, parseSeed, readStartToken } from "./seed.ts";
 
 export type RunSubmission = {
