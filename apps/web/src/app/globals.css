@@ -1,0 +1,65 @@
+@import "tailwindcss";
+
+@theme inline {
+  --color-ink: #18143d;
+  --color-plum: #262058;
+  --color-orchid: #e8743b;
+  --color-coral: #ff5f6d;
+  --color-haldi: #ffd166;
+  --color-cream: #fff7ec;
+  --font-display: var(--font-display);
+  --font-sans: var(--font-body);
+}
+
+html { background: #18143d; }
+body {
+  color: var(--color-cream);
+  font-family: var(--font-body), system-ui, sans-serif;
+  background:
+    radial-gradient(1200px 600px at 80% -10%, rgba(255, 209, 102, 0.14), transparent 60%),
+    radial-gradient(900px 600px at -10% 20%, rgba(232, 116, 59, 0.22), transparent 60%),
+    #18143d;
+  background-attachment: fixed;
+}
+
+.font-display { font-family: var(--font-display), system-ui, sans-serif; }
+
+.card {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 24px;
+  backdrop-filter: blur(10px);
+}
+
+.field {
+  width: 100%;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 14px;
+  padding: 12px 14px;
+  font-size: 16px; /* prevents iOS zoom */
+  color: var(--color-cream);
+  outline: none;
+}
+.field:focus { border-color: var(--color-haldi); }
+.field::placeholder { color: rgba(255, 247, 236, 0.45); }
+input[type="date"].field, input[type="time"].field { color-scheme: dark; }
+
+.btn-primary {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  width: 100%; padding: 16px 20px; border-radius: 999px;
+  background: linear-gradient(90deg, #ffd166, #ff5f6d);
+  color: #18143d; font-weight: 800; font-size: 18px;
+  box-shadow: 0 10px 30px -10px rgba(255, 95, 109, 0.7);
+  transition: transform .15s ease;
+}
+.btn-primary:active { transform: scale(0.98); }
+.btn-primary:disabled { opacity: .6; }
+
+.blur-lock { filter: blur(7px); user-select: none; pointer-events: none; }
+
+@keyframes twinkle { 0%,100% { opacity: .3 } 50% { opacity: 1 } }
+.twinkle { animation: twinkle 2.4s ease-in-out infinite; }
+
+@keyframes rise { from { opacity: 0; transform: translateY(12px) } to { opacity: 1; transform: none } }
+.rise { animation: rise .5s ease both; }

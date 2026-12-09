@@ -1,0 +1,7 @@
+fastapi==0.*
+uvicorn[standard]==0.*
+pyswisseph>=2.10
+geonamescache>=2.0
+tzdata
+pytest
+httpx

@@ -1,0 +1,34 @@
+import { q } from "@/lib/db";
+import { hmac, markPaid, safeEqual, track } from "@/lib/server";
+
+// Razorpay Dashboard → Webhooks → URL: https://<domain>/api/razorpay/webhook
+// Events: payment.captured, order.paid, payment.failed, refund.processed
+export async function POST(req: Request) {
+  const raw = await req.text(); // signature is over the RAW body
+  const sig = req.headers.get("x-razorpay-signature") ?? "";
+  const secret = process.env.RAZORPAY_WEBHOOK_SECRET;
+  if (!secret || !safeEqual(hmac(secret, raw), sig)) return Response.json({ error: "bad signature" }, { status: 400 });
+
+  const body = JSON.parse(raw);
+  const eventId = req.headers.get("x-razorpay-event-id") ?? `${body.event}:${body.created_at}`;
+  const fresh = await q(`insert into webhook_events(id, event, payload) values ($1,$2,$3) on conflict do nothing returning id`, [eventId, body.event, body]);
+  if (!fresh.length) return Response.json({ ok: true, duplicate: true }); // already handled
+
+  const payment = body.payload?.payment?.entity;
+  switch (body.event) {
+    case "payment.captured":
+    case "order.paid":
+      if (payment?.order_id) await markPaid(payment.order_id, payment.id);
+      break;
+    case "payment.failed":
+      if (payment?.order_id) await q(`update orders set status='failed' where razorpay_order_id=$1 and status='created'`, [payment.order_id]);
+      break;
+    case "refund.processed": {
+      const pid = body.payload?.refund?.entity?.payment_id;
+      const rows = await q<{ scan_id: string }>(`update orders set status='refunded' where razorpay_payment_id=$1 returning scan_id`, [pid]);
+      if (rows[0]) await track("refund", { scanId: rows[0].scan_id });
+      break;
+    }
+  }
+  return Response.json({ ok: true });
+}
