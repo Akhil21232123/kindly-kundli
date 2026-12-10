@@ -14,6 +14,15 @@ from .match import band, guna_milan
 from . import extra
 
 app = FastAPI(title="Kindly Kundli Astro", version="1.0.0")
+
+
+@app.on_event("startup")
+def _warm() -> None:
+    # Build the ~34k-city search index and touch the ephemeris at boot, not on the first user request (was ~6s).
+    geo.search("delhi")
+    from datetime import datetime as _dt
+    from zoneinfo import ZoneInfo as _Z
+    current_transits(_dt.now(_Z("Asia/Kolkata")))
 SECRET = os.environ.get("ASTRO_SERVICE_SECRET", "")
 if not SECRET and not os.environ.get("RAILWAY_ENVIRONMENT"):
     SECRET = "dev-secret"  # local dev only
