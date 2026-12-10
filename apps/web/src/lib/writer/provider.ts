@@ -157,6 +157,7 @@ async function geminiGenerate(req: GenRequest): Promise<GenResult> {
     const r = await geminiOnce({ ...req, timeoutMs: Math.max(1500, left) }, model);
     if (!r.error) return { ...r, ms: Date.now() - t0 };
     last = r;
+    console.warn(`[writer] gemini ${model} failed: ${r.error}`);
     const code = Number((r.error.match(/^\d{3}/) ?? ["0"])[0]);
     const skippable = code === 404 || code === 429 || code >= 500 || r.error === "network";
     if (code === 429 || code >= 500) cooldown.set(model, Date.now() + 60_000);
@@ -195,7 +196,7 @@ async function geminiOnce(req: GenRequest, model: string): Promise<GenResult> {
     if (!res.ok || j.error) {
       return {
         provider: "gemini", model, data: null, tokensIn: 0, tokensOut: 0, ms: Date.now() - t0,
-        error: `${res.status} ${j.error?.status ?? ""}`.trim(), rateLimited: quota, retryable: quota || res.status >= 500,
+        error: `${res.status} ${j.error?.status ?? ""} ${(j.error?.message ?? "").slice(0, 140)}`.trim(), rateLimited: quota, retryable: quota || res.status >= 500,
       };
     }
     const u = j.usageMetadata ?? {};
