@@ -7,7 +7,7 @@ import { getDiscountPaise } from "@/lib/discounts";
 import { squadProductFor } from "@/lib/features/squad";
 import { TIERS, type TierId } from "@/lib/pricing";
 import { isProduct, PRODUCTS, type ProductId } from "@/lib/products";
-import { anonId, mockPayments, track } from "@/lib/server";
+import { anonId, mockPayments, rateLimit, track } from "@/lib/server";
 
 // New: { checkId, tier }. Back-compat: { product, targetId } and { scanId } (== compat_scan on that scan).
 const Body = z.object({
@@ -31,6 +31,8 @@ async function razorpayOrder(amount: number, receipt: string, notes: Record<stri
 }
 
 export async function POST(req: Request) {
+  const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "local";
+  if (!rateLimit("checkout:" + ip, 20, 60_000)) return Response.json({ error: "Too many tries. Give it a minute." }, { status: 429 });
   const parsed = Body.safeParse(await req.json().catch(() => null));
   if (!parsed.success) return Response.json({ error: "bad request" }, { status: 400 });
   const d = parsed.data;

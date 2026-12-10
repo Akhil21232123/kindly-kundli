@@ -1,7 +1,7 @@
 /**
  * Prompts and JSON schemas for the AI writer. Pure. The model receives ONLY computed facts
- * (ids + titles + evidence), the relationship type and labels (nicknames only when hide_names is off).
- * Never birth dates, times or places.
+ * (ids + titles + evidence, built with the ANON labels "Person A"/"Person B"), and the relationship type.
+ * Never nicknames, birth dates, times or places; real labels are substituted back server-side.
  */
 import type { Fact, Labels } from "./facts";
 import type { Relationship } from "./fallback";

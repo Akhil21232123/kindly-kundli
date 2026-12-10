@@ -10,7 +10,7 @@
  *   to 0.92 and fades to 0.6 over 40–100% of the hero. transform/opacity only; off under reduced motion.
  */
 import { useEffect, useRef, useState } from "react";
-import { Button, Icon, Mascot, useIsDesktop, useReducedMotion } from "@/components/ds";
+import { Button, Icon, Mascot, useIsDesktop, useReducedMotion, prefersLowData } from "@/components/ds";
 import { BUBBLE, HERO_CTA, KICKER, REASSURANCE, SUBHEAD_LINES } from "./data";
 import { CheckSlot } from "./CheckSlot";
 import { goToCheck, scrollToId } from "./nav";
@@ -23,6 +23,9 @@ export function Hero() {
   const reduced = useReducedMotion();
   const [typing, setTyping] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+
+  // Save-Data / 2G: meteors off (PRD 01 §6.3, AC-52); the mascot already stays static via prefersLowData()
+  useEffect(() => { if (prefersLowData()) document.documentElement.dataset.lowdata = "1"; }, []);
 
   // gaze target: mobile → hero CTA; desktop → the form card's primary button (re-resolved as CheckFlow renders)
   useEffect(() => {

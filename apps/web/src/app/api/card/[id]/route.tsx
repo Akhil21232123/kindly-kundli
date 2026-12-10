@@ -3,7 +3,9 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import QRCode from "qrcode";
 import { MODE_LABEL } from "@/lib/copy";
+import { getCheck } from "@/lib/checks";
 import { fullReport, getScan, hookView } from "@/lib/scan";
+import { background } from "@/lib/server";
 
 const SITE = process.env.NEXT_PUBLIC_SITE_URL || (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "https://astroapocalypse.com");
 
@@ -11,6 +13,16 @@ const SITE = process.env.NEXT_PUBLIC_SITE_URL || (process.env.VERCEL_PROJECT_PRO
 const T = { canvas: "#18143D", c950: "#0E0B26", c700: "#2C266A", cream: "#FFF7EC", secondary: "#CFC8E8", muted: "#9A92C4", gold: "#FFD166", coral: "#FF5F6D" };
 
 const svg = async (file: string) => "data:image/svg+xml;base64," + (await readFile(join(process.cwd(), "public", "mascot", file))).toString("base64");
+
+const PENDING_VERDICT = "The stars have spoken. Full report inside.";
+/** v2 checks use the v2 report's verdict (cached, generated once); legacy v1 scans keep the v1 copy. */
+async function paidVerdict(scan: NonNullable<Awaited<ReturnType<typeof getScan>>>) {
+  const check = await getCheck(scan.id);
+  if (!check) return (await fullReport(scan)).verdict;
+  const { getReport } = await import("@/lib/writer");
+  const st = await getReport(check, check.unlocked_tier ?? "match", background, false);
+  return st.status === "ready" && st.report.verdict ? st.report.verdict : PENDING_VERDICT;
+}
 
 // GET /api/card/:id?fmt=story|square  -> PNG share card (9:16 or 1:1). Unpaid: first digit + "?" only.
 export async function GET(req: Request, ctx: { params: Promise<{ id: string }> }) {
@@ -24,7 +36,7 @@ export async function GET(req: Request, ctx: { params: Promise<{ id: string }> }
   const link = `${SITE}/c/${id}`;
   const qr = await QRCode.toDataURL(link, { margin: 1, width: 260, color: { dark: T.canvas, light: "#FFFFFF" } });
   const names = scan.hide_names ? ["Person A", "Person B"] : [scan.a_nick, scan.b_nick];
-  const verdict = scan.paid ? (await fullReport(scan)).verdict : "The other digit is locked. The drama isn't.";
+  const verdict = scan.paid ? await paidVerdict(scan) : "The other digit is locked. The drama isn't.";
   const score = scan.paid ? String(Math.round(scan.result.guna_milan.score_100)) : `${hook.scoreFirstDigit}?`;
   const [mark, mascot] = await Promise.all([svg("mark.svg"), svg(scan.paid ? "pose-08.svg" : "pose-04.svg")]);
   const W = 1080, H = fmt === "story" ? 1920 : 1080;
@@ -74,6 +86,6 @@ export async function GET(req: Request, ctx: { params: Promise<{ id: string }> }
         </div>
       </div>
     ),
-    { width: W, height: H, headers: { "cache-control": scan.paid ? "public, max-age=86400" : "public, max-age=60" } },
+    { width: W, height: H, headers: { "cache-control": scan.paid && verdict !== PENDING_VERDICT ? "public, max-age=86400" : "public, max-age=60" } },
   );
 }

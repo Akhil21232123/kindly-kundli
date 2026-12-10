@@ -9,7 +9,8 @@
  */
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Suspense, useEffect, useRef, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
+import { track } from "@/lib/analytics";
 import { MENU } from "@/lib/pricing";
 import { BottomSheet } from "./BottomSheet";
 import { Button } from "./Button";
@@ -27,7 +28,7 @@ function NavLinks({ path }: { path: string | null }) {
       {MENU.map((m) => (
         <li key={m.href}>
           <Tooltip content={m.price}>
-            <Link href={m.href} className="ds-navlink" aria-current={isCurrent(m.href, path)}>{m.name}</Link>
+            <Link href={m.href} className="ds-navlink" aria-current={isCurrent(m.href, path)} onClick={() => track("nav_click", { item: m.name })}>{m.name}</Link>
           </Tooltip>
         </li>
       ))}
@@ -41,9 +42,10 @@ export function SiteHeader() {
   const [compact, setCompact] = useState(false);
   const [menu, setMenu] = useState(false);
   const { cta } = useHeaderCta();
-  const lastCta = useRef(cta);
-  if (cta) lastCta.current = cta;
-  const shownCta = cta ?? lastCta.current;
+  // Keep the last CTA rendered while it fades out (state, not a ref, so render stays pure).
+  const [lastCta, setLastCta] = useState(cta);
+  if (cta && cta !== lastCta) setLastCta(cta);
+  const shownCta = cta ?? lastCta;
 
   useEffect(() => {
     let raf = 0;
@@ -93,7 +95,7 @@ export function SiteHeader() {
           <ul className="ds-menu">
             {MENU.map((m) => (
               <li key={m.href}>
-                <Link href={m.href} className="ds-menu__row" onClick={() => setMenu(false)}>
+                <Link href={m.href} className="ds-menu__row" onClick={() => { track("nav_click", { item: m.name }); setMenu(false); }}>
                   <span className="ds-menu__name">{m.name}</span>
                   <span className="ds-pill">{m.price}</span>
                 </Link>

@@ -198,6 +198,26 @@ const FLAVOR: Record<string, { pos: string[]; neg: string[]; neu: string[] }> = 
   strength: { pos: ["A quiet superpower for the two of you.", "This is the glue."], neg: ["A weak spot worth protecting."], neu: ["Worth knowing, nothing to panic about."] },
   identity: { pos: ["Peak main-character placement."], neg: ["Some assembly required."], neu: ["The base layer of the vibe."] },
 };
+/** Bestie / cofounder / roommate reports: same facts, platonic wording (overrides the romantic lines above). */
+let PLATONIC = false;
+const PLATONIC_RELS: Relationship[] = ["bestie", "cofounder", "roommate"];
+const FLAVOR_P: Record<string, { pos: string[]; neg: string[]; neu: string[] }> = {
+  chemistry: { pos: ["The click is real; the charts back it up.", "Instant-friend energy, with receipts."], neg: ["The vibe takes a minute to warm up, and that's fine.", "Different speeds; plan hangouts that aren't on autopilot."], neu: ["Worth knowing, nothing to panic about."] },
+  long_term: { pos: ["Built-to-last energy, the steady kind.", "Classic 'still doing this in ten years' placement."], neg: ["Long-haul needs intention; don't run this on vibes alone.", "Keep showing up; consistency does the heavy lifting."], neu: ["Time will do the explaining."] },
+  family: { pos: ["The old-school checks smile on this one, for what it's worth."], neg: ["The old-school checks are built for marriages; for you two they're trivia."], neu: ["Traditional checks shrug here."] },
+};
+const FIX_P: Record<string, string> = {
+  chemistry: "Fix: one new plan together every month, zero obligation talk.",
+  long_term: "Fix: talk about where this is headed, not just this week.",
+  family: "Fix: treat the old-school checks as trivia, not a verdict.",
+};
+const TIP_P: Record<string, string> = {
+  chemistry: "Keep hangouts new; routine is the real villain here.",
+  long_term: "Plan something a few months out together.",
+};
+const flavorOf = (t: string) => (PLATONIC && FLAVOR_P[t]) || FLAVOR[t];
+const fixOf = (t: string) => (PLATONIC && FIX_P[t]) || FIX[t];
+const tipOf = (t: string) => (PLATONIC && TIP_P[t]) || TIP[t];
 const FIX: Record<string, string> = {
   fights: "Fix: a strict no-texting-while-angry rule.",
   chemistry: "Fix: one brand-new plan together every month.",
@@ -211,6 +231,7 @@ const FIX: Record<string, string> = {
   strength: "Fix: protect what already works.",
   identity: "Fix: give it time and a little grace.",
 };
+const FIX_SPARE = ["Fix: one honest check-in a week, no phones.", "Fix: call out the pattern, not the person."];
 const FIX_SOLO: Record<string, string> = {
   chemistry: "Fix: text first sometimes; nobody is keeping score.",
   long_term: "Fix: write the plan down; future you will thank you.",
@@ -250,39 +271,75 @@ const BAND_VERDICT: Record<string, string> = {
 };
 const REL_WORD: Record<Relationship, string> = { partner: "Partner", crush: "Crush", ex: "Ex", bestie: "Bestie", cofounder: "Cofounder", roommate: "Roommate" };
 
-function flavor(f: Fact, r: () => number, solo = false) {
-  const fl = solo && f.topic === "timing" ? SOLO_TIMING : FLAVOR[f.topic] ?? FLAVOR.strength;
-  return pick(r, f.polarity > 0 ? fl.pos : f.polarity < 0 ? fl.neg : fl.neu);
+const SPARE = ["Worth one honest conversation, then a snack.", "Small thing, big reaction: plan for it.", "Noted, filed, handled like adults.", "Not a crisis, just a pattern to spot early."];
+function flavor(f: Fact, r: () => number, solo = false, avoid?: Set<string>) {
+  const fl = solo && f.topic === "timing" ? SOLO_TIMING : flavorOf(f.topic) ?? FLAVOR.strength;
+  const all = f.polarity > 0 ? fl.pos : f.polarity < 0 ? fl.neg : fl.neu;
+  const fresh = avoid ? all.filter((x) => !avoid.has(x)) : all;
+  // Every closing line for this mood already used: borrow an unused neutral/spare line rather than repeat one.
+  const spare = avoid ? [...fl.neu, ...SPARE].filter((x) => !avoid.has(x)) : [];
+  const pool = fresh.length ? fresh : spare;
+  if (!pool.length) return "";
+  const line = pick(r, pool);
+  avoid?.add(line);
+  return line;
 }
-const para = (f: Fact, r: () => number, prefix = ""): Para => ({ text: `${prefix}${sentence(f.title)} ${flavor(f, r)}`, cites: [f.id] });
+const para = (f: Fact, r: () => number, prefix = "", avoid?: Set<string>): Para => ({ text: `${prefix}${sentence(f.title)} ${flavor(f, r, false, avoid)}`.trim(), cites: [f.id] });
 
 function topBy(facts: Fact[], pred: (f: Fact) => boolean, n: number) {
-  return facts.filter(pred).sort(byRank).slice(0, n);
+  const titles = new Set<string>();
+  return facts.filter(pred).sort(byRank).filter((f) => !titles.has(f.title) && !!titles.add(f.title)).slice(0, n);
 }
 
+/** One engine finding can surface under several fact ids (guna.yoni_low ≈ koota.yoni, guna.nadi_dosha ≈ dosha.nadi). */
+function findingKey(id: string) {
+  const g = /^guna\.(yoni|maitri|gana|total|nadi|bhakoot)_/.exec(id) ?? /^(?:koota|dosha)\.(yoni|graha_maitri|gana|total|nadi|bhakoot)$/.exec(id);
+  return g ? "koota." + (g[1] === "maitri" ? "graha_maitri" : g[1]) : id;
+}
+/** How the verdict points back at a finding without repeating its sentence. */
+const TOPIC_PHRASE: Record<string, string> = {
+  chemistry: "the chemistry", communication: "how you two talk", emotions: "how your moods land on each other",
+  fights: "what sets off your fights", money: "money plans", long_term: "the long game", family: "the old-school checks",
+  timing: "the timing", red_flag: "red flag number one", strength: "what already clicks", identity: "who you both are",
+};
+
 export function fallbackMatch(m: MatchV2, facts: Fact[], L: Labels, seed: string, rel: Relationship): PartOut[] {
+  PLATONIC = PLATONIC_RELS.includes(rel);
+  try { return matchParts(m, facts, L, seed, rel); } finally { PLATONIC = false; }
+}
+function matchParts(m: MatchV2, facts: Fact[], L: Labels, seed: string, rel: Relationship): PartOut[] {
   const r = rng(seed + "report");
   const get = (id: string) => facts.find((f) => f.id === id);
   const pair = facts.filter((f) => f.scope === "pair" && !f.id.startsWith("koota.") && !f.id.startsWith("dosha."));
   const sections: SectionOut[] = [];
-  const firstOr = (list: Fact[], ...ids: string[]) => (list.length ? list : ids.map(get).filter((x): x is Fact => !!x).slice(0, 1));
+  // Each finding is used at most once in the report body (the verdict only points back to it).
+  const used = new Set<string>();
+  // Nadi/Bhakoot doshas are explained in their own section, so no earlier section may spend them.
+  for (const id of ["dosha.nadi", "dosha.bhakoot"]) if (get(id)) used.add(findingKey(id));
+  const usedTitles = new Set<string>(); // mirrored findings can share a title (self-checks, A→B and B→A trines)
+  const fresh = (f: Fact) => !used.has(findingKey(f.id)) && !usedTitles.has(f.title);
+  const take = <X extends Fact | undefined>(f: X): X => { if (f) { used.add(findingKey(f.id)); usedTitles.add(f.title); } return f; };
+  const fl = new Set<string>(); // flavor lines already used, so no closing line repeats
+  const P = (f: Fact, prefix = "") => para(take(f), r, prefix, fl);
+  const firstOr = (list: Fact[], ...ids: string[]) => (list.length ? list : ids.map(get).filter((x): x is Fact => !!x && fresh(x)).slice(0, 1));
 
-  sections.push({ id: "chemistry", paragraphs: firstOr(topBy(pair, (f) => f.topic === "chemistry", 2), "koota.yoni", "koota.total").map((f) => para(f, r)) });
-  sections.push({ id: "communication", paragraphs: firstOr(topBy(pair, (f) => f.topic === "communication" || f.topic === "emotions", 2), "koota.graha_maitri", "koota.total").map((f) => para(f, r)) });
+  sections.push({ id: "chemistry", paragraphs: firstOr(topBy(pair, (f) => f.topic === "chemistry" && fresh(f), 2), "koota.yoni", "koota.total").map((f) => P(f)) });
+  sections.push({ id: "communication", paragraphs: firstOr(topBy(pair, (f) => (f.topic === "communication" || f.topic === "emotions") && fresh(f), 2), "koota.graha_maitri", "koota.total").map((f) => P(f)) });
+  if (!sections[1].paragraphs.length) sections[1].paragraphs.push({ text: "No strong talk-or-mood finding fired between your charts, so this one is up to you. Say the thing, then send the meme.", cites: ["koota.total"] });
 
-  const fights = topBy(pair, (f) => f.topic === "fights", 3);
-  const trigger = fights.filter((f) => f.polarity < 0)[0] ?? topBy(pair, (f) => f.polarity < 0, 1)[0];
+  const fights = topBy(pair, (f) => f.topic === "fights" && fresh(f), 3);
+  const trigger = fights.filter((f) => f.polarity < 0)[0] ?? topBy(pair, (f) => f.polarity < 0 && fresh(f), 1)[0];
   const fp: Para[] = [];
-  if (trigger) fp.push(para(trigger, r, "Biggest fight trigger: "));
+  if (trigger) fp.push(P(trigger, "Biggest fight trigger: "));
   else {
-    const g = get("koota.gana") ?? get("koota.total")!;
-    fp.push({ text: `No fight-trigger finding fired between your charts. ${sentence(g.title)} Your fights will be about the AC temperature.`, cites: [g.id] });
+    const g = [get("koota.gana"), get("koota.total")].find((x) => x && fresh(x));
+    fp.push({ text: `No fight-trigger finding fired between your charts.${g ? ` ${sentence(take(g).title)}` : ""} Your fights will be about the AC temperature.`, cites: [g?.id ?? "koota.total"] });
   }
-  for (const f of fights) if (f !== trigger && fp.length < 3) fp.push(para(f, r));
+  for (const f of fights) if (f !== trigger && fp.length < 3) fp.push(P(f));
   sections.push({ id: "fights", paragraphs: fp });
 
-  const money = topBy(pair, (f) => f.topic === "money", 2);
-  if (money.length) sections.push({ id: "money", paragraphs: money.map((f) => para(f, r)) });
+  const money = topBy(pair, (f) => f.topic === "money" && fresh(f), 2);
+  if (money.length) sections.push({ id: "money", paragraphs: money.map((f) => P(f)) });
   else {
     const cites = ["chart.a.placement.jupiter", "chart.b.placement.jupiter"].filter((id) => get(id));
     sections.push({ id: "money", paragraphs: [{ text: `No money-specific contact fired between your charts, so the stars stay neutral here. ${FIX.money.replace("Fix: ", "Keep it simple: ")}`, cites: cites.length ? cites : ["koota.total"] }] });
@@ -292,41 +349,55 @@ export function fallbackMatch(m: MatchV2, facts: Fact[], L: Labels, seed: string
   const an = get("chart.a.dasha.now"), bn = get("chart.b.dasha.now");
   const da = m.a.dasha?.current, db = m.b.dasha?.current;
   if (an && bn && da && db) {
-    tp.push({ text: `${L.a} is in a ${da.maha}–${da.antar} period until ${an.evidence[1].split(" to ")[1]}; ${L.b} is in ${db.maha}–${db.antar} until ${bn.evidence[1].split(" to ")[1]}. ${flavor(an.polarity + bn.polarity < 0 ? { ...an, polarity: -1 } : { ...an, polarity: an.polarity + bn.polarity > 0 ? 1 : 0 }, r)}`, cites: [an.id, bn.id] });
+    take(an); take(bn);
+    tp.push({ text: `${L.a} is in a ${da.maha}–${da.antar} period until ${an.evidence[1].split(" to ")[1]}; ${L.b} is in ${db.maha}–${db.antar} until ${bn.evidence[1].split(" to ")[1]}. ${flavor(an.polarity + bn.polarity < 0 ? { ...an, polarity: -1 } : { ...an, polarity: an.polarity + bn.polarity > 0 ? 1 : 0 }, r, false, fl)}`.trim(), cites: [an.id, bn.id] });
   }
-  for (const f of topBy(pair, (f) => f.topic === "timing", 1)) tp.push(para(f, r));
+  for (const f of topBy(pair, (f) => f.topic === "timing" && fresh(f), 1)) tp.push(P(f));
   const anx = get("chart.a.dasha.next"), bnx = get("chart.b.dasha.next");
   if (anx || bnx) {
+    take(anx); take(bnx);
     const bits = [anx && `${L.a} shifts to ${anx.evidence[0].replace(" to ", " until ")}`, bnx && `${L.b} shifts to ${bnx.evidence[0].replace(" to ", " until ")}`].filter(Boolean);
     tp.push({ text: `Next up: ${bits.join("; ")}. New chapter, new energy.`, cites: [anx?.id, bnx?.id].filter((x): x is string => !!x) });
   }
   if (!tp.length) tp.push({ text: "Timing reads neutral for the two of you: no heavy or supportive period stands out. You set the pace.", cites: [get("koota.tara") ? "koota.tara" : "koota.total"] });
   sections.push({ id: "next_12_months", paragraphs: tp.slice(0, 3) });
 
-  // Red flags from engine findings only (koota/dosha facts repeat the guna.* findings).
-  const neg = topBy(pair, (f) => f.polarity < 0, 3);
-  const flags = neg.length ? neg : topBy(facts.filter((f) => f.id.startsWith("koota.") && f.id !== "koota.total"), () => true, 1).sort((x, y) => x.polarity - y.polarity);
-  sections.push({ id: "red_flags", paragraphs: flags.map((f, i) => ({ text: `${i + 1}. ${sentence(f.title)} ${FIX[f.topic] ?? FIX.red_flag}`, cites: [f.id] })) });
+  // Red flags: the strongest negative findings not already used above; else the weakest unused koota.
+  const worstAll = topBy(pair, (f) => f.polarity < 0, 1)[0]; // for the verdict's pointer only
+  const neg = topBy(pair, (f) => f.polarity < 0 && fresh(f), 3);
+  const flags = neg.length ? neg
+    : facts.filter((f) => f.id.startsWith("koota.") && f.id !== "koota.total" && f.polarity <= 0 && fresh(f)).sort((x, y) => x.polarity - y.polarity || byRank(x, y)).slice(0, 1);
+  sections.push({ id: "red_flags", paragraphs: flags.length
+    ? flags.map((f, i) => {
+      const fix = [fixOf(f.topic) ?? FIX.red_flag, FIX.red_flag, ...FIX_SPARE].find((x) => !fl.has(x)) ?? FIX.red_flag;
+      fl.add(fix);
+      return { text: `${i + 1}. ${sentence(take(f).title)} ${fix}`, cites: [f.id] };
+    })
+    : [{ text: "1. No fresh red flag fired beyond what's above. Honestly suspicious. Fix: keep it that way.", cites: ["koota.total"] }] });
 
   const dp: Para[] = [];
   for (const id of ["dosha.nadi", "dosha.bhakoot"]) {
     const f = get(id);
-    if (f) dp.push({ text: `${sentence(f.title)} ${cap(sentence(f.evidence[1]))} ${f.polarity === 0 ? "So the classical worry is switched off." : "Traditional checks flag it; plenty of matches live happily with it."}`, cites: [f.id] });
+    if (f) dp.push({ text: `${sentence(f.title)} ${cap(sentence(f.evidence[1]))} ${f.polarity === 0 ? (dp.length ? "Another classical worry, switched off." : "So the classical worry is switched off.") : (dp.length ? "Same deal: a traditional flag, not a verdict." : "Traditional checks flag it; plenty of matches live happily with it.")}`, cites: [f.id] });
   }
   const ma = get("chart.a.manglik"), mb = get("chart.b.manglik");
-  if (ma && mb) dp.push({ text: `Manglik check: ${ma.title}; ${mb.title}.${m.a.manglik?.flag && m.b.manglik?.flag ? " Both Manglik means it cancels out." : ""} Mars just likes a little drama.`, cites: [ma.id, mb.id] });
+  if (ma && mb) { take(ma); take(mb); dp.push({ text: `Manglik check: ${ma.title}; ${mb.title}.${m.a.manglik?.flag && m.b.manglik?.flag ? " Both Manglik means it cancels out." : ""} Mars just likes a little drama.`, cites: [ma.id, mb.id] }); }
   if (!dp.length) dp.push({ text: "No Nadi or Bhakoot dosha in this match. Rare W, enjoy it.", cites: ["koota.nadi", "koota.bhakoot"].filter((id) => get(id)) });
   sections.push({ id: "doshas", paragraphs: dp.slice(0, 2) });
 
   const seen = new Set<string>();
-  const tipFacts = [...facts.filter((f) => f.scope === "pair")].sort(byRank).filter((f) => !seen.has(f.topic) && seen.add(f.topic)).slice(0, 3);
-  sections.push({ id: "survival_tips", paragraphs: tipFacts.map((f) => ({ text: `${TIP[f.topic] ?? TIP.strength} Why: ${sentence(f.title)}`, cites: [f.id] })) });
+  const tipFacts = facts.filter((f) => f.scope === "pair" && f.id !== "koota.total" && fresh(f)).sort(byRank).filter((f) => !seen.has(f.topic) && seen.add(f.topic)).slice(0, 3);
+  sections.push({ id: "survival_tips", paragraphs: tipFacts.length
+    ? tipFacts.map((f) => ({ text: `${tipOf(f.topic) ?? TIP.strength} Why: ${sentence(take(f).title)}`, cites: [f.id] }))
+    : [{ text: `${TIP.strength} Why: ${sentence(get("koota.total")!.title)}`, cites: ["koota.total"] }] });
 
   const g = m.guna_milan;
   const best = topBy(pair, (f) => f.polarity > 0, 1)[0];
-  const worst = neg[0];
+  const worst = worstAll;
+  const bestP = best && (TOPIC_PHRASE[best.topic] ?? TOPIC_PHRASE.strength);
+  const worstP = worst && (TOPIC_PHRASE[worst.topic] ?? TOPIC_PHRASE.red_flag);
   const verdict: Para = {
-    text: `${BAND_VERDICT[g.band] ?? BAND_VERDICT.average}${best ? ` Best part: ${sentence(best.title)}` : ""}${worst ? ` Watch out: ${sentence(worst.title)}` : ""}`,
+    text: `${BAND_VERDICT[g.band] ?? BAND_VERDICT.average}${bestP && bestP === worstP ? ` ${cap(bestP)}: your best part and the thing to handle with care.` : `${bestP ? ` Best part: ${bestP}.` : ""}${worstP ? ` Handle with care: ${worstP}.` : ""}`}`,
     cites: ["koota.total", best?.id, worst?.id].filter((x): x is string => !!x),
   };
 
@@ -393,15 +464,19 @@ export function fallbackSingle(m: MatchV2, facts: Fact[], L: Labels, seed: strin
     ? { text: `${sentence(mg.title)} ${c.manglik?.flag ? (c.manglik.effective ? "Mars brings the heat; channel it into the gym, not the group chat." : "The chart cancels it, so relax.") : "No Mars drama on this front."}`, cites: [mg.id] }
     : { text: `${n}'s Manglik status needs the full chart. For now, Mars stays mysterious.`, cites: [core.id] }] });
 
-  const neg = topBy(facts, (f) => f.polarity < 0, 2);
+  // Each finding is used once: red flags and tips skip anything the sections above already cite.
+  const used = new Set(sections.flatMap((x) => x.paragraphs.flatMap((p) => p.cites)).filter((id) => id !== core.id));
+  const anyNeg = facts.some((f) => f.polarity < 0);
+  const neg = topBy(facts, (f) => f.polarity < 0 && !used.has(f.id), 2);
+  neg.forEach((f) => used.add(f.id));
   sections.push({ id: "red_flags", paragraphs: neg.length
     ? neg.map((f, i) => ({ text: `${i + 1}. ${sentence(f.title)} ${FIX_SOLO[f.topic] ?? FIX[f.topic] ?? FIX.red_flag}`, cites: [f.id] }))
-    : [{ text: `1. No red-flag placements fired in ${n}'s chart. Clean chart, suspiciously so.`, cites: [core.id] }] });
+    : [{ text: anyNeg ? `1. The only flags in ${n}'s chart are already above. Fix: read them once, laugh, move on.` : `1. No red-flag placements fired in ${n}'s chart. Clean chart, suspiciously so.`, cites: [core.id] }] });
 
   const seen = new Set<string>();
-  const tipFacts = [...facts].filter((f) => f.topic !== "identity").sort(byRank).filter((f) => !seen.has(f.topic) && seen.add(f.topic)).slice(0, 3);
+  const tipFacts = [...facts].filter((f) => f.topic !== "identity" && !used.has(f.id)).sort(byRank).filter((f) => !seen.has(f.topic) && seen.add(f.topic)).slice(0, 3);
   const tips = tipFacts.map((f) => ({ text: `${TIP_SOLO[f.topic] ?? TIP_SOLO.strength} Why: ${sentence(f.title)}`, cites: [f.id] }));
-  while (tips.length < 2) tips.push({ text: "Drink water, reply to texts, and let the Moon sign do its thing.", cites: [core.id] });
+  for (const t of ["Drink water, reply to texts, and let the Moon sign do its thing.", "Screenshot this, then go live your life. The planets will keep."]) if (tips.length < 2) tips.push({ text: t, cites: [core.id] });
   sections.push({ id: "survival_tips", paragraphs: tips });
 
   const verdict: Para = { text: `${n}'s chart in one line: ${(strongest ? `${strongest.planet} carries the team` : "balanced")}${now ? `, ${now.title.replace(`${n} is in`, "running")}` : ""}. Entertaining, slightly chaotic, fully legit.`, cites: [core.id, ...(now ? [now.id] : [])] };

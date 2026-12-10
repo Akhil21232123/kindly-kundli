@@ -44,7 +44,7 @@ export default function ChallengeForm({ scanId, sharerNick }: { scanId: string; 
     const j = await r.json().catch(() => ({}));
     if (!r.ok) { setErr(j.error ?? "Something broke. Try again."); setBusy(false); return; }
     track("challenge_submitted");
-    router.push(`/s/${j.id}`);
+    router.push(`/check/${j.id}`);
   }
 
   return (

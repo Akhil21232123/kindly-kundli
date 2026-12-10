@@ -58,6 +58,10 @@ export function restoreFlow() {
   if (restored) return;
   restored = true;
   try {
+    // Back after a result (even after the result tab was reloaded) returns to the result link, not an empty form
+    // (PRD 01 §6.4). Only the check id + names/first digit already on this device are kept; no birth details.
+    const d = JSON.parse(sessionStorage.getItem(DONE) || "null") as { at: number; resultId: string; resultSummary: FlowState["resultSummary"] } | null;
+    if (d && Date.now() - d.at < TTL) { setFlow({ phase: "done", resultId: d.resultId, resultSummary: d.resultSummary, started: true }); return; }
     const s = JSON.parse(sessionStorage.getItem(KEY) || "null") as Saved | null;
     if (!s) return;
     if (Date.now() - s.at > TTL) { sessionStorage.removeItem(KEY); return; }
@@ -65,12 +69,17 @@ export function restoreFlow() {
   } catch { /* ignore */ }
 }
 
+const DONE = "aa_flow_done";
 let t = 0;
 flowStore.subscribe(() => {
   if (typeof window === "undefined" || !restored) return;
   clearTimeout(t);
   t = window.setTimeout(() => {
     const s = flowStore.get();
+    try {
+      if (s.phase === "done" && s.resultId) sessionStorage.setItem(DONE, JSON.stringify({ at: Date.now(), resultId: s.resultId, resultSummary: s.resultSummary }));
+      else sessionStorage.removeItem(DONE);
+    } catch { /* ignore */ }
     if (s.phase === "done") return;
     const any = s.a.nick || s.a.dob || s.a.city || s.b.nick || s.b.dob || s.b.city;
     try {

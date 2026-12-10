@@ -547,3 +547,23 @@
   .ds-header__cta:not(.is-on) { width: 0; overflow: hidden; }
   .ds-header__mine { padding: 0 8px; }
 }
+
+/* 200% zoom on a 390px phone ≈ 195 CSS px (PRD 01 AC-55): keep the header on one row with no horizontal scroll.
+   The brand link keeps its aria-label; the mark stays visible. */
+@media (max-width: 319.98px) {
+  .ds-header__brand .ds-wordmark { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .ds-header__in { padding: 0 8px; gap: 4px; }
+  .ds-header__mine { padding: 0 6px; font-size: 13px; }
+  .ds-share { zoom: 0.6; }
+  .ds-chip { min-width: 0; padding: 0 8px; }
+  .ds-segs--time .ds-ampm { min-width: 0; margin-left: 6px; }
+  .ds-segs .ds-input--seg { padding: 0 4px; text-align: center; }
+  .ds-segs .ds-status { margin-left: 4px; }
+  .ds-skel { max-width: 100%; }
+  .ck-card { padding: 12px; }
+  .grid > *, .ck-row2 > * { min-width: 0; }
+  .ds-btn { max-width: 100%; }
+  .ck-xsell { min-width: 0; max-width: 100%; grid-auto-columns: minmax(160px, 85%); }
+  .t-h2, .t-h3, .t-h4, .t-score-xl { overflow-wrap: anywhere; }
+  .flex > * { min-width: 0; }
+}

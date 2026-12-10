@@ -80,7 +80,9 @@ export function CityCombobox({ value, onChange, label = "Birth city", id: idProp
   const inputRef = useRef<HTMLInputElement | null>(null);
   const listRef = useRef<HTMLUListElement>(null);
 
-  useEffect(() => { setText(value?.label ?? ""); if (value) setErr(null); }, [value]);
+  // Sync the box with a new selected value during render (React's "adjust state on prop change" pattern).
+  const [prevValue, setPrevValue] = useState(value);
+  if (value !== prevValue) { setPrevValue(value); setText(value?.label ?? ""); if (value) setErr(null); }
   useEffect(() => { onErrorChange?.(err); }, [err, onErrorChange]);
 
   const typed = fold(text).length >= 2 && text !== value?.label;
@@ -155,7 +157,7 @@ export function CityCombobox({ value, onChange, label = "Birth city", id: idProp
         <StatusIcon valid={!!value && !shown} invalid={!!shown} />
         <div className={`ds-combo__pop${expanded ? " is-open" : ""}`} hidden={!expanded}>
           {!typed && <p className="ds-combo__head" aria-hidden="true">Popular cities</p>}
-          <ul ref={listRef} id={listId} role="listbox" aria-label={typed ? "Matching cities" : "Popular cities"} className="ds-combo__list">
+          <ul ref={listRef} id={listId} role="listbox" tabIndex={-1} aria-label={typed ? "Matching cities" : "Popular cities"} className="ds-combo__list">
             {results.map((c, i) => {
               const [city, ...rest] = c.label.split(", ");
               return (

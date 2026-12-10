@@ -130,6 +130,7 @@
   100% { transform: translate(-210px, 150px) rotate(145deg); opacity: 0; }
 }
 .hm-hero.is-typing .hm-meteors i { animation-play-state: paused; }
+html[data-lowdata] .hm-meteors { display: none; }
 
 .hm-cue {
   position: absolute; left: 50%; bottom: 18px; margin-left: -12px; color: var(--text-muted);

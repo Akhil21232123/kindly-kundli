@@ -45,3 +45,20 @@ export async function unlockCheck(checkId: string, tier: TierId) {
   );
   return rows[0]?.unlocked_tier ?? null;
 }
+
+/**
+ * Refund re-lock (refund.processed webhook): the check keeps only the highest tier that still has a PAID order.
+ * Idempotent (recomputed from orders, so replays and out-of-order events converge). Cached report rows are kept;
+ * GET /api/check/[id]/report answers 402 again until a tier is re-bought.
+ */
+export async function relockCheck(checkId: string) {
+  const rows = await q<{ unlocked_tier: TierId | null }>(
+    `update scans s set
+        unlocked_tier = (select o.tier from orders o where o.check_id = s.id and o.status = 'paid' and o.tier is not null
+                          order by array_position(array['single','match','squad'], o.tier) desc limit 1),
+        paid = exists (select 1 from orders o where o.check_id = s.id and o.status = 'paid' and o.tier in ('match','squad'))
+      where s.id = $1 returning s.unlocked_tier`,
+    [checkId],
+  );
+  return rows[0]?.unlocked_tier ?? null;
+}

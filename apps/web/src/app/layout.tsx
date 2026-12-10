@@ -4,6 +4,8 @@ import "./globals.css";
 import { SiteHeader } from "@/components/ds/SiteHeader";
 import { SiteFooter } from "@/components/ds/SiteFooter";
 import { Toaster } from "@/components/ds/Toast";
+import { PageView } from "@/components/PageView";
+import { Suspense } from "react";
 import { tierPrice } from "@/lib/pricing";
 
 // PRD 03 §2.1: Bricolage Grotesque (display) + DM Sans (body), JetBrains Mono for numbers (digits/symbols subset;
@@ -28,13 +30,14 @@ export const viewport: Viewport = { themeColor: "#18143d", width: "device-width"
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${display.variable} ${body.variable} ${mono.variable} h-full`}>
+    <html lang="en" data-scroll-behavior="smooth" className={`${display.variable} ${body.variable} ${mono.variable} h-full`}>
       <body className="min-h-full flex flex-col">
         <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[80] focus:rounded-full focus:bg-gold-400 focus:px-4 focus:py-3 focus:text-on-cta focus:font-bold">Skip to content</a>
         <SiteHeader />
         <div id="main" className="flex flex-1 flex-col">{children}</div>
         <SiteFooter />
         <Toaster />
+        <Suspense fallback={null}><PageView /></Suspense>
       </body>
     </html>
   );

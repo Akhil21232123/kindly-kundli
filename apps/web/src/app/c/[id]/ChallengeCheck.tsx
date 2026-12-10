@@ -41,7 +41,7 @@ export function ChallengeCheck({ scanId, sharerNick }: { scanId: string; sharerN
     const j = r ? await r.json().catch(() => ({})) : {};
     if (!r?.ok) { setErr(j.error ?? "Couldn't reach the stars. Try again."); setBusy(false); return; }
     track("challenge_submitted");
-    router.push(`/s/${j.id}`);
+    router.push(`/check/${j.id}`);
   }
 
   return (

@@ -85,6 +85,35 @@ test("rule-based fallback: every report validates, cites exist, copy is safe (al
   }
 });
 
+test("rule-based match report: each finding used at most once in the body; verdict never repeats a finding sentence", () => {
+  const key = (id) => {
+    const g = /^guna\.(yoni|maitri|gana|total|nadi|bhakoot)_/.exec(id) ?? /^(?:koota|dosha)\.(yoni|graha_maitri|gana|total|nadi|bhakoot)$/.exec(id);
+    return g ? "koota." + (g[1] === "maitri" ? "graha_maitri" : g[1]) : id;
+  };
+  for (const m of FIX) for (const L of LABELS) for (const rel of ["partner", "crush", "bestie"]) {
+    const facts = factPool(m, L, "match");
+    const parts = fallbackMatch(m, facts, L, "dd" + m.guna_milan.total + rel, rel);
+    const sections = parts.flatMap((p) => p.sections);
+    const seen = new Map();
+    for (const s of sections) for (const p of s.paragraphs) for (const c of p.cites) {
+      if (c === "koota.total" || /^chart\.[ab]\.(placement\.jupiter|dasha\.|manglik)/.test(c)) continue; // generic/neutral citations
+      const k = key(c);
+      assert.ok(!seen.has(k), `${k} used in ${seen.get(k)} and ${s.id}`);
+      seen.set(k, s.id);
+    }
+    const single = fallbackSingle(m, factPool(m, L, "single"), L, "dd" + rel)[0].sections;
+    const sc = single.flatMap((s) => s.paragraphs.flatMap((p) => p.cites)).filter((c) => c !== "chart.a.core");
+    assert.equal(new Set(sc).size, sc.length, `single report reuses a finding: ${sc}`);
+    const body = sections.flatMap((s) => s.paragraphs.map((p) => p.text)).join(" ");
+    const verdict = parts.at(-1).verdict.text;
+    for (const f of facts.filter((f) => f.scope === "pair" && f.id !== "koota.total"))
+      if (body.includes(f.title)) assert.ok(!verdict.includes(f.title), `verdict repeats "${f.title}"`);
+    const lines = body.match(/[^.!?]+[.!?]/g).map((x) => x.trim()).filter((x) => x.split(" ").length > 5 && !/^\d\./.test(x));
+    const dup = lines.find((x, i) => lines.indexOf(x) !== i);
+    assert.ok(!dup || /^(Fix|Why|Keep it simple):/.test(dup), `repeated sentence: ${dup}`);
+  }
+});
+
 test("FreeResult never contains the score beyond its first digit", () => {
   for (const m of FIX) for (const L of LABELS) {
     const facts = factPool(m, L, "free");
@@ -129,5 +158,20 @@ test("fuzz: 40 random engine pairs → fallback free + reports validate, no scor
     const sf = factPool(m, L, "single");
     const sv = validatePart(fallbackSingle(m, sf, L, "s" + i)[0], SPECS.single[0], new Set(sf.map((f) => f.id)));
     assert.ok(sv.ok, `pair ${i} single: ${sv.ok ? "" : sv.errors.join("; ")}`);
+  }
+});
+
+test("rule-based report for bestie/cofounder/roommate never uses dating language", () => {
+  const ROMANTIC = /\b(dates?|dating|romance|romantic|spark|attraction)\b/i;
+  for (const m of FIX) for (const rel of ["bestie", "cofounder", "roommate"]) for (const seed of ["p1", "p2", "p3"]) {
+    const L = LABELS[0];
+    const parts = fallbackMatch(m, factPool(m, L, "match"), L, seed + rel, rel);
+    // Fact titles come from the engine; only our own closing lines/tips/fixes must stay platonic.
+    const facts = factPool(m, L, "match");
+    for (const p of parts) for (const s of p.sections) for (const para of s.paragraphs) {
+      let own = para.text;
+      for (const f of facts) own = own.split(f.title).join("").split(f.title.replace(/\.$/, "")).join("");
+      assert.doesNotMatch(own, ROMANTIC, `${rel}: "${para.text}"`);
+    }
   }
 });
