@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { signEmoji, signName } from "@/lib/orbit/content";
+import { Button, Card, Mascot, Skeleton } from "@/components/ds";
+import { Disclaimer } from "@/components/extras/ui";
+import { signName } from "@/lib/orbit/content";
 import { getPublicRun } from "@/lib/orbit/runs";
 
 type Props = { params: Promise<{ runId: string }> };
@@ -23,35 +25,42 @@ async function RunView({ params }: Props) {
   const { runId } = await params;
   const run = await getPublicRun(runId);
   if (!run) notFound();
+  const sign = signName(run.sign);
   return (
-    <div className="space-y-4">
-      <div className="text-center">
-        <div className="text-xs font-extrabold tracking-[0.3em] text-coral">LAST ORBIT · {run.mode === "daily" ? "DAILY DOOMSDAY" : run.mode.toUpperCase()}</div>
-        <div className="mt-2 text-cream/80">{signEmoji(run.sign)} {run.name}{signName(run.sign) ? ` · ${signName(run.sign)}` : ""}</div>
-        <div className="font-display text-8xl font-extrabold leading-none text-haldi">{run.score}</div>
-        <div className="text-sm text-cream/60">survived {run.seconds.toFixed(1)}s · {run.day}</div>
-      </div>
-      {run.obit && (
-        <div className="card p-4">
-          <div className="text-[10px] font-extrabold tracking-widest text-cream/60">{run.obit.rarity.toUpperCase()} OBITUARY</div>
-          <p className="mt-1 font-display text-xl font-bold leading-snug">&ldquo;{run.obit.text}&rdquo;</p>
+    <div className="grid grid-cols-1 gap-6 desk:grid-cols-12 desk:items-start desk:gap-10">
+      <div className="space-y-5 desk:col-span-6">
+        <div className="text-center desk:text-left">
+          <p className="t-kicker" style={{ color: "var(--coral-400)" }}>Last Orbit · {run.mode === "daily" ? "Daily Doomsday" : run.mode}</p>
+          <p className="t-body mt-2 text-secondary">{run.name}{sign ? ` · ${sign}` : ""}</p>
+          <p className="t-score-xl mt-1 text-gold-400">{run.score}</p>
+          <p className="t-micro mt-1 text-muted">survived <span className="t-mono-inline">{run.seconds.toFixed(1)}</span>s · {run.day}</p>
         </div>
-      )}
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={`/api/orbit/card/${run.id}?fmt=square`} alt={`Share card: ${run.score} points`} width={1080} height={1080} className="w-full rounded-3xl border border-white/10" />
-      {run.fresh && <a href={`/orbit/duel/${run.id}`} className="btn-primary">Beat this score on the same seed</a>}
-      <a href="/orbit" className={run.fresh ? "tap flex items-center justify-center rounded-full bg-white/10 font-bold" : "btn-primary"}>Play today&apos;s Doomsday</a>
+        {run.obit && (
+          <Card>
+            <p className="t-kicker" style={{ color: run.obit.rarity === "legendary" ? "var(--gold-400)" : "var(--text-secondary)" }}>{run.obit.rarity} obituary</p>
+            <p className="mt-2 font-display text-[22px] font-extrabold leading-snug">&ldquo;{run.obit.text}&rdquo;</p>
+          </Card>
+        )}
+        <div className="space-y-3">
+          {run.fresh && <Button href={`/orbit/duel/${run.id}`} variant="primary" size="L" block>Beat this score on the same seed</Button>}
+          <Button href="/orbit" variant={run.fresh ? "secondary" : "primary"} size="L" block>Play today&apos;s Doomsday</Button>
+        </div>
+      </div>
+      <div className="desk:col-span-6">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={`/api/orbit/card/${run.id}?fmt=square`} alt={`Share card: ${run.score} points`} width={1080} height={1080} className="h-auto w-full rounded-lg border border-subtle shadow-elev-3" />
+      </div>
     </div>
   );
 }
 
 export default function RunPage({ params }: Props) {
   return (
-    <main className="mx-auto w-full max-w-md flex-1 px-4 py-6">
-      <Suspense fallback={<div className="py-20 text-center text-cream/60">Summoning the obituary...</div>}>
+    <main className="mx-auto w-full max-w-[1080px] flex-1 px-4 pb-16 pt-6 min-[390px]:px-5 desk:px-10 desk:pt-12">
+      <Suspense fallback={<div className="flex flex-col items-center gap-4 py-16"><Mascot pose="reading" size={120} /><Skeleton width={200} height={20} /></div>}>
         <RunView params={params} />
       </Suspense>
-      <p className="mt-6 text-center text-[10px] text-cream/40">For entertainment only.</p>
+      <Disclaimer />
     </main>
   );
 }

@@ -16,7 +16,7 @@ export const DISCLAIMER = "For entertainment only. Not advice on health, money, 
 const LEGAL = [
   { href: "/privacy", label: "Privacy" },
   { href: "/terms", label: "Terms" },
-  { href: "/terms#refunds", label: "Refunds" },
+  { href: "/refunds", label: "Refunds" },
 ];
 
 export function SiteFooter() {
@@ -41,7 +41,8 @@ export function SiteFooter() {
           <div>
             <h2 className="ds-footer__h">Company</h2>
             <ul>
-              <li><Link href="/#how">About</Link></li>
+              <li><Link href="/about">About</Link></li>
+              <li><Link href="/how-we-calculate">How we calculate</Link></li>
               <li><a href={mail}>Contact</a></li>
             </ul>
           </div>

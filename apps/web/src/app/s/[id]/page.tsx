@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
+import { getCheck } from "@/lib/checks";
 import { Suspense } from "react";
 import Paywall from "@/components/Paywall";
 import ReportViewed from "@/components/ReportViewed";
@@ -11,6 +12,7 @@ import StoryMode from "@/components/ux/StoryMode";
 import type { Chart } from "@/lib/astro";
 import { buildReport, MODE_LABEL } from "@/lib/copy";
 import { fullReport, getScan, hookView, type ScanRow } from "@/lib/scan";
+import { tierPrice } from "@/lib/pricing";
 
 type Props = { params: Promise<{ id: string }> };
 
@@ -105,7 +107,7 @@ function Unpaid({ scan, h }: { scan: ScanRow; h: ReturnType<typeof hookView> }) 
             <p className="mt-1 text-sm text-cream/70">Everything below, for {scan.a_nick} × {scan.b_nick}.</p>
           </div>
           <div className="shrink-0 rounded-2xl bg-haldi px-3 py-1.5 text-center font-display text-ink">
-            <div className="text-xl font-extrabold leading-none">₹49</div>
+            <div className="text-xl font-extrabold leading-none">{tierPrice("match")}</div>
             <div className="text-[10px] font-bold uppercase">one-time</div>
           </div>
         </div>
@@ -193,6 +195,9 @@ async function Paid({ scan, h }: { scan: ScanRow; h: ReturnType<typeof hookView>
 
 async function ScanView({ params }: Props) {
   const { id } = await params;
+  // New-shape checks (engine v2, same scans table) live at /check/[id]; v1 scans keep this legacy page.
+  const v2 = await getCheck(id).catch(() => null);
+  if (v2 && v2.engine_version >= 2) redirect(`/check/${id}`);
   const scan = await getScan(id);
   if (!scan) notFound();
   const h = hookView(scan);

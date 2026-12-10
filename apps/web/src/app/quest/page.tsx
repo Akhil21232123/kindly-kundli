@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import { io } from "next/cache";
 import { Suspense } from "react";
+import { Card, Icon, Skeleton } from "@/components/ds";
 import QuestGame from "@/components/engagement/QuestGame";
+import { Disclaimer, Hero, IconList, Page } from "@/components/extras/ui";
 import { titleFor } from "@/lib/engagement/quest";
 import { getRun, todaysScoredRun } from "@/lib/engagement/questServer";
 import { getProfile } from "@/lib/engagement/server";
@@ -38,21 +40,31 @@ async function Quest({ searchParams }: Props) {
 
 export default function QuestPage(props: Props) {
   return (
-    <main className="mx-auto w-full max-w-md space-y-5 px-5 pb-16 pt-6">
-      <header className="flex items-center justify-end">
-        <nav className="flex gap-2 text-xs font-semibold">
-          <a href="/daily" className="rounded-full bg-white/10 px-3 py-2">🌙 Daily</a>
-          <a href="/leaderboard" className="rounded-full bg-white/10 px-3 py-2">🏆</a>
-        </nav>
-      </header>
-      <div className="text-center">
-        <div className="text-xs uppercase tracking-widest text-haldi">Daily mini-game</div>
-        <h1 className="font-display text-4xl font-extrabold">Kalesh Quest</h1>
+    <Page>
+      <div className="grid grid-cols-1 gap-8 desk:grid-cols-12 desk:gap-10">
+        <div className="space-y-6 desk:col-span-5">
+          <Hero kicker="Daily mini-game" title="Kalesh Quest" lede="One day, six choices, today's real transits. Survive with your peace intact." />
+          <Card tone="low" className="hidden desk:block">
+            <IconList items={[
+              { icon: "moon", text: "Scenes change with today's sky" },
+              { icon: "star", text: "Your Moon element tilts the odds" },
+              { icon: "score", text: "One ranked run a day, practice unlimited" },
+              { icon: "share", text: "Send a beat-my-score link" },
+            ]} />
+          </Card>
+          <nav className="flex gap-3" aria-label="Daily">
+            <a href="/daily" className="t-micro inline-flex min-h-12 items-center gap-2 rounded-pill border border-border-default px-4 font-semibold hover:border-gold-400"><Icon name="moon" size={16} />Daily forecast</a>
+            <a href="/leaderboard" className="t-micro inline-flex min-h-12 items-center gap-2 rounded-pill border border-border-default px-4 font-semibold hover:border-gold-400"><Icon name="score" size={16} />Leaderboard</a>
+          </nav>
+        </div>
+        <div className="desk:col-span-6 desk:col-start-7">
+          <Suspense fallback={<Skeleton height={480} radius={24} />}>
+            <Quest {...props} />
+          </Suspense>
+        </div>
       </div>
-      <Suspense fallback={<div className="card h-96 animate-pulse" />}>
-        <Quest {...props} />
-      </Suspense>
-      <p className="text-center text-xs text-cream/50">For entertainment only. One ranked run per day, practice unlimited. Ranks are points, never spend.</p>
-    </main>
+      <Disclaimer className="mt-12" />
+      <p className="t-legal mt-1 text-center text-muted">One ranked run per day, practice unlimited. Ranks are points, never spend.</p>
+    </Page>
   );
 }

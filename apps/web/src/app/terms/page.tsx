@@ -1,17 +1,44 @@
-import Logo from "@/components/Logo";
-export const metadata = { title: "Terms | AstroApocalypse" };
+import type { Metadata } from "next";
+import Link from "next/link";
+import { Prose, Sec } from "@/components/home/Prose";
+import { Mail, PriceList, RefundPolicy } from "@/components/home/legal";
+
+export const metadata: Metadata = {
+  title: "Terms | AstroApocalypse",
+  description: "The rules for using AstroApocalypse, including what you pay for and the 24-hour refund policy.",
+  alternates: { canonical: "https://astroapocalypse.com/terms" },
+};
 
 export default function Terms() {
   return (
-    <main className="mx-auto max-w-md space-y-4 px-5 py-10 text-sm leading-relaxed text-cream/85">
-      <Logo />
-      <h1 className="font-display text-3xl font-extrabold text-cream">Terms</h1>
-      <p><b>Entertainment only.</b> Chart positions are computed with standard astronomical methods, and the interpretations are humour. Nothing here is advice about health, money, legal matters, relationships or marriage. Don&apos;t make real decisions based on it.</p>
-      <p><b>18+.</b> You must be 18 or older to use AstroApocalypse.</p>
-      <p><b>Payments.</b> A full report costs ₹49, charged once through Razorpay. If you paid and the report didn&apos;t unlock, write to us and we&apos;ll fix it or refund you.</p>
-      <p><b>Be kind.</b> Don&apos;t use the roast features to harass anyone. Don&apos;t enter someone&apos;s details to track or monitor them.</p>
-      <p><b>Need help?</b> If a conversation about a relationship ever feels unsafe, please reach out to someone you trust or call Tele-MANAS at 14416 (free, 24×7).</p>
-      <p className="text-cream/50">Last updated: December 2026.</p>
-    </main>
+    <Prose kicker="Legal" title="Terms of use" lede="Short version: it's real astrology maths with jokes on top, for adults, for fun. Pay once if you want the full report, and get a full refund within 24 hours if you don't like it." updated="10 December 2026">
+      <Sec title="Entertainment only">
+        <p>Chart positions are computed with standard astronomical methods (see <Link href="/how-we-calculate">how we calculate</Link>), and the interpretations and roasts are humour. Nothing here is advice about health, money, legal matters, relationships or marriage. Please don&apos;t make real decisions based on it.</p>
+      </Sec>
+      <Sec title="Who can use it">
+        <p>You must be 18 or older. When you enter someone else&apos;s birth details, you confirm you&apos;re okay using them for a just-for-fun check. Use nicknames if you prefer.</p>
+      </Sec>
+      <Sec title="What you can buy">
+        <p>The compatibility check is free. If you want more, you can unlock one of these, once, for the price shown:</p>
+        <PriceList />
+        <p>Prices are shown before you pay and the amount Razorpay asks for is the same amount. Payments are processed by Razorpay; we never see your UPI PIN, card or bank details. Nothing is a subscription and nothing renews.</p>
+      </Sec>
+      <Sec id="refunds" title="Refunds">
+        <RefundPolicy />
+      </Sec>
+      <Sec title="Accounts">
+        <p>You don&apos;t need an account to check or to pay. After paying you can optionally save your reports with Google sign-in or an email code, so they show up on any phone.</p>
+      </Sec>
+      <Sec title="Be kind">
+        <p>Don&apos;t use the roast features to harass, shame or threaten anyone, and don&apos;t enter someone&apos;s details to track or monitor them.</p>
+        <p>If a conversation about a relationship ever feels unsafe, please reach out to someone you trust or call Tele-MANAS at 14416 (free, 24×7).</p>
+      </Sec>
+      <Sec title="The content">
+        <p>Some lines are written by an AI model from computed chart facts only. They can be wrong or not funny; that&apos;s the risk with jokes. The maths is deterministic: the same inputs always give the same score.</p>
+      </Sec>
+      <Sec title="Contact and grievances">
+        <p>Questions, refunds or complaints: <Mail />. We reply within 7 days, and much faster for refunds.</p>
+      </Sec>
+    </Prose>
   );
 }

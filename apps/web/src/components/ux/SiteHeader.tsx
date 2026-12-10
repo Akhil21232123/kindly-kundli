@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Logo from "../Logo";
+import { Icon } from "@/components/ds/Icon";
 import { FEATURES } from "./features";
 
 /** Sticky top bar: logo, "My checks" and a compact menu to every feature. */
@@ -36,7 +37,7 @@ export default function SiteHeader() {
               {FEATURES.map((f) => (
                 <li key={f.href}>
                   <a href={f.href} onClick={() => setOpen(false)} className="flex min-h-14 items-center gap-2 rounded-2xl px-3 py-2 hover:bg-white/10">
-                    <span className="text-xl" aria-hidden>{f.emoji}</span>
+                    <Icon name={f.icon} size={20} className="text-haldi" />
                     <span className="leading-tight">
                       <span className="block text-sm font-bold">{f.title}</span>
                       <span className="block text-[11px] text-cream/60">{f.tag}</span>

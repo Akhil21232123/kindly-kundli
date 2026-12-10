@@ -1,12 +1,30 @@
-import Logo from "@/components/Logo";
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import DecodeForm from "@/components/features/DecodeForm";
+import { Skeleton } from "@/components/ds";
+import DecodeForm from "@/components/extras/DecodeForm";
+import { HeroMascot } from "@/components/extras/HeroMascot";
+import { FreeVsPaid, Gold, Hero, LandingGrid, Page } from "@/components/extras/ui";
 import { ownScan } from "@/lib/features/decode";
+import { tierPrice } from "@/lib/pricing";
 
 export const metadata: Metadata = { title: "Kalesh Decoder | AstroApocalypse", description: "Why is my person fighting with me? Both charts + today's planets, decoded." };
 
 type Props = { searchParams: Promise<{ scan?: string | string[] }> };
+
+const hero = (
+  <div className="flex flex-col items-center text-center desk:items-start desk:text-left">
+    <HeroMascot pose="reading" className="mb-5 desk:mb-8" />
+    <Hero kicker={`Kalesh Decoder · full decode ${tierPrice("single")}`}
+      title={<>Why is my person <Gold>fighting with me?</Gold></>}
+      lede="Your chart, their chart and today's sky. We find the planet pair that's causing the kalesh." />
+  </div>
+);
+
+const below = (
+  <FreeVsPaid paidLabel={`Full decode · ${tierPrice("single")}`}
+    free={[{ icon: "moon", text: "The planet pair behind the kalesh" }, { icon: "info", text: "What it means, in plain words" }, { icon: "shield", text: "Nothing you type is saved" }]}
+    paid={[{ icon: "score", text: "Kalesh level out of 10" }, { icon: "lifebuoy", text: "What they actually need" }, { icon: "story", text: "What to say, and what not to" }, { icon: "star", text: "A peace offering that fits their chart" }]} />
+);
 
 async function Body({ searchParams }: Props) {
   const sp = await searchParams;
@@ -15,15 +33,11 @@ async function Body({ searchParams }: Props) {
   return <DecodeForm scan={s ? { id: s.id, a: s.a_nick, b: s.b_nick } : null} />;
 }
 
-export default function Page(props: Props) {
+export default function DecodePage(props: Props) {
   return (
-    <main className="mx-auto w-full max-w-md space-y-6 px-5 pb-16 pt-6">
-      <Logo />
-      <section className="rise text-center">
-        <h1 className="font-display text-[38px] font-extrabold leading-[1.03]">Why is my person <span className="bg-gradient-to-r from-haldi to-coral bg-clip-text text-transparent">fighting with me?</span></h1>
-        <p className="mt-3 text-cream/75">Your chart, their chart and today&apos;s sky. We find the planet pair that&apos;s causing the kalesh.</p>
-      </section>
-      <Suspense fallback={<div className="card h-96" />}><Body {...props} /></Suspense>
-    </main>
+    <Page>
+      <LandingGrid hero={hero} below={below}
+        form={<Suspense fallback={<Skeleton height={720} radius={24} />}><Body {...props} /></Suspense>} />
+    </Page>
   );
 }

@@ -3,7 +3,9 @@
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { track } from "@/components/track";
-import { CRATE_ODDS, SIGNS, SIGN_HUE, narrator, signEmoji } from "@/lib/orbit/content";
+import { Button, Icon } from "@/components/ds";
+import { tierPrice } from "@/lib/pricing";
+import { CRATE_ODDS, SIGNS, SIGN_HUE, narrator, signName } from "@/lib/orbit/content";
 import { pickObituary, type Obit } from "@/lib/orbit/obituaries";
 import {
   EFFECT_LABEL, TICK_HZ, createSim, scoreOf, step, type SimState,
@@ -325,7 +327,7 @@ export default function OrbitGame() {
 
   // ---------- render ----------
   return (
-    <div ref={wrapRef} className="relative w-full flex-1 touch-none select-none overflow-hidden bg-ink" style={{ minHeight: "calc(100dvh - 57px)" }}
+    <div ref={wrapRef} className="relative w-full flex-1 touch-none select-none overflow-hidden bg-ink" style={{ minHeight: "calc(100dvh - var(--header-h))" }}
       onPointerDown={(e) => { if (e.button === 0 || e.pointerType !== "mouse") tap(); }}>
       <canvas ref={canvasRef} className="absolute inset-0 block" aria-label="Last Orbit game. Tap or press space to flip direction." />
 
@@ -364,13 +366,13 @@ function TitleScreen({ gs, mode, onMode, onMissionsChanged }: { gs: GameState; m
     <div className="pointer-events-none absolute inset-0 flex flex-col items-center px-4 pb-3 pt-3">
       <div className="w-full max-w-md">
         <div className="flex items-center justify-between text-xs font-bold">
-          <span className="chip">🔥 {gs.streak}-day streak</span>
-          <span className="chip">❄️ {gs.player.freezes} freeze{gs.player.freezes === 1 ? "" : "s"}</span>
-          <span className="chip">🏆 PB {gs.pb}</span>
+          <span className="chip"><Icon name="flame" size={14} className="text-saffron-500" /><span><span className="t-mono-inline">{gs.streak}</span>-day streak</span></span>
+          <span className="chip"><Icon name="shield" size={14} className="text-info-400" /><span><span className="t-mono-inline">{gs.player.freezes}</span> freeze{gs.player.freezes === 1 ? "" : "s"}</span></span>
+          <span className="chip"><Icon name="score" size={14} className="text-gold-400" /><span>PB <span className="t-mono-inline">{gs.pb}</span></span></span>
         </div>
         {gs.duel && !gs.duel.mine && (
           <div className="pop mt-3 rounded-2xl border border-haldi/40 bg-plum/80 p-3 text-center text-sm">
-            <b>{signEmoji(gs.duel.sign)} {gs.duel.name}</b> scored <b className="text-haldi">{gs.duel.score}</b> on this exact seed. Beat it before the duel expires.
+            <b>{gs.duel.name}{signName(gs.duel.sign) ? ` (${signName(gs.duel.sign)})` : ""}</b> scored <b className="text-haldi">{gs.duel.score}</b> on this exact seed. Beat it before the duel expires.
           </div>
         )}
       </div>
@@ -400,7 +402,7 @@ function TitleScreen({ gs, mode, onMode, onMissionsChanged }: { gs: GameState; m
           <ul className="mt-1.5 space-y-1">
             {gs.missions.list.map((m) => (
               <li key={m.id} className="flex items-center gap-2 text-[13px]">
-                <span aria-hidden>{m.done ? "✅" : "▫️"}</span>
+                {m.done ? <Icon name="check" size={16} className="shrink-0 text-success-500" /> : <span aria-hidden className="h-4 w-4 shrink-0 rounded-xs border border-border-default" />}
                 <span className={`flex-1 ${m.done ? "text-cream/50 line-through" : ""}`}>{m.label}</span>
                 <span className="text-[11px] text-cream/50">{m.progress}/{m.target}</span>
               </li>
@@ -410,15 +412,15 @@ function TitleScreen({ gs, mode, onMode, onMissionsChanged }: { gs: GameState; m
         </div>
         {gs.weather.length > 0 ? (
           <p className="text-center text-[11px] leading-snug text-cream/60">
-            🌌 <b className="text-cream/80">{gs.weather[0].title}:</b> {gs.weather[0].effect} <span className="text-cream/40">Cosmetic only, same for everyone. Entertainment only.</span>
+            <Icon name="star" size={12} className="mr-1 inline align-[-1px] text-nebula-400" /><b className="text-cream/80">{gs.weather[0].title}:</b> {gs.weather[0].effect} <span className="text-cream/40">Cosmetic only, same for everyone. Entertainment only.</span>
           </p>
         ) : (
-          <p className="text-center text-[11px] text-cream/50">🌌 Clear cosmic weather. No excuses today. (Entertainment only.)</p>
+          <p className="text-center text-[11px] text-cream/50"><Icon name="star" size={12} className="mr-1 inline align-[-1px] text-nebula-400" />Clear cosmic weather. No excuses today. (Entertainment only.)</p>
         )}
         <div className="flex items-center justify-between gap-2 text-sm font-semibold">
-          <a {...stop} href="/orbit/boards" className="pointer-events-auto tap inline-flex items-center text-cream/80">🏆 Boards</a>
+          <a {...stop} href="/orbit/boards" className="pointer-events-auto tap inline-flex items-center gap-1.5 text-cream/80"><Icon name="score" size={16} />Boards</a>
           <span className="animate-pulse font-extrabold text-haldi">Tap anywhere to start</span>
-          <a {...stop} href="/daily" className="pointer-events-auto tap inline-flex items-center text-cream/80">🌙 Forecast</a>
+          <a {...stop} href="/daily" className="pointer-events-auto tap inline-flex items-center gap-1.5 text-cream/80"><Icon name="moon" size={16} />Forecast</a>
         </div>
       </div>
     </div>
@@ -432,7 +434,7 @@ function CrateButton({ missions, onOpened }: { missions: Missions; onOpened: () 
   if (reward) return <p className="mt-1.5 text-[12px] font-semibold text-haldi">Crate opened: {reward}</p>;
   return (
     <div className="mt-2">
-      <button type="button" disabled={busy} className="tap w-full rounded-full bg-haldi px-4 text-sm font-extrabold text-ink"
+      <button type="button" disabled={busy} className="tap w-full rounded-full border-[1.5px] border-gold-400 px-4 text-sm font-extrabold text-gold-400"
         onClick={async () => {
           setBusy(true);
           const r = await fetch("/api/orbit/missions", { method: "POST" }).then((x) => x.json()).catch(() => null);
@@ -452,7 +454,7 @@ function DeathScreen({ death, gs, extra, onAgain, mode, onMode, onProfile }: {
 }) {
   const r = death.result;
   const [shareMsg, setShareMsg] = useState<string | null>(null);
-  const rarityCls = death.obit.rarity === "legendary" ? "bg-haldi text-ink" : death.obit.rarity === "rare" ? "bg-sky-300 text-ink" : "bg-white/15 text-cream";
+  const rarityCls = death.obit.rarity === "legendary" ? "bg-haldi text-ink" : death.obit.rarity === "rare" ? "bg-info-400 text-ink" : "bg-white/15 text-cream";
   const prevPb = r?.pb ?? gs.pb;
   const isPb = r?.ok ? (r.score ?? 0) > (r.pb ?? 0) && (r.pb ?? 0) > 0 : false;
 
@@ -495,7 +497,7 @@ function DeathScreen({ death, gs, extra, onAgain, mode, onMode, onProfile }: {
       <div className="mx-auto max-w-md space-y-3">
         <div className="text-center">
           <div className="text-xs font-extrabold tracking-[0.3em] text-coral">RIP SATURN</div>
-          <div className="font-display text-7xl font-extrabold leading-none text-haldi">{death.score}</div>
+          <div className="t-mono text-7xl font-bold leading-none text-gold-400">{death.score}</div>
           <div className="mt-1 text-sm text-cream/70">
             survived {death.seconds.toFixed(1)}s{death.near ? ` · ${death.near} close calls` : ""}{death.smashed ? ` · ${death.smashed} smashed` : ""}
           </div>
@@ -514,16 +516,16 @@ function DeathScreen({ death, gs, extra, onAgain, mode, onMode, onProfile }: {
             {r?.newObit && <span className="text-[11px] font-bold text-haldi">NEW in Codex · {r.codexCount}/{r.codexTotal}</span>}
           </div>
           <p className="mt-2 font-display text-xl font-bold leading-snug">&ldquo;{death.obit.text}&rdquo;</p>
-          <p className="mt-2 text-sm text-cream/70">🎙️ {death.narrator}</p>
+          <p className="mt-2 flex items-start gap-2 text-sm text-cream/70"><Icon name="story" size={16} className="mt-0.5 shrink-0" />{death.narrator}</p>
         </div>
 
         {r?.duel && (
-          <div className={`card p-3 text-center text-sm font-semibold ${r.duel.won ? "text-[#7CFC9A]" : ""}`}>
+          <div className={`card p-3 text-center text-sm font-semibold ${r.duel.won ? "text-success-500" : ""}`}>
             {r.duel.won ? `You beat ${r.duel.name}'s ${r.duel.theirScore}. Send them the receipts.` : `${r.duel.name} still leads with ${r.duel.theirScore}. ${r.duel.theirScore - death.score + 1} more points.`}
           </div>
         )}
 
-        <button type="button" onClick={onAgain} className="btn-primary">↻ Again (tap / space)</button>
+        <Button variant="primary" size="L" block iconLeft="refresh" iconRight={false} onClick={onAgain}>Again (tap / space)</Button>
         <div className="grid grid-cols-3 gap-2 text-sm font-bold">
           <button type="button" onClick={share} disabled={!r?.runId} className="tap rounded-full bg-white/12 px-2 disabled:opacity-40">Share card</button>
           <button type="button" onClick={duelLink} disabled={!r?.runId} className="tap rounded-full bg-white/12 px-2 disabled:opacity-40">Duel a friend</button>
@@ -540,8 +542,8 @@ function DeathScreen({ death, gs, extra, onAgain, mode, onMode, onProfile }: {
         )}
 
         <div className="flex flex-wrap items-center justify-center gap-2 text-xs">
-          <span className="chip">🔥 {r?.streak ?? gs.streak}-day streak{r?.usedFreeze ? " (freeze used ❄️)" : ""}</span>
-          <span className="chip">🎯 missions {(r?.missions ?? gs.missions).list.filter((m) => m.done).length}/3</span>
+          <span className="chip"><Icon name="flame" size={14} className="text-saffron-500" /><span><span className="t-mono-inline">{r?.streak ?? gs.streak}</span>-day streak{r?.usedFreeze ? " (freeze used)" : ""}</span></span>
+          <span className="chip"><Icon name="check" size={14} className="text-success-500" />missions {(r?.missions ?? gs.missions).list.filter((m) => m.done).length}/3</span>
           {r?.coins ? <span className="chip">+{r.coins} Karma Coins</span> : null}
           <button type="button" className="chip font-bold" onClick={() => onMode(mode === "practice" ? "daily" : "practice")}>
             Switch to {mode === "practice" ? "Daily" : "Practice"}
@@ -550,20 +552,20 @@ function DeathScreen({ death, gs, extra, onAgain, mode, onMode, onProfile }: {
 
         {(r?.streak ?? gs.streak) >= 7 && (
           <Link href="/roast" onClick={() => track("orbit_promo_click", undefined, { promo: "streak7_roast" })} className="card block p-3 text-center text-sm">
-            🔥 7-day streak perk: a free Rashi Roast line is waiting for you →
+            <Icon name="flame" size={16} className="mr-1 inline align-[-2px] text-saffron-500" />7-day streak perk: a free Rashi Roast line is waiting for you →
           </Link>
         )}
 
         {extra === "break" && (
           <div className="card p-3 text-center text-sm">
-            ☕ You&apos;ve been dodging doom for 30 minutes. Saturn suggests a chai break. The rocks will wait, promise.
+            You&apos;ve been dodging doom for 30 minutes. Saturn suggests a chai break. The rocks will wait, promise.
           </div>
         )}
         {extra === "promo-check" && (
           <Link href="/#check" onClick={() => track("orbit_promo_click", undefined, { promo: "check" })} className="card block p-4">
             <div className="text-xs font-bold text-haldi">WHILE SATURN RESPAWNS</div>
             <div className="mt-1 font-display text-lg font-extrabold">Is your situationship also doomed?</div>
-            <div className="text-sm text-cream/70">Real kundli maths, free peek, ₹49 for the full report →</div>
+            <div className="text-sm text-cream/70">Real kundli maths, free peek, {tierPrice("match")} for the full report →</div>
           </Link>
         )}
         {extra === "promo-daily" && (
@@ -600,10 +602,10 @@ function NamePrompt({ gs, onSaved }: { gs: GameState; onSaved: () => Promise<unk
         <input className="field" maxLength={16} placeholder="display name" value={name} onChange={(e) => setName(e.target.value)} aria-label="Display name" />
         <select className="field w-28" value={sign} onChange={(e) => setSign(e.target.value === "" ? "" : Number(e.target.value))} aria-label="Sun sign (optional)">
           <option value="">Sign?</option>
-          {SIGNS.map(([n, em], i) => <option key={n} value={i}>{em} {n}</option>)}
+          {SIGNS.map(([n], i) => <option key={n} value={i}>{n}</option>)}
         </select>
       </div>
-      <button type="submit" className="tap w-full rounded-full bg-haldi text-sm font-extrabold text-ink">Save</button>
+      <Button type="submit" variant="secondary" block>Save</Button>
       {msg && <p className="text-xs text-coral">{msg}</p>}
       <p className="text-[10px] text-cream/50">Nickname only, no email. Sign is cosmetic (your Zodiac Wars team). You can hide from boards anytime in the Codex.</p>
     </form>

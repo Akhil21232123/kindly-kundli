@@ -7,9 +7,8 @@
  */
 import { createBrowserClient } from "@supabase/ssr";
 import type { SupabaseClient } from "@supabase/supabase-js";
-
-const URL_ = process.env.NEXT_PUBLIC_SUPABASE_URL;
-const KEY = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+import { SUPABASE_URL as URL_, SUPABASE_KEY as KEY, EMAIL_MODE } from "./supabase-public";
+export { EMAIL_MODE };
 
 export const authAvailable = () => !!(URL_ && KEY);
 
@@ -28,9 +27,13 @@ export async function signInWithGoogle(returnTo = "/") {
   if (error) throw error;
 }
 
-/** Sends a 6-digit code (the Supabase email template must use {{ .Token }}). */
-export async function sendEmailOtp(email: string) {
-  const { error } = await client().auth.signInWithOtp({ email: email.trim(), options: { shouldCreateUser: true } });
+/**
+ * Emails a sign-in link (EMAIL_MODE "link": the default Supabase template) that returns through /auth/callback,
+ * or a 6-digit code (EMAIL_MODE "code": template uses {{ .Token }}).
+ */
+export async function sendEmailOtp(email: string, returnTo = "/me") {
+  const emailRedirectTo = `${location.origin}/auth/callback?next=${encodeURIComponent(safeReturn(returnTo))}`;
+  const { error } = await client().auth.signInWithOtp({ email: email.trim(), options: { shouldCreateUser: true, emailRedirectTo } });
   if (error) throw error;
 }
 

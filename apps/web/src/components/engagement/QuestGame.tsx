@@ -1,12 +1,13 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { Button, Card, Icon, Mascot, toast, type IconName } from "@/components/ds";
 import type { Plan, PlanScene } from "@/lib/engagement/quest";
 import { sceneAt, START_SCORE, STEPS } from "@/lib/engagement/quest";
 import { BADGE_LABELS } from "./badgeLabels";
 import ShareCardButton from "./ShareCardButton";
 
-const TRAIT = { Fire: "🔥", Earth: "🌱", Air: "💨", Water: "🌊" } as const;
+const TRAIT: Record<"Fire" | "Earth" | "Air" | "Water", IconName> = { Fire: "flame", Earth: "pin", Air: "star", Water: "moon" };
 type Result = { id: string; practice: boolean; score: number; title: string; blurb: string; reward?: { coins: number; xp: number; newBadges: string[] } };
 type Vs = { id: string; score: number; title: string; who: string } | null;
 
@@ -29,7 +30,7 @@ function Confetti() {
     <div className="pointer-events-none absolute inset-x-0 top-0 h-0 overflow-visible">
       {bits.map((i) => (
         <span key={i} className="absolute top-0 h-3 w-2 rounded-sm"
-          style={{ left: `${(i * 53) % 100}%`, background: ["#ffd166", "#ff5f6d", "#e8743b", "#fff7ec"][i % 4],
+          style={{ left: `${(i * 53) % 100}%`, background: ["var(--gold-400)", "var(--coral-500)", "var(--saffron-500)", "var(--cream-50)"][i % 4],
             animation: `kq-confetti ${1.4 + (i % 5) * 0.25}s ease-in ${(i % 6) * 0.08}s both` }} />
       ))}
     </div>
@@ -91,12 +92,17 @@ export default function QuestGame({ played, vs, hasChart }: { played: Result | n
   }
 
   const vsBanner = vs && (
-    <div className="kq-in rounded-2xl border border-haldi/40 bg-haldi/10 p-4 text-center">
-      <div className="text-xs uppercase tracking-widest text-haldi">Challenge</div>
-      <div className="font-display text-lg font-extrabold">{vs.who} scored {vs.score} ({vs.title})</div>
-      <div className="text-sm text-cream/70">Your chart, your odds. Beat it.</div>
+    <div className="kq-in rounded-md border border-gold-400/40 bg-surface-1 p-4 text-center">
+      <p className="t-kicker">Challenge</p>
+      <p className="t-h4 mt-1">{vs.who} scored <span className="t-mono-inline text-gold-400">{vs.score}</span> ({vs.title})</p>
+      <p className="t-micro mt-1 text-muted">Your chart, your odds. Beat it.</p>
     </div>
   );
+
+  async function copyChallenge() {
+    if (!result) return;
+    try { await navigator.clipboard.writeText(`${location.origin}/quest?vs=${result.id}`); toast("Challenge link copied. Drop it in the group chat.", { tone: "success" }); } catch { /* blocked */ }
+  }
 
   return (
     <div className="relative space-y-4">
@@ -105,102 +111,97 @@ export default function QuestGame({ played, vs, hasChart }: { played: Result | n
       {phase === "intro" && (
         <div className="space-y-4">
           {vsBanner}
-          <div className="card kq-in space-y-4 p-6 text-center">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/icon-512.png" alt="" width={120} height={120} className="kq-float mx-auto rounded-[28px]" />
-            <h2 className="font-display text-2xl font-extrabold">Survive one day under today&apos;s sky</h2>
-            <p className="text-sm text-cream/75">6 choices, 60 seconds. Today&apos;s real transits change the scenes. Your chart tilts the odds.</p>
-            {!hasChart && <p className="text-xs text-haldi">Tip: set your Moon rashi on <a className="underline" href="/daily">/daily</a> so your chart tilts the odds.</p>}
+          <Card elevation={3} className="kq-in space-y-5 text-center">
+            <div className="flex justify-center"><Mascot pose="hero" size={128} /></div>
+            <h2 className="t-h3">Survive one day under today&apos;s sky</h2>
+            <p className="t-body text-secondary">6 choices, 60 seconds. Today&apos;s real transits change the scenes. Your chart tilts the odds.</p>
+            {!hasChart && <p className="t-micro flex items-center justify-center gap-2 text-gold-400"><Icon name="info" size={16} />Set your Moon rashi on <a className="underline" href="/daily">Daily Kalesh</a> so your chart tilts the odds.</p>}
             {!scoredDone ? (
-              <button className="btn-primary" onClick={() => start(false)}>Play today&apos;s ranked run</button>
-            ) : <p className="text-sm text-cream/70">Today&apos;s ranked run is done. Practice is unlimited.</p>}
-            <button className="w-full rounded-full border border-white/20 px-4 py-3 font-semibold" onClick={() => start(true)}>Practice run (unranked)</button>
-            {err && <p className="text-sm font-semibold text-coral">{err}</p>}
-          </div>
+              <Button variant="primary" size="L" block onClick={() => start(false)}>Play today&apos;s ranked run</Button>
+            ) : <p className="t-body text-secondary">Today&apos;s ranked run is done. Practice is unlimited.</p>}
+            <Button variant="secondary" block onClick={() => start(true)}>Practice run (unranked)</Button>
+            <div aria-live="polite">{err && <p role="alert" className="t-micro flex items-center justify-center gap-2 text-error-400"><Icon name="alert" size={16} />{err}</p>}</div>
+          </Card>
         </div>
       )}
 
       {(phase === "loading" || phase === "submitting") && (
-        <div className="card p-10 text-center">
-          <div className="kq-float mx-auto w-fit text-5xl">🪐</div>
-          <p className="mt-4 text-cream/70">{phase === "loading" ? "Reading today's transits…" : "Planets are tallying your karma…"}</p>
-        </div>
+        <Card className="flex flex-col items-center gap-4 py-10 text-center" aria-busy="true">
+          <Mascot pose="reading" size={120} />
+          <p className="t-body text-secondary">{phase === "loading" ? "Reading today's transits…" : "Planets are tallying your karma…"}</p>
+        </Card>
       )}
 
       {phase === "play" && plan && scene && (
         <div className="space-y-4">
           <div className="flex items-center gap-3">
-            <div className="flex flex-1 gap-1.5">
+            <div className="flex flex-1 gap-1.5" role="progressbar" aria-valuemin={0} aria-valuemax={STEPS} aria-valuenow={step} aria-label={`Scene ${step + 1} of ${STEPS}`}>
               {Array.from({ length: STEPS }, (_, i) => (
-                <div key={i} className={`h-2 flex-1 rounded-full transition-colors duration-500 ${i < step ? "bg-haldi" : i === step ? "bg-coral" : "bg-white/15"}`} />
+                <div key={i} className={`h-2 flex-1 rounded-pill transition-colors duration-500 ${i < step ? "bg-gold-400" : i === step ? "bg-nebula-500" : "bg-surface-3"}`} />
               ))}
             </div>
-            <div className="font-display text-lg font-extrabold tabular-nums text-haldi">{Math.max(0, Math.min(1000, running))}</div>
+            <div className="t-data min-w-12 text-right font-bold text-gold-400">{Math.max(0, Math.min(1000, running))}</div>
           </div>
           {step === 0 && plan.modifiers.length > 0 && (
-            <div className="kq-in flex flex-wrap gap-2">
-              {plan.modifiers.map((m) => <span key={m.label} className="rounded-full bg-white/10 px-3 py-1 text-[11px]"><b>{m.label}</b>: {m.detail}</span>)}
-            </div>
+            <ul className="kq-in flex flex-wrap gap-2">
+              {plan.modifiers.map((m) => <li key={m.label} className="t-micro rounded-pill border border-subtle bg-surface-1 px-3 py-1.5"><b>{m.label}</b>: {m.detail}</li>)}
+            </ul>
           )}
-          <div key={`${step}-${scene.id}`} className="card kq-in space-y-4 p-5">
-            <div className="flex items-center justify-between text-xs uppercase tracking-widest text-cream/60">
-              <span>{scene.time}</span>
-              {scene.tag && <span className="rounded-full bg-coral/20 px-3 py-1 font-bold text-coral">{scene.tag}</span>}
+          <Card elevation={3} key={`${step}-${scene.id}`} className="kq-in space-y-5">
+            <div className="flex items-center justify-between gap-3">
+              <span className="t-data text-muted">{scene.time}</span>
+              {scene.tag && <span className="t-micro rounded-pill border border-coral-500/50 px-3 py-1 font-bold text-coral-400">{scene.tag}</span>}
             </div>
-            <p className="font-display text-xl font-extrabold leading-snug">{scene.text}</p>
+            <p className="font-display text-[22px] font-extrabold leading-snug desk:text-[26px]">{scene.text}</p>
             <div className="space-y-2">
               {scene.choices.map((c, i) => {
                 const chosen = picked === i, faded = picked !== null && !chosen;
                 return (
-                  <button key={i} onClick={() => choose(i)} disabled={picked !== null}
-                    className={`kq-in w-full rounded-2xl border px-4 py-3 text-left transition active:scale-[.98] ${chosen ? (c.good ? "border-haldi bg-haldi/15" : "border-coral bg-coral/15 kq-shake") : "border-white/15 bg-white/5 hover:bg-white/10"} ${faded ? "opacity-35" : ""}`}
+                  <button key={i} type="button" onClick={() => choose(i)} disabled={picked !== null}
+                    className={`kq-in flex min-h-14 w-full items-center justify-between gap-3 rounded-sm border px-4 py-3 text-left transition-[background-color,border-color,opacity] duration-150 active:scale-[.98] ${chosen ? (c.good ? "border-gold-400 bg-surface-3" : "kq-shake border-coral-500 bg-surface-3") : "border-border-default bg-surface-1 hover:border-gold-400"} ${faded ? "opacity-40" : ""}`}
                     style={{ animationDelay: `${0.08 * (i + 1)}s` }}>
-                    <div className="flex items-center justify-between gap-3">
-                      <span className="font-semibold">{TRAIT[c.trait]} {c.label}</span>
-                      <span className="shrink-0 text-[11px] text-cream/55">{c.odds}% vibe</span>
-                    </div>
+                    <span className="t-body-strong flex items-center gap-3"><Icon name={TRAIT[c.trait]} size={18} className="shrink-0 text-gold-400" />{c.label}</span>
+                    <span className="t-data shrink-0 text-[12px] text-muted">{c.odds}% vibe</span>
                   </button>
                 );
               })}
             </div>
             {picked !== null && (
-              <div className="kq-pop space-y-3">
-                <div className={`rounded-2xl p-4 ${scene.choices[picked].good ? "bg-haldi/15" : "bg-coral/15"}`}>
-                  <div className={`font-display text-lg font-extrabold ${scene.choices[picked].good ? "text-haldi" : "text-coral"}`}>
-                    {scene.choices[picked].good ? "Peace +" : "Kalesh "}{scene.choices[picked].good ? scene.choices[picked].delta : scene.choices[picked].delta}
-                  </div>
-                  <p className="text-sm">{scene.choices[picked].text}</p>
+              <div className="kq-pop space-y-4">
+                <div className="rounded-sm border border-subtle bg-surface-1 p-4" role="status">
+                  <p className={`t-h4 ${scene.choices[picked].good ? "text-gold-400" : "text-coral-400"}`}>
+                    {scene.choices[picked].good ? "Peace " : "Kalesh "}<span className="t-mono-inline">{scene.choices[picked].good ? `+${scene.choices[picked].delta}` : scene.choices[picked].delta}</span>
+                  </p>
+                  <p className="t-body mt-1">{scene.choices[picked].text}</p>
                 </div>
-                <button className="btn-primary" onClick={next}>{step + 1 === STEPS ? "See my verdict" : "Next →"}</button>
+                <Button variant="primary" size="L" block onClick={next}>{step + 1 === STEPS ? "See my verdict" : "Next scene"}</Button>
               </div>
             )}
-          </div>
+          </Card>
         </div>
       )}
 
       {phase === "done" && result && (
         <div className="space-y-4">
-          <div className="card kq-pop relative overflow-hidden p-6 text-center">
+          <Card elevation={3} className="kq-pop relative overflow-hidden text-center">
             {result.score >= 700 && <Confetti />}
-            <div className="text-xs uppercase tracking-widest text-cream/60">{result.practice ? "Practice run" : "Today's ranked run"}</div>
-            <div className="mt-2 font-display text-7xl font-extrabold text-haldi tabular-nums"><Count to={result.score} /><span className="text-2xl text-cream/70">/1000</span></div>
-            <div className="mt-2 font-display text-2xl font-extrabold">{result.title}</div>
-            {result.blurb && <p className="text-sm text-cream/75">{result.blurb}</p>}
-            {vs && <p className="mt-3 font-semibold">{result.score > vs.score ? `You beat ${vs.who} by ${result.score - vs.score}! 👑` : result.score === vs.score ? `Exact tie with ${vs.who}. Cosmic.` : `${vs.who} wins by ${vs.score - result.score}. Rematch tomorrow?`}</p>}
+            <div className="flex justify-center"><Mascot pose={result.score >= 700 ? "success" : result.score >= 400 ? "reveal" : "error"} size={112} /></div>
+            <p className="t-kicker mt-3">{result.practice ? "Practice run" : "Today's ranked run"}</p>
+            <p className="t-score-xl mt-2 text-gold-400"><Count to={result.score} /><span className="t-data text-muted">/1000</span></p>
+            <p className="t-h3 mt-2">{result.title}</p>
+            {result.blurb && <p className="t-body mt-1 text-secondary">{result.blurb}</p>}
+            {vs && <p className="t-body-strong mt-3">{result.score > vs.score ? `You beat ${vs.who} by ${result.score - vs.score}.` : result.score === vs.score ? `Exact tie with ${vs.who}. Cosmic.` : `${vs.who} wins by ${vs.score - result.score}. Rematch tomorrow?`}</p>}
             {result.reward && (result.reward.coins > 0 || result.reward.xp > 0) && (
-              <p className="mt-3 text-sm text-haldi">+{result.reward.coins} Karma Coins · +{result.reward.xp} XP{result.reward.newBadges.map((b) => ` · 🏅 ${BADGE_LABELS[b] ?? b}`).join("")}</p>
+              <p className="t-micro mt-3 text-gold-400">+{result.reward.coins} Karma Coins · +{result.reward.xp} XP{result.reward.newBadges.map((b) => ` · Badge: ${BADGE_LABELS[b] ?? b}`).join("")}</p>
             )}
-          </div>
-          <ShareCardButton kind="quest" src={`/api/quest/card?run=${result.id}`} link={`/quest?vs=${result.id}`} text={`I got "${result.title}" (${result.score}) in today's Kalesh Quest. Beat my score:`} label="Share my score" />
-          <button className="w-full rounded-full border border-white/20 px-4 py-3 text-sm font-semibold"
-            onClick={async () => { await navigator.clipboard.writeText(`${location.origin}/quest?vs=${result.id}`); setErr("Challenge link copied. Drop it in the group chat."); }}>
-            Copy &ldquo;Beat my score&rdquo; link
-          </button>
+          </Card>
+          <ShareCardButton kind="quest" primary src={`/api/quest/card?run=${result.id}`} link={`/quest?vs=${result.id}`} text={`I got "${result.title}" (${result.score}) in today's Kalesh Quest. Beat my score:`} label="Share my score" />
+          <Button variant="secondary" block iconLeft="copy" onClick={copyChallenge}>Copy &ldquo;Beat my score&rdquo; link</Button>
           <div className="grid grid-cols-2 gap-3">
-            <button className="rounded-full bg-white/10 px-4 py-3 font-bold" onClick={() => start(true)}>Practice again</button>
-            <a href="/leaderboard" className="rounded-full bg-white/10 px-4 py-3 text-center font-bold">Leaderboard</a>
+            <Button variant="secondary" block iconLeft="refresh" onClick={() => start(true)}>Practice again</Button>
+            <Button variant="secondary" block href="/leaderboard" iconLeft="score">Leaderboard</Button>
           </div>
-          {err && <p className="text-center text-sm text-haldi">{err}</p>}
+          <div aria-live="polite">{err && <p role="alert" className="t-micro text-center text-error-400">{err}</p>}</div>
         </div>
       )}
     </div>

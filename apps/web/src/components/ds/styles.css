@@ -535,3 +535,15 @@
   .ms-live .ms-steam { animation: none !important; opacity: 0.6; }
   .ms-live .ms-shine, .ms-live .ms-breathe, .ms-live .ms-z { animation: none !important; }
 }
+
+/* Header fit fixes (review): never wrap nav labels; the hidden CTA slot takes no width below 1280px. */
+.ds-header__mine, .ds-navlink, .ds-header__brand { white-space: nowrap; }
+.ds-header__in, .ds-header__nav { min-width: 0; }
+@media (max-width: 374px) { .ds-header__mine { padding: 0 6px; font-size: 13px; } }
+@media (min-width: 1024px) and (max-width: 1279.98px) {
+  .ds-header__in { gap: 16px; padding: 0 24px; }
+  .ds-header__nav ul { gap: 14px; }
+  .ds-header__cta { min-width: 0; }
+  .ds-header__cta:not(.is-on) { width: 0; overflow: hidden; }
+  .ds-header__mine { padding: 0 8px; }
+}

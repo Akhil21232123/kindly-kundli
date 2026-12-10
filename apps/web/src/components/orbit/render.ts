@@ -139,7 +139,7 @@ export class Renderer {
     this.t++;
     ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
     ctx.globalAlpha = 1;
-    if (this.bg) ctx.drawImage(this.bg, 0, 0, this.w, this.h);
+    if (this.bg && this.bg.width > 0 && this.bg.height > 0) ctx.drawImage(this.bg, 0, 0, this.w, this.h);
     else { ctx.fillStyle = "#18143d"; ctx.fillRect(0, 0, this.w, this.h); }
 
     const disco = s?.effect === "disco" || look.skin === "skin:disco";
@@ -327,7 +327,7 @@ export class Renderer {
       ctx.strokeStyle = "#ff5f6d"; ctx.lineWidth = 3;
       ctx.beginPath(); ctx.arc(0, 0, R * 1.3, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * left); ctx.stroke();
     }
-    if (this.sprite) ctx.drawImage(this.sprite, -R, -R, R * 2, R * 2);
+    if (this.sprite && this.sprite.naturalWidth > 0) ctx.drawImage(this.sprite, -R, -R, R * 2, R * 2);
     else { ctx.fillStyle = "#e8743b"; ctx.beginPath(); ctx.arc(0, 0, R, 0, Math.PI * 2); ctx.fill(); }
     // spinning halo accent (Saturn retrograde spins it backwards: cosmetic)
     const spin = (look.weather.has("saturn") ? -1 : 1) * this.t * 0.05;

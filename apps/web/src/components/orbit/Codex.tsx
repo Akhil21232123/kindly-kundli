@@ -36,7 +36,7 @@ export default function Codex() {
         <h2 className="font-display text-lg font-extrabold">Your board identity</h2>
         <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); save({ name }); }}>
           <input className="field" maxLength={16} placeholder="display name" value={name} onChange={(e) => setName(e.target.value)} aria-label="Display name" />
-          <button className="tap shrink-0 rounded-full bg-haldi px-4 text-sm font-extrabold text-ink" type="submit">Save</button>
+          <button className="tap shrink-0 rounded-full border-[1.5px] border-gold-400 px-4 text-sm font-extrabold text-gold-400" type="submit">Save</button>
         </form>
         <label className="flex items-center gap-2 text-sm">
           <span className="w-24 text-cream/70">Sun sign</span>
@@ -46,11 +46,11 @@ export default function Codex() {
           </select>
         </label>
         <label className="flex items-center gap-2 text-sm">
-          <input type="checkbox" checked={d.player.hidden} onChange={(e) => save({ hidden: e.target.checked })} className="h-5 w-5 accent-[#ffd166]" />
+          <input type="checkbox" checked={d.player.hidden} onChange={(e) => save({ hidden: e.target.checked })} className="h-5 w-5 accent-[var(--gold-400)]" />
           Hide me from public leaderboards
         </label>
         {msg && <p className="text-xs text-haldi">{msg}</p>}
-        <p className="text-[11px] text-cream/50">Nickname only. Your sign is cosmetic (trail colour, narrator, Zodiac Wars team) and never changes difficulty. ❄️ Streak Freezes held: {d.player.freezes} (1 free every week, more from mission crates).</p>
+        <p className="text-[11px] text-cream/50">Nickname only. Your sign is cosmetic (trail colour, narrator, Zodiac Wars team) and never changes difficulty. Streak Freezes held: {d.player.freezes} (1 free every week, more from mission crates).</p>
       </section>
 
       <section className="space-y-2">
@@ -60,8 +60,8 @@ export default function Codex() {
             const has = owned.has(t.id);
             return (
               <button key={t.id} type="button" disabled={!has} onClick={() => save({ equip: { title: t.id } })}
-                className={`rounded-full px-3 py-1.5 text-xs font-bold ${eq.title === t.id ? "bg-haldi text-ink" : has ? "bg-white/15" : "bg-white/5 text-cream/40"}`}>
-                {has ? t.name : `🔒 ${t.name}`} <span className="font-normal opacity-70">· {t.how}</span>
+                className={`rounded-full px-3 py-1.5 text-xs font-bold ${eq.title === t.id ? "border-[1.5px] border-gold-400 bg-surface-3" : has ? "bg-surface-3" : "bg-surface-1 text-muted"}`}>
+                {has ? t.name : `Locked: ${t.name}`} <span className="font-normal opacity-70">· {t.how}</span>
               </button>
             );
           })}
@@ -78,7 +78,7 @@ export default function Codex() {
               return (
                 <button key={c.id} type="button" disabled={!has || c.paid} onClick={() => save({ equip: { [slot]: c.id } })}
                   className={`card p-3 text-left text-sm ${on ? "ring-2 ring-haldi" : ""} ${!has || c.paid ? "opacity-50" : ""}`}>
-                  <div className="font-bold">{c.paid ? "✨ " : has ? "" : "🔒 "}{c.name}</div>
+                  <div className="font-bold">{has ? "" : "Locked: "}{c.name}</div>
                   <div className="text-[11px] text-cream/60">{c.paid ? "Coming soon" : on ? "Equipped" : c.how}</div>
                 </button>
               );
@@ -98,7 +98,7 @@ export default function Codex() {
         <ol className="space-y-1.5">
           {d.codex.map((o) => (
             <li key={o.id} className={`rounded-2xl px-3 py-2 text-sm ${o.text ? "bg-white/8" : "bg-white/[0.03] text-cream/35"}`}>
-              <span className={`mr-2 text-[10px] font-extrabold tracking-widest ${o.rarity === "legendary" ? "text-haldi" : o.rarity === "rare" ? "text-sky-300" : "text-cream/50"}`}>
+              <span className={`mr-2 text-[10px] font-extrabold tracking-widest ${o.rarity === "legendary" ? "text-haldi" : o.rarity === "rare" ? "text-info-400" : "text-cream/50"}`}>
                 #{o.id} {o.rarity.toUpperCase()}
               </span>
               {o.text ?? `??? (${o.kind === "any" ? "any death" : "killed by " + o.kind})`}

@@ -7,7 +7,7 @@ import { friendDiscountPaise, markFriendDiscountUsed, ensureReferral, rewardRefe
 import { getWallet, spendWallet } from "./wallet";
 
 const COIN_PAISE = 10;          // 100 coins = ₹10 (PRD §6)
-const MAX_COIN_PAISE = 2000;    // max ₹20 off per order via coins
+export const MAX_COIN_PAISE = 2000;    // max ₹20 off per order via coins
 
 export type DiscountBreakdown = { friend: number; wallet: number; coin: number; coins: number; total: number; reason: string | null };
 

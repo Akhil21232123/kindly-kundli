@@ -163,16 +163,25 @@ function body(x: Ctx): El {
     g({ "clip-path": clip },
       circ(cx, cy, r, { fill: pal.band }),
       circ(cx - 12, cy - 12, r - 2, { fill: pal.body }),
+      // soft face light first, so the bands drawn over it stay clearly visible (owner logo: darker orange bands)
+      ell(-18, -30, 116, 96, { fill: `url(#${id}-hl)`, opacity: 0.9 }),
       g({ "data-part": "bands" },
-        path("M-160 72C-104 56-44 86 18 72C80 58 122 76 160 66L160 94C112 106 70 88 18 100C-42 112-100 88-160 102Z", { fill: pal.band, transform: "translate(0 24)" }),
-        path("M-160 124C-92 110-30 136 40 124C100 114 132 128 160 120L160 180L-160 180Z", { fill: pal.band, transform: "translate(0 12)" }),
-        path("M-160 138C-92 126-24 152 48 140C100 132 138 142 160 136L160 180L-160 180Z", { fill: pal.shadow, opacity: 0.55, transform: "translate(0 10)" }),
-        path("M-160 30C-140 22-124 30-112 26L-114 38C-128 44-142 36-160 42Z", { fill: pal.band, opacity: 0.7 }),
-        path("M160 18C144 12 128 22 116 18L118 30C130 34 146 26 160 32Z", { fill: pal.band, opacity: 0.7 }),
-        path("M-156 -40C-140 -48-128 -40-118 -46", stroke(pal.band, 5, { opacity: 0.55 })),
-        path("M150 -56C138 -62 126 -54 116 -60", stroke(pal.band, 5, { opacity: 0.55 })),
+        // 1 · crown band (wavy, above the brows)
+        path("M-160 -112C-112 -132-62 -98-8 -116C46 -134 104 -102 160 -122L160 -84C106 -70 52 -98-6 -80C-62 -62-112 -94-160 -76Z", { fill: pal.band }),
+        path("M-160 -84C-112 -100-62 -70-8 -86C46 -102 104 -76 160 -92L160 -84C106 -70 52 -98-6 -80C-62 -62-112 -94-160 -76Z", { fill: pal.shadow, opacity: 0.35 }),
+        // 2 · eye-line band (reads on both flanks beside the eyes)
+        path("M-160 -2C-120-18-84 14-36 0C14-14 58 16 104 0C130-8 148-2 160-6L160 36C140 42 122 32 100 40C56 56 12 28-38 42C-86 56-122 30-160 42Z", { fill: pal.band }),
+        path("M-160 30C-122 18-86 44-38 32C12 18 56 46 100 30C122 22 140 32 160 26L160 36C140 42 122 32 100 40C56 56 12 28-38 42C-86 56-122 30-160 42Z", { fill: pal.shadow, opacity: 0.35 }),
+        // 3 · mid band (deep tone, at the mouth line)
+        path("M-160 72C-104 54-48 88 14 72C74 56 120 78 160 66L160 104C112 116 70 96 16 110C-44 124-100 98-160 112Z", { fill: pal.band }),
+        path("M-160 96C-104 80-48 110 14 96C74 82 120 100 160 90L160 104C112 116 70 96 16 110C-44 124-100 98-160 112Z", { fill: pal.shadow, opacity: 0.45 }),
+        // 4 · base bands
+        path("M-160 132C-92 118-30 144 40 132C100 122 132 136 160 128L160 180L-160 180Z", { fill: pal.band }),
+        path("M-160 150C-92 138-24 164 48 152C100 144 138 154 160 148L160 180L-160 180Z", { fill: pal.shadow, opacity: 0.6 }),
+        // small streaks for texture
+        path("M-150 -40C-134 -48-120 -40-108 -46", stroke(pal.band, 7)),
+        path("M146 -48C132 -54 120 -46 108 -52", stroke(pal.band, 7)),
       ),
-      ell(-22, -40, 122, 104, { fill: `url(#${id}-hl)` }),
       vis(x, x.pose.props.includes("rim"), { "data-part": "rim" },
         path("M40 -130A146 146 0 0 1 120 96", stroke(pal.teal, 10, { opacity: 0.9, transform: "translate(0 10)" })),
       ),

@@ -66,9 +66,9 @@ export default function StoryMode({ data }: { data: StoryData }) {
         ))}
       </ul>
     </Slide>,
-    love && <Slide key="love" kicker={love.title} title={love.title === "Love" ? "💞 The love part" : "🤝 The bond"}><p className="text-xl leading-snug">{love.body}</p></Slide>,
+    love && <Slide key="love" kicker={love.title} title={love.title === "Love" ? "The love part" : "The bond"}><p className="text-xl leading-snug">{love.body}</p></Slide>,
     fights && <Slide key="fights" kicker="Fights" title="🥊 How you fight"><p className="text-xl leading-snug">{fights.body}</p></Slide>,
-    flags && <Slide key="flags" kicker="Red flags" title="🚩 Watch out"><p className="text-lg leading-snug">{flags.body}</p></Slide>,
+    flags && <Slide key="flags" kicker="Red flags" title="Watch out"><p className="text-lg leading-snug">{flags.body}</p></Slide>,
     tips && <Slide key="tips" kicker="Survival tips" title="🧃 Keep it alive"><p className="whitespace-pre-line text-lg leading-relaxed">{tips.body}</p></Slide>,
     <Slide key="verdict" center kicker="The verdict"><p className="font-display text-4xl font-extrabold leading-tight">&ldquo;{data.verdict}&rdquo;</p></Slide>,
     <Slide key="share" kicker="Your turn" title="Post it. Then make them check theirs.">

@@ -1,42 +1,53 @@
-import Logo from "@/components/Logo";
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import RoastForm from "@/components/features/RoastForm";
+import { Skeleton } from "@/components/ds";
+import { HeroMascot } from "@/components/extras/HeroMascot";
+import RoastForm from "@/components/extras/RoastForm";
+import { FreeVsPaid, Gold, Hero, LandingGrid, Page } from "@/components/extras/ui";
 import { fromNick } from "@/lib/features/roast";
+import { tierPrice } from "@/lib/pricing";
 
 export const metadata: Metadata = { title: "Rashi Roast | AstroApocalypse", description: "Get roasted by your own kundli. Sun, moon, nakshatra and lagna, all computed, all judging you." };
 
 type Props = { searchParams: Promise<{ from?: string | string[] }> };
 
+function HeroBlock({ from }: { from: { nick: string } | null }) {
+  return (
+    <div className="flex flex-col items-center text-center desk:items-start desk:text-left">
+      <HeroMascot pose={from ? "reveal" : "hero"} className="mb-5 desk:mb-8" />
+      {from ? (
+        <Hero kicker="Roast challenge" title={<>{from.nick} got roasted by their kundli. <Gold>Your turn.</Gold></>}
+          lede="Enter your own details. Then roast them back." />
+      ) : (
+        <Hero kicker={`Rashi Roast · free line, full pack ${tierPrice("single")}`} title={<>Get roasted by your own <Gold>kundli</Gold>.</>}
+          lede="Real sun, moon, nakshatra and lagna. Pick your heat level. The stars have notes." />
+      )}
+    </div>
+  );
+}
+
 async function Body({ searchParams }: Props) {
   const sp = await searchParams;
   const from = await fromNick(typeof sp.from === "string" ? sp.from : null);
   return (
-    <>
-      <section className="rise text-center">
-        {from ? (
-          <>
-            <div className="text-xs uppercase tracking-widest text-haldi">Roast challenge</div>
-            <h1 className="mt-2 font-display text-[36px] font-extrabold leading-[1.05]">{from.nick} got roasted by their kundli. <span className="text-haldi">Your turn.</span></h1>
-            <p className="mt-3 text-cream/75">Enter your own details. Then roast them back.</p>
-          </>
-        ) : (
-          <>
-            <h1 className="font-display text-[40px] font-extrabold leading-[1.02]">Get roasted by your <span className="bg-gradient-to-r from-haldi to-coral bg-clip-text text-transparent">own kundli</span>.</h1>
-            <p className="mt-3 text-cream/75">Real sun, moon, nakshatra and lagna. Pick your heat level. The stars have notes.</p>
-          </>
-        )}
-      </section>
-      <RoastForm from={from} />
-    </>
+    <LandingGrid
+      hero={<HeroBlock from={from} />}
+      form={<RoastForm from={from} />}
+      below={
+        <FreeVsPaid paidLabel={`Roast pack · ${tierPrice("single")}`}
+          free={[{ icon: "sun", text: "Your sun, moon and nakshatra" }, { icon: "flame", text: "One roast line from your chart" }, { icon: "share", text: "A roast-a-friend link" }]}
+          paid={[{ icon: "star", text: "Your archetype title" }, { icon: "moon", text: "Moon, nakshatra and lagna roasts" }, { icon: "flame", text: "How you fight (Mars)" }, { icon: "story", text: "Story-ready share card" }]} />
+      }
+    />
   );
 }
 
-export default function Page(props: Props) {
+export default function Page_(props: Props) {
   return (
-    <main className="mx-auto w-full max-w-md space-y-6 px-5 pb-16 pt-6">
-      <Logo />
-      <Suspense fallback={<div className="card h-96" />}><Body {...props} /></Suspense>
-    </main>
+    <Page>
+      <Suspense fallback={<LandingGrid hero={<HeroBlock from={null} />} form={<Skeleton height={640} radius={24} />} />}>
+        <Body {...props} />
+      </Suspense>
+    </Page>
   );
 }

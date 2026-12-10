@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { signEmoji } from "@/lib/orbit/content";
+import { signName } from "@/lib/orbit/content";
 
 type Row = { rank: number; name: string; sign: number | null; score: number; runId: string; me: boolean };
 type BoardRes = { board: string; title: string; resets: string; rows: Row[]; me: Row | null; neighbours: Row[]; gap: string | null; myBest: number | null; visible: boolean };
@@ -24,10 +24,10 @@ export default function Boards() {
 
   return (
     <div className="space-y-4">
-      <div className="grid grid-cols-4 gap-1 rounded-full bg-white/10 p-1 text-[13px] font-bold" role="tablist">
+      <div className="grid grid-cols-4 gap-1 rounded-full border border-subtle bg-surface-1 p-1 text-[13px] font-bold" role="tablist">
         {TABS.map(([id, label]) => (
           <button key={id} role="tab" aria-selected={tab === id} type="button" onClick={() => setTab(id)}
-            className={`tap rounded-full px-1 ${tab === id ? "bg-haldi text-ink" : "text-cream/75"}`}>{label}</button>
+            className={`tap rounded-full border-[1.5px] px-1 ${tab === id ? "border-gold-400 bg-surface-3 text-primary" : "border-transparent text-secondary"}`}>{label}</button>
         ))}
       </div>
       {loading || !data ? <div className="py-16 text-center text-cream/50">Counting the survivors...</div> : data.board === "zodiac" ? (
@@ -41,11 +41,10 @@ export default function Boards() {
 
 function RowView({ r }: { r: Row }) {
   return (
-    <li className={`flex items-center gap-3 rounded-2xl px-3 py-2 ${r.me ? "bg-haldi/20 ring-1 ring-haldi/60" : ""}`}>
-      <span className={`w-8 text-right font-display font-extrabold ${r.rank <= 3 ? "text-haldi" : "text-cream/60"}`}>#{r.rank}</span>
-      <span aria-hidden>{signEmoji(r.sign)}</span>
-      <a href={`/orbit/r/${r.runId}`} className="flex-1 truncate font-semibold">{r.name}{r.me ? " (you)" : ""}</a>
-      <span className="font-display text-lg font-extrabold">{r.score}</span>
+    <li className={`flex items-center gap-3 rounded-2xl px-3 py-2 ${r.me ? "bg-surface-3 ring-1 ring-gold-400/60" : ""}`}>
+      <span className={`t-data w-8 text-right font-bold ${r.rank <= 3 ? "text-gold-400" : "text-muted"}`}>{r.rank}</span>
+      <a href={`/orbit/r/${r.runId}`} className="min-h-12 flex-1 truncate py-3 font-semibold">{r.name}{r.me ? " (you)" : ""}{signName(r.sign) ? <span className="t-micro ml-2 font-normal text-muted">{signName(r.sign)}</span> : null}</a>
+      <span className="t-data text-lg font-bold">{r.score}</span>
     </li>
   );
 }
@@ -92,11 +91,11 @@ function Zodiac({ d }: { d: ZodiacRes }) {
         {d.signs.map((s) => (
           <li key={s.sign} className="flex items-center gap-2 text-sm">
             <span className="w-6 text-right font-bold text-cream/60">{s.rank}</span>
-            <span className="w-28 truncate">{s.emoji} {s.name}</span>
+            <span className="w-28 truncate">{s.name}</span>
             <span className="relative h-3 flex-1 overflow-hidden rounded-full bg-white/10">
-              <span className="absolute inset-y-0 left-0 rounded-full bg-gradient-to-r from-haldi to-coral" style={{ width: `${(s.avg / max) * 100}%` }} />
+              <span className="absolute inset-y-0 left-0 rounded-full bg-nebula-500" style={{ width: `${(s.avg / max) * 100}%` }} />
             </span>
-            <span className="w-12 text-right font-display font-extrabold">{s.avg || "-"}</span>
+            <span className="t-data w-12 text-right font-bold">{s.avg || "-"}</span>
             <span className="w-8 text-right text-[10px] text-cream/40">{s.players}p</span>
           </li>
         ))}

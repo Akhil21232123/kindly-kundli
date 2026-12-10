@@ -1,10 +1,12 @@
 "use client";
 
 import { useState } from "react";
+import { Button, toast } from "@/components/ds";
 
-/** Shares a PNG card via the Web Share API (fallback: download), then credits share rewards. */
-export default function ShareCardButton({ src, link, text, kind, label = "Share to Story" }: { src: string; link: string; text: string; kind: "daily" | "quest"; label?: string }) {
-  const [msg, setMsg] = useState("");
+/** Shares a PNG card via the Web Share API (fallback: download), then credits share rewards. Secondary by default. */
+export default function ShareCardButton({ src, link, text, kind, label = "Share to Story", primary = false }: {
+  src: string; link: string; text: string; kind: "daily" | "quest"; label?: string; primary?: boolean;
+}) {
   const [busy, setBusy] = useState(false);
 
   async function credit() {
@@ -21,20 +23,19 @@ export default function ShareCardButton({ src, link, text, kind, label = "Share 
       const file = new File([blob], `astroapocalypse-${kind}.png`, { type: "image/png" });
       if (navigator.canShare?.({ files: [file] })) {
         await navigator.share({ files: [file], text: `${text} ${url}` });
-        setMsg("Shared!" + (await credit()));
+        toast("Shared!" + (await credit()), { tone: "success" });
       } else {
         const a = document.createElement("a");
         a.href = URL.createObjectURL(blob); a.download = file.name; a.click();
-        setMsg("Card downloaded. Post it with the link sticker!" + (await credit()));
+        toast("Card downloaded. Post it with the link sticker." + (await credit()), { tone: "success" });
       }
     } catch { /* cancelled */ }
     setBusy(false);
   }
 
   return (
-    <div className="space-y-2">
-      <button className="btn-primary" disabled={busy} onClick={share}>{busy ? "Rendering card…" : label}</button>
-      {msg && <p className="text-center text-sm text-haldi">{msg}</p>}
-    </div>
+    <Button variant={primary ? "primary" : "secondary"} size="M" block iconLeft="instagram" iconRight={false} loading={busy} loadingLabel="Rendering card" onClick={share}>
+      {label}
+    </Button>
   );
 }

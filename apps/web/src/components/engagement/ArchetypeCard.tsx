@@ -1,39 +1,41 @@
+import { Icon, type IconName } from "@/components/ds";
 import { pctLabel, type Archetype, type Rarity } from "@/lib/engagement/archetype";
 
-const RARITY_STYLE: Record<Rarity, { ring: string; chip: string }> = {
-  Common: { ring: "border-white/15", chip: "bg-white/15 text-cream" },
-  Rare: { ring: "border-sky-300/60", chip: "bg-sky-300 text-ink" },
-  Epic: { ring: "border-fuchsia-300/70 shadow-[0_0_24px_-6px_rgba(232,121,249,.6)]", chip: "bg-fuchsia-300 text-ink" },
-  Mythic: { ring: "border-haldi shadow-[0_0_30px_-4px_rgba(255,209,102,.8)]", chip: "bg-gradient-to-r from-haldi to-coral text-ink" },
+/** Rarity → ring colour from tokens (data layer). Mythic uses solid gold, never the CTA gradient. */
+const RARITY: Record<Rarity, string> = {
+  Common: "var(--border-default)",
+  Rare: "var(--info-400)",
+  Epic: "var(--nebula-400)",
+  Mythic: "var(--gold-400)",
 };
-const SET_EMOJI = { Fire: "🔥", Earth: "🌱", Air: "💨", Water: "🌊" } as const;
+const SET_ICON: Record<Archetype["set"], IconName> = { Fire: "flame", Earth: "pin", Air: "star", Water: "moon" };
 
 /** Collectible archetype card. `real` = share of real users, only passed when ≥500 users exist. */
 export default function ArchetypeCard({ a, real, small = false }: { a: Archetype; real?: { pct: number; n: number } | null; small?: boolean }) {
-  const s = RARITY_STYLE[a.rarity];
+  const ring = RARITY[a.rarity];
   if (small)
     return (
-      <div className={`rounded-2xl border bg-white/5 p-2 text-center ${s.ring}`} title={`${a.name} · ${a.rarity}`}>
-        <div className="text-lg">{SET_EMOJI[a.set]}</div>
-        <div className="text-[11px] font-bold leading-tight">{a.name}</div>
-        <div className={`mx-auto mt-1 w-fit rounded-full px-2 text-[9px] font-bold ${s.chip}`}>{a.rarity}</div>
+      <div className="flex min-h-24 flex-col items-center justify-center gap-1 rounded-sm border-2 bg-surface-1 p-2 text-center" style={{ borderColor: ring }} title={`${a.name} · ${a.rarity}`}>
+        <Icon name={SET_ICON[a.set]} size={18} style={{ color: ring === RARITY.Common ? "var(--text-secondary)" : ring }} />
+        <span className="text-[12px] font-bold leading-tight">{a.name}</span>
+        <span className="text-[10px] font-bold uppercase tracking-wider" style={{ color: ring === RARITY.Common ? "var(--text-muted)" : ring }}>{a.rarity}</span>
       </div>
     );
   return (
-    <div className={`rounded-3xl border-2 bg-gradient-to-br from-plum to-ink p-5 ${s.ring}`}>
-      <div className="flex items-center justify-between text-xs font-bold uppercase tracking-widest">
-        <span>{SET_EMOJI[a.set]} {a.set} set</span>
-        <span className={`rounded-full px-3 py-1 ${s.chip}`}>{a.rarity}</span>
+    <div className="rounded-lg border-2 bg-surface-1 p-5 desk:p-6" style={{ borderColor: ring, boxShadow: a.rarity === "Common" ? undefined : `0 0 24px -8px ${ring}` }}>
+      <div className="flex items-center justify-between gap-3">
+        <span className="t-kicker flex items-center gap-2" style={{ color: "var(--text-secondary)" }}><Icon name={SET_ICON[a.set]} size={16} />{a.set} set</span>
+        <span className="t-micro rounded-pill border px-3 py-1 font-bold" style={{ borderColor: ring, color: a.rarity === "Common" ? "var(--text-primary)" : ring }}>{a.rarity}</span>
       </div>
-      <div className="mt-4 font-display text-2xl font-extrabold leading-tight">{a.name}</div>
-      <p className="mt-2 text-sm text-cream/80">{a.flavour}</p>
-      <div className="mt-3 text-xs text-cream/60">{a.nakshatra} Moon (ruled by {a.lord}) · {a.pattern}</div>
-      <div className="mt-2 text-xs text-cream/60">
+      <p className="t-h3 mt-4">{a.name}</p>
+      <p className="t-body mt-2 text-secondary">{a.flavour}</p>
+      <p className="t-micro mt-3 text-muted">{a.nakshatra} Moon (ruled by {a.lord}) · {a.pattern}</p>
+      <p className="t-micro mt-2 text-muted">
         {real
           ? `${pctLabel(real.pct)} of ${real.n.toLocaleString("en-IN")} AstroApocalypse users share this rarity pattern.`
           : `Chance of this pattern: about ${pctLabel(a.probability)} of birth charts (theoretical).`}
         {a.nounFrom === "moon" && " Add a birth time to reveal your Lagna."}
-      </div>
+      </p>
     </div>
   );
 }

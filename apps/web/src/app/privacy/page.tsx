@@ -1,23 +1,49 @@
-import Logo from "@/components/Logo";
-export const metadata = { title: "Privacy | AstroApocalypse" };
+import type { Metadata } from "next";
+import { Prose, Sec } from "@/components/home/Prose";
+import { Mail } from "@/components/home/legal";
+
+export const metadata: Metadata = {
+  title: "Privacy | AstroApocalypse",
+  description: "Privacy in plain words: birth details auto-delete after 30 days, AI never sees names or birth details, we never sell your data.",
+  alternates: { canonical: "https://astroapocalypse.com/privacy" },
+};
 
 export default function Privacy() {
-  const contact = process.env.NEXT_PUBLIC_GRIEVANCE_EMAIL ?? "grievance@astroapocalypse.com";
   return (
-    <main className="mx-auto max-w-md space-y-4 px-5 py-10 text-sm leading-relaxed text-cream/85">
-      <Logo />
-      <h1 className="font-display text-3xl font-extrabold text-cream">Privacy, in plain words</h1>
-      <p><b>What we collect:</b> nicknames, dates of birth, optional birth times and birth cities for the people you check. Nothing else is needed to use the free check.</p>
-      <p><b>Why:</b> only to compute the astrology charts and show you the result. That&apos;s the purpose you consent to.</p>
-      <p><b>Other people&apos;s details:</b> when you enter someone else&apos;s birth details, you confirm you&apos;re okay using them for a just-for-fun check. Either of you can ask us to delete it.</p>
-      <p><b>How long:</b> birth details are deleted automatically after 30 days. The computed result (signs and score, no birth dates) stays so your share link keeps working, until you delete the check.</p>
-      <p><b>Payments:</b> handled by Razorpay. We never see your UPI PIN, card or bank details. We keep the order and payment IDs for accounting and refunds.</p>
-      <p><b>Analytics:</b> we count anonymous funnel events (page viewed, check started, paid, shared) with a random cookie ID. No names or birth details go into analytics.</p>
-      <p><b>We never sell your personal data.</b> If we ever publish trends, they will be aggregated and de-identified.</p>
-      <p><b>AI:</b> some joke lines are written by an AI model from your computed signs and score only. Names and birth details are not sent.</p>
-      <p><b>Age:</b> AstroApocalypse is for people 18 and older.</p>
-      <p><b>Your rights:</b> access, correction and deletion of your data, and a grievance contact: <a className="underline" href={`mailto:${contact}`}>{contact}</a>. We reply within 7 days.</p>
-      <p className="text-cream/50">Last updated: December 2026.</p>
-    </main>
+    <Prose kicker="Privacy" title="Privacy, in plain words" lede="We need birth details to do the maths. We use them for that, delete them after 30 days, and never sell them." updated="10 December 2026">
+      <Sec title="What we collect">
+        <p>Nicknames, dates of birth, optional birth times and birth cities for the people you check. Nothing else is needed for the free check: no login, no email, no phone number.</p>
+      </Sec>
+      <Sec title="Why">
+        <p>Only to compute the astrology charts and show you the result. That&apos;s the purpose you consent to when you tick the box.</p>
+      </Sec>
+      <Sec title="Other people's details">
+        <p>When you enter someone else&apos;s birth details, you confirm you&apos;re okay using them for a just-for-fun check. Either of you can ask us to delete it.</p>
+      </Sec>
+      <Sec id="retention" title="How long we keep it">
+        <p><b>Birth details are deleted automatically after 30 days.</b> The computed result (signs and score, no birth dates) stays so your share link keeps working, until you delete the check.</p>
+      </Sec>
+      <Sec id="ai" title="AI">
+        <p>Some joke lines and explanations are written by an AI model. <b>AI providers receive no names and no birth details</b>, only computed chart facts (for example &ldquo;Moon in Karka&rdquo;, &ldquo;Nadi 8 of 8&rdquo;). The AI never computes the astrology itself; our engine does.</p>
+      </Sec>
+      <Sec title="Payments">
+        <p>Handled by Razorpay. We never see your UPI PIN, card or bank details. We keep the order and payment IDs for accounting and refunds.</p>
+      </Sec>
+      <Sec id="sign-in" title="Signing in (optional, after payment)">
+        <p>You never need an account to check or to pay. After paying, you can choose to save your reports with Google sign-in or a one-time email code. If you do, we store your email address (and, for Google, your Google account ID) to link your checks to you. You can sign out or ask us to delete the account any time.</p>
+      </Sec>
+      <Sec title="Analytics">
+        <p>We count anonymous funnel events (page viewed, check started, paid, shared) with a random ID. No names or birth details go into analytics.</p>
+      </Sec>
+      <Sec title="We never sell your personal data">
+        <p>If we ever publish trends, they will be aggregated and de-identified.</p>
+      </Sec>
+      <Sec title="Age">
+        <p>AstroApocalypse is for people 18 and older.</p>
+      </Sec>
+      <Sec title="Your rights and grievances">
+        <p>You can ask for access, correction or deletion of your data. Grievance contact: <Mail />. We reply within 7 days.</p>
+      </Sec>
+    </Prose>
   );
 }

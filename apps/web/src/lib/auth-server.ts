@@ -4,8 +4,9 @@ import { cookies } from "next/headers";
 import { q } from "./db";
 
 /** Sign-in is optional and only offered after payment. Without these env vars everything stays anonymous. */
-const URL_ = () => process.env.NEXT_PUBLIC_SUPABASE_URL?.trim();
-const KEY = () => process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY?.trim();
+import { SUPABASE_URL, SUPABASE_KEY } from "./supabase-public";
+const URL_ = () => SUPABASE_URL;
+const KEY = () => SUPABASE_KEY;
 export const authAvailable = () => !!(URL_() && KEY());
 
 export async function supabaseServer() {
