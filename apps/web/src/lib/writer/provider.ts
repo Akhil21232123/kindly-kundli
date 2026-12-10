@@ -107,21 +107,67 @@ type GeminiResponse = {
   error?: { code?: number; status?: string; message?: string };
 };
 
-/** Gemini's free models return 503 UNAVAILABLE under load: retry once on a lighter model before the rule-based writer. */
+/**
+ * Gemini model chain. Model names change often and free keys can't use every model, so we ask the API which models
+ * this key can call (cached per instance) and walk a preference list: on 404 (gone), 429 (quota), 5xx (overloaded)
+ * or a network error we try the next model while time remains; a model that hit 429/5xx is skipped for 60s.
+ * Override with GEMINI_MODELS="a,b,c" (or the older GEMINI_MODEL_FAST / GEMINI_MODEL_REPORT, tried first).
+ */
+const GEMINI_PREFS: Record<ModelKind, string[]> = {
+  fast: ["gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemini-2.5-flash-lite", "gemini-3.6-flash", "gemini-3.5-flash", "gemini-2.5-flash", "gemini-flash-lite-latest", "gemini-flash-latest"],
+  report: ["gemini-3.6-flash", "gemini-3.5-flash", "gemini-3.7-flash", "gemini-2.5-flash", "gemini-flash-latest", "gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemini-flash-lite-latest"],
+};
+const cooldown = new Map<string, number>();
+let listed: Promise<Set<string> | null> | null = null;
+
+function geminiBase() {
+  return (mockUrl() ?? process.env.GEMINI_BASE_URL?.trim() ?? "https://generativelanguage.googleapis.com").replace(/\/$/, "");
+}
+async function listGeminiModels(): Promise<Set<string> | null> {
+  try {
+    const res = await fetch(`${geminiBase()}/v1beta/models?pageSize=1000`, {
+      headers: { "x-goog-api-key": process.env.GEMINI_API_KEY!.trim() }, signal: AbortSignal.timeout(2500), cache: "no-store",
+    });
+    if (!res.ok) return null;
+    const j = (await res.json()) as { models?: { name?: string; supportedGenerationMethods?: string[] }[] };
+    const ok = (j.models ?? []).filter((m) => m.supportedGenerationMethods?.includes("generateContent")).map((m) => (m.name ?? "").replace(/^models\//, ""));
+    return ok.length ? new Set(ok) : null;
+  } catch { return null; }
+}
+async function geminiChain(kind: ModelKind): Promise<string[]> {
+  const env = (k: string) => process.env[k]?.trim() || undefined;
+  const pinned = [env(kind === "fast" ? "GEMINI_MODEL_FAST" : "GEMINI_MODEL_REPORT"), ...(env("GEMINI_MODELS")?.split(",") ?? [])]
+    .map((m) => m?.trim()).filter((m): m is string => !!m);
+  const prefs = [...new Set([...pinned, ...GEMINI_PREFS[kind]])];
+  listed ??= listGeminiModels().then((set) => { if (!set) setTimeout(() => { listed = null; }, 60_000); return set; });
+  const avail = await listed;
+  const chain = avail ? prefs.filter((m) => avail.has(m)) : prefs;
+  const now = Date.now();
+  const fresh = chain.filter((m) => (cooldown.get(m) ?? 0) < now);
+  return fresh.length ? fresh : chain.length ? chain : prefs;
+}
+
 async function geminiGenerate(req: GenRequest): Promise<GenResult> {
   const t0 = Date.now();
-  const first = await geminiOnce(req, modelFor(req.kind, "gemini"));
-  const overloaded = !first.rateLimited && /^5\d\d/.test(first.error ?? "");
-  const left = req.timeoutMs - (Date.now() - t0);
-  if (!overloaded || left < 2500) return first;
-  const fallback = process.env.GEMINI_MODEL_FALLBACK?.trim() || "gemini-2.5-flash-lite";
-  const second = await geminiOnce({ ...req, timeoutMs: left }, fallback);
-  return { ...second, ms: Date.now() - t0 };
+  const chain = await geminiChain(req.kind);
+  let last: GenResult | null = null;
+  for (const model of chain.slice(0, Math.max(1, Number(process.env.GEMINI_CHAIN_MAX ?? 4)))) {
+    const left = req.timeoutMs - (Date.now() - t0);
+    if (last && left < 2500) break;
+    const r = await geminiOnce({ ...req, timeoutMs: Math.max(1500, left) }, model);
+    if (!r.error) return { ...r, ms: Date.now() - t0 };
+    last = r;
+    const code = Number((r.error.match(/^\d{3}/) ?? ["0"])[0]);
+    const skippable = code === 404 || code === 429 || code >= 500 || r.error === "network";
+    if (code === 429 || code >= 500) cooldown.set(model, Date.now() + 60_000);
+    if (!skippable) break;
+  }
+  return { ...(last as GenResult), ms: Date.now() - t0 };
 }
 
 async function geminiOnce(req: GenRequest, model: string): Promise<GenResult> {
   const t0 = Date.now();
-  const base = (mockUrl() ?? process.env.GEMINI_BASE_URL?.trim() ?? "https://generativelanguage.googleapis.com").replace(/\/$/, "");
+  const base = geminiBase();
   const generationConfig: Record<string, unknown> = {
     responseMimeType: "application/json",
     responseSchema: toGeminiSchema(req.schema),

@@ -42,6 +42,10 @@ export async function startMock(port = 0) {
   const queue = [];
   const log = [];
   const server = http.createServer((req, res) => {
+    if (req.method === "GET" && req.url.startsWith("/v1beta/models")) {
+      res.writeHead(200, { "content-type": "application/json" });
+      return res.end(JSON.stringify({ models: ["gemini-2.5-flash", "gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemini-3.6-flash"].map((m) => ({ name: `models/${m}`, supportedGenerationMethods: ["generateContent"] })) }));
+    }
     let body = "";
     req.on("data", (c) => (body += c));
     req.on("end", () => {

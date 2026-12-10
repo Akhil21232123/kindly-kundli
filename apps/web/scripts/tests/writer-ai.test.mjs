@@ -30,6 +30,8 @@ before(async () => {
   Object.assign(process.env, {
     DATABASE_URL: dbUrl, GEMINI_API_KEY: "test-key-not-real", WRITER_MOCK_URL: mock.url, AI_RPM: "100", AI_DAILY_REQUESTS: "230", AI_PAID_RESERVE: "100",
     WRITER_REPORT_DEADLINE_MS: "7000",
+    // Pin one model and one attempt so request counts stay deterministic; the model chain has its own test below.
+    GEMINI_MODEL_FAST: "gemini-2.5-flash", GEMINI_MODEL_REPORT: "gemini-2.5-flash", GEMINI_CHAIN_MAX: "1",
   });
   delete process.env.ANTHROPIC_API_KEY;
   db = new pg.Client({ connectionString: dbUrl });
@@ -38,7 +40,7 @@ before(async () => {
   AI = await import("../../src/lib/writer/ai.ts");
 });
 after(async () => { if (!skip) { await resetCounters(); await db.end(); await mock.close(); const { pool } = await import("../../src/lib/db.ts"); await pool.end(); } });
-beforeEach(async () => { if (skip) return; mock.queue.length = 0; mock.log.length = 0; globalThis.__aiBucket = undefined; process.env.AI_RPM = "100"; process.env.AI_DAILY_REQUESTS = "230"; await resetCounters(); });
+beforeEach(async () => { if (skip) return; process.env.GEMINI_CHAIN_MAX = "1"; mock.queue.length = 0; mock.log.length = 0; globalThis.__aiBucket = undefined; process.env.AI_RPM = "100"; process.env.AI_DAILY_REQUESTS = "230"; await resetCounters(); });
 
 test("free: ONE Gemini request, JSON schema mode, no nicknames in the prompt, names restored server-side", { skip }, async () => {
   const r = row(uid());
@@ -141,4 +143,14 @@ test("Claude provider wins when ANTHROPIC_API_KEY is set (same pipeline, structu
   } finally {
     delete process.env.ANTHROPIC_API_KEY;
   }
+});
+
+test("free: Gemini 5xx overload falls through to the next available model, same request", { skip }, async () => {
+  process.env.GEMINI_CHAIN_MAX = "4";
+  mock.queue.push("500", "ok");
+  const copy = await W.generateFreeCopy(row(uid()));
+  assert.ok(copy, "AI copy accepted from the second model");
+  assert.equal(mock.log.length, 2);
+  assert.match(mock.log[0].url, /gemini-2\.5-flash:generateContent$/);
+  assert.doesNotMatch(mock.log[1].url, /gemini-2\.5-flash:generateContent$/, "second try uses a different model");
 });
