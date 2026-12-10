@@ -107,8 +107,19 @@ type GeminiResponse = {
   error?: { code?: number; status?: string; message?: string };
 };
 
+/** Gemini's free models return 503 UNAVAILABLE under load: retry once on a lighter model before the rule-based writer. */
 async function geminiGenerate(req: GenRequest): Promise<GenResult> {
-  const model = modelFor(req.kind, "gemini");
+  const t0 = Date.now();
+  const first = await geminiOnce(req, modelFor(req.kind, "gemini"));
+  const overloaded = !first.rateLimited && /^5\d\d/.test(first.error ?? "");
+  const left = req.timeoutMs - (Date.now() - t0);
+  if (!overloaded || left < 2500) return first;
+  const fallback = process.env.GEMINI_MODEL_FALLBACK?.trim() || "gemini-2.5-flash-lite";
+  const second = await geminiOnce({ ...req, timeoutMs: left }, fallback);
+  return { ...second, ms: Date.now() - t0 };
+}
+
+async function geminiOnce(req: GenRequest, model: string): Promise<GenResult> {
   const t0 = Date.now();
   const base = (mockUrl() ?? process.env.GEMINI_BASE_URL?.trim() ?? "https://generativelanguage.googleapis.com").replace(/\/$/, "");
   const generationConfig: Record<string, unknown> = {
