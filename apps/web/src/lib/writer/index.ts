@@ -20,7 +20,7 @@ function once<T>(key: string, fn: () => Promise<T>): Promise<T> {
   return p;
 }
 
-const FREE_WAIT_MS = 2500;      // AI free copy older than this is not waited for: the rule-based copy shows instantly
+const FREE_WAIT_MS = 4500;      // AI free copy older than this is not waited for: the rule-based copy shows instantly
 const FREE_AI_TIMEOUT_MS = 8000; // background generation may still finish and be cached for the next view
 const STALE_GENERATING_MS = 60_000; // > report deadline (22s) + slack
 
