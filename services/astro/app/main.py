@@ -11,6 +11,8 @@ from pydantic import BaseModel, Field
 from . import geo
 from .engine import BirthInput, compute_chart, current_transits
 from .match import band, guna_milan
+from .chart2 import compute_chart_v2
+from .synastry import compatibility_v2
 from . import extra
 
 app = FastAPI(title="Kindly Kundli Astro", version="1.0.0")
@@ -100,17 +102,41 @@ def chart(p: Person):
 @app.post("/match", dependencies=[Depends(auth)])
 def match(req: MatchReq):
     ca, cb = compute_chart(_to_input(req.a)), compute_chart(_to_input(req.b))
+    return {"a": ca, "b": cb, "guna_milan": _guna(ca, cb, req.symmetric)}
+
+
+def _guna(ca: dict, cb: dict, symmetric: bool) -> dict:
     moon_lon = lambda c: next(x["sidereal_lon"] for x in c["planets"] if x["planet"] == "Moon")
     gm = guna_milan(
         {"rashi": ca["moon"]["sign_index"], "nak": ca["moon"]["nakshatra_index"], "lon": moon_lon(ca)},
         {"rashi": cb["moon"]["sign_index"], "nak": cb["moon"]["nakshatra_index"], "lon": moon_lon(cb)},
-        symmetric=req.symmetric,
+        symmetric=symmetric,
     )
     gm["band"] = band(gm["total"])
     gm["score_100"] = round(gm["total"] / 36 * 100)
     gm["mangal"] = {"a": ca["mangal_dosh"]["flag"], "b": cb["mangal_dosh"]["flag"]}
     gm["uncertain"] = ca["moon"]["uncertain"]["nakshatra"] or cb["moon"]["uncertain"]["nakshatra"]
-    return {"a": ca, "b": cb, "guna_milan": gm}
+    return gm
+
+
+# ---------- Engine v2 (docs/engine-v2.md) ----------
+def _v2(p: Person) -> dict:
+    return compute_chart_v2(_to_input(p), on_date=date.today())
+
+
+@app.post("/v2/chart", dependencies=[Depends(auth)])
+def chart_v2(p: Person):
+    return _v2(p)
+
+
+@app.post("/v2/match", dependencies=[Depends(auth)])
+def match_v2(req: MatchReq):
+    ca, cb = _v2(req.a), _v2(req.b)
+    gm = _guna(ca, cb, req.symmetric)
+    comp = compatibility_v2(ca, cb, date.today(), symmetric=req.symmetric, gm=gm)
+    return {"a": ca, "b": cb, "guna_milan": gm,
+            "compatibility": {k: comp[k] for k in ("findings", "summary", "dosha_cancellations", "dasha_overlap",
+                                                   "manglik", "overlays")}}
 
 
 @app.get("/transits", dependencies=[Depends(auth)])
