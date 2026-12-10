@@ -1,140 +1,269 @@
 @import "tailwindcss";
+@import "../styles/tokens.css";
+@import "../components/ds/styles.css";
 
+/* Tailwind theme = the design tokens (PRD 03 §1.4, §3.1, §4.1). Utilities like bg-canvas, text-muted,
+   border-subtle, rounded-md, shadow-elev-2, font-display, font-mono, ease-sheet resolve to tokens.css. */
 @theme inline {
-  --color-ink: #18143d;
-  --color-plum: #262058;
-  --color-orchid: #e8743b;
-  --color-coral: #ff5f6d;
-  --color-haldi: #ffd166;
-  --color-cream: #fff7ec;
-  --font-display: var(--font-display);
-  --font-sans: var(--font-body);
+  /* surfaces */
+  --color-canvas: var(--bg-canvas);
+  --color-surface-1: var(--surface-1);
+  --color-surface-2: var(--surface-2);
+  --color-surface-3: var(--surface-3);
+  --color-surface-header: var(--surface-header);
+  --color-cosmos-950: var(--cosmos-950);
+  --color-cosmos-900: var(--cosmos-900);
+  --color-cosmos-800: var(--cosmos-800);
+  --color-cosmos-700: var(--cosmos-700);
+  --color-cosmos-600: var(--cosmos-600);
+  --color-paper: var(--bg-paper);
+  --color-paper-2: var(--bg-paper-2);
+  --color-cream-50: var(--cream-50);
+  --color-cream-100: var(--cream-100);
+  /* text (text-text-primary … and the short aliases text-primary / text-secondary / text-muted) */
+  --color-text-primary: var(--text-primary);
+  --color-text-secondary: var(--text-secondary);
+  --color-text-muted: var(--text-muted);
+  --color-text-disabled: var(--text-disabled);
+  --color-text-on-cta: var(--text-on-cta);
+  --color-primary: var(--text-primary);
+  --color-secondary: var(--text-secondary);
+  --color-muted: var(--text-muted);
+  --color-disabled: var(--text-disabled);
+  --color-on-cta: var(--text-on-cta);
+  /* brand */
+  --color-gold-300: var(--gold-300);
+  --color-gold-400: var(--gold-400);
+  --color-gold-600: var(--gold-600);
+  --color-coral-400: var(--coral-400);
+  --color-coral-500: var(--coral-500);
+  --color-coral-600: var(--coral-600);
+  --color-saffron-500: var(--saffron-500);
+  --color-nebula-400: var(--nebula-400);
+  --color-nebula-500: var(--nebula-500);
+  /* trust / payment zone */
+  --color-trust-900: var(--trust-900);
+  --color-trust-500: var(--trust-500);
+  --color-trust-300: var(--trust-300);
+  /* status */
+  --color-success-500: var(--success-500);
+  --color-warning-500: var(--warning-500);
+  --color-error-400: var(--error-400);
+  --color-info-400: var(--info-400);
+  /* borders */
+  --color-border-subtle: var(--border-subtle);
+  --color-border-default: var(--border-default);
+  --color-border-strong: var(--border-strong);
+  --color-subtle: var(--border-subtle);
+  --color-focus: var(--focus-ring);
+  /* mascot */
+  --color-mascot-body: var(--mascot-body);
+  --color-mascot-band: var(--mascot-band);
+  --color-mascot-shadow: var(--mascot-shadow);
+  --color-mascot-halo: var(--mascot-halo);
+  --color-mascot-cheek: var(--mascot-cheek);
+  --color-mascot-outline: var(--mascot-outline);
+
+  /* legacy names used by pages that are being replaced (kept so they compile and look on-brand) */
+  --color-ink: var(--cosmos-900);
+  --color-plum: var(--cosmos-700);
+  --color-orchid: var(--saffron-500);
+  --color-coral: var(--coral-500);
+  --color-haldi: var(--gold-400);
+  --color-cream: var(--cream-50);
+
+  /* type: next/font/local sets --nf-* on <html> (layout.tsx) */
+  --font-display: var(--nf-display), "Arial", system-ui, sans-serif;
+  --font-sans: var(--nf-body), "Arial", system-ui, sans-serif;
+  --font-body: var(--nf-body), "Arial", system-ui, sans-serif;
+  --font-mono: var(--nf-mono), var(--nf-body), ui-monospace, monospace;
+
+  /* radius */
+  --radius-xs: 8px;
+  --radius-sm: 12px;
+  --radius-md: 16px;
+  --radius-lg: 24px;
+  --radius-xl: 32px;
+  --radius-pill: 999px;
+
+  /* elevation */
+  --shadow-elev-1: var(--elev-1);
+  --shadow-elev-2: var(--elev-2);
+  --shadow-elev-3: var(--elev-3);
+  --shadow-elev-4: var(--elev-4);
+  --shadow-cta: var(--elev-cta);
+  --shadow-cta-hover: var(--elev-cta-hover);
+  --shadow-trust: var(--glow-trust);
+
+  /* motion */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-sheet: cubic-bezier(0.32, 0.72, 0, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+  /* breakpoints: tablet inherits mobile (PRD 01 §1), desktop layout from 1024 (PRD 02 §1.3) */
+  --breakpoint-desk: 1024px;
+  --breakpoint-wide: 1440px;
 }
 
-html { background: #18143d; }
+/* Families as plain custom properties for hand-written CSS (var(--font-display) etc.). */
+:root {
+  --font-display: var(--nf-display), "Arial", system-ui, sans-serif;
+  --font-body: var(--nf-body), "Arial", system-ui, sans-serif;
+  --font-mono: var(--nf-mono), var(--nf-body), ui-monospace, monospace;
+  --header-h: 56px;
+  --sticky-h: 64px;
+}
+@media (min-width: 1024px) { :root { --header-h: 72px; } }
+
+/* ---------- Base ---------- */
+html {
+  background: var(--bg-canvas);
+  color-scheme: dark;
+  scroll-behavior: smooth;
+  scroll-padding-top: calc(var(--header-h) + 16px);
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
 body {
-  color: var(--color-cream);
-  font-family: var(--font-body), system-ui, sans-serif;
-  background:
-    radial-gradient(1200px 600px at 80% -10%, rgba(255, 209, 102, 0.14), transparent 60%),
-    radial-gradient(900px 600px at -10% 20%, rgba(232, 116, 59, 0.22), transparent 60%),
-    #18143d;
-  background-attachment: fixed;
+  background: var(--bg-canvas);
+  color: var(--text-primary);
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.55;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
+::selection { background: var(--gold-400); color: var(--text-on-cta); }
+button, a, [role="button"] { -webkit-tap-highlight-color: transparent; }
 
-.font-display { font-family: var(--font-display), system-ui, sans-serif; }
+/* Focus: 3px gold ring at 3px offset, never removed (PRD 02 §5.5, PRD 03 §1.1). */
+:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 3px; }
+:focus:not(:focus-visible) { outline: none; }
 
-.card {
-  background: rgba(255, 255, 255, 0.06);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  border-radius: 24px;
-  backdrop-filter: blur(10px);
+/* Autofill keeps the dark theme (PRD 02 §5.7); animationstart lets fields validate autofilled values. */
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus,
+textarea:-webkit-autofill,
+select:-webkit-autofill {
+  -webkit-box-shadow: 0 0 0 1000px var(--surface-3) inset !important;
+  box-shadow: 0 0 0 1000px var(--surface-3) inset !important;
+  -webkit-text-fill-color: var(--text-primary) !important;
+  caret-color: var(--text-primary);
+  transition: background-color 9999s ease-out 0s;
+  animation-name: ds-autofill;
+  animation-duration: 1ms;
 }
+input:not(:-webkit-autofill) { animation-name: ds-autofill-cancel; animation-duration: 1ms; }
+@keyframes ds-autofill { from { opacity: 1 } to { opacity: 1 } }
+@keyframes ds-autofill-cancel { from { opacity: 1 } to { opacity: 1 } }
 
+/* ---------- Type scale (PRD 03 §2.2). Mobile values, desktop from 1024 (H1 52 → 56 at 1280 → 64 at 1440). ---------- */
+.t-display-xl { font-family: var(--font-display); font-weight: 800; font-size: clamp(32px, calc(32px + (100vw - 360px) * 0.1143), 40px); line-height: 1.05; letter-spacing: -0.02em; }
+.t-h2 { font-family: var(--font-display); font-weight: 800; font-size: 28px; line-height: 1.1; letter-spacing: -0.015em; }
+.t-h3 { font-family: var(--font-display); font-weight: 700; font-size: 22px; line-height: 1.2; letter-spacing: -0.01em; }
+.t-h4 { font-family: var(--font-body); font-weight: 700; font-size: 18px; line-height: 1.3; }
+.t-kicker { font-family: var(--font-body); font-weight: 700; font-size: 12px; line-height: 1.2; letter-spacing: 0.12em; text-transform: uppercase; color: var(--gold-400); }
+.t-body-l { font-family: var(--font-body); font-weight: 400; font-size: 16px; line-height: 1.5; }
+.t-body { font-family: var(--font-body); font-weight: 400; font-size: 16px; line-height: 1.55; }
+.t-body-strong { font-family: var(--font-body); font-weight: 600; font-size: 16px; line-height: 1.55; }
+.t-micro { font-family: var(--font-body); font-weight: 500; font-size: 13px; line-height: 1.45; letter-spacing: 0.01em; }
+.t-legal { font-family: var(--font-body); font-weight: 400; font-size: 12px; line-height: 1.5; letter-spacing: 0.01em; }
+.t-button-l { font-family: var(--font-body); font-weight: 800; font-size: 20px; line-height: 1; letter-spacing: 0.005em; }
+.t-button-m { font-family: var(--font-body); font-weight: 700; font-size: 16px; line-height: 1; letter-spacing: 0.01em; }
+.t-nav { font-family: var(--font-body); font-weight: 600; font-size: 14px; line-height: 1; letter-spacing: 0.01em; }
+.t-score-xl { font-family: var(--font-mono); font-weight: 700; font-size: 72px; line-height: 1; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; }
+.t-price-l { font-family: var(--font-mono); font-weight: 700; font-size: 32px; line-height: 1; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.t-data { font-family: var(--font-mono); font-weight: 500; font-size: 14px; line-height: 1.4; font-variant-numeric: tabular-nums; }
+@media (min-width: 1024px) {
+  .t-display-xl { font-size: 52px; line-height: 1.02; }
+  .t-h2 { font-size: 44px; }
+  .t-h3 { font-size: 28px; }
+  .t-h4 { font-size: 22px; }
+  .t-kicker { font-size: 13px; letter-spacing: 0.14em; }
+  .t-body-l { font-size: 19px; line-height: 1.55; }
+  .t-body, .t-body-strong { font-size: 17px; }
+  .t-nav { font-size: 15px; }
+  .t-score-xl { font-size: 96px; }
+  .t-price-l { font-size: 56px; }
+  .t-data { font-size: 15px; }
+}
+@media (min-width: 1280px) { .t-display-xl { font-size: 56px; } }
+@media (min-width: 1440px) { .t-display-xl { font-size: 64px; } }
+.t-mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+.t-gold { color: var(--gold-400); }
+
+/* ---------- Legacy classes used by pages that are being replaced (restyled to tokens) ---------- */
+.font-display { font-family: var(--font-display); }
+.card { background: var(--surface-2); border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); box-shadow: var(--elev-2); }
 .field {
-  width: 100%;
-  background: rgba(255, 255, 255, 0.08);
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  border-radius: 14px;
-  padding: 12px 14px;
-  font-size: 16px; /* prevents iOS zoom */
-  color: var(--color-cream);
-  outline: none;
+  width: 100%; min-height: 52px; background: var(--surface-3); border: 1px solid var(--border-default);
+  border-radius: var(--radius-sm); padding: 12px 16px; font-size: 16px; color: var(--text-primary); outline: none;
 }
-.field:focus { border-color: var(--color-haldi); }
-.field::placeholder { color: rgba(255, 247, 236, 0.45); }
+.field:focus { border-color: var(--gold-400); box-shadow: inset 0 0 0 0.5px var(--gold-400); }
+.field::placeholder { color: var(--text-muted); }
 input[type="date"].field, input[type="time"].field { color-scheme: dark; }
-
 .btn-primary {
-  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-  width: 100%; padding: 16px 20px; border-radius: 999px;
-  background: linear-gradient(90deg, #ffd166, #ff5f6d);
-  color: #18143d; font-weight: 800; font-size: 18px;
-  box-shadow: 0 10px 30px -10px rgba(255, 95, 109, 0.7);
-  transition: transform .15s ease;
+  display: inline-flex; align-items: center; justify-content: center; gap: 10px; width: 100%; min-height: 60px;
+  padding: 0 24px; border-radius: var(--radius-pill); background: var(--cta-fill); color: var(--text-on-cta);
+  font-weight: 800; font-size: 20px; box-shadow: var(--elev-cta);
+  transition: transform var(--dur-fast) var(--ease-spring), box-shadow var(--dur-fast) var(--ease-out);
 }
-.btn-primary:active { transform: scale(0.98); }
-.btn-primary:disabled { opacity: .6; }
-
+.btn-primary:hover { background: var(--cta-fill-hover); }
+.btn-primary:active { transform: scale(0.97); background: var(--cta-fill-active); transition-duration: var(--dur-instant); }
+.btn-primary:disabled { background: var(--surface-3); color: var(--text-disabled); box-shadow: none; cursor: not-allowed; }
+.btn-ghost {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 0 20px;
+  border-radius: var(--radius-pill); background: transparent; border: 1.5px solid var(--border-strong);
+  font-weight: 700; color: var(--text-primary); transition: transform var(--dur-fast) var(--ease-out), border-color var(--dur-fast), color var(--dur-fast);
+}
+.btn-ghost:hover { border-color: var(--gold-400); color: var(--gold-400); }
+.btn-ghost:active { transform: scale(0.98); }
+.btn-shine { position: relative; overflow: hidden; }
 .blur-lock { filter: blur(7px); user-select: none; pointer-events: none; }
-
-@keyframes twinkle { 0%,100% { opacity: .3 } 50% { opacity: 1 } }
-.twinkle { animation: twinkle 2.4s ease-in-out infinite; }
-
-@keyframes rise { from { opacity: 0; transform: translateY(12px) } to { opacity: 1; transform: none } }
-.rise { animation: rise .5s ease both; }
-
-/* ---------- UX layer ---------- */
-html { scroll-behavior: smooth; scroll-padding-top: 72px; }
-:focus-visible { outline: 2px solid var(--color-haldi); outline-offset: 3px; border-radius: 10px; }
-button, a { -webkit-tap-highlight-color: transparent; }
-
-/* Pages that still render <Logo /> as their own header: the global SiteHeader already shows it. */
+.chip { display: inline-flex; align-items: center; gap: 4px; border-radius: var(--radius-pill); background: var(--surface-3); padding: 4px 10px; font-size: 12px; }
+.tap { min-height: 48px; }
+.glow-ring { box-shadow: 0 0 0 1px var(--border-default), var(--elev-3); }
+.text-gradient { color: var(--gold-400); }
+.starfield { background: var(--cosmos-950); }
 main > .page-logo:first-child { display: none; }
 
-.chip { display: inline-flex; align-items: center; gap: 4px; border-radius: 999px; background: rgba(255,255,255,.1); padding: 4px 10px; font-size: 12px; }
-.tap { min-height: 44px; }
-
-.btn-ghost {
-  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-  min-height: 48px; padding: 12px 18px; border-radius: 999px;
-  background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.16);
-  font-weight: 700; color: var(--color-cream); transition: transform .15s ease, background .15s;
-}
-.btn-ghost:active { transform: scale(.98); }
-.btn-ghost:hover { background: rgba(255,255,255,.14); }
-
-/* soft shimmer on the main pay CTA (honest motion, no countdowns) */
-.btn-shine { position: relative; overflow: hidden; }
-.btn-shine::after {
-  content: ""; position: absolute; inset: 0; transform: translateX(-120%);
-  background: linear-gradient(100deg, transparent 30%, rgba(255,255,255,.55) 50%, transparent 70%);
-  animation: shine 3.2s ease-in-out 1s infinite;
-}
-@keyframes shine { 0% { transform: translateX(-120%) } 35%,100% { transform: translateX(120%) } }
-
-.glow-ring { box-shadow: 0 0 0 1px rgba(255,209,102,.35), 0 20px 60px -20px rgba(255,95,109,.55); }
-
-.text-gradient { background: linear-gradient(90deg, #ffd166, #ff5f6d); -webkit-background-clip: text; background-clip: text; color: transparent; }
-
-/* starfield used by the reveal + story mode */
-.starfield {
-  background:
-    radial-gradient(1.5px 1.5px at 20% 30%, #fff7ec 50%, transparent 51%),
-    radial-gradient(1px 1px at 70% 20%, #fff7ec 50%, transparent 51%),
-    radial-gradient(1.5px 1.5px at 40% 80%, #ffd166 50%, transparent 51%),
-    radial-gradient(1px 1px at 85% 65%, #fff7ec 50%, transparent 51%),
-    radial-gradient(1px 1px at 10% 75%, #fff7ec 50%, transparent 51%),
-    radial-gradient(1.5px 1.5px at 55% 45%, #fff7ec 50%, transparent 51%),
-    radial-gradient(800px 500px at 50% 110%, rgba(232,116,59,.35), transparent 60%),
-    radial-gradient(600px 400px at 50% -10%, rgba(255,209,102,.18), transparent 60%),
-    #18143d;
-}
-
+@keyframes twinkle { 0%, 100% { opacity: .3 } 50% { opacity: 1 } }
+.twinkle { animation: twinkle 2.4s var(--ease-in-out) infinite; }
+@keyframes rise { from { opacity: 0; transform: translateY(24px) } to { opacity: 1; transform: none } }
+.rise { animation: rise var(--dur-slow) var(--ease-out) both; }
 @keyframes orbit { to { transform: rotate(360deg) } }
 .orbit { animation: orbit 6s linear infinite; }
-@keyframes floaty { 0%,100% { transform: translateY(0) } 50% { transform: translateY(-8px) } }
-.floaty { animation: floaty 3.2s ease-in-out infinite; }
+@keyframes floaty { 0%, 100% { transform: translateY(0) } 50% { transform: translateY(-8px) } }
+.floaty { animation: floaty 3.2s var(--ease-in-out) infinite; }
 @keyframes pop { 0% { opacity: 0; transform: scale(.85) } 60% { transform: scale(1.04) } 100% { opacity: 1; transform: none } }
-.pop { animation: pop .45s cubic-bezier(.2,.9,.3,1.2) both; }
+.pop { animation: pop .45s var(--ease-spring) both; }
 @keyframes fadeIn { from { opacity: 0 } to { opacity: 1 } }
 .fade-in { animation: fadeIn .3s ease both; }
 @keyframes meteor { 0% { transform: translate(0,0) rotate(35deg); opacity: 0 } 10% { opacity: 1 } 100% { transform: translate(-260px,260px) rotate(35deg); opacity: 0 } }
-.meteor { position: absolute; width: 90px; height: 2px; border-radius: 2px; background: linear-gradient(90deg, #ffd166, transparent); animation: meteor 2.6s linear infinite; }
-
-/* story progress bars */
+.meteor { position: absolute; width: 90px; height: 2px; border-radius: 2px; background: linear-gradient(90deg, var(--cream-50), var(--gold-400), transparent); animation: meteor 2.6s linear infinite; }
 @keyframes fill { from { transform: scaleX(0) } to { transform: scaleX(1) } }
 .story-fill { transform-origin: left; animation: fill linear forwards; }
-
-/* confetti */
 @keyframes confetti-fall {
   0% { transform: translate3d(0,-10vh,0) rotate(0); opacity: 1 }
   100% { transform: translate3d(var(--dx), 105vh, 0) rotate(var(--rot)); opacity: .9 }
 }
 .confetti-piece { position: fixed; top: 0; width: 8px; height: 14px; border-radius: 2px; z-index: 60; pointer-events: none; animation: confetti-fall var(--dur) cubic-bezier(.2,.6,.4,1) var(--delay) forwards; }
 
+/* ---------- Reduced motion (PRD 03 §4.4, PRD 01 AC-54): no translate/scale/rotate; opacity fades ≤ 150ms ---------- */
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
-  .btn-shine::after, .meteor, .confetti-piece { display: none; }
+  *, *::before, *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    animation-delay: 0ms !important;
+    transition-duration: 1ms !important;
+    transition-delay: 0ms !important;
+    scroll-behavior: auto !important;
+  }
+  /* opt-in opacity fades are allowed (≤150ms) */
+  .rm-fade, .rm-fade * { transition-property: opacity !important; transition-duration: 150ms !important; }
+  .meteor, .confetti-piece, .btn-shine::after { display: none; }
 }

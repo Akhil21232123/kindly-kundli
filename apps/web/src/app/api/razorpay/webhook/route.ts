@@ -19,7 +19,7 @@ export async function POST(req: Request) {
   switch (body.event) {
     case "payment.captured":
     case "order.paid":
-      if (payment?.order_id) await markPaid(payment.order_id, payment.id);
+      if (payment?.order_id) await markPaid(payment.order_id, payment.id, payment.method);
       break;
     case "payment.failed":
       if (payment?.order_id) await q(`update orders set status='failed' where razorpay_order_id=$1 and status='created'`, [payment.order_id]);

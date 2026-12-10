@@ -1,0 +1,161 @@
+import "server-only";
+import Anthropic from "@anthropic-ai/sdk";
+import { STYLE } from "./prompts";
+
+/**
+ * Provider-agnostic structured-output call. Selected by env:
+ *   ANTHROPIC_API_KEY set → Claude (ANTHROPIC_MODEL_FREE / ANTHROPIC_MODEL_REPORT)
+ *   else GEMINI_API_KEY set → Gemini REST v1beta generateContent (GEMINI_MODEL_FAST / GEMINI_MODEL_REPORT)
+ *   else → null (the rule-based writer runs).
+ * WRITER_MOCK_URL points either provider at a local mock server (tests). Keys are never logged.
+ * Prompts never contain nicknames (always "Person A"/"Person B"); names are substituted back server-side.
+ */
+export type ProviderId = "anthropic" | "gemini";
+export type ModelKind = "fast" | "report";
+
+export function activeProvider(): ProviderId | null {
+  if (process.env.WRITER_AI === "off") return null;
+  if (process.env.ANTHROPIC_API_KEY?.trim()) return "anthropic";
+  if (process.env.GEMINI_API_KEY?.trim()) return "gemini";
+  return null;
+}
+
+export function modelFor(kind: ModelKind, p = activeProvider()): string {
+  const env = (k: string) => process.env[k]?.trim() || undefined;
+  if (p === "gemini") return (kind === "fast" ? env("GEMINI_MODEL_FAST") : env("GEMINI_MODEL_REPORT")) ?? "gemini-2.5-flash";
+  return kind === "fast"
+    ? env("ANTHROPIC_MODEL_FREE") ?? env("ANTHROPIC_MODEL") ?? "claude-haiku-5-5"
+    : env("ANTHROPIC_MODEL_REPORT") ?? "claude-sonnet-5-5";
+}
+
+export type GenRequest = { kind: ModelKind; prompt: string; schema: object; maxTokens: number; timeoutMs: number; retryNote?: string };
+export type GenResult = {
+  provider: ProviderId; model: string; data: unknown | null; tokensIn: number; tokensOut: number; ms: number;
+  error?: string; rateLimited?: boolean; retryable?: boolean;
+};
+
+const mockUrl = () => process.env.WRITER_MOCK_URL?.trim() || undefined;
+
+export async function generate(req: GenRequest): Promise<GenResult> {
+  const p = activeProvider();
+  if (!p) throw new Error("no AI provider configured");
+  return p === "anthropic" ? anthropicGenerate(req) : geminiGenerate(req);
+}
+
+const userTurns = (req: GenRequest) =>
+  req.retryNote
+    ? [req.prompt, `Your previous answer was rejected. Fix these problems and answer again with the full JSON: ${req.retryNote}`]
+    : [req.prompt];
+
+/** JSON out of a model text answer (tolerates code fences / stray text). */
+export function parseJsonText(text: string): unknown | null {
+  const t = text.trim();
+  if (!t) return null;
+  try { return JSON.parse(t.slice(t.indexOf("{"), t.lastIndexOf("}") + 1)); } catch { return null; }
+}
+
+// ------------------------------------------------------------------ Claude
+let claude: Anthropic | null = null;
+async function anthropicGenerate(req: GenRequest): Promise<GenResult> {
+  const model = modelFor(req.kind, "anthropic");
+  const t0 = Date.now();
+  claude ??= new Anthropic({ maxRetries: 0, ...(mockUrl() ? { baseURL: mockUrl() } : {}) });
+  try {
+    const turns = userTurns(req);
+    const messages: Anthropic.MessageParam[] = turns.length === 1
+      ? [{ role: "user", content: turns[0] }]
+      : [{ role: "user", content: turns[0] }, { role: "assistant", content: "(rejected answer omitted)" }, { role: "user", content: turns[1] }];
+    const msg = await claude.messages.create(
+      { model, max_tokens: req.maxTokens, system: STYLE, messages, output_config: { format: { type: "json_schema", schema: req.schema as Record<string, unknown> } } },
+      { timeout: req.timeoutMs },
+    );
+    const text = msg.content.map((c) => (c.type === "text" ? c.text : "")).join("");
+    const truncated = msg.stop_reason === "max_tokens";
+    const data = truncated ? null : parseJsonText(text);
+    return { provider: "anthropic", model, data, tokensIn: msg.usage.input_tokens, tokensOut: msg.usage.output_tokens, ms: Date.now() - t0, error: truncated ? "max_tokens" : data ? undefined : "bad_json" };
+  } catch (e) {
+    const status = (e as { status?: number }).status;
+    return {
+      provider: "anthropic", model, data: null, tokensIn: 0, tokensOut: 0, ms: Date.now() - t0,
+      error: `${status ?? "network"}: ${(e instanceof Error ? e.message : "error").slice(0, 120)}`,
+      rateLimited: status === 429, retryable: status === 429 || status === 529 || (status ?? 500) >= 500,
+    };
+  }
+}
+
+// ------------------------------------------------------------------ Gemini (REST, no SDK)
+/** Gemini responseSchema is an OpenAPI subset: upper-case types, no additionalProperties. */
+export function toGeminiSchema(s: unknown): unknown {
+  if (Array.isArray(s)) return s.map(toGeminiSchema);
+  if (!s || typeof s !== "object") return s;
+  const out: Record<string, unknown> = {};
+  for (const [k, v] of Object.entries(s as Record<string, unknown>)) {
+    if (k === "additionalProperties") continue;
+    if (k === "type" && typeof v === "string") out.type = v.toUpperCase();
+    else if (k === "properties" && v && typeof v === "object") {
+      out.properties = Object.fromEntries(Object.entries(v as Record<string, unknown>).map(([pk, pv]) => [pk, toGeminiSchema(pv)]));
+      out.propertyOrdering = Object.keys(v as object);
+    } else out[k] = toGeminiSchema(v);
+  }
+  return out;
+}
+
+type GeminiResponse = {
+  candidates?: { content?: { parts?: { text?: string }[] }; finishReason?: string }[];
+  usageMetadata?: { promptTokenCount?: number; candidatesTokenCount?: number; thoughtsTokenCount?: number };
+  promptFeedback?: { blockReason?: string };
+  error?: { code?: number; status?: string; message?: string };
+};
+
+async function geminiGenerate(req: GenRequest): Promise<GenResult> {
+  const model = modelFor(req.kind, "gemini");
+  const t0 = Date.now();
+  const base = (mockUrl() ?? process.env.GEMINI_BASE_URL?.trim() ?? "https://generativelanguage.googleapis.com").replace(/\/$/, "");
+  const generationConfig: Record<string, unknown> = {
+    responseMimeType: "application/json",
+    responseSchema: toGeminiSchema(req.schema),
+    maxOutputTokens: req.maxTokens,
+    temperature: 0.9,
+  };
+  // 2.5 Flash thinks by default (slower, eats output tokens); this copy doesn't need it.
+  if (/2\.5-flash/.test(model)) generationConfig.thinkingConfig = { thinkingBudget: 0 };
+  const body = {
+    systemInstruction: { parts: [{ text: STYLE }] },
+    contents: userTurns(req).flatMap((t, i, all) =>
+      i === 0 || all.length === 1 ? [{ role: "user", parts: [{ text: t }] }] : [{ role: "model", parts: [{ text: "(rejected answer omitted)" }] }, { role: "user", parts: [{ text: t }] }]),
+    generationConfig,
+  };
+  try {
+    const res = await fetch(`${base}/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
+      method: "POST",
+      headers: { "content-type": "application/json", "x-goog-api-key": process.env.GEMINI_API_KEY!.trim() },
+      body: JSON.stringify(body),
+      signal: AbortSignal.timeout(req.timeoutMs),
+      cache: "no-store",
+    });
+    const j = (await res.json().catch(() => ({}))) as GeminiResponse;
+    const quota = res.status === 429 || j.error?.status === "RESOURCE_EXHAUSTED";
+    if (!res.ok || j.error) {
+      return {
+        provider: "gemini", model, data: null, tokensIn: 0, tokensOut: 0, ms: Date.now() - t0,
+        error: `${res.status} ${j.error?.status ?? ""}`.trim(), rateLimited: quota, retryable: quota || res.status >= 500,
+      };
+    }
+    const u = j.usageMetadata ?? {};
+    const c = j.candidates?.[0];
+    const text = (c?.content?.parts ?? []).map((p) => p.text ?? "").join("");
+    const finish = c?.finishReason ?? (j.promptFeedback?.blockReason ? `BLOCKED_${j.promptFeedback.blockReason}` : "NONE");
+    const ok = finish === "STOP";
+    const data = ok ? parseJsonText(text) : null;
+    return {
+      provider: "gemini", model, data,
+      tokensIn: u.promptTokenCount ?? 0, tokensOut: (u.candidatesTokenCount ?? 0) + (u.thoughtsTokenCount ?? 0), ms: Date.now() - t0,
+      error: !ok ? `finish ${finish}` : data ? undefined : "bad_json",
+    };
+  } catch (e) {
+    return {
+      provider: "gemini", model, data: null, tokensIn: 0, tokensOut: 0, ms: Date.now() - t0,
+      error: e instanceof Error && e.name === "TimeoutError" ? "timeout" : "network", retryable: true,
+    };
+  }
+}

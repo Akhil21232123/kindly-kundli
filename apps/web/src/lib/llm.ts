@@ -5,6 +5,10 @@ import Anthropic from "@anthropic-ai/sdk";
  *  Returns null (fall back to template) if no key, slow, or anything looks off. */
 export async function polishVerdict(facts: { a: string; b: string; mode: string; score36: number; band: string; template: string }) {
   if (!process.env.ANTHROPIC_API_KEY) return null;
+  // Privacy: the model never sees nicknames; they're swapped back in after.
+  const swap = (t: string, from: [string, string], to: [string, string]) => t.split(from[0]).join(to[0]).split(from[1]).join(to[1]);
+  const names: [string, string] = [facts.a, facts.b], anon: [string, string] = ["Person A", "Person B"];
+  facts = { ...facts, a: anon[0], b: anon[1], template: swap(facts.template, names, anon) };
   try {
     const client = new Anthropic();
     const msg = await client.messages.create(
@@ -19,7 +23,7 @@ export async function polishVerdict(facts: { a: string; b: string; mode: string;
       { timeout: 6000 },
     );
     const text = msg.content.map((c) => ("text" in c ? c.text : "")).join("").trim();
-    return text && text.length < 280 ? text : null;
+    return text && text.length < 280 ? swap(text, anon, names) : null;
   } catch (e) {
     console.error("llm polish failed", e);
     return null;

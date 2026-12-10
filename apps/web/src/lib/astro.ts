@@ -1,4 +1,5 @@
 import "server-only";
+import type { MatchV2 } from "./engine-types";
 
 const BASE = (process.env.ASTRO_SERVICE_URL?.trim() || (process.env.VERCEL ? "https://kindly-kundli-production.up.railway.app" : "http://127.0.0.1:8000"));
 const SECRET = process.env.ASTRO_SERVICE_SECRET ?? "dev-secret";
@@ -36,7 +37,26 @@ export type MatchResult = {
 };
 export type Place = { id: number; name: string; country: string; cc: string; tz: string };
 
+/** Engine error with the HTTP status and detail, so callers can map 400s (e.g. unknown place_id) to a field. */
+export class AstroError extends Error {
+  constructor(public status: number, public detail: string) { super(`astro ${status}: ${detail}`); }
+}
+
 export const astro = {
   places: (q: string) => call<Place[]>(`/places?q=${encodeURIComponent(q)}`),
+  /** POST /v2/match: charts + guna milan + findings (docs/engine-v2.md). One call per check. */
+  matchV2: async (a: PersonInput, b: PersonInput, timeoutMs = 4000): Promise<MatchV2> => {
+    const res = await fetch(BASE + "/v2/match", {
+      method: "POST", body: JSON.stringify({ a, b }), cache: "no-store", signal: AbortSignal.timeout(timeoutMs),
+      headers: { "content-type": "application/json", "x-service-secret": SECRET },
+    });
+    if (!res.ok) {
+      const text = await res.text();
+      let detail = text;
+      try { detail = String((JSON.parse(text) as { detail?: unknown }).detail ?? text); } catch { /* raw text */ }
+      throw new AstroError(res.status, detail);
+    }
+    return res.json() as Promise<MatchV2>;
+  },
   match: (a: PersonInput, b: PersonInput) => call<MatchResult>("/match", { method: "POST", body: JSON.stringify({ a, b }) }),
 };

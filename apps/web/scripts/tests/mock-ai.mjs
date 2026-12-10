@@ -1,0 +1,72 @@
+// Tiny local mock of the Gemini (v1beta generateContent) and Anthropic (v1/messages) APIs for writer tests.
+// Scenarios are consumed one per request from a queue: ok | invalid_cite | 429 | malformed | 500 | slow.
+// Answers are built from the request's own schema + fact ids, and use only "Person A"/"Person B".
+import http from "node:http";
+
+const pickIds = (prompt) => [...prompt.matchAll(/^([a-z0-9_.]+) \|/gm)].map((m) => m[1]);
+const lower = (t) => (typeof t === "string" ? t.toLowerCase() : t);
+
+function answer(schema, prompt, scenario) {
+  const ids = pickIds(prompt);
+  const a = ids.find((i) => i.startsWith("chart.a.")) ?? ids[0];
+  const b = ids.find((i) => i.startsWith("chart.b.")) ?? ids[0];
+  const bad = scenario === "invalid_cite";
+  const P = schema.properties;
+  if (P.roasts) {
+    return {
+      roasts: [
+        { key: "a", text: "Person A has the stars on speed dial, yaar: snacks first, feelings later.", cites: [bad ? "chart.a.placement.pluto" : a] },
+        { key: "b", text: "Person B replies with memes and plans with vibes. Classic.", cites: [b] },
+      ],
+      teasers: [{ id: "fight_trigger", title: "Who starts the kalesh" }, { id: "red_flag_ranking", title: "Red flags, ranked" }, { id: "survival_tip", title: "How to survive this" }],
+    };
+  }
+  const out = {};
+  let n = 0;
+  const cite = () => [bad && n === 0 ? (n++, "invented.fact") : ids[(n++) % ids.length]];
+  if (P.sections) {
+    out.sections = P.sections.items.properties.id.enum.map((id) => ({
+      id,
+      paragraphs: [
+        { text: `For ${id.replace(/_/g, " ")}, Person A and Person B get a calm, funny line grounded in the cited fact.`, cites: cite() },
+        ...(id === "survival_tips" ? [{ text: "Pause before replying when the vibe heats up, yaar. It works.", cites: cite() }] : []),
+      ],
+    }));
+  }
+  if (P.verdict) out.verdict = { text: "Person A and Person B: cosmically chaotic but genuinely fun together.", cites: cite() };
+  if (P.story) out.story = P.story.items.properties.kind.enum.map((kind) => ({ kind, title: "Tap through", body: `The ${kind} slide, kept light and kind.`, cites: cite() }));
+  return out;
+}
+
+export async function startMock(port = 0) {
+  const queue = [];
+  const log = [];
+  const server = http.createServer((req, res) => {
+    let body = "";
+    req.on("data", (c) => (body += c));
+    req.on("end", () => {
+      const p = JSON.parse(body || "{}");
+      const gemini = req.url.includes(":generateContent");
+      const prompt = gemini ? p.contents.map((c) => c.parts.map((x) => x.text).join("")).join("\n") : p.messages.map((m) => m.content).join("\n");
+      const system = gemini ? p.systemInstruction?.parts?.[0]?.text ?? "" : p.system ?? "";
+      const schema = gemini ? p.generationConfig.responseSchema : p.output_config.format.schema;
+      const scenario = queue.shift() ?? "ok";
+      log.push({ provider: gemini ? "gemini" : "anthropic", url: req.url, scenario, prompt, system, key: req.headers["x-goog-api-key"] ?? req.headers["x-api-key"], schemaType: lower(schema.type), body: p });
+      const send = (status, obj) => setTimeout(() => { res.writeHead(status, { "content-type": "application/json" }); res.end(JSON.stringify(obj)); }, scenario === "slow" ? 3000 : 20);
+      if (scenario === "429") return send(429, gemini ? { error: { code: 429, status: "RESOURCE_EXHAUSTED", message: "quota" } } : { type: "error", error: { type: "rate_limit_error", message: "rate" } });
+      if (scenario === "500") return send(500, gemini ? { error: { code: 500, status: "INTERNAL" } } : { type: "error", error: { type: "api_error", message: "x" } });
+      const text = scenario === "malformed" ? '{"roasts": [ {"key": "a", "text": "unterminated' : JSON.stringify(answer(schema, prompt, scenario));
+      const usage = { in: Math.round((prompt.length + system.length) / 4), out: Math.round(text.length / 4) };
+      if (gemini) send(200, { candidates: [{ content: { role: "model", parts: [{ text }] }, finishReason: "STOP" }], usageMetadata: { promptTokenCount: usage.in, candidatesTokenCount: usage.out } });
+      else send(200, { id: "msg_mock", type: "message", role: "assistant", model: p.model, stop_reason: "end_turn", content: [{ type: "text", text }], usage: { input_tokens: usage.in, output_tokens: usage.out } });
+    });
+  });
+  await new Promise((r) => server.listen(port, r));
+  return { url: `http://127.0.0.1:${server.address().port}`, queue, log, close: () => new Promise((r) => { server.closeAllConnections(); server.close(r); }) };
+}
+
+// `node scripts/tests/mock-ai.mjs 4011` runs it standalone (for a dev server started with WRITER_MOCK_URL).
+if (import.meta.url === `file://${process.argv[1]}`) {
+  const m = await startMock(Number(process.argv[2] ?? 4011));
+  console.log("mock AI on", m.url);
+}

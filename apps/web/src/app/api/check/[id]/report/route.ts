@@ -1,0 +1,38 @@
+import { getCheck, tierRank } from "@/lib/checks";
+import { q } from "@/lib/db";
+import { SQUAD_MAX, squadInviteUrl } from "@/lib/features/squad";
+import { background, rateLimit, track } from "@/lib/server";
+import { getReport } from "@/lib/writer";
+
+// GET /api/check/[id]/report → 402 unless unlocked; else {status:"ready", ...Report} or {status:"generating"} (poll ~1s).
+// Single tier → person A's own-chart report (score: null). Match → full report. Squad → match report + squad.inviteUrl.
+export async function GET(req: Request, ctx: { params: Promise<{ id: string }> }) {
+  const { id } = await ctx.params;
+  const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "local";
+  if (!rateLimit("report:" + ip, 120, 60_000)) return Response.json({ error: "Slow down." }, { status: 429 });
+  const row = await getCheck(id);
+  if (!row) return Response.json({ error: "Check not found." }, { status: 404 });
+  const tier = row.unlocked_tier ?? (row.paid ? "match" : null);
+  if (!tier || tierRank(tier) < 1) return Response.json({ error: "Unlock to see the full report.", unlocked: null }, { status: 402 });
+
+  const st = await getReport(row, tier, background);
+  const headers = { "cache-control": "private, no-store" };
+  if (st.status === "generating") return Response.json({ status: "generating", tier, retryAfterMs: 1000 }, { status: 200, headers });
+
+  if (st.firstServe) {
+    background(async () => {
+      const o = await q<{ amount_paise: number; paid_at: Date; anon_id: string | null }>(
+        `select amount_paise, paid_at, anon_id from orders where check_id=$1 and status='paid' order by paid_at desc limit 1`, [row.id]);
+      await track("report_unlocked", {
+        anon: o[0]?.anon_id ?? row.anon_id, scanId: row.id,
+        props: { tier, amount: o[0]?.amount_paise ?? null, ms_from_payment: o[0] ? Date.now() - new Date(o[0].paid_at).getTime() : null, ai: st.report.ai },
+      });
+    });
+  }
+  let squad: { inviteUrl: string; members: number; max: number } | undefined;
+  if (tier === "squad" && row.squad_id) {
+    const n = await q<{ n: number }>(`select count(*)::int as n from squad_members where squad_id=$1`, [row.squad_id]);
+    squad = { inviteUrl: squadInviteUrl(row.squad_id), members: n[0]?.n ?? 0, max: SQUAD_MAX };
+  }
+  return Response.json({ status: "ready", ...st.report, tier, ...(squad ? { squad } : {}) }, { headers });
+}

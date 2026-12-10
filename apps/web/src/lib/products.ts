@@ -1,16 +1,20 @@
+import { TIERS, rupees as fmtRupees } from "./pricing";
+
 /**
- * Single source of truth for everything we sell. Prices are server-side only.
- * `table` is the table whose row (id = target_id) gets `paid = true` on payment.
+ * Everything we sell, server-side. Every price comes from lib/pricing.ts (the single price source).
+ * `table` is the table whose row (id = target_id) gets `paid = true` on payment for legacy products.
+ * Check tiers (single_scan / compat_scan / squad on a check) are unlocked via orders.tier instead (lib/checks.ts).
  * Every such table MUST have columns: id text primary key, paid boolean not null default false.
  */
 export const PRODUCTS = {
-  compat_scan:   { paise: 4900,  label: "Full kalesh report", table: "scans" },
-  roast_pack:    { paise: 2900,  label: "Rashi Roast pack", table: "roasts" },
-  kalesh_decode: { paise: 2900,  label: "Kalesh Decoder", table: "decodes" },
-  squad_small:   { paise: 9900,  label: "Squad report (3 people)", table: "squads" },
-  squad_large:   { paise: 14900, label: "Squad report (4–6 people)", table: "squads" },
+  single_scan:   { paise: TIERS.single.paise, label: "Single Scan", table: "scans" },
+  compat_scan:   { paise: TIERS.match.paise,  label: "Full Match report", table: "scans" },
+  roast_pack:    { paise: TIERS.single.paise, label: "Rashi Roast pack", table: "roasts" },
+  kalesh_decode: { paise: TIERS.single.paise, label: "Kalesh Decoder", table: "decodes" },
+  // One squad price: ₹69 tier for up to 3 people. 4–6 person squads are not sold (PRD 00 §6.1).
+  squad_small:   { paise: TIERS.squad.paise,  label: "Squad report (up to 3 people)", table: "squads" },
 } as const;
 
 export type ProductId = keyof typeof PRODUCTS;
 export const isProduct = (p: string): p is ProductId => p in PRODUCTS;
-export const rupees = (paise: number) => `₹${Math.round(paise / 100)}`;
+export const rupees = fmtRupees;

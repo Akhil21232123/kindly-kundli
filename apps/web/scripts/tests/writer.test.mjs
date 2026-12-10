@@ -1,0 +1,133 @@
+// node --test --import ./scripts/tests/register.mjs scripts/tests/
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { test } from "node:test";
+import { buildFreeResult } from "../../src/lib/check-view.ts";
+import { factPool, subLabels } from "../../src/lib/writer/facts.ts";
+import { fallbackFree, fallbackMatch, fallbackSingle } from "../../src/lib/writer/fallback.ts";
+import { assembleReport, reportCitesValid, SPECS } from "../../src/lib/writer/report.ts";
+import { safeText, validateFreeCopy, validatePart } from "../../src/lib/writer/validate.ts";
+
+const FIX = JSON.parse(readFileSync(new URL("./fixture-matches.json", import.meta.url), "utf8"));
+const LABELS = [{ a: "Riya", b: "Arjun" }, { a: "Person A", b: "Person B" }];
+
+test("labels: A/B replaced, article 'A Venus period' kept", () => {
+  const L = { a: "Riya", b: "Arjun" };
+  assert.equal(subLabels("A's Venus sits in B's partnership house", L), "Riya's Venus sits in Arjun's partnership house");
+  assert.equal(subLabels("B embodies A's partner house", L), "Arjun embodies Riya's partner house");
+  assert.equal(subLabels("A Venus period is running: love is a theme", L), "A Venus period is running: love is a theme");
+});
+
+test("writer cite validation: invented cite is rejected, missing cites rejected, valid accepted", () => {
+  const m = FIX[0], L = LABELS[0];
+  const facts = factPool(m, L, "free");
+  const good = fallbackFree(m, facts, L, "seed1234", "partner");
+  assert.ok(validateFreeCopy(good, facts, L).ok, "fallback free copy validates");
+
+  const invented = structuredClone(good);
+  invented.roasts[0].cites = ["chart.a.placement.pluto"];
+  const r1 = validateFreeCopy(invented, facts, L);
+  assert.equal(r1.ok, false);
+  assert.match(r1.errors.join(), /unknown cite chart\.a\.placement\.pluto/);
+
+  const crossPerson = structuredClone(good);
+  crossPerson.roasts[0].cites = ["chart.b.core"]; // A's roast may only cite A's facts
+  assert.equal(validateFreeCopy(crossPerson, facts, L).ok, false);
+
+  const noCite = structuredClone(good);
+  noCite.roasts[1].cites = [];
+  assert.equal(validateFreeCopy(noCite, facts, L).ok, false);
+
+  const mfacts = factPool(m, L, "match");
+  const ids = new Set(mfacts.map((f) => f.id));
+  const parts = fallbackMatch(m, mfacts, L, "seed1234", "partner");
+  assert.ok(validatePart(parts[0], SPECS.match[0], ids).ok);
+  const bad = structuredClone(parts[0]);
+  bad.sections[0].paragraphs[0].cites = ["finding.that.does.not.exist"];
+  const r2 = validatePart(bad, SPECS.match[0], ids);
+  assert.equal(r2.ok, false);
+  assert.match(r2.errors.join(), /unknown cite/);
+});
+
+test("safety filter rejects body/caste/prediction copy", () => {
+  assert.equal(safeText("Your Venus says you will get married next year"), false);
+  assert.equal(safeText("Varna says you two are a match"), false);
+  assert.equal(safeText("Mars makes them look ugly"), false);
+  assert.equal(safeText("Mars in Leo: competitive about Ludo"), true);
+});
+
+test("rule-based fallback: every report validates, cites exist, copy is safe (all fixtures, both label modes)", () => {
+  for (const m of FIX) for (const L of LABELS) {
+    const mfacts = factPool(m, L, "match");
+    const ids = new Set(mfacts.map((f) => f.id));
+    const parts = fallbackMatch(m, mfacts, L, "x" + m.guna_milan.total, "crush");
+    parts.forEach((p, i) => {
+      const v = validatePart(p, SPECS.match[i], ids);
+      assert.ok(v.ok, `match part ${i}: ${v.ok ? "" : v.errors.join("; ")}`);
+    });
+    const rep = assembleReport("match", parts, mfacts, m, false);
+    assert.ok(reportCitesValid(rep, mfacts));
+    assert.equal(rep.score.value, m.guna_milan.score_100);
+    assert.equal(rep.story.length, 9);
+    assert.ok(rep.sections.every((s) => s.paragraphs.every((p) => p.chips.length > 0)), "chips derived for every paragraph");
+    assert.ok(rep.redFlags.length > 0 && rep.tips.length > 0 && rep.verdict);
+
+    const sfacts = factPool(m, L, "single");
+    const sids = new Set(sfacts.map((f) => f.id));
+    assert.ok(sfacts.every((f) => f.scope === "a"), "single pool has only person A's own facts");
+    const sp = fallbackSingle(m, sfacts, L, "y");
+    const sv = validatePart(sp[0], SPECS.single[0], sids);
+    assert.ok(sv.ok, sv.ok ? "" : sv.errors.join("; "));
+    const srep = assembleReport("single", sp, sfacts, m, false);
+    assert.equal(srep.score, null, "single tier never gets the compatibility score");
+    assert.ok(reportCitesValid(srep, sfacts));
+    assert.ok(!JSON.stringify(srep).includes(L.b), "single report mentions only person A");
+  }
+});
+
+test("FreeResult never contains the score beyond its first digit", () => {
+  for (const m of FIX) for (const L of LABELS) {
+    const facts = factPool(m, L, "free");
+    const copy = fallbackFree(m, facts, L, "seed" + m.guna_milan.total, "partner");
+    const fr = buildFreeResult({ id: "abcd1234", relationship: "partner", hideNames: L.a === "Person A", labels: L, result: m, copy, facts, unlocked: null, ai: false });
+    const s = String(m.guna_milan.score_100);
+    assert.equal(fr.score.firstDigit, s[0]);
+    assert.equal(fr.score.digits, s.length);
+    const { score, ...rest } = fr;
+    const json = JSON.stringify(rest);
+    assert.equal(/\d/.test(json.replace(/"id":"[^"]*"/, "")), false, `no digits anywhere outside score (score ${s}): ${json.match(/.{20}\d.{20}/)?.[0]}`);
+    for (const k of ["score_100", "total", "kootas", "findings", "guna", "value"]) assert.equal(json.includes(`"${k}"`), false, k);
+    assert.deepEqual(Object.keys(score).sort(), ["digits", "firstDigit"]);
+  }
+});
+
+// Broader coverage: random charts from the live engine (skipped if the astro service isn't running).
+const ENGINE = process.env.TEST_ENGINE_URL ?? "http://127.0.0.1:8000";
+const engineUp = await fetch(ENGINE + "/health", { signal: AbortSignal.timeout(2000) }).then((r) => r.ok, () => false);
+test("fuzz: 40 random engine pairs → fallback free + reports validate, no score leak", { skip: engineUp ? false : "engine down" }, async () => {
+  let seed = 42;
+  const rnd = (n) => ((seed = (seed * 1103515245 + 12345) % 2147483648) % n);
+  const places = [1273294, 1275339];
+  const person = () => ({ birth_date: `${1960 + rnd(45)}-${String(1 + rnd(12)).padStart(2, "0")}-${String(1 + rnd(28)).padStart(2, "0")}`,
+    birth_time: rnd(3) ? `${String(rnd(24)).padStart(2, "0")}:${String(rnd(60)).padStart(2, "0")}` : null, place_id: places[rnd(2)] });
+  for (let i = 0; i < Number(process.env.FUZZ_N ?? 40); i++) {
+    const m = await fetch(ENGINE + "/v2/match", { method: "POST", headers: { "content-type": "application/json", "x-service-secret": process.env.ASTRO_SERVICE_SECRET ?? "dev-secret" },
+      body: JSON.stringify({ a: person(), b: person() }) }).then((r) => r.json());
+    const L = LABELS[i % 2];
+    const ff = factPool(m, L, "free");
+    const copy = fallbackFree(m, ff, L, "f" + i, ["partner", "crush", "ex", "bestie", "cofounder", "roommate"][i % 6]);
+    assert.ok(validateFreeCopy(copy, ff, L).ok, JSON.stringify(validateFreeCopy(copy, ff, L)));
+    const fr = buildFreeResult({ id: "abcdefgh", relationship: "partner", hideNames: false, labels: L, result: m, copy, facts: ff, unlocked: null, ai: false });
+    const { score, ...rest } = fr;
+    assert.equal(/\d/.test(JSON.stringify(rest)), false);
+    const mf = factPool(m, L, "match");
+    const ids = new Set(mf.map((f) => f.id));
+    fallbackMatch(m, mf, L, "m" + i, "partner").forEach((p, k) => {
+      const v = validatePart(p, SPECS.match[k], ids);
+      assert.ok(v.ok, `pair ${i} part ${k}: ${v.ok ? "" : v.errors.join("; ")}`);
+    });
+    const sf = factPool(m, L, "single");
+    const sv = validatePart(fallbackSingle(m, sf, L, "s" + i)[0], SPECS.single[0], new Set(sf.map((f) => f.id)));
+    assert.ok(sv.ok, `pair ${i} single: ${sv.ok ? "" : sv.errors.join("; ")}`);
+  }
+});

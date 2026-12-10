@@ -1,6 +1,7 @@
 import Logo from "@/components/Logo";
 import type { Metadata } from "next";
 import SquadForm from "@/components/features/SquadForm";
+import { TIERS, tierPrice } from "@/lib/pricing";
 
 export const metadata: Metadata = { title: "Squad Report | AstroApocalypse", description: "Who's the Glue, who's the Drama Starter? Your friend group's kundli, decoded." };
 
@@ -10,7 +11,7 @@ export default function Page() {
       <Logo />
       <section className="rise text-center">
         <h1 className="font-display text-[38px] font-extrabold leading-[1.03]">Your squad&apos;s <span className="bg-gradient-to-r from-haldi to-coral bg-clip-text text-transparent">kundli</span>, finally exposed.</h1>
-        <p className="mt-3 text-cream/75">3 to 6 friends. Each adds only their own details. Find the Glue, the Drama Starter and the Chaos Agent.</p>
+        <p className="mt-3 text-cream/75">3 friends. Each adds only their own details. Find the Glue, the Drama Starter and the Chaos Agent.</p>
       </section>
       <div className="grid grid-cols-3 gap-2 text-center text-xs">
         {[["1", "Create the squad"], ["2", "Friends join by link"], ["3", "One person unlocks for all"]].map(([n, t]) => (
@@ -18,7 +19,7 @@ export default function Page() {
         ))}
       </div>
       <SquadForm mode="create" />
-      <p className="text-center text-xs text-cream/50">₹99 for 3 people · ₹149 for 4–6. For entertainment only.</p>
+      <p className="text-center text-xs text-cream/50">{tierPrice("squad")} for {TIERS.squad.people.toLowerCase()}. For entertainment only.</p>
     </main>
   );
 }

@@ -4,16 +4,18 @@ import { q } from "@/lib/db";
 import type { ProductId } from "@/lib/products";
 import { astroX, type SquadResult, type SquadRole } from "./astro";
 import { ID_RE } from "./input";
+import { shortId } from "@/lib/server";
 
 export const SQUAD_MIN = 3;
-export const SQUAD_MAX = 6;
+/** Squads are sold only as the ₹69 tier (pricing.ts `squad`): up to 3 people. 4+ member squads can't be built or bought. */
+export const SQUAD_MAX = 3;
 
-export type SquadRow = { id: string; anon_id: string; name: string; result: SquadResult | null; paid: boolean; created_at: string };
+export type SquadRow = { id: string; anon_id: string; name: string; result: SquadResult | null; paid: boolean; check_id: string | null; created_at: string };
 export type Member = { position: number; nick: string; anon_id: string };
 
 export async function getSquad(id: string) {
   if (!ID_RE.test(id)) return null;
-  const rows = await q<SquadRow>(`select id, anon_id, name, result, paid, created_at from squads where id=$1`, [id]);
+  const rows = await q<SquadRow>(`select id, anon_id, name, result, paid, check_id, created_at from squads where id=$1`, [id]);
   return rows[0] ?? null;
 }
 
@@ -22,11 +24,9 @@ export async function getMembers(id: string) {
   return q<Member>(`select position, nick, anon_id from squad_members where squad_id=$1 order by position`, [id]);
 }
 
-/** The ONLY rule for which product a squad needs: 3 members -> squad_small, 4–6 -> squad_large. */
-export function squadProduct(count: number): Extract<ProductId, "squad_small" | "squad_large"> | null {
-  if (count === 3) return "squad_small";
-  if (count >= 4 && count <= SQUAD_MAX) return "squad_large";
-  return null;
+/** The ONLY rule for which product a squad needs: exactly 3 members -> squad_small (the ₹69 tier). Nothing else is sold. */
+export function squadProduct(count: number): Extract<ProductId, "squad_small"> | null {
+  return count >= SQUAD_MIN && count <= SQUAD_MAX ? "squad_small" : null;
 }
 
 /** For /api/checkout: the product this squad must be bought with right now (null = not purchasable). */
@@ -35,10 +35,13 @@ export async function squadProductFor(squadId: string) {
   return squadProduct(rows[0]?.n ?? 0);
 }
 
-/** Joining is locked once paid. (A late join during an open checkout is handled by paidResult,
- *  which reports on the first 3 members if the squad was bought as squad_small.) */
+/** Joining is locked once paid, except squads bought through a check (paid up front with 2 people):
+ *  those stay open until they reach SQUAD_MAX. The join route also enforces SQUAD_MAX. */
 export async function joinLocked(s: SquadRow) {
-  return s.paid;
+  if (!s.paid) return false;
+  if (!s.check_id) return true;
+  const rows = await q<{ n: number }>(`select count(*)::int as n from squad_members where squad_id=$1`, [s.id]);
+  return (rows[0]?.n ?? 0) >= SQUAD_MAX;
 }
 
 /** Recompute the group result from members' inputs (server only). Called after each join. */
@@ -55,10 +58,37 @@ export async function recompute(squadId: string, limit = SQUAD_MAX) {
 /** Paid result. If a race let someone join after a 3-person purchase, report on the first 3 only. */
 export async function paidResult(s: SquadRow) {
   const o = await q<{ product: string }>(`select product from orders where target_id=$1 and status='paid' order by paid_at limit 1`, [s.id]);
-  const cap = o[0]?.product === "squad_small" ? 3 : SQUAD_MAX;
+  const cap = o[0]?.product === "squad_large" ? 6 : SQUAD_MAX; // legacy 4–6 person purchases keep their report
   if (s.result && s.result.n <= cap) return s.result;
   return (await recompute(s.id, cap)) ?? s.result;
 }
+
+/**
+ * Squad tier on a check (₹69, ≤ 3 people): after payment, create a paid squad with both check people as
+ * members 0 and 1 and return it; the third person joins via the invite link. Idempotent per check.
+ */
+export async function ensureCheckSquad(checkId: string): Promise<string | null> {
+  const existing = await q<{ squad_id: string | null }>(`select squad_id from scans where id=$1`, [checkId]);
+  if (!existing[0]) return null;
+  if (existing[0].squad_id) return existing[0].squad_id;
+  const id = shortId(8);
+  // claim first, so two concurrent unlocks can't create two squads
+  const claimed = await q<{ anon_id: string; a_nick: string; b_nick: string; hide_names: boolean; a_input: unknown; b_input: unknown; result: { a: unknown; b: unknown }; user_id: string | null }>(
+    `update scans set squad_id=$2 where id=$1 and squad_id is null
+     returning anon_id, a_nick, b_nick, hide_names, a_input, b_input, result, user_id`, [checkId, id]);
+  const c = claimed[0];
+  if (!c) return (await q<{ squad_id: string }>(`select squad_id from scans where id=$1`, [checkId]))[0]?.squad_id ?? null;
+  const [na, nb] = c.hide_names ? ["Person A", "Person B"] : [c.a_nick, c.b_nick];
+  await q(`insert into squads(id, anon_id, name, paid, check_id, user_id) values ($1,$2,$3,true,$4,$5)`,
+    [id, c.anon_id, `${na} + ${nb} + 1`.slice(0, 40), checkId, c.user_id]);
+  await q(
+    `insert into squad_members(squad_id, position, anon_id, nick, input, chart) values ($1,0,$2,$3,$4,$5), ($1,1,$6,$7,$8,$9)`,
+    [id, c.anon_id, na, c.a_input, c.result.a, `check:${checkId}:b`, nb, c.b_input, c.result.b],
+  );
+  return id;
+}
+
+export const squadInviteUrl = (squadId: string) => `${(process.env.NEXT_PUBLIC_SITE_URL ?? "").replace(/\/$/, "")}/squad/${squadId}/join`;
 
 // ---------- copy ----------
 export const ARCHETYPE: Record<SquadResult["dominant_element"], { name: string; line: string }> = {

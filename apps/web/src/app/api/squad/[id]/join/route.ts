@@ -20,7 +20,7 @@ export async function POST(req: Request, ctx: { params: Promise<{ id: string }> 
   const anon = (await anonId(true))!;
   const members = await q<{ anon_id: string }>(`select anon_id from squad_members where squad_id=$1`, [id]);
   if (members.some((m) => m.anon_id === anon)) return Response.json({ error: "You're already in this squad.", already: true }, { status: 409 });
-  if (members.length >= SQUAD_MAX) return Response.json({ error: "Squad is full (6 max)." }, { status: 409 });
+  if (members.length >= SQUAD_MAX) return Response.json({ error: `Squad is full (${SQUAD_MAX} max).` }, { status: 409 });
 
   let chart;
   try {

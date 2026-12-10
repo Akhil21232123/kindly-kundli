@@ -4,13 +4,17 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "node scripts/migrate.mjs && next build",
+    "build": "node scripts/migrate.mjs && node scripts/check-prices.mjs && next build",
+    "check-prices": "node scripts/check-prices.mjs",
+    "test": "node --test --import ./scripts/tests/register.mjs 'scripts/tests/*.test.mjs'",
     "start": "next start",
     "lint": "eslint",
     "migrate": "node scripts/migrate.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.18.0",
+    "@supabase/ssr": "^0.12.7",
+    "@supabase/supabase-js": "^2.120.0",
     "next": "16.5.1",
     "pg": "^8.23.1",
     "qrcode": "^1.5.4",

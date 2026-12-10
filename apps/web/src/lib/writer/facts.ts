@@ -1,0 +1,251 @@
+/**
+ * Fact pool for the writer. Pure and deterministic: it only RE-LABELS what the engine computed
+ * (findings, chart placements, yogas, dasha, Manglik, kootas). No astrology is computed here.
+ * Every fact has a stable id; the writer may only cite these ids, and chips are derived from them.
+ */
+import type { ChartV2, MatchV2, Topic } from "../engine-types";
+
+export type Side = "a" | "b";
+export type Labels = { a: string; b: string };
+export type Fact = {
+  id: string;
+  scope: Side | "pair";
+  topic: Topic | "identity";
+  polarity: number;     // -2..+2
+  weight: number;       // 0..1
+  title: string;        // labels already substituted
+  evidence: string[];   // labels already substituted
+  confidence: "high" | "medium" | "low";
+};
+
+/** Replace the engine's "A"/"B" with labels. "A Venus period" (article + capitalised word) is left alone. */
+export function subLabels(text: string, L: Labels): string {
+  return text.replace(/\b([AB])(?=('s\b)|\s+[a-z]|\s*[,.;:)]|\s*$)/g, (_m, k: Side) => L[k.toLowerCase() as Side]);
+}
+
+export const KOOTA_TITLE: Record<string, string> = {
+  varna: "Work-ethic vibe",
+  vashya: "Who leads (Vashya)",
+  tara: "Luck and timing (Tara)",
+  yoni: "Physical instincts (Yoni)",
+  graha_maitri: "Mind match (Graha Maitri)",
+  gana: "Temperament (Gana)",
+  bhakoot: "Life direction (Bhakoot)",
+  nadi: "Energy type (Nadi)",
+};
+const KOOTA_TOPIC: Record<string, Topic> = {
+  varna: "strength", vashya: "fights", tara: "timing", yoni: "chemistry",
+  graha_maitri: "communication", gana: "fights", bhakoot: "long_term", nadi: "family",
+};
+/** Koota detail that is safe to show. Varna labels are never shown; Nadi labels (Vata/Pitta/Kapha) are health-flavoured, so skipped. */
+function kootaDetail(name: string, detail: unknown): string | null {
+  if (name === "varna" || name === "nadi") return null;
+  if (Array.isArray(detail) && detail.length === 2) return `${detail[0]} × ${detail[1]}`;
+  if (typeof detail === "string") return `signs ${detail} apart`;
+  return null;
+}
+
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+export const fmtDate = (iso: string) => {
+  const [y, m, d] = iso.split("-").map(Number);
+  return y && m && d ? `${d} ${MONTHS[m - 1]} ${y}` : iso;
+};
+
+const HEAVY = new Set(["Saturn", "Rahu", "Ketu"]);
+const SUPPORTIVE = new Set(["Jupiter", "Venus", "Mercury", "Moon"]);
+const PLANET_TOPIC: Record<string, Topic> = {
+  Sun: "strength", Moon: "emotions", Mars: "fights", Mercury: "communication",
+  Jupiter: "strength", Venus: "chemistry", Saturn: "long_term",
+};
+const DIGNITY_POL: Record<string, number> = { exalted: 2, moolatrikona: 1, own: 1, debilitated: -1 };
+const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "");
+
+/** One person's own-chart facts (used for free roasts and the Single Scan). */
+export function chartFacts(c: ChartV2, side: Side, L: Labels): Fact[] {
+  const n = L[side];
+  const out: Fact[] = [];
+  const conf = (uncertain = false): Fact["confidence"] => (uncertain ? "low" : c.time_known ? "high" : "medium");
+  const moonUnc = c.moon.uncertain?.rashi;
+  out.push({
+    id: `chart.${side}.core`, scope: side, topic: "identity", polarity: 0, weight: 0.9,
+    title: `${n}'s Sun, Moon and rising sign`,
+    evidence: [
+      `Sun sign ${c.sun_sign_western} (Western)`,
+      `Moon in ${c.moon.sign} (${c.moon.rashi}), ${c.moon.nakshatra} nakshatra`,
+      c.lagna ? `Rising sign ${c.lagna.sign}` : "Rising sign unknown (no birth time)",
+    ],
+    confidence: moonUnc ? "low" : "high",
+  });
+
+  for (const p of c.planets) {
+    if (!(p.planet in PLANET_TOPIC)) continue;
+    const pol = DIGNITY_POL[p.dignity] ?? 0;
+    const notable = p.dignity in DIGNITY_POL;
+    const ev = [`${p.planet} ${Math.floor(p.degree)}° ${p.sign}${p.house ? `, house ${p.house}` : ""}`, `dignity: ${p.dignity}`];
+    out.push({
+      id: `chart.${side}.placement.${p.planet.toLowerCase()}`, scope: side, topic: PLANET_TOPIC[p.planet], polarity: pol,
+      weight: notable ? 0.75 : 0.4,
+      title: `${n}'s ${p.planet} in ${p.sign}${notable ? ` (${p.dignity})` : ""}`,
+      evidence: ev, confidence: conf(p.planet === "Moon" && moonUnc),
+    });
+    if (p.retrograde && !["Sun", "Moon"].includes(p.planet)) {
+      out.push({
+        id: `chart.${side}.retro.${p.planet.toLowerCase()}`, scope: side, topic: PLANET_TOPIC[p.planet], polarity: 0, weight: 0.55,
+        title: `${n}'s ${p.planet} was retrograde at birth`, evidence: [`${p.planet} in ${p.sign}`, "retrograde at birth"], confidence: "high",
+      });
+    }
+    if (p.combust) {
+      out.push({
+        id: `chart.${side}.combust.${p.planet.toLowerCase()}`, scope: side, topic: PLANET_TOPIC[p.planet], polarity: -1, weight: 0.5,
+        title: `${n}'s ${p.planet} is combust (too close to the Sun)`, evidence: [`${p.planet} in ${p.sign}`, "combust: within the Sun's orb"], confidence: conf(),
+      });
+    }
+  }
+
+  for (const y of c.yogas ?? []) {
+    if (!y.present || !y.evaluated) continue;
+    const kema = y.name.toLowerCase().startsWith("kemadruma");
+    const pol = kema ? (y.cancelled ? 0 : -1) : y.strength === "strong" || y.strength === "full" ? 2 : 1;
+    const label = `${y.name}${y.planet && !y.name.includes(y.planet) ? ` (${y.planet})` : ""}`;
+    out.push({
+      id: `chart.${side}.yoga.${slug(label)}`, scope: side, topic: kema ? "emotions" : "strength", polarity: pol, weight: 0.65,
+      title: `${label} yoga in ${n}'s chart${y.cancelled ? ", but cancelled" : y.strength ? ` (${y.strength})` : ""}`,
+      evidence: [...y.evidence.slice(0, 3), `rule: ${y.rule}`], confidence: y.needs_birth_time && !c.time_known ? "medium" : conf(),
+    });
+  }
+
+  const varg = c.navamsa?.vargottama ?? [];
+  if (varg.length) {
+    out.push({
+      id: `chart.${side}.vargottama`, scope: side, topic: "strength", polarity: 1, weight: 0.45,
+      title: `${n} has vargottama ${varg.join(", ")}`, evidence: [`${varg.join(", ")} in the same sign in D1 and D9`], confidence: conf(),
+    });
+  }
+
+  const d = c.dasha?.current;
+  if (d) {
+    const pol = HEAVY.has(d.maha) ? -1 : SUPPORTIVE.has(d.maha) ? 1 : 0;
+    const approx = d.approximate ? ["approximate: birth time unknown"] : [];
+    out.push({
+      id: `chart.${side}.dasha.now`, scope: side, topic: "timing", polarity: pol, weight: 0.7,
+      title: `${n} is in a ${d.maha}–${d.antar} period`,
+      evidence: [`${d.maha} mahadasha ${fmtDate(d.maha_start)} to ${fmtDate(d.maha_end)}`, `${d.antar} antardasha ${fmtDate(d.start)} to ${fmtDate(d.end)}`, ...approx],
+      confidence: d.approximate ? "low" : "high",
+    });
+    const all = (c.dasha?.antardashas ?? []).flatMap((m) => m.antardashas.map((x) => ({ ...x, maha: m.maha })));
+    const next = all.find((x) => x.start === d.end);
+    if (next) {
+      out.push({
+        id: `chart.${side}.dasha.next`, scope: side, topic: "timing", polarity: HEAVY.has(next.lord) ? -1 : SUPPORTIVE.has(next.lord) ? 1 : 0, weight: 0.5,
+        title: `${n}'s next period: ${next.maha}–${next.lord}`,
+        evidence: [`${next.maha}–${next.lord} from ${fmtDate(next.start)} to ${fmtDate(next.end)}`, ...approx],
+        confidence: d.approximate ? "low" : "high",
+      });
+    }
+  }
+
+  const m = c.manglik;
+  if (m) {
+    const houses = m.houses;
+    const ev = [
+      houses?.lagna != null ? `Mars in house ${houses.lagna} from the rising sign` : null,
+      houses ? `Mars in house ${houses.moon} from the Moon` : null,
+      ...m.cancellations.map((x) => `cancelled: ${x.rule.replace(/_/g, " ")}`),
+      "rule: Mars in 1, 2, 4, 7, 8 or 12",
+    ].filter((x): x is string => !!x);
+    out.push({
+      id: `chart.${side}.manglik`, scope: side, topic: m.flag && m.effective ? "red_flag" : "strength",
+      polarity: m.flag && m.effective ? -1 : 0, weight: m.flag ? 0.6 : 0.3,
+      title: m.flag ? (m.effective ? `${n} is Manglik` : `${n} is Manglik, but it's cancelled`) : `${n} is not Manglik`,
+      evidence: ev, confidence: c.time_known ? "high" : "medium",
+    });
+  }
+  return out;
+}
+
+/** Pair facts: engine findings + koota and dosha facts. Paid content only. */
+export function pairFacts(m: MatchV2, L: Labels): Fact[] {
+  const out: Fact[] = m.compatibility.findings.map((f) => ({
+    id: f.id, scope: "pair" as const, topic: f.topic, polarity: f.polarity, weight: f.weight,
+    title: subLabels(f.title, L), evidence: f.evidence.map((e) => subLabels(e, L)), confidence: f.confidence,
+  }));
+  const g = m.guna_milan;
+  out.push({
+    id: "koota.total", scope: "pair", topic: "strength", polarity: g.total >= 25 ? 1 : g.total < 18 ? -1 : 0, weight: 0.8,
+    title: `Guna Milan ${g.total}/36 (${g.band})`,
+    evidence: [`${g.total} of 36 gunas`, `score ${g.score_100}/100`, ...(g.uncertain ? ["birth time missing: score may shift ±2"] : [])],
+    confidence: g.uncertain ? "medium" : "high",
+  });
+  for (const k of g.kootas) {
+    const r = k.max ? k.score / k.max : 0;
+    const det = kootaDetail(k.name, k.detail);
+    out.push({
+      id: `koota.${k.name}`, scope: "pair", topic: KOOTA_TOPIC[k.name] ?? "strength", polarity: r >= 0.75 ? 1 : r <= 0.25 ? -1 : 0,
+      weight: 0.5, title: `${KOOTA_TITLE[k.name] ?? k.name}: ${k.score}/${k.max}`,
+      evidence: [`${KOOTA_TITLE[k.name] ?? k.name} ${k.score} of ${k.max}`, ...(det ? [det] : [])],
+      confidence: g.uncertain ? "medium" : "high",
+    });
+  }
+  const dc = m.compatibility.dosha_cancellations;
+  for (const name of ["nadi", "bhakoot"] as const) {
+    const x = dc[name];
+    if (!x?.present) continue;
+    out.push({
+      id: `dosha.${name}`, scope: "pair", topic: name === "nadi" ? "family" : "red_flag", polarity: x.cancelled ? 0 : -1, weight: 0.6,
+      title: `${name === "nadi" ? "Nadi" : "Bhakoot"} dosha${x.cancelled ? ", cancelled" : ""}`,
+      evidence: [`${name === "nadi" ? "Nadi" : "Bhakoot"} koota scored 0`, x.cancelled && x.reason ? `cancelled: ${x.reason}` : "no classical cancellation applies"],
+      confidence: "high",
+    });
+  }
+  return out;
+}
+
+/** Labels used in every AI prompt: the model never sees nicknames. */
+export const ANON: Labels = { a: "Person A", b: "Person B" };
+
+/** Put real labels back into model text (server-side, after validation). No-op when names are hidden. */
+export function personalize(text: string, L: Labels): string {
+  if (L.a === ANON.a && L.b === ANON.b) return text;
+  return text.replace(/\bPerson ([AB])\b/g, (_m, k: string) => (k === "A" ? L.a : L.b));
+}
+
+export function labelsFor(row: { a_nick: string; b_nick: string; hide_names: boolean }): Labels {
+  return row.hide_names ? { a: "Person A", b: "Person B" } : { a: row.a_nick, b: row.b_nick };
+}
+
+/** Pools by use. Free: both people's own charts. Single: person A's own chart. Match: everything. */
+export function factPool(m: MatchV2, L: Labels, use: "free" | "single" | "match"): Fact[] {
+  const a = chartFacts(m.a, "a", L);
+  if (use === "single") return a;
+  const b = chartFacts(m.b, "b", L);
+  if (use === "free") return [...a, ...b];
+  return [...pairFacts(m, L), ...a, ...b];
+}
+
+/** Short display chips from cited facts' evidence (never from the model). Free chips drop degrees. */
+export function chipsFor(cites: string[], byId: Map<string, Fact>, opts: { free?: boolean; max?: number; text?: string } = {}): string[] {
+  const out: string[] = [];
+  // Prefer the evidence line that shares the most capitalised words (planets, signs) with the paragraph.
+  const words = new Set((opts.text ?? "").match(/\b[A-Z][a-z]+\b/g) ?? []);
+  const score = (e: string) => (e.match(/\b[A-Z][a-z]+\b/g) ?? []).filter((w) => words.has(w)).length;
+  for (const id of cites) {
+    const f = byId.get(id);
+    if (!f) continue;
+    const ev = words.size ? [...f.evidence].sort((x, y) => score(y) - score(x)) : f.evidence;
+    for (const raw of ev) {
+      if (raw.startsWith("rule:") || raw.startsWith("dignity: neutral") || raw.startsWith("approximate")) continue;
+      let c = raw;
+      if (opts.free) {
+        // Free payloads carry no digits at all (the score's hidden digits can never leak via a chip).
+        c = c.replace(/\s*\d+(\.\d+)?°\s*/g, " in ").replace(/,\s*house \d+/, "").replace(/\s+/g, " ").trim();
+        if (/\d/.test(c)) continue;
+      }
+      if (c.length > 40) c = c.slice(0, 39).trimEnd() + "…";
+      if (!out.includes(c)) out.push(c);
+      break; // one chip per cited fact keeps them scannable
+    }
+    if (opts.free && !out.length && !/\d/.test(f.title) && f.title.length <= 40) out.push(f.title);
+    if (out.length >= (opts.max ?? 3)) break;
+  }
+  return out;
+}
