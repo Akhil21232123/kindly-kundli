@@ -103,7 +103,18 @@ export function DateSegments({ value, onChange, mode, label = "Date of birth", h
   const keys = ["d", "m", "y"] as const;
   const max = [2, 2, 4];
   function onInput(i: number, raw: string) {
-    let v = raw.replace(/\D/g, "").slice(0, max[i]);
+    const digits = raw.replace(/\D/g, "");
+    // Several digits arriving at once (autofill, IME, voice, fast insert): spill the overflow into later segments.
+    if (digits.length > max[i] && i < 2) {
+      const next = { ...seg };
+      let rest = digits;
+      for (let j = i; j < 3 && rest; j++) { next[keys[j]] = rest.slice(0, max[j]); rest = rest.slice(max[j]); }
+      const open = [0, 1, 2].find((j) => j >= i && next[keys[j]].length < max[j]) ?? 2;
+      commit(next, next.y.length === 4);
+      refs[open].current?.focus();
+      return;
+    }
+    let v = digits.slice(0, max[i]);
     let advance = v.length === max[i];
     if (i === 0 && v.length === 1 && +v >= 4) { v = `0${v}`; advance = true; }
     if (i === 1 && v.length === 1 && +v >= 2) { v = `0${v}`; advance = true; }
@@ -151,7 +162,7 @@ export function DateSegments({ value, onChange, mode, label = "Date of birth", h
               ref={i === 0 ? mergeRefs(refs[0], ref) : refs[i]}
               id={i === 0 ? id : `${id}-${k}`}
               className="ds-input ds-input--seg"
-              type="text" inputMode="numeric" pattern="[0-9]*" maxLength={max[i]} enterKeyHint="next"
+              type="text" inputMode="numeric" pattern="[0-9]*" enterKeyHint="next"
               autoComplete={self ? ac[i] : "off"}
               name={self ? ac[i] : `${name}_dob_${["day", "month", "year"][i]}`}
               placeholder={ph[i]} aria-label={label3[i]}
