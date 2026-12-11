@@ -129,12 +129,8 @@ export async function POST(req: Request) {
      values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,2)`,
     [id, anon, user?.id ?? null, modeOf(v.relationship), v.a.nick, v.b.nick, v.hide_names, v.a.input, v.b.input, result, ref],
   );
-  // Free AI roasts are written in the background; GET /api/check/[id] shows the rule-based copy if they're not ready in time.
-  background(async () => {
-    const { getCheck } = await import("@/lib/checks");
-    const row = await getCheck(id);
-    if (row) await (await import("@/lib/writer")).generateFreeCopy(row);
-  });
+  // Free AI roasts are started by the first GET /api/check/[id] (which the client calls right away), not here:
+  // work scheduled with after() keeps this response open on Vercel until it finishes.
   background(async () => {
     await track("check_created", { anon, scanId: id, props: { relationship: v.relationship, time_known_a: !!v.a.input.birth_time, time_known_b: !!v.b.input.birth_time, ref: !!ref, ms: Date.now() - t0 } });
     if (anon) await recordAction(anon, "scan_created", { scanId: id, mode: modeOf(v.relationship) }).catch((e) => console.error("xp", e));

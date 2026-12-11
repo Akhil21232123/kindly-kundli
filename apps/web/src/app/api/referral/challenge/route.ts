@@ -2,7 +2,7 @@ import { z } from "zod";
 import { astro, type PersonInput } from "@/lib/astro";
 import { q } from "@/lib/db";
 import { ensureReferral } from "@/lib/referral";
-import { anonId, background, rateLimit, shortId, track } from "@/lib/server";
+import { anonId, rateLimit, shortId, track } from "@/lib/server";
 import { getServerUser } from "@/lib/auth-server";
 import { cleanNick } from "@/lib/features/safety";
 
@@ -65,11 +65,7 @@ export async function POST(req: Request) {
      values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11, least($12::timestamptz, now() + interval '30 days'), 2)`,
     [id, anon, user?.id ?? null, mode, me.nick, src.nick, src.hide_names, friend, sharer, result, scanId, src.purge_at],
   );
-  background(async () => {
-    const { getCheck } = await import("@/lib/checks");
-    const row = await getCheck(id);
-    if (row) await (await import("@/lib/writer")).generateFreeCopy(row);
-  });
+  // free AI copy starts on the first GET /api/check/[id] (see POST /api/check)
   await ensureReferral(anon);
   await track("challenge_accepted", { anon, scanId: id, props: { mode, ref: scanId } });
   return Response.json({ id });
