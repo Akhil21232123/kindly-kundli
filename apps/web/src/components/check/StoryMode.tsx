@@ -67,13 +67,12 @@ export default function StoryMode({ r, report, onClose }: { r: FreeResult; repor
   const exact = report.score ? Math.round(report.score.value) : null;
   return createPortal(
     <div ref={root} role="dialog" aria-modal="true" aria-label="Story mode" tabIndex={-1}
-      className="fixed inset-0 z-[70] flex flex-col bg-[var(--cosmos-950)] outline-none"
-      style={{ backgroundImage: "radial-gradient(120% 80% at 50% 0%, var(--cosmos-700), var(--cosmos-950))" }}>
+      className="fixed inset-0 z-[70] flex flex-col bg-canvas outline-none">
       <div className="mx-auto flex w-full max-w-[480px] flex-1 flex-col px-5 pt-[max(12px,env(safe-area-inset-top))] pb-[max(20px,env(safe-area-inset-bottom))]">
         <div className="flex gap-1" aria-hidden="true">
           {slides.map((_, k) => (
             <span key={k} className="h-[3px] flex-1 overflow-hidden rounded bg-[var(--border-default)]">
-              <i className="block h-full bg-[var(--gold-400)]" style={{ width: k < i ? "100%" : k === i ? `${last ? 100 : (t / DUR) * 100}%` : "0%" }} />
+              <i className="block h-full bg-bone" style={{ width: k < i ? "100%" : k === i ? `${last ? 100 : (t / DUR) * 100}%` : "0%" }} />
             </span>
           ))}
         </div>
@@ -98,7 +97,7 @@ export default function StoryMode({ r, report, onClose }: { r: FreeResult; repor
           <div key={i} className={`flex h-full flex-col justify-center gap-5 py-8 text-center ${rm ? "ck-fade" : "ck-step"}`} aria-live="polite">
             <Mascot pose={POSE[s.kind] ?? "reveal"} size={112} animated={false} decorative className="mx-auto" />
             <p className="t-kicker">{i + 1} / {slides.length}</p>
-            <h2 className={s.kind === "score" ? "t-score-xl text-gold-400" : "t-h2"}>{s.title}</h2>
+            <h2 className={s.kind === "score" ? "t-score-xl text-lime-400" : "t-h2"}>{s.title}</h2>
             <p className="t-body-l text-secondary" style={{ fontSize: 19 }}>{s.body}</p>
             {s.kind !== "score" && "chips" in s && Array.isArray((s as { chips?: string[] }).chips) && <EvidenceChips chips={(s as { chips?: string[] }).chips!} className="justify-center" />}
           </div>

@@ -31,7 +31,7 @@ async function DecodeView({ params }: Props) {
               const x = CHIPS.find((y) => y.id === c);
               return x && (
                 <li key={c} className="inline-flex min-h-9 items-center gap-2 rounded-pill border border-subtle bg-surface-3 px-3 py-1.5">
-                  <Icon name={CHIP_ICON[c]} size={16} className="text-gold-400" /><span className="t-micro">{x.label}</span>
+                  <Icon name={CHIP_ICON[c]} size={16} className="text-lime-400" /><span className="t-micro">{x.label}</span>
                 </li>
               );
             })}
@@ -40,7 +40,7 @@ async function DecodeView({ params }: Props) {
         <span className="-mr-2 -mt-2 shrink-0 desk:hidden"><Mascot pose={d.paid ? "confident" : "reading"} size={88} /></span>
       </div>
       <div className="mt-6 border-t border-subtle pt-5">
-        <p className="t-kicker" style={{ color: "var(--nebula-400)" }}>Kalesh cause</p>
+        <p className="t-kicker" style={{ color: "var(--lime-400)" }}>Kalesh cause</p>
         <h1 className="t-h2 mt-2">{cause.headline}</h1>
         <p className="t-body mt-3 text-secondary">{cause.body}</p>
         {cause.bonus && <p className="t-micro mt-3 text-muted">{cause.bonus}</p>}
@@ -105,11 +105,11 @@ async function PaidDecode({ id }: { id: string }) {
             <Kicker>Kalesh level</Kicker>
             <p className="t-h4 mt-1">{rep.levelLabel}</p>
           </div>
-          <p className="t-score-xl text-gold-400">{rep.level}<span className="t-data text-muted">/10</span></p>
+          <p className="t-score-xl text-lime-400">{rep.level}<span className="t-data text-muted">/10</span></p>
         </div>
         <div className="mt-4 flex gap-1.5" role="img" aria-label={`Kalesh level ${rep.level} of 10`}>
           {Array.from({ length: 10 }, (_, i) => (
-            <span key={i} className={`h-3 flex-1 rounded-pill ${i < rep.level ? (i >= 7 ? "bg-coral-500" : i >= 4 ? "bg-saffron-500" : "bg-gold-400") : "bg-surface-3"}`} />
+            <span key={i} className={`h-3 flex-1 rounded-pill ${i < rep.level ? (i >= 7 ? "bg-data-low" : i >= 4 ? "bg-amber-400" : "bg-data-fill") : "bg-data-track"}`} />
           ))}
         </div>
       </Card>

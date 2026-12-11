@@ -57,7 +57,7 @@ export default function SquadForm({ mode, squadId }: { mode: "create" | "join"; 
         )}
         <PersonFields p={p} set={(n) => { setP(n); if (Object.keys(errs).length) setErrs(personErrors(n)); }} mode="self" idPrefix="squad" errors={errs} />
         <p className="t-micro flex items-start gap-2 text-secondary">
-          <Icon name="shield" size={16} className="mt-0.5 shrink-0 text-gold-400" />
+          <Icon name="shield" size={16} className="mt-0.5 shrink-0 text-lime-400" />
           Your birth details stay private. Squad mates only ever see your nickname.
         </p>
         <Checkbox checked={consent} onChange={(v) => { setConsent(v); if (v) setConsentErr(false); }} error={consentErr ? "Tick this to continue." : undefined}>

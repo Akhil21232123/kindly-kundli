@@ -1,43 +1,57 @@
-/* AstroApocalypse design tokens — PRD 03 §1.4, §3.1, §4.1. Source of truth.
-   No raw hex values in components: use these variables (or the Tailwind theme names mapped in globals.css). */
+/* AstroApocalypse design tokens: "Midnight lime" (owner-approved, Dec 2026). Roles follow PRD 03 §1.4, §3.1, §4.1;
+   only the values changed. Source of truth: no raw hex values in components, use these variables (or the Tailwind
+   theme names mapped in globals.css). Contrast ratios are computed by scripts/contrast.mjs. */
 :root {
-  /* Surfaces (dark, only theme at launch) */
-  --cosmos-950: #0E0B26; --cosmos-900: #18143D; --cosmos-800: #221D52;
-  --cosmos-700: #2C266A; --cosmos-600: #3A3380;
-  --bg-canvas: var(--cosmos-900); --surface-1: var(--cosmos-800);
-  --surface-2: var(--cosmos-700); --surface-3: var(--cosmos-600);
-  --surface-header: rgba(24, 20, 61, 0.8);
-  --cream-50: #FFF7EC; --cream-100: #F6EBDA; --bg-paper: var(--cream-50); --bg-paper-2: var(--cream-100);
+  /* Ink scale (dark, only theme at launch). Flat, near-black, no purple. */
+  --ink-950: #060608; --ink-900: #0B0B0F; --ink-850: #111117; --ink-800: #16161D;
+  --ink-700: #1F1F28; --ink-600: #2A2A35;
+  --bg-canvas: var(--ink-900);
+  --surface-1: var(--ink-850);   /* bands, low panels */
+  --surface-2: var(--ink-800);   /* cards, sheets, modals (raised) */
+  --surface-3: var(--ink-700);   /* inputs, chips, hover fills (higher) */
+  --surface-4: var(--ink-600);   /* meter tracks, disabled fills */
+  --surface-header: rgba(11, 11, 15, 0.82);
+  /* Light surfaces (share cards, exports, receipts only) */
+  --bone-50: #F2F0E9; --bone-100: #E2DFD4; --bg-paper: var(--bone-50); --bg-paper-2: var(--bone-100);
 
   /* Text */
-  --text-primary: #FFF7EC; --text-secondary: #CFC8E8; --text-muted: #9A92C4;
-  --text-disabled: #6B6496; --text-on-cta: #18143D;
+  --text-primary: #F2F0E9;     /* bone */
+  --text-secondary: #CFCDC5;
+  --text-muted: #A9A79F;       /* ≥ 4.5:1 on canvas and every surface */
+  --text-faint: #8A8880;       /* non-essential labels only, ≥ 3:1 everywhere */
+  --text-disabled: #6E6C66;
+  --text-on-cta: #0B0B0F;      /* on lime, mint, pink and paper */
+  --text-on-paper: #0B0B0F; --text-on-paper-muted: #4A4842;
 
   /* Brand */
-  --gold-400: #FFD166; --gold-300: #FFDB85; --gold-600: #F2B84A;
-  --coral-500: #FF5F6D; --coral-400: #FF7480; --coral-600: #E94E5D;
-  --saffron-500: #FF9F43; --nebula-500: #8B7CFF; --nebula-400: #A99BFF;
+  --lime-300: #D4FF4A; --lime-400: #C6F432; --lime-500: #B4DF22; --lime-shadow: #4E6010;   /* primary */
+  --pink-300: #FF8CC0; --pink-400: #FF6BB0; --pink-500: #FF4FA0; --pink-600: #E8388A; --pink-700: #B3166A;   /* accent */
+  --amber-400: #FFC83D;
 
-  /* Trust / payment zone only */
-  --trust-900: #0F2E3A; --trust-500: #2EC4B6; --trust-300: #7AE7C7;
+  /* Trust / payment zone only: mint */
+  --trust-900: #0E1F18; --trust-500: #3DDC97; --trust-300: #86F0C0; --trust-shadow: #135C3D;
 
   /* Status */
-  --success-500: #34D399; --warning-500: #FBBF24; --error-400: #FB7185; --info-400: #60A5FA;
+  --success-500: #3DDC97; --warning-500: #FFC83D; --error-400: #FF5A5F; --info-400: #7AB8FF;
+
+  /* Data viz (koota bars, meters) */
+  --data-fill: var(--lime-400); --data-track: var(--ink-600); --data-low: var(--pink-500);
 
   /* Borders & focus */
-  --border-subtle: rgba(255, 247, 236, 0.08);
-  --border-default: rgba(255, 247, 236, 0.14);
-  --border-strong: #3A3380;
-  --focus-ring: #FFD166;
+  --border-subtle: rgba(242, 240, 233, 0.10);
+  --border-default: rgba(242, 240, 233, 0.14);
+  --border-strong: rgba(242, 240, 233, 0.18);
+  --border-control: rgba(242, 240, 233, 0.62);   /* secondary button outline (bone), ≥ 3:1 */
+  --focus-ring: #C6F432;
 
-  /* The ONE primary CTA fill (Von Restorff: one per viewport, nowhere else) */
-  --cta-fill: linear-gradient(90deg, #FFD166 0%, #FF5F6D 100%);
-  --cta-fill-hover: linear-gradient(90deg, #FFDB85 0%, #FF7480 100%);
-  --cta-fill-active: linear-gradient(90deg, #F2B84A 0%, #E94E5D 100%);
-
-  /* Mascot palette (PRD 03 §5.2) */
-  --mascot-body: #FFA848; --mascot-band: #F07848; --mascot-shadow: #C04848; --mascot-halo: #F5DC94;
-  --mascot-cheek: #FF8A7A; --mascot-outline: #3A1028; --mascot-eye: #1E1033; --mascot-catchlight: #FFFFFF;
+  /* The ONE primary CTA fill (Von Restorff: one per viewport, nowhere else). Solid lime, no gradient. */
+  --cta-fill: var(--lime-400);
+  --cta-fill-hover: var(--lime-300);
+  --cta-fill-active: var(--lime-500);
+  /* Pay button (trust zone): solid mint, distinct from the lime primary */
+  --pay-fill: var(--trust-500);
+  --pay-fill-hover: #5BEBAD;
+  --pay-fill-active: #2EC584;
 
   /* Spacing (4pt) */
   --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px; --space-5: 20px; --space-6: 24px;
@@ -46,14 +60,16 @@
   /* Radius */
   --radius-xs: 8px; --radius-sm: 12px; --radius-md: 16px; --radius-lg: 24px; --radius-xl: 32px; --radius-pill: 999px;
 
-  /* Elevation */
-  --elev-1: 0 1px 2px rgba(5, 3, 20, 0.40);
-  --elev-2: 0 4px 12px rgba(5, 3, 20, 0.35), 0 1px 2px rgba(5, 3, 20, 0.30);
-  --elev-3: 0 12px 32px rgba(5, 3, 20, 0.45), 0 2px 6px rgba(5, 3, 20, 0.30);
-  --elev-4: 0 24px 64px rgba(5, 3, 20, 0.55), 0 4px 12px rgba(5, 3, 20, 0.35);
-  --elev-cta: 0 8px 24px rgba(255, 95, 109, 0.35), 0 2px 6px rgba(255, 209, 102, 0.25);
-  --elev-cta-hover: 0 14px 32px rgba(255, 95, 109, 0.45), 0 4px 10px rgba(255, 209, 102, 0.30);
-  --glow-trust: 0 0 0 4px rgba(46, 196, 182, 0.18);
+  /* Elevation: crisp offset shadows, no soft glows */
+  --elev-1: 2px 2px 0 #000;
+  --elev-2: 4px 4px 0 #000;
+  --elev-3: 0 0 0 1px var(--border-subtle), 6px 6px 0 #000;
+  --elev-4: 0 0 0 1px var(--border-default), 8px 8px 0 #000;
+  --elev-cta: 3px 3px 0 var(--lime-shadow);
+  --elev-cta-hover: 5px 5px 0 var(--lime-shadow);
+  --elev-pay: 3px 3px 0 var(--trust-shadow);
+  --elev-pay-hover: 5px 5px 0 var(--trust-shadow);
+  --ring-trust: 0 0 0 1px var(--trust-500);
 
   /* Motion */
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
@@ -64,5 +80,5 @@
 }
 
 @media (prefers-contrast: more) {
-  :root { --border-subtle: var(--border-strong); --border-default: var(--border-strong); --text-muted: var(--text-secondary); }
+  :root { --border-subtle: var(--border-control); --border-default: var(--border-control); --border-strong: var(--border-control); --text-muted: var(--text-secondary); --text-faint: var(--text-muted); }
 }

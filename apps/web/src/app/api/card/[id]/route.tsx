@@ -6,11 +6,12 @@ import { MODE_LABEL } from "@/lib/copy";
 import { getCheck } from "@/lib/checks";
 import { fullReport, getScan, hookView } from "@/lib/scan";
 import { background } from "@/lib/server";
+import { P } from "@/lib/palette";
 
 const SITE = process.env.NEXT_PUBLIC_SITE_URL || (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "https://astroapocalypse.com");
 
-// Design tokens (PRD 03 §1.1) inlined: ImageResponse can't read CSS custom properties.
-const T = { canvas: "#18143D", c950: "#0E0B26", c700: "#2C266A", cream: "#FFF7EC", secondary: "#CFC8E8", muted: "#9A92C4", gold: "#FFD166", coral: "#FF5F6D" };
+// Design tokens inlined from lib/palette (mirrors tokens.css): ImageResponse can't read CSS custom properties.
+const T = { canvas: P.canvas, bone: P.bone, secondary: P.secondary, muted: P.muted, lime: P.lime, pink: P.pink, border: P.borderStrong };
 
 const svg = async (file: string) => "data:image/svg+xml;base64," + (await readFile(join(process.cwd(), "public", "mascot", file))).toString("base64");
 
@@ -34,25 +35,25 @@ export async function GET(req: Request, ctx: { params: Promise<{ id: string }> }
   const hook = hookView(scan);
   const host = SITE.replace(/^https?:\/\//, "");
   const link = `${SITE}/c/${id}`;
-  const qr = await QRCode.toDataURL(link, { margin: 1, width: 260, color: { dark: T.canvas, light: "#FFFFFF" } });
+  const qr = await QRCode.toDataURL(link, { margin: 1, width: 260, color: { dark: T.canvas, light: P.bone } });
   const names = scan.hide_names ? ["Person A", "Person B"] : [scan.a_nick, scan.b_nick];
   const verdict = scan.paid ? await paidVerdict(scan) : "The other digit is locked. The drama isn't.";
   const score = scan.paid ? String(Math.round(scan.result.guna_milan.score_100)) : `${hook.scoreFirstDigit}?`;
-  const [mark, mascot] = await Promise.all([svg("mark.svg"), svg(scan.paid ? "pose-08.svg" : "pose-04.svg")]);
+  const [mark, mascot] = await Promise.all([svg("mark.svg"), svg(scan.paid ? "pose-08.svg" : "pose-01.svg")]);
   const W = 1080, H = fmt === "story" ? 1920 : 1080;
   const big = fmt === "story";
 
   return new ImageResponse(
     (
       <div style={{ width: W, height: H, display: "flex", flexDirection: "column", justifyContent: "space-between", padding: big ? 90 : 64,
-        background: `radial-gradient(120% 70% at 50% 0%, ${T.c700} 0%, ${T.canvas} 55%, ${T.c950} 100%)`, color: T.cream, fontFamily: "sans-serif" }}>
+        background: T.canvas, color: T.bone, fontFamily: "sans-serif", border: `12px solid ${T.lime}` }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", fontSize: 34 }}>
           <div style={{ display: "flex", alignItems: "center", fontWeight: 800 }}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={mark} width={72} height={72} style={{ marginRight: 16 }} alt="" />
-            <span>Astro</span><span style={{ color: T.gold }}>Apocalypse</span>
+            <span>Astro</span><span style={{ color: T.lime }}>Apocalypse</span>
           </div>
-          <div style={{ display: "flex", padding: "10px 24px", borderRadius: 999, border: `3px solid ${T.muted}`, color: T.secondary, fontSize: 28, fontWeight: 700, letterSpacing: 2 }}>
+          <div style={{ display: "flex", padding: "10px 24px", borderRadius: 999, border: `3px solid ${T.bone}`, color: T.bone, fontSize: 28, fontWeight: 700, letterSpacing: 2 }}>
             {MODE_LABEL[scan.mode].toUpperCase()} CHECK
           </div>
         </div>
@@ -61,13 +62,13 @@ export async function GET(req: Request, ctx: { params: Promise<{ id: string }> }
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={mascot} width={big ? 380 : 260} height={big ? 380 : 260} style={{ marginBottom: big ? 40 : 10 }} alt="" />
           <div style={{ display: "flex", fontSize: big ? 72 : 56, fontWeight: 800, textAlign: "center" }}>
-            {names[0]}<span style={{ color: T.gold, margin: "0 18px" }}>×</span>{names[1]}
+            {names[0]}<span style={{ color: T.pink, margin: "0 18px" }}>×</span>{names[1]}
           </div>
           <div style={{ display: "flex", fontSize: 30, color: T.secondary, marginTop: 14 }}>
             {hook.a.sun} · {hook.a.rashi} moon   ×   {hook.b.sun} · {hook.b.rashi} moon
           </div>
           <div style={{ display: "flex", alignItems: "flex-end", marginTop: big ? 50 : 20 }}>
-            <div style={{ display: "flex", fontSize: big ? 280 : 200, fontWeight: 800, lineHeight: 1, color: T.gold, letterSpacing: -8 }}>{score}</div>
+            <div style={{ display: "flex", fontSize: big ? 280 : 200, fontWeight: 800, lineHeight: 1, color: T.lime, letterSpacing: -8 }}>{score}</div>
             <div style={{ display: "flex", fontSize: 64, marginBottom: 28, color: T.secondary }}>/100</div>
           </div>
           <div style={{ display: "flex", fontSize: big ? 44 : 34, textAlign: "center", marginTop: big ? 40 : 16, maxWidth: 900, lineHeight: 1.3, fontWeight: 700 }}>
@@ -77,7 +78,7 @@ export async function GET(req: Request, ctx: { params: Promise<{ id: string }> }
 
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
           <div style={{ display: "flex", flexDirection: "column" }}>
-            <div style={{ display: "flex", fontSize: 36, fontWeight: 800, color: T.gold }}>Check yours before you text back →</div>
+            <div style={{ display: "flex", fontSize: 36, fontWeight: 800, color: T.lime }}>Check yours before you text back →</div>
             <div style={{ display: "flex", fontSize: 30, color: T.secondary, marginTop: 6 }}>{host}/c/{id}</div>
             <div style={{ display: "flex", fontSize: 22, color: T.muted, marginTop: 8 }}>For entertainment only</div>
           </div>

@@ -125,7 +125,7 @@ export function SaveOptions({ returnTo, onDone }: { returnTo: string; onDone?: (
               onChange={(e) => { const v = e.target.value.replace(/\D/g, "").slice(0, 6); setCode(v); if (v.length === 6) void verify(v); }} />
           </>
         ) : (
-          <p className="t-body flex items-start gap-2"><Icon name="mail" size={20} className="mt-0.5 flex-none text-gold-400" />Check your inbox — tap the link to save your checks.</p>
+          <p className="t-body flex items-start gap-2"><Icon name="mail" size={20} className="mt-0.5 flex-none text-lime-400" />Check your inbox — tap the link to save your checks.</p>
         )}
         <div className="flex flex-wrap gap-2">
           <Button variant="tertiary" disabled={cool > 0 || busy} onClick={send}>{cool > 0 ? `Resend in ${cool}s` : "Resend"}</Button>

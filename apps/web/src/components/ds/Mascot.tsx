@@ -14,7 +14,7 @@ const MascotLive = lazy(() => import("./mascot/MascotLive"));
 
 export type MascotPose = PoseId | PoseName;
 export type MascotHandle = {
-  /** Pose 8 + 24 meteor-confetti particles (1.6s). Reduced motion: a single 150ms teal glow. */
+  /** Pose 8 + 24 meteor-confetti particles (1.6s). Reduced motion: a single 150ms mint ring. */
   celebrate: () => void;
 };
 export type MascotProps = {
@@ -78,7 +78,7 @@ export function Mascot({ pose = 1, size = 176, gazeAt, animated, isTyping, label
       setCelebrating(true);
       window.setTimeout(() => setCelebrating(false), 2400);
       if (rm) {
-        root.animate([{ filter: "drop-shadow(0 0 0 transparent)" }, { filter: "drop-shadow(0 0 16px var(--trust-500))" }, { filter: "drop-shadow(0 0 0 transparent)" }], { duration: 150 });
+        root.animate([{ filter: "drop-shadow(0 0 0 transparent)" }, { filter: "drop-shadow(0 0 0 var(--trust-500)) drop-shadow(3px 3px 0 var(--trust-500))" }, { filter: "drop-shadow(0 0 0 transparent)" }], { duration: 150 });
         return;
       }
       confetti(fx, size);
@@ -104,7 +104,7 @@ export function Mascot({ pose = 1, size = 176, gazeAt, animated, isTyping, label
   );
 }
 
-const COLORS = ["var(--gold-400)", "var(--coral-500)", "var(--cream-50)", "var(--gold-300)"];
+const COLORS = ["var(--lime-400)", "var(--pink-500)", "var(--bone-50)", "var(--lime-300)"];
 function confetti(layer: HTMLElement, size: number) {
   const n = 24, dur = 1600, reach = Math.max(140, size * 1.1), g = reach * 1.6;
   for (let i = 0; i < n; i++) {

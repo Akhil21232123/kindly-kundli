@@ -97,7 +97,7 @@ export function Hero() {
           </div>
           <p className="hm-kicker">{KICKER}</p>
           <h1 id="hero-h1" className="hm-h1">
-            Kindly check your <span className="hm-gold">kundli</span> before you text back.
+            Kindly check your <span className="hm-accent">kundli</span> before you text back.
           </h1>
           {/* two block-level sentences: reads as a beat, and keeps the H1 the largest text block (LCP) */}
           <p className="hm-sub">{SUBHEAD_LINES.map((l) => <span key={l}>{l}</span>)}</p>

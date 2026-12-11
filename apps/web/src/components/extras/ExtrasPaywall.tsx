@@ -1,7 +1,7 @@
 "use client";
 /**
  * Paywall for the extra products (Rashi Roast pack, Kalesh Decoder, Squad report). Payment zone = trust palette
- * (PRD 03 §1.3): teal surface, guardian mascot (pose 6), DS "pay" button, then the trust lines. Uses the shared
+ * (PRD 03 §1.3): mint trust surface, guardian mascot (pose 6), DS "pay" button, then the trust lines. Uses the shared
  * checkout API: POST /api/checkout {product, targetId}; the price is ALWAYS computed server-side (pricing.ts via
  * lib/products.ts). The figure shown here is only a label: list price from pricing.ts, or the server quote.
  */
@@ -160,7 +160,7 @@ export function ExtrasPaywall({ product, tier, targetId, title, lede, perks, pay
 
         <TrustLines className="mt-5" />
       </Card>
-      <StickyBar visible={sticky && !mockOrder} label={`Unlock for ${price}`} loading={busy} onClick={() => btnRef.current?.scrollIntoView({ behavior: "smooth", block: "center" })} />
+      <StickyBar visible={sticky && !mockOrder} variant="pay" label={`Unlock for ${price}`} loading={busy} onClick={() => btnRef.current?.scrollIntoView({ behavior: "smooth", block: "center" })} />
     </div>
   );
 }

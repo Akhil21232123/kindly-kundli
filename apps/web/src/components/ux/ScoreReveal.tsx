@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 
-const COLORS = ["#ffd166", "#ff5f6d", "#e8743b", "#fff7ec", "#8f7bff"];
+const COLORS = ["var(--lime-400)", "var(--pink-500)", "var(--bone-50)", "var(--amber-400)", "var(--trust-500)"];
 
 function Confetti() {
   const pieces = useRef(Array.from({ length: 70 }, (_, i) => ({
@@ -47,12 +47,12 @@ export default function ScoreReveal({ id, score, total, band }: { id: string; sc
   return (
     <div className="card glow-ring relative overflow-hidden p-6 text-center">
       {party && createPortal(<Confetti />, document.body)}
-      <div className="text-xs font-bold uppercase tracking-widest text-haldi">Your compatibility</div>
+      <div className="text-xs font-bold uppercase tracking-widest text-lime-400">Your compatibility</div>
       <div className="font-display text-[96px] font-extrabold leading-none tabular-nums" aria-label={`${score} out of 100`}>
-        <span className="text-gradient">{n}</span><span className="text-2xl text-cream/70">/100</span>
+        <span className="text-gradient">{n}</span><span className="text-2xl text-secondary">/100</span>
       </div>
       <div className="mt-2 flex items-center justify-center gap-2 text-sm">
-        <span className="chip">Guna Milan <b className="text-haldi">{total}/36</b></span>
+        <span className="chip">Guna Milan <b className="text-lime-400">{total}/36</b></span>
         <span className="chip">{label}</span>
       </div>
     </div>

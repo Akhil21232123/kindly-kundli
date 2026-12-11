@@ -143,7 +143,7 @@ export function PricingBlock({ r, co, desktop, sealPulse }: { r: FreeResult; co:
       <div className="flex items-start gap-3">
         <Mascot pose="confident" size={64} animated={false} decorative />
         <h2 id="pricing-h" className="t-h3" style={{ fontSize: 22, fontWeight: 800 }}>
-          Your score starts with {article(d)} <span className="t-mono text-gold-400">{d}</span>. Unlock the other digit{r.score.digits > 2 ? "s" : ""} and everything behind it.
+          Your score starts with {article(d)} <span className="t-mono text-lime-400">{d}</span>. Unlock the other digit{r.score.digits > 2 ? "s" : ""} and everything behind it.
         </h2>
       </div>
       <TierCards co={co} idPrefix="m" firstName={r.people[0].label} />
@@ -165,7 +165,7 @@ export function OrderSummary({ r, co, sealPulse }: { r: FreeResult; co: Checkout
       <div className="space-y-1">
         <div className="flex items-baseline justify-between gap-3">
           <p className="font-bold">{t.name}</p>
-          <button type="button" className="t-micro font-semibold text-gold-400 underline-offset-4 hover:underline"
+          <button type="button" className="t-micro font-semibold t-link"
             onClick={() => document.querySelector<HTMLInputElement>(`#d-tiers input[value="${co.tier}"]`)?.focus()}>Change</button>
         </div>
         <p className="t-micro text-secondary">{t.blurb}</p>

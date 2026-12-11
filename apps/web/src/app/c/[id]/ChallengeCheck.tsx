@@ -64,7 +64,7 @@ export function ChallengeCheck({ scanId, sharerNick }: { scanId: string; sharerN
       <div data-f="consent" className={`ck-consent${tried && !consent ? " is-invalid" : ""}`}>
         <Checkbox checked={consent} onChange={setConsent} error={tried && !consent ? "Tick this to continue" : undefined}>
           I&apos;m 18+ and okay using my birth details for a just-for-fun check. {sharerNick} won&apos;t see them. Auto-deleted in 30 days.{" "}
-          <a href="/privacy" className="font-semibold text-gold-400 underline underline-offset-2" onClick={(e) => e.stopPropagation()}>Privacy</a>
+          <a href="/privacy" className="font-semibold t-link" onClick={(e) => e.stopPropagation()}>Privacy</a>
         </Checkbox>
       </div>
       {err && <p className="t-micro flex items-center gap-2 text-error-400" role="alert"><Icon name="alert" size={16} />{err}</p>}

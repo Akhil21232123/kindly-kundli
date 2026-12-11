@@ -1,5 +1,6 @@
 "use client";
 
+import { P } from "@/lib/palette";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { track } from "@/components/track";
@@ -171,33 +172,33 @@ export default function OrbitGame() {
     const ctx = r.ctx;
     const score = scoreOf(s);
     ctx.textAlign = "center";
-    ctx.fillStyle = "#fff7ec";
+    ctx.fillStyle = P.bone;
     ctx.font = "900 44px system-ui, sans-serif";
     ctx.fillText(String(score), r.w / 2, 58);
     ctx.font = "600 12px system-ui, sans-serif";
-    ctx.fillStyle = "rgba(255,247,236,0.6)";
+    ctx.fillStyle = P.muted;
     const pb = hudRef.current.pb;
     ctx.fillText(`${(s.tick / TICK_HZ).toFixed(1)}s${pb ? `  ·  PB ${pb}` : ""}`, r.w / 2, 78);
     // chaos meter
     const bw = 150, bx = r.w / 2 - bw / 2, by = 88;
-    ctx.fillStyle = "rgba(255,255,255,0.12)"; roundBar(ctx, bx, by, bw, 7);
+    ctx.fillStyle = P.surface4; roundBar(ctx, bx, by, bw, 7);
     const fill = s.rage > 0 ? s.rage / 300 : s.chaos / 100;
-    ctx.fillStyle = s.rage > 0 ? "#ff5f6d" : "#ffd166"; roundBar(ctx, bx, by, Math.max(7, bw * fill), 7);
-    ctx.font = "800 9px system-ui, sans-serif"; ctx.fillStyle = "rgba(255,247,236,0.55)";
+    ctx.fillStyle = s.rage > 0 ? P.pink : P.lime; roundBar(ctx, bx, by, Math.max(7, bw * fill), 7);
+    ctx.font = "800 9px system-ui, sans-serif"; ctx.fillStyle = P.muted;
     ctx.fillText(s.rage > 0 ? "COSMIC RAGE: SMASH EVERYTHING" : "CHAOS METER", r.w / 2, by + 20);
     // mode chip
     ctx.textAlign = "left"; ctx.font = "800 11px system-ui, sans-serif";
-    ctx.fillStyle = modeRef.current === "practice" ? "rgba(127,219,255,0.9)" : "#ffd166";
+    ctx.fillStyle = modeRef.current === "practice" ? P.info : P.lime;
     ctx.fillText(modeRef.current === "daily" ? "DAILY DOOMSDAY" : modeRef.current === "duel" ? "DUEL" : "PRACTICE", 14, 22);
-    if (easeRef.current) { ctx.fillStyle = "rgba(255,247,236,0.6)"; ctx.fillText("WARM-UP · unranked", 14, 38); }
+    if (easeRef.current) { ctx.fillStyle = P.muted; ctx.fillText("WARM-UP · unranked", 14, 38); }
     if (s.effect) {
-      ctx.textAlign = "center"; ctx.font = "800 12px system-ui, sans-serif"; ctx.fillStyle = "#7fdbff";
+      ctx.textAlign = "center"; ctx.font = "800 12px system-ui, sans-serif"; ctx.fillStyle = P.amber;
       ctx.fillText(EFFECT_LABEL[s.effect], r.w / 2, r.h - 28);
     }
     const duel = gsRef.current?.duel;
     if (modeRef.current === "duel" && duel) {
       ctx.textAlign = "right"; ctx.font = "800 11px system-ui, sans-serif";
-      ctx.fillStyle = score > duel.score ? "#7CFC9A" : "#fff7ec";
+      ctx.fillStyle = score > duel.score ? P.mint : P.bone;
       ctx.fillText(`${duel.name}: ${duel.score}`, r.w - 14, 22);
     }
     hudRef.current.score = score;
@@ -331,7 +332,7 @@ export default function OrbitGame() {
       onPointerDown={(e) => { if (e.button === 0 || e.pointerType !== "mouse") tap(); }}>
       <canvas ref={canvasRef} className="absolute inset-0 block" aria-label="Last Orbit game. Tap or press space to flip direction." />
 
-      {err && <div className="absolute inset-x-4 top-24 rounded-2xl bg-coral/90 p-4 text-center font-semibold text-ink">{err}</div>}
+      {err && <div className="absolute inset-x-4 top-24 rounded-2xl bg-error-400 p-4 text-center font-semibold text-ink">{err}</div>}
 
       {phase === "title" && gs && (
         <TitleScreen gs={gs} mode={mode} onMode={chooseMode} onMissionsChanged={loadState} />
@@ -341,7 +342,7 @@ export default function OrbitGame() {
         <div className="pointer-events-none absolute inset-0 grid place-items-center bg-ink/60">
           <div className="text-center">
             <div className="font-display text-4xl font-extrabold">Paused</div>
-            <div className="mt-2 text-cream/70">Tap to continue. Saturn is holding his breath.</div>
+            <div className="mt-2 text-secondary">Tap to continue. Saturn is holding his breath.</div>
           </div>
         </div>
       )}
@@ -366,61 +367,61 @@ function TitleScreen({ gs, mode, onMode, onMissionsChanged }: { gs: GameState; m
     <div className="pointer-events-none absolute inset-0 flex flex-col items-center px-4 pb-3 pt-3">
       <div className="w-full max-w-md">
         <div className="flex items-center justify-between text-xs font-bold">
-          <span className="chip"><Icon name="flame" size={14} className="text-saffron-500" /><span><span className="t-mono-inline">{gs.streak}</span>-day streak</span></span>
+          <span className="chip"><Icon name="flame" size={14} className="text-amber-400" /><span><span className="t-mono-inline">{gs.streak}</span>-day streak</span></span>
           <span className="chip"><Icon name="shield" size={14} className="text-info-400" /><span><span className="t-mono-inline">{gs.player.freezes}</span> freeze{gs.player.freezes === 1 ? "" : "s"}</span></span>
-          <span className="chip"><Icon name="score" size={14} className="text-gold-400" /><span>PB <span className="t-mono-inline">{gs.pb}</span></span></span>
+          <span className="chip"><Icon name="score" size={14} className="text-lime-400" /><span>PB <span className="t-mono-inline">{gs.pb}</span></span></span>
         </div>
         {gs.duel && !gs.duel.mine && (
-          <div className="pop mt-3 rounded-2xl border border-haldi/40 bg-plum/80 p-3 text-center text-sm">
-            <b>{gs.duel.name}{signName(gs.duel.sign) ? ` (${signName(gs.duel.sign)})` : ""}</b> scored <b className="text-haldi">{gs.duel.score}</b> on this exact seed. Beat it before the duel expires.
+          <div className="pop mt-3 rounded-2xl border border-lime-400/40 bg-surface-2/80 p-3 text-center text-sm">
+            <b>{gs.duel.name}{signName(gs.duel.sign) ? ` (${signName(gs.duel.sign)})` : ""}</b> scored <b className="text-lime-400">{gs.duel.score}</b> on this exact seed. Beat it before the duel expires.
           </div>
         )}
       </div>
 
       <div className="mt-3 text-center">
-        <div className="font-display text-[12px] font-extrabold tracking-[0.35em] text-haldi">LAST ORBIT</div>
-        <h1 className="font-display text-[44px] font-extrabold leading-[0.95] tracking-tight drop-shadow-[0_4px_20px_rgba(0,0,0,0.6)]">TAP. DON&apos;T DIE.</h1>
+        <div className="font-display text-[12px] font-extrabold tracking-[0.35em] text-lime-400">LAST ORBIT</div>
+        <h1 className="font-display text-[44px] font-extrabold leading-[0.95] tracking-tight">TAP. DON&apos;T DIE.</h1>
       </div>
 
       <div className="mt-auto w-full max-w-md space-y-2">
-        <div {...stop} className="pointer-events-auto grid grid-cols-2 gap-1 rounded-full bg-white/10 p-1 text-sm font-bold">
+        <div {...stop} className="pointer-events-auto grid grid-cols-2 gap-1 rounded-full bg-bone/10 p-1 text-sm font-bold">
           {(gs.duel && !gs.duel.mine ? (["duel", "daily"] as Mode[]) : (["daily", "practice"] as Mode[])).map((m) => (
             <button key={m} type="button" onClick={() => onMode(m)}
-              className={`tap rounded-full px-3 ${mode === m ? "bg-haldi text-ink" : "text-cream/80"}`}>
+              className={`tap rounded-full px-3 ${mode === m ? "bg-bone text-ink" : "text-secondary"}`}>
               {m === "daily" ? "Daily Doomsday" : m === "duel" ? "Duel seed" : "Practice"}
             </button>
           ))}
         </div>
-        <p className="text-center text-[11px] text-cream/60">
+        <p className="text-center text-[11px] text-muted">
           {mode === "daily" ? "Same doom for everyone today. Ranked. Resets 00:00 IST." : mode === "duel" ? "Same seed as your friend. 24-hour duel." : "Random seed. Not ranked. Go wild."}
         </p>
         <div {...stop} className="pointer-events-auto card p-3">
-          <div className="flex items-center justify-between text-xs font-bold text-cream/70">
+          <div className="flex items-center justify-between text-xs font-bold text-secondary">
             <span>DOOM MISSIONS · {done}/3</span>
-            <a href="/orbit/codex" className="text-haldi">Codex & locker →</a>
+            <a href="/orbit/codex" className="text-lime-400">Codex & locker →</a>
           </div>
           <ul className="mt-1.5 space-y-1">
             {gs.missions.list.map((m) => (
               <li key={m.id} className="flex items-center gap-2 text-[13px]">
                 {m.done ? <Icon name="check" size={16} className="shrink-0 text-success-500" /> : <span aria-hidden className="h-4 w-4 shrink-0 rounded-xs border border-border-default" />}
-                <span className={`flex-1 ${m.done ? "text-cream/50 line-through" : ""}`}>{m.label}</span>
-                <span className="text-[11px] text-cream/50">{m.progress}/{m.target}</span>
+                <span className={`flex-1 ${m.done ? "text-muted line-through" : ""}`}>{m.label}</span>
+                <span className="text-[11px] text-muted">{m.progress}/{m.target}</span>
               </li>
             ))}
           </ul>
           <CrateButton missions={gs.missions} onOpened={onMissionsChanged} />
         </div>
         {gs.weather.length > 0 ? (
-          <p className="text-center text-[11px] leading-snug text-cream/60">
-            <Icon name="star" size={12} className="mr-1 inline align-[-1px] text-nebula-400" /><b className="text-cream/80">{gs.weather[0].title}:</b> {gs.weather[0].effect} <span className="text-cream/40">Cosmetic only, same for everyone. Entertainment only.</span>
+          <p className="text-center text-[11px] leading-snug text-muted">
+            <Icon name="star" size={12} className="mr-1 inline align-[-1px] text-lime-400" /><b className="text-secondary">{gs.weather[0].title}:</b> {gs.weather[0].effect} <span className="text-faint">Cosmetic only, same for everyone. Entertainment only.</span>
           </p>
         ) : (
-          <p className="text-center text-[11px] text-cream/50"><Icon name="star" size={12} className="mr-1 inline align-[-1px] text-nebula-400" />Clear cosmic weather. No excuses today. (Entertainment only.)</p>
+          <p className="text-center text-[11px] text-muted"><Icon name="star" size={12} className="mr-1 inline align-[-1px] text-lime-400" />Clear cosmic weather. No excuses today. (Entertainment only.)</p>
         )}
         <div className="flex items-center justify-between gap-2 text-sm font-semibold">
-          <a {...stop} href="/orbit/boards" className="pointer-events-auto tap inline-flex items-center gap-1.5 text-cream/80"><Icon name="score" size={16} />Boards</a>
-          <span className="animate-pulse font-extrabold text-haldi">Tap anywhere to start</span>
-          <a {...stop} href="/daily" className="pointer-events-auto tap inline-flex items-center gap-1.5 text-cream/80"><Icon name="moon" size={16} />Forecast</a>
+          <a {...stop} href="/orbit/boards" className="pointer-events-auto tap inline-flex items-center gap-1.5 text-secondary"><Icon name="score" size={16} />Boards</a>
+          <span className="animate-pulse font-extrabold text-lime-400">Tap anywhere to start</span>
+          <a {...stop} href="/daily" className="pointer-events-auto tap inline-flex items-center gap-1.5 text-secondary"><Icon name="moon" size={16} />Forecast</a>
         </div>
       </div>
     </div>
@@ -430,11 +431,11 @@ function TitleScreen({ gs, mode, onMode, onMissionsChanged }: { gs: GameState; m
 function CrateButton({ missions, onOpened }: { missions: Missions; onOpened: () => void }) {
   const [busy, setBusy] = useState(false);
   const [reward, setReward] = useState<string | null>(missions.claimed?.label ?? null);
-  if (!missions.allDone) return <p className="mt-1.5 text-[11px] text-cream/45">Finish all 3 for a free reward crate.</p>;
-  if (reward) return <p className="mt-1.5 text-[12px] font-semibold text-haldi">Crate opened: {reward}</p>;
+  if (!missions.allDone) return <p className="mt-1.5 text-[11px] text-faint">Finish all 3 for a free reward crate.</p>;
+  if (reward) return <p className="mt-1.5 text-[12px] font-semibold text-lime-400">Crate opened: {reward}</p>;
   return (
     <div className="mt-2">
-      <button type="button" disabled={busy} className="tap w-full rounded-full border-[1.5px] border-gold-400 px-4 text-sm font-extrabold text-gold-400"
+      <button type="button" disabled={busy} className="tap w-full rounded-full border-[1.5px] border-lime-400 px-4 text-sm font-extrabold text-lime-400"
         onClick={async () => {
           setBusy(true);
           const r = await fetch("/api/orbit/missions", { method: "POST" }).then((x) => x.json()).catch(() => null);
@@ -443,7 +444,7 @@ function CrateButton({ missions, onOpened }: { missions: Missions; onOpened: () 
         }}>
         {busy ? "Opening..." : "Open free reward crate"}
       </button>
-      <p className="mt-1 text-center text-[10px] text-cream/50">Odds: {CRATE_ODDS.map((o) => `${o.label} ${Math.round(o.p * 100)}%`).join(" · ")}. Free, never sold.</p>
+      <p className="mt-1 text-center text-[10px] text-muted">Odds: {CRATE_ODDS.map((o) => `${o.label} ${Math.round(o.p * 100)}%`).join(" · ")}. Free, never sold.</p>
     </div>
   );
 }
@@ -454,7 +455,7 @@ function DeathScreen({ death, gs, extra, onAgain, mode, onMode, onProfile }: {
 }) {
   const r = death.result;
   const [shareMsg, setShareMsg] = useState<string | null>(null);
-  const rarityCls = death.obit.rarity === "legendary" ? "bg-haldi text-ink" : death.obit.rarity === "rare" ? "bg-info-400 text-ink" : "bg-white/15 text-cream";
+  const rarityCls = death.obit.rarity === "legendary" ? "bg-pink-500 text-ink" : death.obit.rarity === "rare" ? "bg-info-400 text-ink" : "bg-bone/15 text-primary";
   const prevPb = r?.pb ?? gs.pb;
   const isPb = r?.ok ? (r.score ?? 0) > (r.pb ?? 0) && (r.pb ?? 0) > 0 : false;
 
@@ -496,27 +497,27 @@ function DeathScreen({ death, gs, extra, onAgain, mode, onMode, onProfile }: {
     <div {...stop} className="pop absolute inset-0 overflow-y-auto bg-ink/75 px-4 pb-8 pt-5 backdrop-blur-[2px]">
       <div className="mx-auto max-w-md space-y-3">
         <div className="text-center">
-          <div className="text-xs font-extrabold tracking-[0.3em] text-coral">RIP SATURN</div>
-          <div className="t-mono text-7xl font-bold leading-none text-gold-400">{death.score}</div>
-          <div className="mt-1 text-sm text-cream/70">
+          <div className="text-xs font-extrabold tracking-[0.3em] text-pink-500">RIP SATURN</div>
+          <div className="t-mono text-7xl font-bold leading-none text-lime-400">{death.score}</div>
+          <div className="mt-1 text-sm text-secondary">
             survived {death.seconds.toFixed(1)}s{death.near ? ` · ${death.near} close calls` : ""}{death.smashed ? ` · ${death.smashed} smashed` : ""}
           </div>
-          {isPb && <div className="pop mt-2 inline-block rounded-full bg-haldi px-3 py-1 text-sm font-extrabold text-ink">NEW PERSONAL BEST</div>}
-          {soClose && <div className="mt-2 text-sm font-semibold text-cream/90">{soClose}</div>}
-          {death.pending && <div className="mt-2 text-xs text-cream/50">Verifying your run with the cosmos...</div>}
-          {r && !r.ok && <div className="mt-2 text-xs text-coral">Run not saved ({r.reason === "offline" ? "you're offline" : r.reason?.replace(/_/g, " ")}).</div>}
+          {isPb && <div className="pop mt-2 inline-block rounded-full bg-pink-500 px-3 py-1 text-sm font-extrabold text-ink">NEW PERSONAL BEST</div>}
+          {soClose && <div className="mt-2 text-sm font-semibold text-primary">{soClose}</div>}
+          {death.pending && <div className="mt-2 text-xs text-muted">Verifying your run with the cosmos...</div>}
+          {r && !r.ok && <div className="mt-2 text-xs text-error-400">Run not saved ({r.reason === "offline" ? "you're offline" : r.reason?.replace(/_/g, " ")}).</div>}
           {r?.ok && !r.ranked && death.mode !== "practice" && (
-            <div className="mt-1 text-[11px] text-cream/50">{death.eased ? "Warm-up run: easier start, not ranked." : "Not ranked this time."}</div>
+            <div className="mt-1 text-[11px] text-muted">{death.eased ? "Warm-up run: easier start, not ranked." : "Not ranked this time."}</div>
           )}
         </div>
 
         <div className="card p-4">
           <div className="flex items-center justify-between">
             <span className={`rounded-full px-2 py-0.5 text-[10px] font-extrabold tracking-widest ${rarityCls}`}>{death.obit.rarity.toUpperCase()} OBITUARY</span>
-            {r?.newObit && <span className="text-[11px] font-bold text-haldi">NEW in Codex · {r.codexCount}/{r.codexTotal}</span>}
+            {r?.newObit && <span className="text-[11px] font-bold text-lime-400">NEW in Codex · {r.codexCount}/{r.codexTotal}</span>}
           </div>
           <p className="mt-2 font-display text-xl font-bold leading-snug">&ldquo;{death.obit.text}&rdquo;</p>
-          <p className="mt-2 flex items-start gap-2 text-sm text-cream/70"><Icon name="story" size={16} className="mt-0.5 shrink-0" />{death.narrator}</p>
+          <p className="mt-2 flex items-start gap-2 text-sm text-secondary"><Icon name="story" size={16} className="mt-0.5 shrink-0" />{death.narrator}</p>
         </div>
 
         {r?.duel && (
@@ -527,22 +528,22 @@ function DeathScreen({ death, gs, extra, onAgain, mode, onMode, onProfile }: {
 
         <Button variant="primary" size="L" block iconLeft="refresh" iconRight={false} onClick={onAgain}>Again (tap / space)</Button>
         <div className="grid grid-cols-3 gap-2 text-sm font-bold">
-          <button type="button" onClick={share} disabled={!r?.runId} className="tap rounded-full bg-white/12 px-2 disabled:opacity-40">Share card</button>
-          <button type="button" onClick={duelLink} disabled={!r?.runId} className="tap rounded-full bg-white/12 px-2 disabled:opacity-40">Duel a friend</button>
-          <a href="/orbit/boards" className="tap inline-flex items-center justify-center rounded-full bg-white/12 px-2">Boards</a>
+          <button type="button" onClick={share} disabled={!r?.runId} className="tap rounded-full bg-bone/12 px-2 disabled:opacity-40">Share card</button>
+          <button type="button" onClick={duelLink} disabled={!r?.runId} className="tap rounded-full bg-bone/12 px-2 disabled:opacity-40">Duel a friend</button>
+          <a href="/orbit/boards" className="tap inline-flex items-center justify-center rounded-full bg-bone/12 px-2">Boards</a>
         </div>
-        {shareMsg && <p className="text-center text-xs text-haldi">{shareMsg}</p>}
+        {shareMsg && <p className="text-center text-xs text-lime-400">{shareMsg}</p>}
 
         {r?.ok && r.ranked && !r.named && <NamePrompt gs={gs} onSaved={onProfile} />}
 
         {r?.newUnlocks && r.newUnlocks.length > 0 && (
           <div className="card p-3 text-sm">
-            <b className="text-haldi">Unlocked:</b> {r.newUnlocks.map((u) => UNLOCK_NAMES[u] ?? u).join(", ")}. <a href="/orbit/codex" className="underline">Equip →</a>
+            <b className="text-lime-400">Unlocked:</b> {r.newUnlocks.map((u) => UNLOCK_NAMES[u] ?? u).join(", ")}. <a href="/orbit/codex" className="underline">Equip →</a>
           </div>
         )}
 
         <div className="flex flex-wrap items-center justify-center gap-2 text-xs">
-          <span className="chip"><Icon name="flame" size={14} className="text-saffron-500" /><span><span className="t-mono-inline">{r?.streak ?? gs.streak}</span>-day streak{r?.usedFreeze ? " (freeze used)" : ""}</span></span>
+          <span className="chip"><Icon name="flame" size={14} className="text-amber-400" /><span><span className="t-mono-inline">{r?.streak ?? gs.streak}</span>-day streak{r?.usedFreeze ? " (freeze used)" : ""}</span></span>
           <span className="chip"><Icon name="check" size={14} className="text-success-500" />missions {(r?.missions ?? gs.missions).list.filter((m) => m.done).length}/3</span>
           {r?.coins ? <span className="chip">+{r.coins} Karma Coins</span> : null}
           <button type="button" className="chip font-bold" onClick={() => onMode(mode === "practice" ? "daily" : "practice")}>
@@ -552,7 +553,7 @@ function DeathScreen({ death, gs, extra, onAgain, mode, onMode, onProfile }: {
 
         {(r?.streak ?? gs.streak) >= 7 && (
           <Link href="/roast" onClick={() => track("orbit_promo_click", undefined, { promo: "streak7_roast" })} className="card block p-3 text-center text-sm">
-            <Icon name="flame" size={16} className="mr-1 inline align-[-2px] text-saffron-500" />7-day streak perk: a free Rashi Roast line is waiting for you →
+            <Icon name="flame" size={16} className="mr-1 inline align-[-2px] text-amber-400" />7-day streak perk: a free Rashi Roast line is waiting for you →
           </Link>
         )}
 
@@ -563,21 +564,21 @@ function DeathScreen({ death, gs, extra, onAgain, mode, onMode, onProfile }: {
         )}
         {extra === "promo-check" && (
           <Link href="/#check" onClick={() => track("orbit_promo_click", undefined, { promo: "check" })} className="card block p-4">
-            <div className="text-xs font-bold text-haldi">WHILE SATURN RESPAWNS</div>
+            <div className="text-xs font-bold text-lime-400">WHILE SATURN RESPAWNS</div>
             <div className="mt-1 font-display text-lg font-extrabold">Is your situationship also doomed?</div>
-            <div className="text-sm text-cream/70">Real kundli maths, free peek, {tierPrice("match")} for the full report →</div>
+            <div className="text-sm text-secondary">Real kundli maths, free peek, {tierPrice("match")} for the full report →</div>
           </Link>
         )}
         {extra === "promo-daily" && (
           <a href="/daily" onClick={() => track("orbit_promo_click", undefined, { promo: "daily" })} className="card block p-4">
-            <div className="text-xs font-bold text-haldi">TODAY&apos;S COSMIC WEATHER</div>
+            <div className="text-xs font-bold text-lime-400">TODAY&apos;S COSMIC WEATHER</div>
             <div className="mt-1 font-display text-lg font-extrabold">Free daily forecast for your moon sign →</div>
           </a>
         )}
         {death.mode === "daily" && extra !== "promo-daily" && (
-          <p className="text-center text-xs"><a href="/daily" className="text-cream/60 underline">Read today&apos;s Daily Kalesh →</a></p>
+          <p className="text-center text-xs"><a href="/daily" className="text-muted underline">Read today&apos;s Daily Kalesh →</a></p>
         )}
-        <p className="text-center text-[10px] text-cream/40">For entertainment only. Saturn is a cartoon and the planets do not control your reflexes.</p>
+        <p className="text-center text-[10px] text-faint">For entertainment only. Saturn is a cartoon and the planets do not control your reflexes.</p>
       </div>
     </div>
   );
@@ -588,7 +589,7 @@ function NamePrompt({ gs, onSaved }: { gs: GameState; onSaved: () => Promise<unk
   const [sign, setSign] = useState<number | "">(gs.player.sign ?? "");
   const [msg, setMsg] = useState<string | null>(null);
   const [done, setDone] = useState(false);
-  if (done) return <div className="card p-3 text-center text-sm text-haldi">You&apos;re on the board. Go defend your rank.</div>;
+  if (done) return <div className="card p-3 text-center text-sm text-lime-400">You&apos;re on the board. Go defend your rank.</div>;
   return (
     <form className="card space-y-2 p-3" onSubmit={async (e) => {
       e.preventDefault();
@@ -606,8 +607,8 @@ function NamePrompt({ gs, onSaved }: { gs: GameState; onSaved: () => Promise<unk
         </select>
       </div>
       <Button type="submit" variant="secondary" block>Save</Button>
-      {msg && <p className="text-xs text-coral">{msg}</p>}
-      <p className="text-[10px] text-cream/50">Nickname only, no email. Sign is cosmetic (your Zodiac Wars team). You can hide from boards anytime in the Codex.</p>
+      {msg && <p className="text-xs text-error-400">{msg}</p>}
+      <p className="text-[10px] text-muted">Nickname only, no email. Sign is cosmetic (your Zodiac Wars team). You can hide from boards anytime in the Codex.</p>
     </form>
   );
 }

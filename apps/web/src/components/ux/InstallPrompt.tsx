@@ -38,13 +38,13 @@ export default function InstallPrompt({ delayMs = 6000 }: { delayMs?: number }) 
 
   if (!show || (!evt && !ios)) return null;
   return (
-    <div role="dialog" aria-label="Add AstroApocalypse to your home screen" className="pop fixed inset-x-3 z-40 mx-auto max-w-md rounded-3xl border border-white/15 bg-plum/95 p-4 shadow-2xl backdrop-blur-xl"
+    <div role="dialog" aria-label="Add AstroApocalypse to your home screen" className="pop fixed inset-x-3 z-40 mx-auto max-w-md rounded-3xl border border-bone/15 bg-surface-2/95 p-4 shadow-elev-3 backdrop-blur-xl"
       style={{ bottom: "max(12px, env(safe-area-inset-bottom))" }}>
       <div className="flex items-center gap-3">
         <img src="/icon-192.png" alt="" width={48} height={48} className="rounded-2xl" />
         <div className="flex-1 text-sm leading-snug">
           <div className="font-bold">Keep Saturn on your home screen</div>
-          <div className="text-cream/70">{ios ? "Tap Share, then “Add to Home Screen”. Daily Kalesh, one tap away." : "Daily Kalesh forecast and your checks, one tap away. Free."}</div>
+          <div className="text-secondary">{ios ? "Tap Share, then “Add to Home Screen”. Daily Kalesh, one tap away." : "Daily Kalesh forecast and your checks, one tap away. Free."}</div>
         </div>
       </div>
       <div className="mt-3 flex gap-2">

@@ -2,7 +2,7 @@
 /**
  * Chips + Segmented (PRD 03 §3.2, §4.3; PRD 01 §3.5.1; PRD 02 §5.5).
  * Single-select radiogroups, 48px mobile / 44px desktop, roving tabindex, ←/→ (and ↑/↓, Home/End) move + select.
- * Selected chip: 1.5px --gold-400 border + --surface-3 fill, icon bounces 1 → 1.15 → 1.
+ * Selected chip: 1.5px --lime-400 border + --surface-3 fill, icon bounces 1 → 1.15 → 1.
  * `Chip` is the same look as a plain button (e.g. "More ▾" opening a sheet).
  */
 import { useRef, type ButtonHTMLAttributes, type KeyboardEvent, type ReactNode } from "react";

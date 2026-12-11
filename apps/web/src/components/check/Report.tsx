@@ -1,8 +1,8 @@
 "use client";
 /**
  * Paid report, rendered in place (PRD 01 §5.6, PRD 02 §5.4, PRD 03 §4.2–4.3): score count-up from the first digit
- * (800ms), Guna x/36, 8 koota bars (nebula data layer, fill at 40% visible, 70ms stagger), sections with evidence
- * chips, ranked red flags + fixes, survival tips, verdict, "The next 12 months"; 3px gold reading-progress bar.
+ * (800ms), Guna x/36, 8 koota bars (lime data layer, pink when low, fill at 40% visible, 70ms stagger), sections with evidence
+ * chips, ranked red flags + fixes, survival tips, verdict, "The next 12 months"; 3px pink reading-progress bar.
  */
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Button, Icon, Mascot, Odometer, Skeleton, SkeletonText, type IconName, type MascotHandle } from "@/components/ds";
@@ -36,18 +36,18 @@ function KootaBars({ kootas }: { kootas: NonNullable<ReportReady["score"]>["koot
   const [ref, inView] = useOnceVisible<HTMLUListElement>(0.4);
   return (
     <ul ref={ref} className={`ck-bars grid gap-4 desk:grid-cols-2 desk:gap-x-8${inView ? " is-in" : ""}`}>
-      {kootas.map((k, i) => (
+      {kootas.map((k, i) => { const low = k.max > 0 && k.score / k.max < 0.34; return (
         <li key={k.id} className="space-y-1.5">
           <div className="flex items-baseline justify-between gap-3">
             <span className="font-semibold">{k.title}</span>
-            <span className="t-data text-nebula-400">{k.score}/{k.max}</span>
+            <span className={`t-data ${low ? "text-pink-500" : "text-lime-400"}`}>{k.score}/{k.max}</span>
           </div>
-          <div className="ck-bar" role="meter" aria-label={k.title} aria-valuemin={0} aria-valuemax={k.max} aria-valuenow={k.score}>
+          <div className={`ck-bar${low ? " is-low" : ""}`} role="meter" aria-label={k.title} aria-valuemin={0} aria-valuemax={k.max} aria-valuenow={k.score}>
             <i style={{ ["--v" as string]: String(k.max ? k.score / k.max : 0), transitionDelay: `${i * 70}ms` }} />
           </div>
           <p className="t-micro text-secondary">{k.line}</p>
         </li>
-      ))}
+      ); })}
     </ul>
   );
 }
@@ -111,7 +111,7 @@ export function ReportView({ r, report, mascotRef, desktop, glow, onStory, onSki
         <h2 id="report-h" tabIndex={-1} className="t-h2 outline-none">{names}</h2>
         {!single && (
           <div className="grid justify-items-center gap-1" aria-live="polite">
-            <p className="t-score-xl text-gold-400">
+            <p className="t-score-xl text-lime-400">
               {score ? <Odometer value={score} duration={800} /> : <><span>{r.score.firstDigit}</span><span className="ck-slot">?</span></>}
               <span className="t-mono text-secondary" style={{ fontSize: "0.33em" }}>/100</span>
             </p>
@@ -136,14 +136,14 @@ export function ReportView({ r, report, mascotRef, desktop, glow, onStory, onSki
         <>
           {report.score && (
             <Reveal className="ck-panel space-y-5">
-              <h3 className="t-h3 flex items-center gap-2"><Icon name="koota" size={22} className="text-nebula-400" />All 8 kootas</h3>
+              <h3 className="t-h3 flex items-center gap-2"><Icon name="koota" size={22} className="text-lime-400" />All 8 kootas</h3>
               <KootaBars kootas={report.score.kootas} />
             </Reveal>
           )}
           {report.sections.map((s) => {
             if (!s.paragraphs.length) return null;
             const icon = SECTION_ICON[s.id] ?? "star";
-            const head = <h3 className="t-h3 flex items-center gap-2"><Icon name={icon} size={22} className="text-gold-400" />{s.title}</h3>;
+            const head = <h3 className="t-h3 flex items-center gap-2"><Icon name={icon} size={22} className="text-lime-400" />{s.title}</h3>;
             if (s.id === "red_flags") {
               return (
                 <Reveal key={s.id} id={`sec-${s.id}`} className="ck-panel space-y-4">
@@ -153,7 +153,7 @@ export function ReportView({ r, report, mascotRef, desktop, glow, onStory, onSki
                       const [flag, fix] = stripNum(f.text).split(/\s*Fix:\s*/);
                       return (
                         <li key={i} className="flex gap-3">
-                          <span className="ck-stepno" style={{ borderColor: "var(--coral-500)", color: "var(--coral-500)" }} aria-label={`Rank ${i + 1}`}>{i + 1}</span>
+                          <span className="ck-stepno" style={{ borderColor: "var(--pink-500)", color: "var(--pink-500)" }} aria-label={`Rank ${i + 1}`}>{i + 1}</span>
                           <div className="space-y-2">
                             <p className="t-body-strong">{flag}</p>
                             {fix && <p className="t-body text-secondary"><span className="font-semibold text-success-500">Fix: </span>{fix}</p>}

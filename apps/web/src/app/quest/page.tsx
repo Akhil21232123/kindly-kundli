@@ -53,8 +53,8 @@ export default function QuestPage(props: Props) {
             ]} />
           </Card>
           <nav className="flex gap-3" aria-label="Daily">
-            <a href="/daily" className="t-micro inline-flex min-h-12 items-center gap-2 rounded-pill border border-border-default px-4 font-semibold hover:border-gold-400"><Icon name="moon" size={16} />Daily forecast</a>
-            <a href="/leaderboard" className="t-micro inline-flex min-h-12 items-center gap-2 rounded-pill border border-border-default px-4 font-semibold hover:border-gold-400"><Icon name="score" size={16} />Leaderboard</a>
+            <a href="/daily" className="t-micro inline-flex min-h-12 items-center gap-2 rounded-pill border border-border-default px-4 font-semibold hover:border-lime-400"><Icon name="moon" size={16} />Daily forecast</a>
+            <a href="/leaderboard" className="t-micro inline-flex min-h-12 items-center gap-2 rounded-pill border border-border-default px-4 font-semibold hover:border-lime-400"><Icon name="score" size={16} />Leaderboard</a>
           </nav>
         </div>
         <div className="desk:col-span-6 desk:col-start-7">

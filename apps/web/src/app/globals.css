@@ -10,37 +10,46 @@
   --color-surface-1: var(--surface-1);
   --color-surface-2: var(--surface-2);
   --color-surface-3: var(--surface-3);
+  --color-surface-4: var(--surface-4);
   --color-surface-header: var(--surface-header);
-  --color-cosmos-950: var(--cosmos-950);
-  --color-cosmos-900: var(--cosmos-900);
-  --color-cosmos-800: var(--cosmos-800);
-  --color-cosmos-700: var(--cosmos-700);
-  --color-cosmos-600: var(--cosmos-600);
+  --color-ink-950: var(--ink-950);
+  --color-ink-900: var(--ink-900);
+  --color-ink-800: var(--ink-800);
+  --color-ink-700: var(--ink-700);
+  --color-ink-600: var(--ink-600);
+  --color-ink: var(--ink-900);
   --color-paper: var(--bg-paper);
   --color-paper-2: var(--bg-paper-2);
-  --color-cream-50: var(--cream-50);
-  --color-cream-100: var(--cream-100);
+  --color-bone-50: var(--bone-50);
+  --color-bone-100: var(--bone-100);
+  --color-bone: var(--bone-50);
   /* text (text-text-primary … and the short aliases text-primary / text-secondary / text-muted) */
   --color-text-primary: var(--text-primary);
   --color-text-secondary: var(--text-secondary);
   --color-text-muted: var(--text-muted);
+  --color-text-faint: var(--text-faint);
   --color-text-disabled: var(--text-disabled);
   --color-text-on-cta: var(--text-on-cta);
   --color-primary: var(--text-primary);
   --color-secondary: var(--text-secondary);
   --color-muted: var(--text-muted);
+  --color-faint: var(--text-faint);
   --color-disabled: var(--text-disabled);
   --color-on-cta: var(--text-on-cta);
-  /* brand */
-  --color-gold-300: var(--gold-300);
-  --color-gold-400: var(--gold-400);
-  --color-gold-600: var(--gold-600);
-  --color-coral-400: var(--coral-400);
-  --color-coral-500: var(--coral-500);
-  --color-coral-600: var(--coral-600);
-  --color-saffron-500: var(--saffron-500);
-  --color-nebula-400: var(--nebula-400);
-  --color-nebula-500: var(--nebula-500);
+  /* brand: lime = primary, pink = accent (these override Tailwind's default lime/pink shades on purpose) */
+  --color-lime-300: var(--lime-300);
+  --color-lime-400: var(--lime-400);
+  --color-lime-500: var(--lime-500);
+  --color-pink-300: var(--pink-300);
+  --color-pink-400: var(--pink-400);
+  --color-pink-500: var(--pink-500);
+  --color-pink-600: var(--pink-600);
+  --color-pink-700: var(--pink-700);
+  --color-amber-400: var(--amber-400);
+  /* data viz */
+  --color-data-fill: var(--data-fill);
+  --color-data-track: var(--data-track);
+  --color-data-low: var(--data-low);
   /* trust / payment zone */
   --color-trust-900: var(--trust-900);
   --color-trust-500: var(--trust-500);
@@ -54,23 +63,9 @@
   --color-border-subtle: var(--border-subtle);
   --color-border-default: var(--border-default);
   --color-border-strong: var(--border-strong);
+  --color-border-control: var(--border-control);
   --color-subtle: var(--border-subtle);
   --color-focus: var(--focus-ring);
-  /* mascot */
-  --color-mascot-body: var(--mascot-body);
-  --color-mascot-band: var(--mascot-band);
-  --color-mascot-shadow: var(--mascot-shadow);
-  --color-mascot-halo: var(--mascot-halo);
-  --color-mascot-cheek: var(--mascot-cheek);
-  --color-mascot-outline: var(--mascot-outline);
-
-  /* legacy names used by pages that are being replaced (kept so they compile and look on-brand) */
-  --color-ink: var(--cosmos-900);
-  --color-plum: var(--cosmos-700);
-  --color-orchid: var(--saffron-500);
-  --color-coral: var(--coral-500);
-  --color-haldi: var(--gold-400);
-  --color-cream: var(--cream-50);
 
   /* type: next/font/local sets --nf-* on <html> (layout.tsx) */
   --font-display: var(--nf-display), "Arial", system-ui, sans-serif;
@@ -93,7 +88,7 @@
   --shadow-elev-4: var(--elev-4);
   --shadow-cta: var(--elev-cta);
   --shadow-cta-hover: var(--elev-cta-hover);
-  --shadow-trust: var(--glow-trust);
+  --shadow-trust: var(--ring-trust);
 
   /* motion */
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
@@ -120,6 +115,7 @@
 html {
   background: var(--bg-canvas);
   color-scheme: dark;
+  scrollbar-color: var(--surface-4) var(--bg-canvas);
   scroll-behavior: smooth;
   scroll-padding-top: calc(var(--header-h) + 16px);
   -webkit-text-size-adjust: 100%;
@@ -135,11 +131,15 @@ body {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
-::selection { background: var(--gold-400); color: var(--text-on-cta); }
+::selection { background: var(--lime-400); color: var(--text-on-cta); }
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: var(--bg-canvas); }
+::-webkit-scrollbar-thumb { background: var(--surface-4); border: 2px solid var(--bg-canvas); border-radius: 999px; }
+::-webkit-scrollbar-thumb:hover { background: var(--text-disabled); }
 button, a, [role="button"] { -webkit-tap-highlight-color: transparent; }
 
-/* Focus: 3px gold ring at 3px offset, never removed (PRD 02 §5.5, PRD 03 §1.1). */
-:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 3px; }
+/* Focus: 2px lime ring at 2px offset, never removed (PRD 02 §5.5, PRD 03 §1.1). */
+:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
 :focus:not(:focus-visible) { outline: none; }
 
 /* Autofill keeps the dark theme (PRD 02 §5.7); animationstart lets fields validate autofilled values. */
@@ -165,7 +165,7 @@ input:not(:-webkit-autofill) { animation-name: ds-autofill-cancel; animation-dur
 .t-h2 { font-family: var(--font-display); font-weight: 800; font-size: 28px; line-height: 1.1; letter-spacing: -0.015em; }
 .t-h3 { font-family: var(--font-display); font-weight: 700; font-size: 22px; line-height: 1.2; letter-spacing: -0.01em; }
 .t-h4 { font-family: var(--font-body); font-weight: 700; font-size: 18px; line-height: 1.3; }
-.t-kicker { font-family: var(--font-body); font-weight: 700; font-size: 12px; line-height: 1.2; letter-spacing: 0.12em; text-transform: uppercase; color: var(--gold-400); }
+.t-kicker { font-family: var(--font-body); font-weight: 700; font-size: 12px; line-height: 1.2; letter-spacing: 0.12em; text-transform: uppercase; color: var(--lime-400); }
 .t-body-l { font-family: var(--font-body); font-weight: 400; font-size: 16px; line-height: 1.5; }
 .t-body { font-family: var(--font-body); font-weight: 400; font-size: 16px; line-height: 1.55; }
 .t-body-strong { font-family: var(--font-body); font-weight: 600; font-size: 16px; line-height: 1.55; }
@@ -193,41 +193,48 @@ input:not(:-webkit-autofill) { animation-name: ds-autofill-cancel; animation-dur
 @media (min-width: 1280px) { .t-display-xl { font-size: 56px; } }
 @media (min-width: 1440px) { .t-display-xl { font-size: 64px; } }
 .t-mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
-.t-gold { color: var(--gold-400); }
+.t-lime { color: var(--lime-400); }
+/* Tertiary text link: bone, quiet underline that turns lime on hover (one-primary rule: links never compete with the CTA). */
+.t-link { color: var(--text-primary); text-decoration: underline; text-decoration-color: var(--border-control); text-decoration-thickness: 1px; text-underline-offset: 4px; }
+.t-link:hover { text-decoration-color: var(--lime-400); text-decoration-thickness: 2px; }
+.t-accent { color: var(--pink-500); }
 
 /* ---------- Legacy classes used by pages that are being replaced (restyled to tokens) ---------- */
 .font-display { font-family: var(--font-display); }
-.card { background: var(--surface-2); border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); box-shadow: var(--elev-2); }
+.card { background: var(--surface-2); border: 1px solid var(--border-strong); border-radius: var(--radius-lg); box-shadow: var(--elev-2); }
 .field {
   width: 100%; min-height: 52px; background: var(--surface-3); border: 1px solid var(--border-default);
   border-radius: var(--radius-sm); padding: 12px 16px; font-size: 16px; color: var(--text-primary); outline: none;
 }
-.field:focus { border-color: var(--gold-400); box-shadow: inset 0 0 0 0.5px var(--gold-400); }
+.field:focus { border-color: var(--lime-400); box-shadow: inset 0 0 0 0.5px var(--lime-400); }
 .field::placeholder { color: var(--text-muted); }
 input[type="date"].field, input[type="time"].field { color-scheme: dark; }
 .btn-primary {
   display: inline-flex; align-items: center; justify-content: center; gap: 10px; width: 100%; min-height: 60px;
   padding: 0 24px; border-radius: var(--radius-pill); background: var(--cta-fill); color: var(--text-on-cta);
   font-weight: 800; font-size: 20px; box-shadow: var(--elev-cta);
-  transition: transform var(--dur-fast) var(--ease-spring), box-shadow var(--dur-fast) var(--ease-out);
+  transition: transform var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out), background-color var(--dur-fast) var(--ease-out);
 }
-.btn-primary:hover { background: var(--cta-fill-hover); }
-.btn-primary:active { transform: scale(0.97); background: var(--cta-fill-active); transition-duration: var(--dur-instant); }
+.btn-primary:hover { background: var(--cta-fill-hover); transform: translate(-2px, -2px); box-shadow: var(--elev-cta-hover); }
+.btn-primary:active { transform: translate(2px, 2px); box-shadow: none; background: var(--cta-fill-active); transition-duration: var(--dur-instant); }
+.btn-pay { background: var(--pay-fill); box-shadow: var(--elev-pay); }
+.btn-pay:hover { background: var(--pay-fill-hover); box-shadow: var(--elev-pay-hover); }
+.btn-pay:active { background: var(--pay-fill-active); box-shadow: none; }
 .btn-primary:disabled { background: var(--surface-3); color: var(--text-disabled); box-shadow: none; cursor: not-allowed; }
 .btn-ghost {
   display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 0 20px;
-  border-radius: var(--radius-pill); background: transparent; border: 1.5px solid var(--border-strong);
+  border-radius: var(--radius-pill); background: transparent; border: 1.5px solid var(--border-control);
   font-weight: 700; color: var(--text-primary); transition: transform var(--dur-fast) var(--ease-out), border-color var(--dur-fast), color var(--dur-fast);
 }
-.btn-ghost:hover { border-color: var(--gold-400); color: var(--gold-400); }
+.btn-ghost:hover { border-color: var(--text-primary); background: color-mix(in srgb, var(--text-primary) 8%, transparent); }
 .btn-ghost:active { transform: scale(0.98); }
 .btn-shine { position: relative; overflow: hidden; }
 .blur-lock { filter: blur(7px); user-select: none; pointer-events: none; }
 .chip { display: inline-flex; align-items: center; gap: 4px; border-radius: var(--radius-pill); background: var(--surface-3); padding: 4px 10px; font-size: 12px; }
 .tap { min-height: 48px; }
-.glow-ring { box-shadow: 0 0 0 1px var(--border-default), var(--elev-3); }
-.text-gradient { color: var(--gold-400); }
-.starfield { background: var(--cosmos-950); }
+.glow-ring { box-shadow: 0 0 0 1px var(--border-strong), 4px 4px 0 #000; }
+.text-gradient { color: var(--lime-400); }
+.starfield { background: var(--bg-canvas); }
 main > .page-logo:first-child { display: none; }
 
 @keyframes twinkle { 0%, 100% { opacity: .3 } 50% { opacity: 1 } }
@@ -243,7 +250,7 @@ main > .page-logo:first-child { display: none; }
 @keyframes fadeIn { from { opacity: 0 } to { opacity: 1 } }
 .fade-in { animation: fadeIn .3s ease both; }
 @keyframes meteor { 0% { transform: translate(0,0) rotate(35deg); opacity: 0 } 10% { opacity: 1 } 100% { transform: translate(-260px,260px) rotate(35deg); opacity: 0 } }
-.meteor { position: absolute; width: 90px; height: 2px; border-radius: 2px; background: linear-gradient(90deg, var(--cream-50), var(--gold-400), transparent); animation: meteor 2.6s linear infinite; }
+.meteor { position: absolute; width: 90px; height: 2px; border-radius: 2px; background: linear-gradient(90deg, var(--bone-50), transparent); animation: meteor 2.6s linear infinite; }
 @keyframes fill { from { transform: scaleX(0) } to { transform: scaleX(1) } }
 .story-fill { transform-origin: left; animation: fill linear forwards; }
 @keyframes confetti-fall {

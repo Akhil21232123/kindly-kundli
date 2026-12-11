@@ -1,4 +1,5 @@
 import { featureCard } from "@/lib/features/card";
+import { P } from "@/lib/palette";
 import { ARCHETYPE, getMembers, getSquad, paidResult, ROLE } from "@/lib/features/squad";
 
 // GET /api/squad/:id/card?fmt=story|square -> PNG (paid squads only)
@@ -17,10 +18,10 @@ export async function GET(req: Request, ctx: { params: Promise<{ id: string }> }
     body: (big) => (
       <div style={{ display: "flex", flexDirection: "column", alignItems: "center" }}>
         <div style={{ display: "flex", fontSize: big ? 56 : 44, fontWeight: 800, textAlign: "center" }}>{s.name}</div>
-        <div style={{ display: "flex", fontSize: big ? 40 : 32, color: "#ffd166", fontWeight: 800, marginTop: 12 }}>{arch.name}</div>
+        <div style={{ display: "flex", fontSize: big ? 40 : 32, color: P.pink, fontWeight: 800, marginTop: 12 }}>{arch.name}</div>
         <div style={{ display: "flex", alignItems: "flex-end", marginTop: big ? 40 : 16 }}>
-          <div style={{ display: "flex", fontSize: big ? 240 : 170, fontWeight: 900, lineHeight: 1, color: "#ffd166" }}>{String(res.group_score_100)}</div>
-          <div style={{ display: "flex", fontSize: 60, marginBottom: 24, opacity: 0.85 }}>/100</div>
+          <div style={{ display: "flex", fontSize: big ? 240 : 170, fontWeight: 900, lineHeight: 1, color: P.lime }}>{String(res.group_score_100)}</div>
+          <div style={{ display: "flex", fontSize: 60, marginBottom: 24, color: P.secondary }}>/100</div>
         </div>
         <div style={{ display: "flex", flexDirection: big ? "column" : "row", flexWrap: "wrap", justifyContent: "center", marginTop: big ? 50 : 20, maxWidth: 940 }}>
           {members.map((m, i) => (

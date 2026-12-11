@@ -1,550 +1,337 @@
 /**
- * "Chill Shani" (PRD 03 §5) as pure data. No React, no imports, so `node scripts/gen-mascot.mjs` can load it
- * directly (type stripping) to export the static per-pose SVGs, and the live runtime renders the same tree.
+ * "Chill Shani", sticker edition: a lime planet with a hot-pink ring, thick ink outlines, flat fills, a bone
+ * die-cut edge and a clay kulhad of chai. Hand-made wobble on the body outline; no gradients, glows or shading.
+ * Pure data (no React, no imports at runtime) so `node scripts/gen-mascot.mjs` can export the static SVGs and the
+ * live runtime renders the same tree.
  *
  * Artboard 512 × 512, origin centre (viewBox -256 -256 512 512), transparent background.
- * Named groups (data-part) match the PRD rig: body, bands, halo, cup, steam_1..3, arm_l, arm_r, brows, eyes,
- * pupils (pupil_l/pupil_r), lids (lid_l/lid_r), mouth, cheeks, glasses, scroll, shield, meteor_1..4.
+ * Rig parts used by MascotLive: pupil_l/pupil_r (translate), lid_l/lid_r (lidT), cup_wrap + hands (sip),
+ * meteor_1..4 (shooting stars), breathe (CSS idle).
  *
- * Live mode emits every variant of every part with the SAME tree shape for all poses (only opacity + transform
- * styles change) so pose changes blend with CSS transitions (240ms). Static mode emits only the active pose.
+ * Six faces cover the 12 pose slots: chill (1,2,7,10), judging (3), shocked (4,9), roasting (5),
+ * guardian (6), celebrating (8), sleeping (11), lost (12).
  */
 
 import type { PoseId } from "./meta";
 
 export type Pal = {
-  body: string; band: string; shadow: string; halo: string; cheek: string; outline: string; eye: string;
-  catchlight: string; white: string; tea: string; teal: string; tealDeep: string; gold: string; coral: string;
-  paper: string; sweat: string; ground: string;
+  ink: string; bone: string; body: string; band: string; ring: string; ringBand: string; cheek: string;
+  clay: string; clayDark: string; chai: string; mint: string; sweat: string;
 };
 export const HEX: Pal = {
-  body: "#FFA848", band: "#F07848", shadow: "#C04848", halo: "#F5DC94", cheek: "#FF8A7A", outline: "#3A1028",
-  eye: "#1E1033", catchlight: "#FFFFFF", white: "#FFF7EC", tea: "#FF9F43", teal: "#2EC4B6", tealDeep: "#0F2E3A",
-  gold: "#FFD166", coral: "#FF5F6D", paper: "#F6EBDA", sweat: "#60A5FA", ground: "#0E0B26",
+  ink: "#0B0B0F", bone: "#F2F0E9", body: "#C6F432", band: "#A3D11A", ring: "#FF4FA0", ringBand: "#E0347F",
+  cheek: "#FF4FA0", clay: "#D9683A", clayDark: "#9E4424", chai: "#7A3E22", mint: "#3DDC97", sweat: "#7AB8FF",
 };
-export const VARS: Pal = {
-  body: "var(--mascot-body)", band: "var(--mascot-band)", shadow: "var(--mascot-shadow)", halo: "var(--mascot-halo)",
-  cheek: "var(--mascot-cheek)", outline: "var(--mascot-outline)", eye: "var(--mascot-eye)",
-  catchlight: "var(--mascot-catchlight)", white: "var(--cream-50)", tea: "var(--saffron-500)", teal: "var(--trust-500)",
-  tealDeep: "var(--trust-900)", gold: "var(--gold-400)", coral: "var(--coral-500)", paper: "var(--cream-100)",
-  sweat: "var(--info-400)", ground: "var(--cosmos-950)",
-};
+/** Live mode uses the same literal colours: the sticker is a brand asset, not themeable. */
+export const VARS: Pal = HEX;
 
-/** Element node: tag, attributes, children. `s` = CSS style (live mode transitions/animations). */
+/** Element node: tag, attributes, children. `s` = CSS style (live mode). */
 export type El = { t: string; a?: Record<string, string | number | undefined>; s?: Record<string, string>; c?: El[] };
 
-type Arms = "cup2" | "cupLow" | "scroll" | "cupUp" | "chest" | "shield" | "watch" | "cheers" | "scratch" | "wait" | "rest" | "map";
-type Brows = "soft" | "up" | "focus" | "worry" | "confused" | "calm";
-type Mouth = "content" | "listen" | "tongue" | "ooh" | "confident" | "smile" | "patient" | "grin" | "wobble" | "surprised" | "sleep" | "squiggle";
-type Prop = "glasses" | "scroll" | "shield" | "rim" | "watch" | "spill" | "sweat" | "zzz" | "map" | "question";
-type T = { x: number; y: number; r: number; s: number };
+type Eyes = "open" | "happy" | "closed";
+type Brows = "none" | "up" | "flat" | "judge" | "worried" | "skeptic";
+type Mouth = "smile" | "o" | "small" | "flat" | "smirk" | "grin" | "wobble" | "sleep" | "squiggle";
+type Cup = "held" | "raised" | "spilled" | "none";
+type Prop = "steam" | "sweat" | "zzz" | "question" | "sparkles" | "lock" | "sparkle";
 
 export type PoseCfg = {
-  lean: number; lift: number; feet: "sit" | "stand" | "none"; eyes: "open" | "happy" | "sleep"; lids: number;
-  /** lid edge tilt in degrees: + droops the outer corners (chill/sad), - the inner corners (cross) */
-  lidTilt: number;
-  /** lower lid raise 0..1 (smiling squint) */
-  lower: number;
-  pupil: number; brows: Brows; mouth: Mouth; arms: Arms; cup: (T & { on: boolean }); steam: boolean;
-  halo: "head" | "shield" | "bed"; props: Prop[];
-  /** default gaze (-1..1) when there is no live target: [x, y] */
+  eyes: Eyes; lids: number; lidTilt: number; brows: Brows; mouth: Mouth; cup: Cup; props: Prop[];
+  /** ring tilt in degrees */
+  ring: number;
+  /** body bob in px (negative = up) */
+  lift: number;
+  /** default gaze (-1..1) when there is no live target */
   gaze: [number, number];
-  /** where the gaze goes in live mode: "target" = gazeAt/pointer, "user" = straight out, "fixed" = cfg.gaze */
+  /** live gaze: "target" = gazeAt/pointer, "user" = straight out, "fixed" = cfg.gaze */
   look: "target" | "user" | "fixed";
   cupHeld: boolean;
 };
 
-const t = (x = 0, y = 0, r = 0, s = 1): T => ({ x, y, r, s });
+const chill = (o: Partial<PoseCfg>): PoseCfg => ({
+  eyes: "open", lids: 0.42, lidTilt: 0, brows: "none", mouth: "smile", cup: "held", props: ["steam"], ring: -14,
+  lift: 0, gaze: [0.35, 0.7], look: "target", cupHeld: true, ...o,
+});
 
 export const POSES: Record<PoseId, PoseCfg> = {
-  1: { lean: 0, lift: 0, feet: "sit", eyes: "open", lids: 0.16, lidTilt: 0, lower: 0.17, pupil: 23, brows: "soft", mouth: "content", arms: "cup2", cup: { ...t(0, 122), on: true }, steam: true, halo: "head", props: [], gaze: [0.35, 0.7], look: "target", cupHeld: true },
-  2: { lean: 4, lift: -4, feet: "sit", eyes: "open", lids: 0.06, lidTilt: 0, lower: 0, pupil: 23, brows: "up", mouth: "listen", arms: "cupLow", cup: { ...t(0, 126), on: true }, steam: true, halo: "head", props: [], gaze: [0.55, 0.35], look: "target", cupHeld: true },
-  3: { lean: 0, lift: 0, feet: "sit", eyes: "open", lids: 0.3, lidTilt: 2, lower: 0.08, pupil: 21, brows: "focus", mouth: "tongue", arms: "scroll", cup: { ...t(0, 120, 0, 0.6), on: false }, steam: false, halo: "head", props: ["glasses", "scroll"], gaze: [0, 1], look: "fixed", cupHeld: false },
-  4: { lean: -6, lift: 0, feet: "sit", eyes: "open", lids: 0, lidTilt: 0, lower: 0, pupil: 22, brows: "up", mouth: "ooh", arms: "cupUp", cup: { ...t(150, -36, -8), on: true }, steam: true, halo: "head", props: [], gaze: [0.2, 0.65], look: "target", cupHeld: true },
-  5: { lean: 0, lift: 0, feet: "sit", eyes: "open", lids: 0.14, lidTilt: 0, lower: 0.18, pupil: 23, brows: "calm", mouth: "confident", arms: "chest", cup: { ...t(-126, 100), on: true }, steam: true, halo: "head", props: [], gaze: [0.4, 0.6], look: "target", cupHeld: true },
-  6: { lean: 0, lift: 0, feet: "sit", eyes: "open", lids: 0.12, lidTilt: 0, lower: 0.16, pupil: 23, brows: "calm", mouth: "smile", arms: "shield", cup: { ...t(0, 120, 0, 0.6), on: false }, steam: false, halo: "shield", props: ["shield", "rim"], gaze: [0, 0.1], look: "user", cupHeld: false },
-  7: { lean: 0, lift: 0, feet: "sit", eyes: "open", lids: 0.4, lidTilt: 4, lower: 0.12, pupil: 22, brows: "calm", mouth: "patient", arms: "watch", cup: { ...t(70, 102), on: true }, steam: true, halo: "head", props: ["watch"], gaze: [0, 0.1], look: "user", cupHeld: true },
-  8: { lean: 0, lift: -16, feet: "stand", eyes: "happy", lids: 0, lidTilt: 0, lower: 0, pupil: 23, brows: "up", mouth: "grin", arms: "cheers", cup: { ...t(150, -102, 12), on: true }, steam: false, halo: "head", props: [], gaze: [0, -1], look: "fixed", cupHeld: true },
-  9: { lean: 3, lift: 0, feet: "sit", eyes: "open", lids: 0.18, lidTilt: 10, lower: 0, pupil: 21, brows: "worry", mouth: "wobble", arms: "scratch", cup: { ...t(-160, 172, -104), on: true }, steam: false, halo: "head", props: ["spill", "sweat"], gaze: [0, 0.1], look: "user", cupHeld: false },
-  10: { lean: -3, lift: 0, feet: "sit", eyes: "open", lids: 0, lidTilt: 0, lower: 0, pupil: 16, brows: "up", mouth: "surprised", arms: "wait", cup: { ...t(-126, 100), on: true }, steam: true, halo: "head", props: [], gaze: [0, 0.1], look: "user", cupHeld: true },
-  11: { lean: 0, lift: -6, feet: "none", eyes: "sleep", lids: 1, lidTilt: 0, lower: 0, pupil: 23, brows: "calm", mouth: "sleep", arms: "rest", cup: { ...t(0, 120, 0, 0.6), on: false }, steam: false, halo: "bed", props: ["zzz"], gaze: [0, 0], look: "fixed", cupHeld: false },
-  12: { lean: 4, lift: -26, feet: "stand", eyes: "open", lids: 0.1, lidTilt: -4, lower: 0, pupil: 21, brows: "confused", mouth: "squiggle", arms: "map", cup: { ...t(0, 120, 0, 0.6), on: false }, steam: false, halo: "head", props: ["map", "question"], gaze: [0.3, 0.5], look: "target", cupHeld: false },
+  1: chill({}),
+  2: chill({ lids: 0.12, brows: "up", mouth: "small", gaze: [0.5, 0.4] }),
+  3: chill({ lids: 0.55, lidTilt: 6, brows: "judge", mouth: "flat", cup: "none", cupHeld: false, props: [], gaze: [0.6, 0.6], look: "fixed" }),
+  4: chill({ lids: 0, brows: "up", mouth: "o", cup: "held", props: ["sweat"], gaze: [0, 0.15], look: "user", lift: -6 }),
+  5: chill({ lids: 0.38, lidTilt: -4, brows: "skeptic", mouth: "smirk", props: ["steam", "sparkle"], gaze: [0.45, 0.5] }),
+  6: chill({ lids: 0.3, brows: "flat", mouth: "smile", cup: "none", cupHeld: false, props: ["lock"], gaze: [0, 0.1], look: "user" }),
+  7: chill({ lids: 0.6, lidTilt: 4, mouth: "flat", gaze: [0, 0.1], look: "user" }),
+  8: chill({ eyes: "happy", lids: 0, brows: "up", mouth: "grin", cup: "raised", props: ["sparkles"], gaze: [0, -1], look: "fixed", lift: -14, ring: -20 }),
+  9: chill({ lids: 0.1, lidTilt: 8, brows: "worried", mouth: "wobble", cup: "spilled", cupHeld: false, props: ["sweat"], gaze: [0, 0.1], look: "user" }),
+  10: chill({ lids: 0.05, brows: "up", mouth: "flat", gaze: [0, 0.1], look: "user" }),
+  11: chill({ eyes: "closed", lids: 1, mouth: "sleep", cup: "none", cupHeld: false, props: ["zzz"], gaze: [0, 0], look: "fixed", ring: -24 }),
+  12: chill({ lids: 0.08, brows: "skeptic", mouth: "squiggle", cup: "none", cupHeld: false, props: ["question"], gaze: [0.3, 0.5], lift: -8, ring: -6 }),
 };
 
-// ---------- geometry constants ----------
-const BODY = { cx: 0, cy: 10, r: 148 };
-const EYE = { x: 56, y: 4, rx: 42, ry: 47 };
-/** Max pupil travel = 22% of the eye-white radius (PRD 03 §5.4). */
-export const PUPIL_TRAVEL = 0.22 * ((EYE.rx + EYE.ry) / 2);
-const OUT = 7; // outline width (≈ 2.5px at 176px)
-const HALO_HEAD: T = t(0, -160, -18);
-const HALO_BED: T = t(0, 172, -3, 1.08);
+// ---------- geometry ----------
+const BODY = { cx: 0, cy: 6, r: 128 };
+const EYE = { x: 44, y: -14, rx: 23, ry: 27 };
+/** Max pupil travel in artboard units. */
+export const PUPIL_TRAVEL = 9;
+const OUT = 7;        // ink outline
+const EDGE = 15;      // die-cut bone edge beyond the ink
+const RING = { cy: 44, rxO: 222, ryO: 56, rxI: 172, ryI: 30 };
 
-const f1 = (n: number) => Math.round(n * 10) / 10;
-const css = (v: T) => `translate(${f1(v.x)}px, ${f1(v.y)}px) rotate(${f1(v.r)}deg) scale(${f1(v.s * 100) / 100})`;
-const att = (v: T) => {
-  const p: string[] = [];
-  if (v.x || v.y) p.push(`translate(${f1(v.x)} ${f1(v.y)})`);
-  if (v.r) p.push(`rotate(${f1(v.r)})`);
-  if (v.s !== 1) p.push(`scale(${f1(v.s * 100) / 100})`);
-  return p.join(" ") || undefined;
-};
-
-type Ctx = { pal: Pal; live: boolean; id: string; pose: PoseCfg };
-
-function el(t: string, a: El["a"] = {}, ...c: (El | null | false)[]): El {
-  const kids = c.filter(Boolean) as El[];
-  return kids.length ? { t, a, c: kids } : { t, a };
-}
-const g = (a: El["a"], ...c: (El | null | false)[]) => el("g", a, ...c);
+const f1 = (n: number) => String(Math.round(n * 10) / 10);
+const el = (t: string, a: El["a"] = {}, ...c: (El | null | false | undefined)[]): El =>
+  ({ t, a, c: c.filter(Boolean) as El[] });
+const g = (a: El["a"], ...c: (El | null | false | undefined)[]) => el("g", a, ...c);
 const path = (d: string, a: El["a"] = {}) => el("path", { d, ...a });
-const ell = (cx: number, cy: number, rx: number, ry: number, a: El["a"] = {}) => el("ellipse", { cx, cy, rx, ry, ...a });
-const circ = (cx: number, cy: number, r: number, a: El["a"] = {}) => el("circle", { cx, cy, r, ...a });
-const stroke = (c: string, w: number, extra: El["a"] = {}) => ({ fill: "none", stroke: c, "stroke-width": w, "stroke-linecap": "round", "stroke-linejoin": "round", ...extra });
+const ink = (w = OUT) => ({ fill: "none", stroke: HEX.ink, "stroke-width": w });
 
-/** Group that is visible only when `on`. Live: always emitted (opacity cross-fade). Static: dropped when off. */
-function vis(x: Ctx, on: boolean, a: El["a"], ...c: (El | null | false)[]): El | null {
-  if (!x.live && !on) return null;
-  const n = g(a, ...c);
-  if (x.live) n.s = { opacity: on ? "1" : "0", transition: "opacity 240ms var(--ease-out)" };
-  return n;
-}
-/** Group with a pose-driven transform. Live: CSS transform (transitions). Static: SVG transform attribute. */
-function moved(x: Ctx, v: T, a: El["a"], ...c: (El | null | false)[]): El {
-  const n = g(a, ...c);
-  if (x.live) n.s = { transform: css(v), transition: "transform 240ms var(--ease-out), opacity 240ms var(--ease-out)" };
-  else if (att(v)) n.a = { ...n.a, transform: att(v) };
-  return n;
-}
-
-// ---------- parts ----------
-function halo(x: Ctx, half: "back" | "front"): El {
-  const { pal } = x;
-  const rx = 170, ry = 38;
-  const d = half === "back" ? `M${-rx} 0A${rx} ${ry} 0 0 1 ${rx} 0` : `M${rx} 0A${rx} ${ry} 0 0 1 ${-rx} 0`;
-  const hl = half === "back" ? `M${-rx + 18} -6A${rx - 10} ${ry - 8} 0 0 1 ${rx - 18} -6` : `M${rx - 14} 2A${rx - 4} ${ry - 6} 0 0 1 ${-rx + 14} 2`;
-  const pose = x.pose.halo;
-  const v = pose === "bed" ? HALO_BED : HALO_HEAD;
-  const shine = path(hl, stroke(pal.white, 4.5, { opacity: 0.75, "stroke-dasharray": half === "front" ? "26 74" : "18 82", pathLength: 100, class: `ms-shine ms-shine-${half}` }));
-  return vis(x, pose !== "shield", { "data-part": half === "back" ? "halo_back" : "halo" },
-    moved(x, v, {},
-      path(d, stroke(pal.outline, 27, { "stroke-linecap": "butt" })),
-      path(d, stroke(pal.halo, 16, { "stroke-linecap": "butt" })),
-      path(half === "back" ? `M${-rx} 0A${rx} ${ry} 0 0 1 ${rx} 0` : `M${rx} 0A${rx} ${ry} 0 0 1 ${-rx} 0`,
-        stroke(pal.gold, 5, { "stroke-linecap": "butt", opacity: half === "back" ? 0.5 : 0.35, transform: "translate(0 5)" })),
-      shine,
-    ),
-  )!;
-}
-
-function feet(x: Ctx, which: "sit" | "stand"): El | null {
-  const { pal } = x;
-  const on = x.pose.feet === which;
-  if (which === "sit") {
-    const foot = (sx: number) => g({ transform: `translate(${sx * 74} 170) rotate(${sx * -14})` },
-      ell(0, 0, 46, 33, { fill: pal.body, stroke: pal.outline, "stroke-width": OUT }),
-      ell(sx * -4, 6, 30, 20, { fill: pal.halo }),
-      path(`M${-14} 18q14 6 28 0`, stroke(pal.band, 4, { opacity: 0.5 })),
-    );
-    return vis(x, on, { "data-part": "feet_sit" }, foot(-1), foot(1));
+/** Hand-made circle: a few low-frequency radius wobbles, smoothed with Catmull-Rom → cubic Béziers. */
+function wobblyCircle(cx: number, cy: number, r: number, amp = 1): string {
+  const n = 28, pts: [number, number][] = [];
+  for (let i = 0; i < n; i++) {
+    const a = (i / n) * Math.PI * 2;
+    const k = 1 + amp * (0.011 * Math.sin(3 * a + 0.7) + 0.007 * Math.sin(5 * a + 2.1) + 0.004 * Math.sin(9 * a));
+    pts.push([cx + Math.cos(a) * r * k, cy + Math.sin(a) * r * k]);
   }
-  const foot = (sx: number) => g({ transform: `translate(${sx * 52} 176)` },
-    ell(sx * 8, 0, 40, 22, { fill: pal.body, stroke: pal.outline, "stroke-width": OUT }),
-    ell(sx * 14, 6, 24, 10, { fill: pal.halo, opacity: 0.8 }),
+  let d = `M${f1(pts[0][0])} ${f1(pts[0][1])}`;
+  for (let i = 0; i < n; i++) {
+    const p0 = pts[(i - 1 + n) % n], p1 = pts[i], p2 = pts[(i + 1) % n], p3 = pts[(i + 2) % n];
+    const c1 = [p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6];
+    const c2 = [p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6];
+    d += `C${f1(c1[0])} ${f1(c1[1])} ${f1(c2[0])} ${f1(c2[1])} ${f1(p2[0])} ${f1(p2[1])}`;
+  }
+  return d + "Z";
+}
+const BODY_D = wobblyCircle(BODY.cx, BODY.cy, BODY.r);
+const BODY_EDGE_D = wobblyCircle(BODY.cx, BODY.cy, BODY.r + OUT / 2 + EDGE, 0.6);
+
+type Ctx = { pal: Pal; id: string; live: boolean; pose: PoseCfg; ringScale?: number };
+
+function defs(x: Ctx): El {
+  const { id } = x;
+  const eyeClip = (side: -1 | 1) => el("clipPath", { id: `${id}-eye${side < 0 ? "l" : "r"}` },
+    el("ellipse", { cx: side * EYE.x, cy: EYE.y, rx: EYE.rx, ry: EYE.ry }));
+  return el("defs", {},
+    el("clipPath", { id: `${id}-body` }, path(BODY_D)),
+    // ring halves, in the ring's own (rotated) frame
+    el("clipPath", { id: `${id}-back` }, el("rect", { x: -300, y: -300, width: 600, height: 300 + RING.cy })),
+    el("clipPath", { id: `${id}-front` }, el("rect", { x: -300, y: RING.cy, width: 600, height: 300 })),
+    eyeClip(-1), eyeClip(1),
   );
-  return vis(x, on, { "data-part": "feet_stand" }, foot(-1), foot(1));
+}
+
+/** Ring as an even-odd band. `half` = back (behind the body) or front. */
+function ring(x: Ctx, half: "back" | "front" | "all", edge = false): El {
+  const { pal, id, pose } = x;
+  const o = { rx: RING.rxO + (edge ? EDGE + OUT / 2 : 0), ry: RING.ryO + (edge ? EDGE + OUT / 2 : 0) };
+  const i = { rx: RING.rxI - (edge ? EDGE + OUT / 2 : 0), ry: Math.max(4, RING.ryI - (edge ? EDGE + OUT / 2 : 0)) };
+  const ell = (rx: number, ry: number) =>
+    `M${-rx} ${RING.cy}a${rx} ${ry} 0 1 0 ${rx * 2} 0a${rx} ${ry} 0 1 0 ${-rx * 2} 0Z`;
+  const band = `${ell(o.rx, o.ry)}${ell(i.rx, i.ry)}`;
+  const clip = half === "all" ? undefined : `url(#${id}-${half})`;
+  const kids: El[] = edge
+    ? [path(band, { fill: pal.bone, "fill-rule": "evenodd" })]
+    : [
+      path(band, { fill: pal.ring, "fill-rule": "evenodd" }),
+      // one flat inner stripe so the ring reads as a ring, not a disc
+      path(`M${-(RING.rxO + RING.rxI) / 2} ${RING.cy}a${(RING.rxO + RING.rxI) / 2} ${(RING.ryO + RING.ryI) / 2} 0 1 0 ${RING.rxO + RING.rxI} 0a${(RING.rxO + RING.rxI) / 2} ${(RING.ryO + RING.ryI) / 2} 0 1 0 ${-(RING.rxO + RING.rxI)} 0`,
+        { fill: "none", stroke: pal.ringBand, "stroke-width": 7 }),
+      path(ell(o.rx, o.ry), ink()),
+      path(ell(i.rx, i.ry), ink()),
+    ];
+  const sx = x.ringScale ?? 1;
+  return g({ transform: `rotate(${pose.ring} 0 ${RING.cy})${sx !== 1 ? ` translate(0 ${RING.cy}) scale(${sx} 1) translate(0 ${-RING.cy})` : ""}` }, g({ "clip-path": clip }, ...kids));
 }
 
 function body(x: Ctx): El {
   const { pal, id } = x;
-  const { cx, cy, r } = BODY;
-  const clip = `url(#${id}-clip)`;
-  return g({ "data-part": "body" },
-    g({ "clip-path": clip },
-      circ(cx, cy, r, { fill: pal.band }),
-      circ(cx - 12, cy - 12, r - 2, { fill: pal.body }),
-      // soft face light first, so the bands drawn over it stay clearly visible (owner logo: darker orange bands)
-      ell(-18, -30, 116, 96, { fill: `url(#${id}-hl)`, opacity: 0.9 }),
-      g({ "data-part": "bands" },
-        // 1 · crown band (wavy, above the brows)
-        path("M-160 -112C-112 -132-62 -98-8 -116C46 -134 104 -102 160 -122L160 -84C106 -70 52 -98-6 -80C-62 -62-112 -94-160 -76Z", { fill: pal.band }),
-        path("M-160 -84C-112 -100-62 -70-8 -86C46 -102 104 -76 160 -92L160 -84C106 -70 52 -98-6 -80C-62 -62-112 -94-160 -76Z", { fill: pal.shadow, opacity: 0.35 }),
-        // 2 · eye-line band (reads on both flanks beside the eyes)
-        path("M-160 -2C-120-18-84 14-36 0C14-14 58 16 104 0C130-8 148-2 160-6L160 36C140 42 122 32 100 40C56 56 12 28-38 42C-86 56-122 30-160 42Z", { fill: pal.band }),
-        path("M-160 30C-122 18-86 44-38 32C12 18 56 46 100 30C122 22 140 32 160 26L160 36C140 42 122 32 100 40C56 56 12 28-38 42C-86 56-122 30-160 42Z", { fill: pal.shadow, opacity: 0.35 }),
-        // 3 · mid band (deep tone, at the mouth line)
-        path("M-160 72C-104 54-48 88 14 72C74 56 120 78 160 66L160 104C112 116 70 96 16 110C-44 124-100 98-160 112Z", { fill: pal.band }),
-        path("M-160 96C-104 80-48 110 14 96C74 82 120 100 160 90L160 104C112 116 70 96 16 110C-44 124-100 98-160 112Z", { fill: pal.shadow, opacity: 0.45 }),
-        // 4 · base bands
-        path("M-160 132C-92 118-30 144 40 132C100 122 132 136 160 128L160 180L-160 180Z", { fill: pal.band }),
-        path("M-160 150C-92 138-24 164 48 152C100 144 138 154 160 148L160 180L-160 180Z", { fill: pal.shadow, opacity: 0.6 }),
-        // small streaks for texture
-        path("M-150 -40C-134 -48-120 -40-108 -46", stroke(pal.band, 7)),
-        path("M146 -48C132 -54 120 -46 108 -52", stroke(pal.band, 7)),
-      ),
-      vis(x, x.pose.props.includes("rim"), { "data-part": "rim" },
-        path("M40 -130A146 146 0 0 1 120 96", stroke(pal.teal, 10, { opacity: 0.9, transform: "translate(0 10)" })),
-      ),
+  return g({},
+    path(BODY_D, { fill: pal.body }),
+    g({ "clip-path": `url(#${id}-body)` },
+      // two flat bands, hand-drawn curves
+      path("M-140 -66C-80 -84 -20 -62 30 -74S110 -92 140 -78L140 -52C100 -64 60 -44 20 -50S-80 -62 -140 -40Z", { fill: pal.band }),
+      path("M-140 74C-90 58 -30 84 30 70S110 54 140 66L140 92C96 82 60 102 10 96S-90 80 -140 98Z", { fill: pal.band }),
     ),
-    circ(cx, cy, r, { fill: "none", stroke: pal.outline, "stroke-width": OUT }),
-  );
-}
-
-function face(x: Ctx): El {
-  const { pal, id, pose } = x;
-  const eye = (side: -1 | 1) => {
-    const ex = side * EYE.x, ey = EYE.y;
-    const sfx = side < 0 ? "l" : "r";
-    const lt = lidT(side, pose.lids, pose.lidTilt);
-    const lid = g({ "clip-path": `url(#${id}-eye-${sfx})` },
-      x.live
-        ? { t: "g", a: { "data-part": `lid_${sfx}` }, s: { transform: lt.css, transition: "transform 240ms var(--ease-out)" }, c: lidShape(x) }
-        : g({ "data-part": `lid_${sfx}`, transform: lt.attr }, ...lidShape(x)),
-    );
-    const [gx, gy] = pose.gaze;
-    const px = gx * PUPIL_TRAVEL, py = gy * PUPIL_TRAVEL;
-    const pr = pose.pupil;
-    const pupil = g({ "data-part": `pupil_${sfx}`, transform: x.live ? undefined : `translate(${f1(px)} ${f1(py)})` },
-      x.live
-        ? { t: "g", a: { class: "ms-pupil-size" }, s: { transform: `translate(${ex}px, ${ey + 3}px) scale(${f1(pr / 23 * 100) / 100})`, transition: "transform 240ms var(--ease-out)" }, c: pupilShape(pal) }
-        : g({ transform: `translate(${ex} ${ey + 3})${pr !== 23 ? ` scale(${f1(pr / 23 * 100) / 100})` : ""}` }, ...pupilShape(pal)),
-    );
-    return g({},
-      ell(ex, ey, EYE.rx, EYE.ry, { fill: pal.white }),
-      g({ "clip-path": `url(#${id}-eye-${sfx})` }, pupil),
-      g({ "clip-path": `url(#${id}-eye-${sfx})` }, lowerLid(x, side, pose.lower)),
-      lid,
-      ell(ex, ey, EYE.rx, EYE.ry, { fill: "none", stroke: pal.outline, "stroke-width": 6.5 }),
-    );
-  };
-  const happy = (side: number) => path(`M${side * EYE.x - 30} ${EYE.y + 10}Q${side * EYE.x} ${EYE.y - 26} ${side * EYE.x + 30} ${EYE.y + 10}`, stroke(pal.outline, 9));
-  const sleep = (side: number) => g({},
-    path(`M${side * EYE.x - 30} ${EYE.y + 2}Q${side * EYE.x} ${EYE.y + 24} ${side * EYE.x + 30} ${EYE.y + 2}`, stroke(pal.outline, 8)),
-    path(`M${side * EYE.x + side * 30} ${EYE.y + 2}l${side * 8} -6`, stroke(pal.outline, 6)),
-  );
-
-  const B: Record<Brows, [string, string]> = {
-    soft: ["M-80 -68Q-58 -82-36 -74", "M36 -74Q58 -82 80 -68"],
-    up: ["M-82 -78Q-58 -96-34 -84", "M34 -84Q58 -96 82 -78"],
-    focus: ["M-80 -70Q-60 -72-40 -62", "M40 -62Q60 -72 80 -70"],
-    worry: ["M-80 -62Q-62 -64-42 -80", "M42 -80Q62 -64 80 -62"],
-    confused: ["M-82 -80Q-58 -98-34 -86", "M38 -62Q60 -66 82 -70"],
-    calm: ["M-78 -68Q-58 -80-38 -72", "M38 -72Q58 -80 78 -68"],
-  };
-  const M: Record<Mouth, El> = {
-    content: path("M-23 60Q0 84 23 60", stroke(pal.outline, 7)),
-    listen: g({}, path("M-13 64Q0 74 13 64", stroke(pal.outline, 7))),
-    tongue: g({}, path("M4 70C5 84 19 84 18 68Z", { fill: pal.cheek, stroke: pal.outline, "stroke-width": 5, "stroke-linejoin": "round" }), path("M-17 64Q0 75 18 64", stroke(pal.outline, 7))),
-    ooh: ell(0, 70, 11, 14, { fill: pal.eye, stroke: pal.outline, "stroke-width": 5 }),
-    confident: path("M-21 61Q0 80 21 61", stroke(pal.outline, 7)),
-    smile: path("M-19 54Q0 70 19 54", stroke(pal.outline, 7)),
-    patient: path("M-13 67Q0 72 13 67", stroke(pal.outline, 7)),
-    grin: g({},
-      path("M-32 58Q0 63 32 58Q28 98 0 98Q-28 98-32 58Z", { fill: pal.eye, stroke: pal.outline, "stroke-width": 6, "stroke-linejoin": "round" }),
-      path("M-16 88Q0 76 16 88Q9 96 0 96Q-9 96-16 88Z", { fill: pal.coral }),
-    ),
-    wobble: path("M-24 70q6 -8 12 0t12 0t12 0t12 0", stroke(pal.outline, 6.5)),
-    surprised: ell(0, 72, 8, 10.5, { fill: pal.eye, stroke: pal.outline, "stroke-width": 5 }),
-    sleep: path("M-9 68Q0 74 9 68", stroke(pal.outline, 6)),
-    squiggle: path("M-22 70q6 -9 12 -3t12 0t12 -5", stroke(pal.outline, 6.5)),
-  };
-  return g({ "data-part": "face" },
-    g({ "data-part": "cheeks" },
-      ell(-94, 58, 22, 12.5, { fill: pal.cheek, opacity: 0.8 }),
-      ell(94, 58, 22, 12.5, { fill: pal.cheek, opacity: 0.8 }),
-    ),
-    path("M0 -72V-54", stroke(pal.shadow, 8.5)),
-    g({ "data-part": "eyes" },
-      vis(x, pose.eyes === "open", { "data-part": "eyes_open" }, eye(-1), eye(1)),
-      vis(x, pose.eyes === "happy", { "data-part": "eyes_happy" }, happy(-1), happy(1)),
-      vis(x, pose.eyes === "sleep", { "data-part": "eyes_sleep" }, sleep(-1), sleep(1)),
-    ),
-    g({ "data-part": "brows" },
-      ...(Object.keys(B) as Brows[]).map((k) => vis(x, pose.brows === k, { "data-v": k },
-        path(B[k][0], stroke(pal.outline, 7.5)), path(B[k][1], stroke(pal.outline, 7.5)))),
-    ),
-    g({ "data-part": "mouth" },
-      ...(Object.keys(M) as Mouth[]).map((k) => vis(x, pose.mouth === k, { "data-v": k }, M[k])),
-    ),
+    path(BODY_D, ink()),
   );
 }
 
 /** Lid transform: closed 0 (open) .. 1 (shut). Shared with the runtime's blink. */
 export function lidT(side: -1 | 1, closed: number, tilt: number) {
-  const ex = side * EYE.x, ey = EYE.y, y = -EYE.ry - 6 + closed * (EYE.ry * 2 + 8), r = side * tilt;
+  const ex = side * EYE.x, ey = EYE.y, y = -EYE.ry - 5 + closed * (EYE.ry * 2 + 5), r = side * tilt;
   return {
     css: `translate(${ex}px, ${ey}px) rotate(${r}deg) translate(0px, ${f1(y)}px)`,
     attr: `translate(${ex} ${ey})${r ? ` rotate(${r})` : ""}${y ? ` translate(0 ${f1(y)})` : ""}`,
   };
 }
-// upper lid: flat-ish edge at local y=0 with a gentle sag, filled to match the lit face
-const LID = "M-62-130H62V0Q0 12-62 0Z";
-function lidShape(x: Ctx): El[] {
+
+function eye(x: Ctx, side: -1 | 1): El {
+  const { pal, id, pose, live } = x;
+  const ex = side * EYE.x, ey = EYE.y;
+  if (pose.eyes === "happy")
+    return path(`M${ex - 19} ${ey + 6}Q${ex} ${ey - 20} ${ex + 19} ${ey + 6}`, ink(8));
+  if (pose.eyes === "closed")
+    return path(`M${ex - 19} ${ey}Q${ex} ${ey + 15} ${ex + 19} ${ey}`, ink(8));
+  const [gx, gy] = pose.gaze;
+  const pupil = g({ "data-part": side < 0 ? "pupil_l" : "pupil_r", transform: live ? undefined : `translate(${f1(gx * PUPIL_TRAVEL)} ${f1(gy * PUPIL_TRAVEL)})` },
+    el("circle", { cx: ex, cy: ey + 2, r: 11.5, fill: pal.ink }),
+    el("circle", { cx: ex - 4, cy: ey - 3, r: 3.6, fill: pal.bone }),
+  );
+  const lid = g({ "data-part": side < 0 ? "lid_l" : "lid_r", transform: live ? undefined : lidT(side, pose.lids, pose.lidTilt).attr,
+    ...(live ? {} : {}) },
+    el("rect", { x: -40, y: -70, width: 80, height: 70, fill: pal.body }),
+    path("M-40 0H40", ink(7)),
+  );
+  if (live) lid.s = { transform: lidT(side, pose.lids, pose.lidTilt).css };
+  return g({},
+    el("ellipse", { cx: ex, cy: ey, rx: EYE.rx, ry: EYE.ry, fill: pal.bone }),
+    g({ "clip-path": `url(#${id}-eye${side < 0 ? "l" : "r"})` }, pupil, lid),
+    el("ellipse", { cx: ex, cy: ey, rx: EYE.rx, ry: EYE.ry, ...ink(6) }),
+  );
+}
+
+function brows(x: Ctx): El | null {
+  const b = x.pose.brows, y = EYE.y - EYE.ry - 14;
+  const L = (d: string) => path(d, ink(8));
+  switch (b) {
+    case "up": return g({}, L(`M-62 ${y - 4}Q-44 ${y - 16} -26 ${y - 6}`), L(`M26 ${y - 6}Q44 ${y - 16} 62 ${y - 4}`));
+    case "flat": return g({}, L(`M-60 ${y}H-28`), L(`M28 ${y}H60`));
+    case "judge": return g({}, L(`M-62 ${y + 2}L-26 ${y + 8}`), L(`M26 ${y + 8}L62 ${y + 2}`));
+    case "worried": return g({}, L(`M-62 ${y + 6}L-28 ${y - 4}`), L(`M28 ${y - 4}L62 ${y + 6}`));
+    case "skeptic": return g({}, L(`M-62 ${y + 4}H-28`), L(`M26 ${y - 4}Q44 ${y - 18} 62 ${y - 10}`));
+    default: return null;
+  }
+}
+
+function mouth(x: Ctx): El {
+  const { pal } = x, y = 34;
+  switch (x.pose.mouth) {
+    case "smile": return path(`M-16 ${y}Q0 ${y + 14} 16 ${y}`, ink(7));
+    case "small": return el("ellipse", { cx: 0, cy: y + 4, rx: 6, ry: 7, fill: pal.ink });
+    case "o": return el("ellipse", { cx: 0, cy: y + 6, rx: 11, ry: 14, fill: pal.ink });
+    case "flat": return path(`M-12 ${y + 4}H12`, ink(7));
+    case "smirk": return path(`M-14 ${y + 6}Q4 ${y + 10} 20 ${y - 4}`, ink(7));
+    case "grin": return g({},
+      path(`M-26 ${y - 2}H26Q24 ${y + 28} 0 ${y + 28}Q-24 ${y + 28} -26 ${y - 2}Z`, { fill: pal.ink }),
+      path(`M-12 ${y + 20}Q0 ${y + 12} 12 ${y + 20}Q8 ${y + 27} 0 ${y + 27}Q-8 ${y + 27} -12 ${y + 20}Z`, { fill: pal.ring }),
+      path(`M-26 ${y - 2}H26Q24 ${y + 28} 0 ${y + 28}Q-24 ${y + 28} -26 ${y - 2}Z`, ink(6)));
+    case "wobble": return path(`M-18 ${y + 6}q4.5 -6 9 0t9 0t9 0t9 0`, ink(6));
+    case "sleep": return el("ellipse", { cx: 4, cy: y + 4, rx: 5, ry: 4, fill: pal.ink });
+    case "squiggle": return path(`M-16 ${y + 2}C-8 ${y - 6} -4 ${y + 12} 4 ${y + 4}S14 ${y - 2} 18 ${y + 6}`, ink(6));
+  }
+}
+
+function face(x: Ctx): El {
   const { pal } = x;
+  return g({},
+    el("ellipse", { cx: -74, cy: 24, rx: 15, ry: 8, fill: pal.cheek }),
+    el("ellipse", { cx: 74, cy: 24, rx: 15, ry: 8, fill: pal.cheek }),
+    eye(x, -1), eye(x, 1), brows(x), mouth(x),
+  );
+}
+
+/** Clay kulhad, local origin = bottom centre of the cup. */
+function kulhad(pal: Pal): El[] {
   return [
-    path(LID, { fill: pal.body }),
-    path(LID, { fill: pal.halo, opacity: 0.62 }),
-    path("M-62 0Q0 12 62 0", stroke(pal.outline, 7)),
+    path("M-31 -52L31 -52L24 0Q0 6 -24 0Z", { fill: pal.clay }),
+    path("M-28 -30Q0 -24 28 -30L26 -22Q0 -16 -26 -22Z", { fill: pal.clayDark }),
+    el("ellipse", { cx: 0, cy: -52, rx: 31, ry: 8, fill: pal.chai }),
+    path("M-31 -52L31 -52L24 0Q0 6 -24 0Z", ink(6)),
+    el("ellipse", { cx: 0, cy: -52, rx: 31, ry: 8, ...ink(6) }),
   ];
 }
-function lowerLid(x: Ctx, side: -1 | 1, raise: number): El {
-  const { pal } = x;
-  const ex = side * EYE.x, ey = EYE.y + EYE.ry + 4 - raise * EYE.ry * 2;
-  const shape = "M-62 100H62V0Q0-16-62 0Z";
-  const kids = [path(shape, { fill: pal.body }), path(shape, { fill: pal.halo, opacity: 0.55 })];
-  if (x.live) return { t: "g", a: {}, s: { transform: `translate(${ex}px, ${f1(ey)}px)`, transition: "transform 240ms var(--ease-out)" }, c: kids };
-  return g({ transform: `translate(${ex} ${f1(ey)})` }, ...kids);
-}
-function pupilShape(pal: Pal): El[] {
-  return [
-    circ(0, 0, 23, { fill: pal.eye }),
-    circ(9, -9, 8, { fill: pal.catchlight }),
-    circ(-8, 9, 3.6, { fill: pal.catchlight, opacity: 0.9 }),
-  ];
-}
+const hand = (pal: Pal, cx: number, cy: number) =>
+  el("circle", { cx, cy, r: 17, fill: pal.body, stroke: pal.ink, "stroke-width": 6 });
 
-// Arms: each variant = [left tube, right tube, left hand, right hand]; tubes are outlined by drawing twice.
-type ArmDef = { l: string; r: string; hl: [number, number]; hr: [number, number]; palm?: "r" };
-const ARMS: Record<Arms, ArmDef> = {
-  cup2: { l: "M-114 50C-114 100-78 128-42 126", r: "M114 50C114 100 78 128 42 126", hl: [-38, 126], hr: [38, 126] },
-  cupLow: { l: "M-114 52C-114 108-74 138-38 134", r: "M114 52C114 108 74 138 38 134", hl: [-34, 132], hr: [34, 132] },
-  scroll: { l: "M-114 50C-122 82-108 104-94 106", r: "M114 50C122 82 108 104 94 106", hl: [-92, 106], hr: [92, 106] },
-  cupUp: { l: "M-114 52C-110 100-74 112-44 104", r: "M112 40C146 40 158 18 152 -8", hl: [-42, 104], hr: [150, -10] },
-  chest: { l: "M-114 50C-140 74-146 104-128 120", r: "M114 50C110 104 70 116 34 104", hl: [-126, 118], hr: [32, 102] },
-  shield: { l: "M-114 50C-126 90-104 128-76 138", r: "M114 50C126 90 104 128 76 138", hl: [-72, 138], hr: [72, 138] },
-  watch: { l: "M-114 50C-138 92-104 100-66 78", r: "M114 50C116 100 98 120 72 116", hl: [-62, 74], hr: [70, 114] },
-  cheers: { l: "M-112 40C-150 22-166 -18-160 -56", r: "M112 40C150 20 160 -32 150 -70", hl: [-160, -60], hr: [150, -74] },
-  scratch: { l: "M-114 52C-144 94-146 130-132 150", r: "M112 36C164 8 154 -70 110 -96", hl: [-130, 152], hr: [106, -98] },
-  wait: { l: "M-114 50C-140 74-146 104-128 120", r: "M112 40C160 34 186 14 204 2", hl: [-126, 118], hr: [208, 0], palm: "r" },
-  rest: { l: "M-114 56C-104 110-66 122-30 114", r: "M114 56C104 110 66 122 30 114", hl: [-28, 112], hr: [28, 112] },
-  map: { l: "M-114 50C-120 64-110 76-96 78", r: "M114 50C120 64 110 76 96 78", hl: [-94, 78], hr: [94, 78] },
-};
-
-function armsTubes(x: Ctx): El {
-  const { pal } = x;
-  return g({ "data-part": "arms" },
-    ...(Object.keys(ARMS) as Arms[]).map((k) => {
-      const a = ARMS[k];
-      return vis(x, x.pose.arms === k, { "data-v": k },
-        g({ "data-part": "arm_l" }, path(a.l, stroke(pal.outline, 46)), path(a.l, stroke(pal.body, 32))),
-        g({ "data-part": "arm_r" }, path(a.r, stroke(pal.outline, 46)), path(a.r, stroke(pal.body, 32))),
-      );
-    }),
-  );
-}
-function hands(x: Ctx): El {
-  const { pal } = x;
-  const hand = (p: [number, number]) => g({},
-    circ(p[0], p[1], 20, { fill: pal.body, stroke: pal.outline, "stroke-width": OUT }),
-    path(`M${p[0] - 8} ${p[1] + 9}q8 5 16 0`, stroke(pal.band, 3.5, { opacity: 0.6 })),
-  );
-  const palm = (p: [number, number]) => g({ transform: `translate(${p[0]} ${p[1]}) rotate(-8)` },
-    path("M-16 22C-24 10-24-8-18-18C-16-26-8-26-7-18L-7-30C-6-38 3-38 3-30L4-32C5-40 14-40 14-32L14-26C15-33 24-32 23-24L22 6C30 0 38 4 33 12C26 24 14 32 2 32C-6 32-12 28-16 22Z",
-      { fill: pal.body, stroke: pal.outline, "stroke-width": 6.5, "stroke-linejoin": "round" }),
-    path("M-2 16q6 4 12 0", stroke(pal.band, 3.5, { opacity: 0.6 })),
-  );
-  return g({ "data-part": "hands" },
-    ...(Object.keys(ARMS) as Arms[]).map((k) => {
-      const a = ARMS[k];
-      return vis(x, x.pose.arms === k, { "data-v": k }, hand(a.hl), a.palm ? palm(a.hr) : hand(a.hr));
-    }),
-  );
-}
-
-function cup(x: Ctx): El {
+function cupLayer(x: Ctx): El | null {
   const { pal, pose } = x;
-  const c = pose.cup;
-  const steam = (i: number, d: string) => {
-    const n = path(d, stroke(pal.white, 5, { opacity: x.live ? undefined : [0.7, 0.45, 0.6][i - 1], class: `ms-steam ms-steam-${i}` }));
-    return g({ "data-part": `steam_${i}` }, n);
-  };
-  const inner = g({ transform: "scale(1.22)" },
-    path("M-31-20L31-20C30 4 24 21 15 27L-15 27C-24 21-30 4-31-20Z", { fill: pal.shadow, stroke: pal.outline, "stroke-width": 6, "stroke-linejoin": "round" }),
-    path("M-22-12C-22 4-18 14-12 20", stroke(pal.band, 4.5, { opacity: 0.8 })),
-    circ(-11, 4, 3.2, { fill: pal.halo }), circ(1, 7, 3.2, { fill: pal.halo }), circ(13, 4, 3.2, { fill: pal.halo }),
-    path("M-16 -2h32", stroke(pal.halo, 2.5, { opacity: 0.7 })),
-    ell(0, -20, 31, 8.5, { fill: pal.band, stroke: pal.outline, "stroke-width": 6 }),
-    ell(0, -20, 23, 5, { fill: pal.tea }),
-  );
-  const v: T = { x: c.x, y: c.y, r: c.r, s: c.s };
-  return vis(x, c.on, { "data-part": "cup_wrap" },
-    moved(x, v, { "data-part": "cup" },
-      inner,
-      vis(x, pose.steam, { "data-part": "steam", transform: "translate(14 0)" },
-        steam(1, "M-8-38c-6-10 10-14 6-26c-3-9 8-12 9-20"),
-        steam(2, "M6-40c-5-10 12-16 8-28c-3-8 9-12 11-20"),
-        steam(3, "M20-38c-4-9 11-13 8-24"),
-      ),
-    ),
-  )!;
-}
-
-function props(x: Ctx, layer: "front" | "back"): El {
-  const { pal, pose } = x;
-  const has = (p: Prop) => pose.props.includes(p);
-  if (layer === "back") {
-    return g({ "data-part": "props_back" },
-      vis(x, has("spill"), { "data-part": "spill" },
-        ell(-128, 194, 46, 8, { fill: pal.tea, opacity: 0.9 }),
-        circ(-84, 190, 4, { fill: pal.tea }), circ(-174, 186, 3, { fill: pal.tea }),
-      ),
+  const steam = pose.props.includes("steam") && pose.cup === "held";
+  const steamEls = steam ? g({ "data-part": "steam" },
+    ...[-12, 0, 12].map((dx, i) => path(`M${dx} -64q-6 -7 0 -13t0 -13`, { ...ink(5), stroke: pal.bone, class: `ms-steam ms-steam-${i + 1}` }))) : null;
+  if (pose.cup === "held") {
+    return g({},
+      g({ "data-part": "cup_wrap", transform: "translate(0 150)" }, ...kulhad(pal), steamEls),
+      g({ "data-part": "hands" }, hand(pal, -36, 124), hand(pal, 36, 124)),
     );
   }
-  return g({ "data-part": "props" },
-    vis(x, has("scroll"), { "data-part": "scroll" },
-      g({ transform: "translate(0 104)" },
-        path("M-78-32H78V30H-78Z", { fill: pal.paper, stroke: pal.outline, "stroke-width": 6, "stroke-linejoin": "round" }),
-        g(stroke(pal.shadow, 3),
-          path("M-60-20H-12V24H-60Z"), path("M-60-20L-12 24M-12-20L-60 24"), path("M-36-20L-12 2L-36 24L-60 2Z"),
-        ),
-        g(stroke(pal.outline, 4, { opacity: 0.35 }), path("M4-14H56"), path("M4-2H48"), path("M4 10H58"), path("M4 22H36")),
-        el("rect", { x: -96, y: -40, width: 22, height: 78, rx: 11, fill: pal.band, stroke: pal.outline, "stroke-width": 6 }),
-        el("rect", { x: 74, y: -40, width: 22, height: 78, rx: 11, fill: pal.band, stroke: pal.outline, "stroke-width": 6 }),
-      ),
-    ),
-    vis(x, has("watch"), { "data-part": "watch" },
-      g({ transform: "translate(-84 86) rotate(-30)" },
-        el("rect", { x: -7, y: -15, width: 14, height: 30, rx: 4, fill: pal.coral, stroke: pal.outline, "stroke-width": 4.5 }),
-        circ(0, 0, 10, { fill: pal.gold, stroke: pal.outline, "stroke-width": 4.5 }),
-        path("M0 -5V0L4 2", stroke(pal.outline, 2.5)),
-      ),
-    ),
-    vis(x, has("sweat"), { "data-part": "sweat" },
-      path("M-132 -86C-126 -74-121 -66-121 -60A11 11 0 0 1-143 -60C-143 -66-138 -74-132 -86Z", { fill: pal.sweat, stroke: pal.outline, "stroke-width": 4.5, "stroke-linejoin": "round" }),
-      path("M-137 -62q2 4 6 4", stroke(pal.white, 3, { opacity: 0.9 })),
-    ),
-    vis(x, has("map"), { "data-part": "map" },
-      g({ transform: "translate(0 112)" },
-        path("M-92-52L-30-44L30-52L92-44V50L30 42L-30 50L-92 42Z", { fill: pal.paper, stroke: pal.outline, "stroke-width": 6, "stroke-linejoin": "round" }),
-        g(stroke(pal.outline, 3, { opacity: 0.22 }), path("M-30-44V50"), path("M30-52V42")),
-        path("M-66 26C-48 -4-20 30 4 4S40 -30 58 -14", stroke(pal.coral, 4.5, { "stroke-dasharray": "2 9" })),
-        g(stroke(pal.coral, 5), path("M-72 20l12 12M-60 20l-12 12")),
-        g({ transform: "translate(66 20) rotate(180)" },
-          path("M0-14V12M-6 6L0 12L6 6", stroke(pal.outline, 4)),
-          path("M-5-16V-26L5-16V-26", stroke(pal.outline, 3.5)),
-        ),
-      ),
-    ),
-    vis(x, has("question"), { "data-part": "question" },
-      g({ transform: "translate(150 -118) rotate(12)" },
-        path("M-11-12a11 11 0 1 1 15 10c-4 2-4 5-4 9", stroke(pal.outline, 13)),
-        path("M-11-12a11 11 0 1 1 15 10c-4 2-4 5-4 9", stroke(pal.gold, 6)),
-        circ(0, 20, 6.5, { fill: pal.gold, stroke: pal.outline, "stroke-width": 3.5 }),
-      ),
-    ),
-    vis(x, has("zzz"), { "data-part": "zzz" },
-      ...[[118, -106, 0.7, 1], [150, -146, 0.95, 2], [190, -192, 1.2, 3]].map(([zx, zy, zs, i]) =>
-        g({ transform: `translate(${zx} ${zy}) scale(${zs})`, class: `ms-z ms-z-${i}` },
-          path("M-10-10H10L-10 10H10", stroke(pal.outline, 11)),
-          path("M-10-10H10L-10 10H10", stroke(pal.white, 5)),
-        )),
-    ),
-    vis(x, has("glasses"), { "data-part": "glasses" },
-      g({},
-        circ(-EYE.x, EYE.y, 52, { fill: pal.white, opacity: 0.12 }),
-        circ(EYE.x, EYE.y, 52, { fill: pal.white, opacity: 0.12 }),
-        g(stroke(pal.outline, 7),
-          circ(-EYE.x, EYE.y, 52), circ(EYE.x, EYE.y, 52),
-          path("M-6 -2Q0 -10 6 -2"), path("M-108 -6L-138 -18"), path("M108 -6L138 -18"),
-        ),
-        path(`M${-EYE.x - 34} -26A40 40 0 0 1 ${-EYE.x - 6} -42`, stroke(pal.white, 4, { opacity: 0.7 })),
-        path(`M${EYE.x - 34} -26A40 40 0 0 1 ${EYE.x - 6} -42`, stroke(pal.white, 4, { opacity: 0.7 })),
-      ),
-    ),
-  );
+  if (pose.cup === "raised") {
+    return g({},
+      g({ "data-part": "cup_wrap", transform: "translate(158 -36) rotate(14)" }, ...kulhad(pal)),
+      g({ "data-part": "hands" }, hand(pal, 150, -48), hand(pal, -126, 92)),
+    );
+  }
+  if (pose.cup === "spilled") {
+    return g({},
+      path("M-196 176Q-166 164 -122 170T-70 174Q-98 188 -150 186T-196 176Z", { fill: pal.clay, stroke: pal.bone, "stroke-width": 5 }),
+      g({ "data-part": "cup_wrap", transform: "translate(-128 168) rotate(-100)" }, ...kulhad(pal)),
+      g({ "data-part": "hands" }, hand(pal, -112, 98), hand(pal, 112, 98)),
+    );
+  }
+  // no cup: hands resting on the ring
+  return g({ "data-part": "hands" }, hand(pal, -108, 96), hand(pal, 108, 96));
 }
 
-function shieldLayer(x: Ctx): El {
-  const { pal, pose } = x;
-  const has = (p: Prop) => pose.props.includes(p);
-  return g({ "data-part": "shield_layer" },
-    vis(x, has("shield"), { "data-part": "shield" },
-      g({ transform: "translate(0 140) scale(0.76)" },
-        circ(0, 0, 84, { fill: pal.tealDeep, opacity: 0.82 }),
-        circ(0, 0, 84, { fill: "none", stroke: pal.outline, "stroke-width": 30 }),
-        circ(0, 0, 84, { fill: "none", stroke: pal.halo, "stroke-width": 18 }),
-        circ(0, 0, 84, { fill: "none", stroke: pal.teal, "stroke-width": 3, opacity: 0.9, transform: "scale(0.88)" }),
-        path("M-60-48A78 78 0 0 1 10-82", stroke(pal.white, 4.5, { opacity: 0.8 })),
-        g({ transform: "translate(0 6)" },
-          path("M-15-8V-20A15 15 0 0 1 15-20V-8", stroke(pal.outline, 13)),
-          path("M-15-8V-20A15 15 0 0 1 15-20V-8", stroke(pal.halo, 5)),
-          el("rect", { x: -26, y: -10, width: 52, height: 40, rx: 9, fill: pal.gold, stroke: pal.outline, "stroke-width": 6 }),
-          circ(0, 6, 5, { fill: pal.outline }), path("M0 8V18", stroke(pal.outline, 5)),
-        ),
-      ),
-    ),
+const star4 = (cx: number, cy: number, r: number, fill: string) =>
+  path(`M${cx} ${cy - r}Q${cx + r * 0.18} ${cy - r * 0.18} ${cx + r} ${cy}Q${cx + r * 0.18} ${cy + r * 0.18} ${cx} ${cy + r}Q${cx - r * 0.18} ${cy + r * 0.18} ${cx - r} ${cy}Q${cx - r * 0.18} ${cy - r * 0.18} ${cx} ${cy - r}Z`,
+    { fill, stroke: HEX.ink, "stroke-width": 4 });
+
+function props(x: Ctx): El {
+  const { pal, pose } = x, p = pose.props;
+  return g({},
+    p.includes("sweat") && path("M118 -96Q104 -74 108 -64A13 13 0 0 0 132 -64Q134 -76 118 -96Z", { fill: pal.sweat, stroke: pal.ink, "stroke-width": 5 }),
+    p.includes("zzz") && g({},
+      ...[[112, -112, 22], [150, -150, 28], [196, -194, 34]].map(([zx, zy, s], i) =>
+        path(`M${zx} ${zy}h${s}l${-s} ${s}h${s}`, { ...ink(6), stroke: pal.bone, class: `ms-z ms-z-${i + 1}` }))),
+    p.includes("question") && g({},
+      path("M150 -150q0 -30 30 -30t30 28q0 18 -22 26q-8 4 -8 16", { ...ink(9), stroke: pal.bone }),
+      el("circle", { cx: 180, cy: -84, r: 6.5, fill: pal.bone })),
+    p.includes("sparkles") && g({}, star4(-176, -112, 22, pal.ring), star4(-140, -176, 14, pal.bone), star4(186, -150, 16, pal.bone), star4(-200, 20, 12, pal.body)),
+    p.includes("sparkle") && star4(160, -120, 18, pal.ring),
+    p.includes("lock") && g({ transform: "translate(0 132)" },
+      path("M-18 -34v-12a18 18 0 0 1 36 0v12", { ...ink(8) }),
+      el("rect", { x: -34, y: -36, width: 68, height: 54, rx: 10, fill: pal.mint, stroke: pal.ink, "stroke-width": 6 }),
+      el("circle", { cx: 0, cy: -14, r: 6, fill: pal.ink }),
+      path("M0 -12v12", ink(6))),
   );
 }
 
 function meteors(x: Ctx): El | null {
   if (!x.live) return null;
-  const { pal, id } = x;
-  const at: [number, number][] = [[-150, -170], [170, -120], [-196, 30], [90, -214]];
-  return g({ "data-part": "meteors", "aria-hidden": "true" },
-    ...at.map(([mx, my], i) => g({ transform: `translate(${mx} ${my})` },
-      g({ "data-part": `meteor_${i + 1}`, class: "ms-meteor" },
-        path("M0 0L96-72", { fill: "none", stroke: `url(#${id}-mt)`, "stroke-width": 9, "stroke-linecap": "round" }),
-        circ(0, 0, 6.5, { fill: pal.white }),
-      ),
-    )),
-  );
+  const { pal } = x;
+  const spots: [number, number][] = [[-150, -190], [120, -210], [-210, -60], [190, -90]];
+  return g({}, ...spots.map(([mx, my], i) => g({ "data-part": `meteor_${i + 1}`, class: "ms-meteor" },
+    path(`M${mx} ${my}l46 -34`, { ...ink(6), stroke: pal.bone, opacity: 0.85 }),
+    star4(mx, my, 10, pal.ring))));
 }
 
-function defs(x: Ctx): El {
-  const { pal, id } = x;
-  return el("defs", {},
-    el("clipPath", { id: `${id}-clip` }, circ(BODY.cx, BODY.cy, BODY.r - 1)),
-    el("clipPath", { id: `${id}-eye-l` }, ell(-EYE.x, EYE.y, EYE.rx, EYE.ry)),
-    el("clipPath", { id: `${id}-eye-r` }, ell(EYE.x, EYE.y, EYE.rx, EYE.ry)),
-    el("radialGradient", { id: `${id}-hl`, cx: 0.45, cy: 0.42, r: 0.6 },
-      el("stop", { offset: 0, "stop-color": pal.halo, "stop-opacity": 0.95 }),
-      el("stop", { offset: 0.6, "stop-color": pal.halo, "stop-opacity": 0.55 }),
-      el("stop", { offset: 1, "stop-color": pal.halo, "stop-opacity": 0 }),
-    ),
-    x.live ? el("linearGradient", { id: `${id}-mt`, x1: 0, y1: 1, x2: 1, y2: 0 },
-      el("stop", { offset: 0, "stop-color": pal.white }),
-      el("stop", { offset: 0.35, "stop-color": pal.gold, "stop-opacity": 0.8 }),
-      el("stop", { offset: 1, "stop-color": pal.gold, "stop-opacity": 0 }),
-    ) : null,
-  );
+/** Bone die-cut edge behind everything (body + ring + the held cup). */
+function edge(x: Ctx): El {
+  const { pal, pose } = x;
+  const cupEdge = pose.cup === "held" ? path("M-50 92H50L44 156Q0 172 -44 156Z", { fill: pal.bone, stroke: pal.bone, "stroke-width": 24, "stroke-linejoin": "round" }) : null;
+  return g({}, ring(x, "all", true), path(BODY_EDGE_D, { fill: pal.bone }), cupEdge);
 }
 
 export function buildMascot(poseId: PoseId, opts: { pal?: Pal; live?: boolean; id?: string } = {}): El {
   const pose = POSES[poseId];
   const x: Ctx = { pal: opts.pal ?? HEX, live: !!opts.live, id: opts.id ?? "cs", pose };
-  const lean: T = { x: 0, y: pose.lift, r: pose.lean, s: 1 };
-  const shadowScale = pose.lift < -20 ? 0.7 : pose.lift < -10 ? 0.86 : 1;
-  const shadow = moved(x, { x: 0, y: 0, r: 0, s: shadowScale }, { "data-part": "shadow" },
-    ell(0, 198, 132, 15, { fill: x.pal.ground, opacity: 0.5 }));
-  // figure: lean pivots around the seat (0, 180): translate(0,180) rotate translate(0,-180) + lift
-  const fig = g({ "data-part": "figure" },
-    halo(x, "back"),
-    props(x, "back"),
-    feet(x, "stand"),
+  const fig = g({ "data-part": "figure", transform: pose.lift ? `translate(0 ${pose.lift})` : undefined },
+    edge(x),
+    ring(x, "back"),
     g({ "data-part": "breathe", class: "ms-breathe" }, body(x), face(x)),
-    feet(x, "sit"),
-    shieldLayer(x),
-    armsTubes(x),
-    cup(x),
-    hands(x),
-    props(x, "front"),
-    halo(x, "front"),
+    ring(x, "front"),
+    cupLayer(x),
+    props(x),
   );
-  if (x.live) fig.s = { transform: `translate(0px, ${180 + pose.lift}px) rotate(${pose.lean}deg) translate(0px, -180px)`, transition: "transform 240ms var(--ease-out)" };
-  else if (pose.lean || pose.lift) fig.a = { ...fig.a, transform: `translate(0 ${180 + pose.lift}) rotate(${pose.lean}) translate(0 -180)` };
-  return el("svg", { xmlns: "http://www.w3.org/2000/svg", viewBox: "-256 -256 512 512" },
-    defs(x), meteors(x), shadow, fig,
-  );
+  return el("svg", { xmlns: "http://www.w3.org/2000/svg", viewBox: "-256 -256 512 512" }, defs(x), meteors(x), fig);
 }
 
-/** Header mark: head + halo only, static, chunkier line for 28–32px (PRD 03 §5.2 Logo). */
+/** Header/favicon mark: planet + ring + sleepy-chill face, chunkier lines for 24–32px. */
 export function buildMark(opts: { pal?: Pal; id?: string } = {}): El {
   const pal = opts.pal ?? HEX, id = opts.id ?? "csm";
-  const x: Ctx = { pal, live: false, id, pose: { ...POSES[1], eyes: "sleep", mouth: "content", brows: "calm" } };
-  const svg = el("svg", { xmlns: "http://www.w3.org/2000/svg", viewBox: "-186 -200 372 372" },
-    defs(x), halo(x, "back"), g({}, body(x), face(x)), halo(x, "front"));
+  const pose: PoseCfg = { ...POSES[1], eyes: "closed", mouth: "smile", brows: "none", cup: "none", props: [] };
+  const x: Ctx = { pal, live: false, id, pose, ringScale: 0.74 };
+  const svg = el("svg", { xmlns: "http://www.w3.org/2000/svg", viewBox: "-186 -170 372 372" },
+    defs(x), ring(x, "all", true), path(BODY_EDGE_D, { fill: pal.bone }), ring(x, "back"), body(x), face(x), ring(x, "front"));
   const thick = (n: El) => {
-    if (n.a && n.a["stroke-width"] !== undefined) n.a["stroke-width"] = f1(Number(n.a["stroke-width"]) * 1.8);
+    if (n.a && n.a["stroke-width"] !== undefined && n.a.stroke === pal.ink) n.a["stroke-width"] = f1(Number(n.a["stroke-width"]) * 1.5);
     n.c?.forEach(thick);
   };
   thick(svg);

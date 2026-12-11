@@ -23,8 +23,8 @@
 @media (min-width: 1440px) { .hm-sec { padding-block: 128px; } }
 
 /* ---------- type ---------- */
-.hm-gold { color: var(--gold-400); }
-.hm-kicker { margin: 0; font: 700 12px/1.2 var(--font-body); letter-spacing: 0.12em; text-transform: uppercase; color: var(--gold-400); }
+.hm-accent { color: var(--pink-500); }
+.hm-kicker { margin: 0; font: 700 12px/1.2 var(--font-body); letter-spacing: 0.12em; text-transform: uppercase; color: var(--lime-400); }
 .hm-h1 {
   margin: 0; font-family: var(--font-display); font-weight: 800; letter-spacing: -0.02em; line-height: 1.05;
   font-size: 36px; text-wrap: balance;
@@ -40,11 +40,11 @@
 .hm-note { margin: 0; font: 500 13px/1.45 var(--font-body); color: var(--text-muted); }
 .hm-caption { margin: 12px 0 0; text-align: center; font: 500 13px/1.45 var(--font-body); color: var(--text-muted); }
 .hm-link {
-  display: inline-flex; align-items: center; gap: 6px; min-height: 48px; color: var(--nebula-400);
-  font: 600 15px/1 var(--font-body); text-decoration: none;
+  display: inline-flex; align-items: center; gap: 6px; min-height: 48px; color: var(--text-primary);
+  font: 600 15px/1 var(--font-body); text-decoration: underline; text-decoration-color: var(--border-control); text-underline-offset: 4px;
 }
 .hm-link .ds-icon { transition: transform var(--dur-fast) var(--ease-out); }
-.hm-link:hover { color: var(--gold-300); }
+.hm-link:hover { text-decoration-color: var(--lime-400); text-decoration-thickness: 2px; }
 .hm-link:hover .ds-icon { transform: translateX(4px); }
 @media (min-width: 1024px) {
   .hm-kicker { font-size: 13px; letter-spacing: 0.14em; }
@@ -69,16 +69,15 @@
   position: absolute; inset: -40px 0 0; z-index: -1; pointer-events: none;
   transform: translate3d(0, var(--py-sky), 0);
   background:
-    radial-gradient(1.5px 1.5px at 12% 18%, var(--cream-50) 50%, transparent 51%),
-    radial-gradient(1px 1px at 28% 42%, var(--text-secondary) 50%, transparent 51%),
-    radial-gradient(1.5px 1.5px at 78% 12%, var(--gold-300) 50%, transparent 51%),
-    radial-gradient(1px 1px at 88% 38%, var(--cream-50) 50%, transparent 51%),
-    radial-gradient(1px 1px at 62% 26%, var(--text-secondary) 50%, transparent 51%),
-    radial-gradient(1.5px 1.5px at 8% 64%, var(--text-muted) 50%, transparent 51%),
-    radial-gradient(1px 1px at 92% 70%, var(--cream-50) 50%, transparent 51%),
-    radial-gradient(1px 1px at 46% 8%, var(--cream-50) 50%, transparent 51%),
-    radial-gradient(60% 40% at 50% 22%, color-mix(in srgb, var(--nebula-500) 22%, transparent), transparent 70%),
-    radial-gradient(40% 30% at 85% 85%, color-mix(in srgb, var(--coral-500) 7%, transparent), transparent 70%);
+    /* tiny bone specks at low opacity; no nebula glow */
+    radial-gradient(1.5px 1.5px at 12% 18%, color-mix(in srgb, var(--bone-50) 40%, transparent) 50%, transparent 51%),
+    radial-gradient(1px 1px at 28% 42%, color-mix(in srgb, var(--bone-50) 30%, transparent) 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 78% 12%, color-mix(in srgb, var(--bone-50) 35%, transparent) 50%, transparent 51%),
+    radial-gradient(1px 1px at 88% 38%, color-mix(in srgb, var(--bone-50) 30%, transparent) 50%, transparent 51%),
+    radial-gradient(1px 1px at 62% 26%, color-mix(in srgb, var(--bone-50) 25%, transparent) 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 8% 64%, color-mix(in srgb, var(--bone-50) 30%, transparent) 50%, transparent 51%),
+    radial-gradient(1px 1px at 92% 70%, color-mix(in srgb, var(--bone-50) 30%, transparent) 50%, transparent 51%),
+    radial-gradient(1px 1px at 46% 8%, color-mix(in srgb, var(--bone-50) 35%, transparent) 50%, transparent 51%);
 }
 .hm-hero__copy { display: flex; flex-direction: column; align-items: center; text-align: center; }
 .hm-stage { position: relative; width: 100%; height: var(--m); margin-top: 24px; display: flex; justify-content: center; }
@@ -88,8 +87,12 @@
 }
 .hm-mascot { width: var(--m) !important; height: var(--m) !important; }
 @media (min-width: 1024px) {
-  .hm-crop { width: calc(var(--m) * 0.78); height: calc(var(--m) * 0.9); margin: calc(var(--m) * 0.03) calc(var(--m) * 0.11) calc(var(--m) * 0.07); overflow: hidden; }
-  .hm-crop .hm-mascot { display: block; margin: calc(var(--m) * -0.03) 0 0 calc(var(--m) * -0.11); }
+  /* sticker mascot: art spans ~0.2–0.86 of the artboard height and the full width; crop only the empty bands */
+  .hm-crop { width: var(--m); height: calc(var(--m) * 0.68); margin: 0; overflow: hidden; }
+  .hm-crop .hm-mascot { display: block; margin: calc(var(--m) * -0.19) 0 0 0; }
+  /* the stage is only as tall as the cropped art, so the mascot sits right above the kicker */
+  .hm-stage { height: calc(var(--m) * 0.68); }
+  .hm-stage__mascot { height: calc(var(--m) * 0.68); }
 }
 .hm-mascot .ds-mascot-img, .hm-mascot svg { width: 100%; height: 100%; }
 .hm-kicker { margin-top: 24px; }
@@ -116,7 +119,7 @@
 }
 .hm-meteors i {
   position: absolute; top: 0; left: 70%; width: 90px; height: 2px; border-radius: 2px; opacity: 0;
-  background: linear-gradient(90deg, var(--cream-50), var(--gold-400) 30%, transparent);
+  background: linear-gradient(90deg, color-mix(in srgb, var(--bone-50) 70%, transparent), transparent);
   transform-origin: left center;
   animation: hm-meteor 8s linear infinite;
 }
@@ -148,7 +151,7 @@ html[data-lowdata] .hm-meteors { display: none; }
   .hm-stage { margin-top: 0; justify-content: flex-start; padding-left: 40px; width: auto; }
   .hm-meteors { width: 720px; height: 420px; margin: -210px 0 0 -360px; left: calc(40px + var(--m) / 2); }
   .hm-meteors i { width: 120px; }
-  .hm-kicker { margin-top: -8px; }
+  .hm-kicker { margin-top: 16px; }
   .hm-h1 { margin-top: 12px; }
   .hm-sub { margin-top: 16px; max-width: 560px; }
   .hm-hero__cta { display: none; }
@@ -207,7 +210,7 @@ html[data-lowdata] .hm-meteors { display: none; }
 /* ---------- S2 proof strip (mobile) ---------- */
 .hm-proof { background: var(--surface-1); padding: 24px 0 20px; border-block: 1px solid var(--border-subtle); }
 .hm-proof__count { margin: 0 0 16px; padding-inline: 20px; text-align: center; font: 500 14px/1.4 var(--font-body); color: var(--text-secondary); }
-.hm-count { display: inline-block; font: 700 20px/1 var(--font-mono); color: var(--gold-400); font-variant-numeric: tabular-nums; text-align: right; }
+.hm-count { display: inline-block; font: 700 20px/1 var(--font-mono); color: var(--lime-400); font-variant-numeric: tabular-nums; text-align: right; }
 .hm-badges {
   display: flex; gap: 12px; margin: 0; padding: 0 clamp(16px, calc(16px + (100vw - 360px) * 0.1143), 24px);
   list-style: none; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: clamp(16px, calc(16px + (100vw - 360px) * 0.1143), 24px);
@@ -225,12 +228,12 @@ html[data-lowdata] .hm-meteors { display: none; }
 .hm-badge b { color: var(--text-primary); font-weight: 700; }
 .hm-badge__icon {
   display: inline-grid; place-items: center; width: 36px; height: 36px; border-radius: 12px;
-  background: color-mix(in srgb, var(--nebula-500) 18%, transparent); color: var(--nebula-400);
+  background: var(--surface-3); color: var(--lime-400);
 }
 .hm-badge__more { position: absolute; right: 14px; top: 14px; color: var(--text-muted); }
 .hm-dots { display: flex; justify-content: center; gap: 6px; margin-top: 14px; }
-.hm-dots span { width: 6px; height: 6px; border-radius: 999px; background: var(--surface-3); transition: width var(--dur-base) var(--ease-out), background-color var(--dur-base); }
-.hm-dots span.is-on { width: 18px; background: var(--nebula-400); }
+.hm-dots span { width: 6px; height: 6px; border-radius: 999px; background: var(--surface-4); transition: width var(--dur-base) var(--ease-out), background-color var(--dur-base); }
+.hm-dots span.is-on { width: 18px; background: var(--text-primary); }
 .hm-explain p { margin: 0 0 8px; font: 400 16px/1.55 var(--font-body); color: var(--text-secondary); }
 
 /* ---------- S3 sample card (mobile) ---------- */
@@ -254,11 +257,11 @@ html[data-lowdata] .hm-meteors { display: none; }
 .hm-get__col { padding: 16px; border-radius: var(--radius-md); background: var(--surface-1); border: 1px solid var(--border-subtle); }
 .hm-get__col--paid { background: var(--surface-2); border-color: var(--border-strong); box-shadow: var(--elev-2); }
 .hm-get__h { display: flex; align-items: center; gap: 6px; margin: 0 0 12px; font: 700 15px/1.2 var(--font-body); }
-.hm-price-s { font: 700 18px/1 var(--font-mono); color: var(--gold-400); }
+.hm-price-s { font: 700 18px/1 var(--font-mono); color: var(--lime-400); }
 .hm-get ul { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
 .hm-get li { display: flex; gap: 8px; align-items: flex-start; font: 500 14px/1.35 var(--font-body); color: var(--text-secondary); }
-.hm-get li .ds-icon { flex: none; color: var(--nebula-400); margin-top: -1px; }
-.hm-get__col--paid li .ds-icon { color: var(--gold-400); }
+.hm-get li .ds-icon { flex: none; color: var(--lime-400); margin-top: -1px; }
+.hm-get__col--paid li .ds-icon { color: var(--lime-400); }
 .hm-get__cta { display: flex; justify-content: center; margin-top: 24px; }
 
 /* ---------- FAQ ---------- */
@@ -280,7 +283,7 @@ html[data-lowdata] .hm-meteors { display: none; }
 .hm-band__item p { margin: 0; display: flex; flex-direction: column; gap: 4px; }
 .hm-band__item b { font: 600 16px/1.3 var(--font-body); color: var(--text-primary); }
 .hm-band__item p > span { font: 400 14px/1.4 var(--font-body); color: var(--text-muted); }
-.hm-band__icon { color: var(--nebula-400); margin-top: 2px; }
+.hm-band__icon { color: var(--lime-400); margin-top: 2px; }
 .hm-band__item:nth-child(3) .hm-band__icon, .hm-band__item:nth-child(4) .hm-band__icon { color: var(--trust-300); }
 .hm-band__num { font-size: 40px; }
 .hm-band__marks { display: flex; gap: 6px; flex-wrap: wrap; }
@@ -296,23 +299,23 @@ html[data-lowdata] .hm-meteors { display: none; }
   border-radius: var(--radius-lg); background: var(--surface-2); border: 1px solid var(--border-subtle); box-shadow: var(--elev-2);
   transition: transform var(--dur-fast) var(--ease-out), border-color var(--dur-fast);
 }
-.hm-mcard:hover .hm-mcard__in { transform: translateY(-4px); border-color: color-mix(in srgb, var(--nebula-500) 50%, transparent); }
+.hm-mcard:hover .hm-mcard__in { transform: translateY(-4px); border-color: var(--border-control); }
 .hm-mcard p { margin: 0; color: var(--text-secondary); font: 400 17px/1.55 var(--font-body); }
 .hm-mcard__icon {
   display: inline-grid; place-items: center; width: 64px; height: 64px; border-radius: 18px;
-  background: color-mix(in srgb, var(--nebula-500) 16%, transparent); color: var(--nebula-400);
+  background: var(--surface-3); color: var(--lime-400);
 }
 .hm-mcard .hm-link { margin-top: auto; }
 .hm-mcard__prof { position: absolute; z-index: 0; right: 28px; top: -78px; transition: transform var(--dur-slow) var(--ease-out); }
 .hm-mcard:hover .hm-mcard__prof { transform: translateY(-8px); }
 .hm-diag { width: 100%; height: 64px; margin: 4px 0; overflow: visible; }
-.hm-diag * { fill: none; stroke: var(--nebula-500); stroke-width: 2; stroke-linecap: round; }
+.hm-diag * { fill: none; stroke: var(--data-fill); stroke-width: 2; stroke-linecap: round; }
 .hm-diag [pathLength] { stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 400ms var(--ease-out); transition-delay: var(--d, 0ms); }
-.hm-diag .hm-diag__sun { fill: var(--gold-400); stroke: none; }
-.hm-diag .hm-diag__dot { fill: var(--nebula-400); stroke: none; }
-.hm-diag .hm-diag__ray { stroke: var(--gold-400); stroke-dasharray: 1; }
-.hm-diag .hm-diag__max { stroke: var(--surface-3); stroke-width: 8; }
-.hm-diag .hm-diag__bar { stroke: var(--nebula-400); stroke-width: 8; stroke-linecap: butt; }
+.hm-diag .hm-diag__sun { fill: var(--pink-500); stroke: none; }
+.hm-diag .hm-diag__dot { fill: var(--text-primary); stroke: none; }
+.hm-diag .hm-diag__ray { stroke: var(--pink-500); stroke-dasharray: 1; }
+.hm-diag .hm-diag__max { stroke: var(--data-track); stroke-width: 8; }
+.hm-diag .hm-diag__bar { stroke: var(--data-fill); stroke-width: 8; stroke-linecap: butt; }
 .hm-diag .hm-diag__max { stroke-linecap: butt; }
 .hm-mcard:hover .hm-diag [pathLength], .hm-mcard.is-drawn .hm-diag [pathLength] { stroke-dashoffset: 0; }
 .hm-after { margin-top: 40px; }
@@ -338,7 +341,7 @@ html[data-lowdata] .hm-meteors { display: none; }
 }
 .hm-fan.is-open .hm-fan__card:hover, .hm-fan.is-open .hm-fan__card:focus-within { --r: 0deg; --lift: -16px; z-index: 5; transition-delay: 0ms; transition-duration: 320ms; }
 .hm-fan__btn { display: block; width: 280px; height: 380px; border-radius: var(--radius-lg); cursor: pointer; perspective: 900px; outline: none; }
-.hm-fan__btn:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 3px; }
+.hm-fan__btn:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
 .hm-fan__tilt { transition: transform 120ms linear; transform-style: preserve-3d; }
 .hm-fan .ds-share { box-shadow: var(--elev-3); transition: box-shadow var(--dur-fast); }
 .hm-fan__card:hover .ds-share { box-shadow: var(--elev-4); }
@@ -367,7 +370,7 @@ html[data-lowdata] .hm-meteors { display: none; }
 .hm-table__head .hm-table__lab { border-bottom-color: var(--border-default); }
 .hm-table__head .hm-table__col { border-bottom-color: var(--border-default); }
 .hm-table__cell { color: var(--text-secondary); font-size: 15px; }
-.hm-table__cell.is-sel, .hm-table__col.is-sel { background: color-mix(in srgb, var(--cream-50) 4%, transparent); }
+.hm-table__cell.is-sel, .hm-table__col.is-sel { background: color-mix(in srgb, var(--bone-50) 5%, transparent); }
 .hm-tick { color: var(--trust-300); }
 .hm-dash { color: var(--text-disabled); }
 .hm-strong { font: 700 16px/1.2 var(--font-body); color: var(--text-primary); }
@@ -379,7 +382,7 @@ html[data-lowdata] .hm-meteors { display: none; }
 .hm-table__col.is-hl { border-top: 2px solid var(--trust-500); border-radius: var(--radius-md) var(--radius-md) 0 0; }
 .hm-table__row.is-last .is-hl { border-bottom: 2px solid var(--trust-500); border-radius: 0 0 var(--radius-md) var(--radius-md); padding-bottom: 24px; }
 .hm-table .hm-table__cell.is-hl { border-bottom-color: color-mix(in srgb, var(--trust-500) 22%, transparent); }
-.hm-table .is-hl.is-sel { background: color-mix(in srgb, var(--trust-900) 88%, var(--cream-50)); }
+.hm-table .is-hl.is-sel { background: color-mix(in srgb, var(--trust-900) 88%, var(--bone-50)); }
 .hm-pill--trust { background: var(--trust-500); color: var(--trust-900); font-family: var(--font-body); }
 
 /* guarantee seal */
@@ -398,13 +401,13 @@ html[data-lowdata] .hm-meteors { display: none; }
 .hm-obj__proof { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; }
 .hm-mini { border-collapse: collapse; font: 500 14px/1.3 var(--font-body); }
 .hm-mini th { text-align: left; font-weight: 500; color: var(--text-muted); padding: 4px 16px 4px 0; }
-.hm-mini td { font: 700 14px/1.3 var(--font-mono); color: var(--nebula-400); }
+.hm-mini td { font: 700 14px/1.3 var(--font-mono); color: var(--lime-400); }
 .hm-shield { display: inline-grid; place-items: center; width: 56px; height: 56px; border-radius: 50%; background: var(--trust-900); color: var(--trust-300); border: 2px solid var(--trust-500); }
 .hm-chipline { display: inline-flex; align-items: center; gap: 8px; padding: 10px 14px; border-radius: 12px; background: color-mix(in srgb, var(--warning-500) 10%, transparent); color: var(--warning-500); font: 600 14px/1.2 var(--font-body); }
 
 /* ---------- D9 final band ---------- */
 .hm-final { position: relative; overflow: hidden; padding: 96px 0; background:
-  radial-gradient(50% 80% at 30% 50%, color-mix(in srgb, var(--nebula-500) 18%, transparent), transparent 70%), var(--surface-1);
+  var(--surface-1);
   border-block: 1px solid var(--border-subtle); }
 .hm-final__grid { position: relative; align-items: center; }
 .hm-final__copy { grid-column: 1 / span 5; display: grid; gap: 12px; }
@@ -432,14 +435,14 @@ html[data-lowdata] .hm-meteors { display: none; }
   transition: transform var(--dur-fast) var(--ease-out), border-color var(--dur-fast);
 }
 .hm-tile:hover { transform: translateY(-3px); border-color: var(--border-strong); }
-.hm-tile__icon { color: var(--nebula-400); }
+.hm-tile__icon { color: var(--lime-400); }
 .hm-tile__name { font: 700 16px/1.2 var(--font-body); }
 .hm-tile__line { font: 400 13px/1.4 var(--font-body); color: var(--text-muted); display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .hm-tile__price { margin-top: auto; align-self: flex-start; }
 
 .hm-noscript { margin: 0; padding: 16px; text-align: center; background: var(--surface-1); color: var(--text-secondary); }
 
-/* one gradient per viewport: the desktop header CTA steps aside while an in-page primary CTA is on screen */
+/* one primary (lime) fill per viewport: the desktop header CTA steps aside while an in-page primary CTA is on screen */
 html.hm-inline-primary .ds-header__cta.is-on { opacity: 0; transform: translateY(8px); pointer-events: none; visibility: hidden; }
 
 /* ---------- scroll reveals (PRD 03 §4.2) — gated by .hm-fx so nothing is hidden without JS ---------- */

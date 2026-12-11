@@ -3,7 +3,7 @@ import { Suspense } from "react";
 import { Skeleton } from "@/components/ds";
 import { HeroMascot } from "@/components/extras/HeroMascot";
 import RoastForm from "@/components/extras/RoastForm";
-import { FreeVsPaid, Gold, Hero, LandingGrid, Page } from "@/components/extras/ui";
+import { FreeVsPaid, Hl, Hero, LandingGrid, Page } from "@/components/extras/ui";
 import { fromNick } from "@/lib/features/roast";
 import { tierPrice } from "@/lib/pricing";
 
@@ -16,10 +16,10 @@ function HeroBlock({ from }: { from: { nick: string } | null }) {
     <div className="flex flex-col items-center text-center desk:items-start desk:text-left">
       <HeroMascot pose={from ? "reveal" : "hero"} className="mb-5 desk:mb-8" />
       {from ? (
-        <Hero kicker="Roast challenge" title={<>{from.nick} got roasted by their kundli. <Gold>Your turn.</Gold></>}
+        <Hero kicker="Roast challenge" title={<>{from.nick} got roasted by their kundli. <Hl>Your turn.</Hl></>}
           lede="Enter your own details. Then roast them back." />
       ) : (
-        <Hero kicker={`Rashi Roast · free line, full pack ${tierPrice("single")}`} title={<>Get roasted by your own <Gold>kundli</Gold>.</>}
+        <Hero kicker={`Rashi Roast · free line, full pack ${tierPrice("single")}`} title={<>Get roasted by your own <Hl>kundli</Hl>.</>}
           lede="Real sun, moon, nakshatra and lagna. Pick your heat level. The stars have notes." />
       )}
     </div>

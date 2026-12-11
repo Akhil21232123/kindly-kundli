@@ -290,7 +290,7 @@ export function CheckFlow({ variant }: { variant: Variant }) {
             {hero && desk && lastCheck && !s.started && (
               <p className="t-micro text-secondary">
                 Welcome back — start a new check{" "}
-                <a className="font-semibold text-gold-400 underline-offset-4 hover:underline" href={`/check/${lastCheck.id}`}>or open your last one</a>
+                <a className="font-semibold t-link" href={`/check/${lastCheck.id}`}>or open your last one</a>
               </p>
             )}
             {relRow}
@@ -302,14 +302,14 @@ export function CheckFlow({ variant }: { variant: Variant }) {
             {!(hero && desk) && backBtn}
             {progress}
             {person("b")}
-            {sameTwice && <p className="t-micro text-gold-400">Dating yourself? Respect.</p>}
+            {sameTwice && <p className="t-micro text-lime-400">Dating yourself? Respect.</p>}
             <div className="space-y-1">
               <Toggle checked={s.hideNames} onChange={(v) => setFlow({ hideNames: v })} label="Hide names on share cards" description="Cards read Person A × Person B" />
               <div data-f="consent" className={`ck-consent${s.tried[2] && !s.consent ? " is-invalid" : ""}`}>
                 <Checkbox name="consent" checked={s.consent} onChange={(v) => setFlow((x) => ({ consent: v, serverErrors: omit(x.serverErrors, "consent") }))}
                   error={(s.tried[2] && !s.consent) || s.serverErrors.consent ? COPY.consent : undefined}>
                   I&apos;m 18+ and okay using their birth details for a just-for-fun check. Auto-deleted in 30 days.{" "}
-                  <a href="/privacy" className="font-semibold text-gold-400 underline underline-offset-2"
+                  <a href="/privacy" className="font-semibold t-link"
                     onClick={(e) => { e.preventDefault(); e.stopPropagation(); setPrivacyOpen(true); }}>Privacy</a>
                 </Checkbox>
               </div>
@@ -350,7 +350,7 @@ export function CheckFlow({ variant }: { variant: Variant }) {
         <ul className="grid gap-1 pb-2">
           {ALL.filter((r) => !main.includes(r)).map((r) => (
             <li key={r}>
-              <button type="button" className={`ds-menu__row w-full${s.rel === r ? " text-gold-400" : ""}`} aria-pressed={s.rel === r}
+              <button type="button" className={`ds-menu__row w-full${s.rel === r ? " text-lime-400" : ""}`} aria-pressed={s.rel === r}
                 onClick={() => { relChange(r); setMoreOpen(false); }}>
                 <span className="flex items-center gap-3"><Icon name={RELS[r].icon} size={20} />{RELS[r].label}</span>
                 {s.rel === r && <Icon name="check" size={18} />}
@@ -364,7 +364,7 @@ export function CheckFlow({ variant }: { variant: Variant }) {
           <p>We use them only to compute the two charts. They auto-delete after 30 days and are never sold.</p>
           <p>The AI that writes the roast never sees names or birth details, only the computed chart facts.</p>
           <p>You can delete a check any time from My checks.</p>
-          <a href="/privacy" className="font-semibold text-gold-400 underline underline-offset-2">Read the full privacy policy</a>
+          <a href="/privacy" className="font-semibold t-link">Read the full privacy policy</a>
         </div>
       </BottomSheet>
 
@@ -385,7 +385,7 @@ function DoneView({ s, onNew }: { s: FlowState; onNew: () => void }) {
       <Mascot pose="reveal" size={72} animated={false} decorative />
       <p className="t-kicker">Your result is ready</p>
       {sum && <p className="t-h3">{sum.names[0]} × {sum.names[1]}</p>}
-      {sum && <p className="t-micro text-secondary">Score starts with <span className="t-mono text-gold-400">{sum.firstDigit}</span></p>}
+      {sum && <p className="t-micro text-secondary">Score starts with <span className="t-mono text-lime-400">{sum.firstDigit}</span></p>}
       <Button variant="primary" size="M" block href={`/check/${s.resultId}`}>See my result →</Button>
       <Button variant="tertiary" onClick={onNew}>Start a new check</Button>
     </div>
@@ -401,7 +401,7 @@ function WeekCounter() {
   return (
     <p className="t-micro h-5 text-center text-muted">
       {n !== null && n >= 1000
-        ? <><span className="t-mono font-bold text-gold-400">{n.toLocaleString("en-IN")}</span> kundlis checked this week</>
+        ? <><span className="t-mono font-bold text-lime-400">{n.toLocaleString("en-IN")}</span> kundlis checked this week</>
         : "Built on Swiss Ephemeris"}
     </p>
   );

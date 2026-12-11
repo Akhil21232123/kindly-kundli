@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Icon, type IconName } from "@/components/ds";
 import { HeroMascot } from "@/components/extras/HeroMascot";
 import SquadForm from "@/components/extras/SquadForm";
-import { Gold, Hero, IconList, LandingGrid, Page } from "@/components/extras/ui";
+import { Hl, Hero, IconList, LandingGrid, Page } from "@/components/extras/ui";
 import { TIERS, tierPrice } from "@/lib/pricing";
 
 export const metadata: Metadata = { title: "Squad Report | AstroApocalypse", description: "Who's the Glue, who's the Drama Starter? Your friend group's kundli, decoded." };
@@ -21,7 +21,7 @@ export default function SquadPage() {
           <div className="flex flex-col items-center text-center desk:items-start desk:text-left">
             <HeroMascot pose="reveal" className="mb-5 desk:mb-8" />
             <Hero kicker={`Squad report · ${tierPrice("squad")} for ${TIERS.squad.people.toLowerCase()}`}
-              title={<>Your squad&apos;s <Gold>kundli</Gold>, finally exposed.</>}
+              title={<>Your squad&apos;s <Hl>kundli</Hl>, finally exposed.</>}
               lede="3 friends. Find the Glue, the Drama Starter and the Chaos Agent." />
           </div>
         }
@@ -33,8 +33,8 @@ export default function SquadPage() {
               {STEPS.map((s, i) => (
                 <li key={s.title} className="rounded-md border border-subtle bg-surface-1 p-4">
                   <div className="flex items-center gap-3">
-                    <span className="t-data text-nebula-400">{String(i + 1).padStart(2, "0")}</span>
-                    <Icon name={s.icon} size={20} className="text-gold-400" />
+                    <span className="t-data text-lime-400">{String(i + 1).padStart(2, "0")}</span>
+                    <Icon name={s.icon} size={20} className="text-lime-400" />
                   </div>
                   <p className="t-body-strong mt-3">{s.title}</p>
                   <p className="t-micro mt-1 text-muted">{s.body}</p>

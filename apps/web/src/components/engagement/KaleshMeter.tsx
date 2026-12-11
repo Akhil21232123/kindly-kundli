@@ -1,11 +1,11 @@
 import { Icon, type IconName } from "@/components/ds";
 
-/** Meter band → line icon + solid band colour (the gold→coral gradient is reserved for the primary CTA). */
+/** Meter band → line icon + solid band colour (data layer: lime, amber, pink for the red-flag band). */
 const BAND: { max: number; icon: IconName; color: string }[] = [
-  { max: 25, icon: "moon", color: "var(--success-500)" },
-  { max: 50, icon: "sun", color: "var(--gold-400)" },
-  { max: 75, icon: "flame", color: "var(--saffron-500)" },
-  { max: 101, icon: "alert", color: "var(--coral-500)" },
+  { max: 25, icon: "moon", color: "var(--data-fill)" },
+  { max: 50, icon: "sun", color: "var(--data-fill)" },
+  { max: 75, icon: "flame", color: "var(--amber-400)" },
+  { max: 101, icon: "alert", color: "var(--data-low)" },
 ];
 
 /** `emoji` is accepted for back-compat with the forecast lib and ignored: icons only (PRD 03 §2.3). */
@@ -21,7 +21,7 @@ export default function KaleshMeter({ value, label }: { value: number; label: st
         </div>
         <p className="t-mono text-[44px] font-bold leading-none desk:text-[56px]" style={{ color: b.color }}>{value}<span className="t-data text-muted">%</span></p>
       </div>
-      <div className="mt-4 h-3 overflow-hidden rounded-pill bg-surface-3" role="meter" aria-valuemin={0} aria-valuemax={100} aria-valuenow={value} aria-label={`Kalesh meter ${value}%: ${label}`}>
+      <div className="mt-4 h-3 overflow-hidden rounded-pill bg-data-track" role="meter" aria-valuemin={0} aria-valuemax={100} aria-valuenow={value} aria-label={`Kalesh meter ${value}%: ${label}`}>
         <div className="h-full origin-left rounded-pill" style={{ width: `${value}%`, background: b.color, animation: "kk-fill 1.2s var(--ease-out) both" }} />
       </div>
     </div>

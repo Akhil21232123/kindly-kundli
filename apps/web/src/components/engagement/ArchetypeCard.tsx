@@ -1,12 +1,12 @@
 import { Icon, type IconName } from "@/components/ds";
 import { pctLabel, type Archetype, type Rarity } from "@/lib/engagement/archetype";
 
-/** Rarity → ring colour from tokens (data layer). Mythic uses solid gold, never the CTA gradient. */
+/** Rarity → ring colour from tokens (data layer). Mythic uses solid pink; crisp offset shadow, no glow. */
 const RARITY: Record<Rarity, string> = {
   Common: "var(--border-default)",
   Rare: "var(--info-400)",
-  Epic: "var(--nebula-400)",
-  Mythic: "var(--gold-400)",
+  Epic: "var(--lime-400)",
+  Mythic: "var(--pink-500)",
 };
 const SET_ICON: Record<Archetype["set"], IconName> = { Fire: "flame", Earth: "pin", Air: "star", Water: "moon" };
 
@@ -22,7 +22,7 @@ export default function ArchetypeCard({ a, real, small = false }: { a: Archetype
       </div>
     );
   return (
-    <div className="rounded-lg border-2 bg-surface-1 p-5 desk:p-6" style={{ borderColor: ring, boxShadow: a.rarity === "Common" ? undefined : `0 0 24px -8px ${ring}` }}>
+    <div className="rounded-lg border-2 bg-surface-1 p-5 desk:p-6" style={{ borderColor: ring, boxShadow: a.rarity === "Common" ? undefined : `4px 4px 0 ${ring}` }}>
       <div className="flex items-center justify-between gap-3">
         <span className="t-kicker flex items-center gap-2" style={{ color: "var(--text-secondary)" }}><Icon name={SET_ICON[a.set]} size={16} />{a.set} set</span>
         <span className="t-micro rounded-pill border px-3 py-1 font-bold" style={{ borderColor: ring, color: a.rarity === "Common" ? "var(--text-primary)" : ring }}>{a.rarity}</span>

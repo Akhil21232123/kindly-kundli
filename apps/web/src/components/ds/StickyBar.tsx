@@ -20,9 +20,11 @@ export type StickyBarProps = {
   /** Extra description announced with the button (e.g. "Fill in your birth city"). */
   helper?: string;
   desktop?: boolean;
+  /** "pay" (solid mint) when the bar starts or resumes a payment; "primary" (solid lime) otherwise. */
+  variant?: "primary" | "pay";
 };
 
-export function StickyBar({ visible, label, onClick, loading, disabled, helper, desktop }: StickyBarProps) {
+export function StickyBar({ visible, label, onClick, loading, disabled, helper, desktop, variant = "primary" }: StickyBarProps) {
   const overlay = useOverlayOpen();
   const [footer, setFooter] = useState(false);
   const [kb, setKb] = useState(0);
@@ -65,7 +67,7 @@ export function StickyBar({ visible, label, onClick, loading, disabled, helper, 
     <div ref={barRef} className={`ds-sticky${shown ? " is-shown" : ""}${desktop ? " ds-sticky--desktop" : ""}`}
       style={{ ["--kb" as string]: `${kb}px` }} aria-hidden={!shown || undefined} inert={!shown}>
       <span className="sr-only" aria-live="polite">{shown ? labels.cur : ""}</span>
-      <Button variant="primary" size="M" block loading={loading} loadingLabel={label}
+      <Button variant={variant} size="M" block loading={loading} loadingLabel={label}
         aria-disabled={disabled || undefined} aria-describedby={helper ? "ds-sticky-helper" : undefined}
         className={disabled ? "is-soft-disabled" : undefined}
         iconRight={false}

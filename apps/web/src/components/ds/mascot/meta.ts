@@ -12,17 +12,17 @@ export const POSE_FILE = {
 } as const;
 
 export const POSE_LABEL: Record<PoseId, string> = {
-  1: "Chill Shani, a cartoon Saturn sipping chai, looking at the Check button",
-  2: "Chill Shani leaning in and listening",
-  3: "Chill Shani in round glasses, reading your kundli scroll",
-  4: "Chill Shani leaning back with raised eyebrows, going ooh",
-  5: "Chill Shani smiling calmly with a hand on its heart",
-  6: "Chill Shani holding its ring like a shield with a padlock, keeping your payment safe",
-  7: "Chill Shani sipping chai and checking a tiny watch, waiting patiently",
-  8: "Chill Shani raising its chai in a cheers, eyes closed happily",
-  9: "Chill Shani with spilled chai, scratching its head apologetically",
-  10: "Chill Shani holding out a hand, saying wait",
-  11: "Chill Shani asleep on its own ring",
-  12: "Chill Shani floating with an upside-down map, confused",
+  1: "Chill Shani, a lime cartoon Saturn with a pink ring, sipping chai from a clay cup",
+  2: "Chill Shani with raised eyebrows, listening",
+  3: "Chill Shani squinting, judging your kundli",
+  4: "Chill Shani wide-eyed with an open mouth, shocked",
+  5: "Chill Shani smirking with one eyebrow raised, ready to roast",
+  6: "Chill Shani holding a green padlock, keeping your payment safe",
+  7: "Chill Shani sipping chai with half-closed eyes, waiting patiently",
+  8: "Chill Shani grinning with eyes shut, raising its chai in a cheers",
+  9: "Chill Shani worried and sweating next to a spilled cup of chai",
+  10: "Chill Shani with raised eyebrows, saying wait",
+  11: "Chill Shani asleep, with floating Zs",
+  12: "Chill Shani confused, with a question mark",
 };
 

@@ -41,7 +41,7 @@ export default function RashiSetup({ compact = false }: { compact?: boolean }) {
           {RASHIS.map((r, i) => (
             <li key={r}>
               <button type="button" disabled={busy !== null} onClick={() => save({ pick: i }, i)} aria-busy={busy === i || undefined}
-                className="flex min-h-16 w-full flex-col items-center justify-center rounded-sm border border-subtle bg-surface-3 px-2 py-2 text-center transition-[border-color,transform] duration-150 hover:border-gold-400 active:scale-[.97] disabled:opacity-60">
+                className="flex min-h-16 w-full flex-col items-center justify-center rounded-sm border border-subtle bg-surface-3 px-2 py-2 text-center transition-[border-color,transform] duration-150 hover:border-lime-400 active:scale-[.97] disabled:opacity-60">
                 <span className="t-body-strong leading-tight">{r}</span>
                 <span className="t-micro text-muted">{SIGNS[i]}</span>
               </button>

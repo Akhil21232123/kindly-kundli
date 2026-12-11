@@ -44,24 +44,24 @@ export default function StarReveal({ id, steps }: { id: string; steps: RevealSte
       <span className="meteor" style={{ top: "8%", left: "85%" }} />
       <span className="meteor" style={{ top: "22%", left: "110%", animationDelay: "1.1s" }} />
       <div className="relative mb-8 grid h-40 w-40 place-items-center">
-        <div className="orbit absolute inset-0 rounded-full border border-dashed border-haldi/40">
-          <span className="absolute -top-1.5 left-1/2 h-3 w-3 -translate-x-1/2 rounded-full bg-coral shadow-[0_0_12px_#ff5f6d]" />
+        <div className="orbit absolute inset-0 rounded-full border border-dashed border-lime-400/40">
+          <span className="absolute -top-1.5 left-1/2 h-3 w-3 -translate-x-1/2 rounded-full bg-pink-500 " />
         </div>
-        <img src="/icon-192.png" alt="" width={112} height={112} className="floaty rounded-[28px] shadow-2xl" />
+        <img src="/icon-192.png" alt="" width={112} height={112} className="floaty rounded-[28px]" />
       </div>
       <div className="font-display text-2xl font-extrabold">Reading your stars…</div>
       <ol className="mt-5 w-full max-w-xs space-y-2" aria-live="polite">
         {steps.slice(0, n).map((s, i) => (
-          <li key={i} className="pop flex items-baseline justify-between gap-3 rounded-2xl bg-white/5 px-4 py-2 text-sm">
-            <span className="text-cream/70">{s.label}</span>
-            <span className="text-right font-bold text-haldi">{s.value}</span>
+          <li key={i} className="pop flex items-baseline justify-between gap-3 rounded-2xl bg-bone/5 px-4 py-2 text-sm">
+            <span className="text-secondary">{s.label}</span>
+            <span className="text-right font-bold text-lime-400">{s.value}</span>
           </li>
         ))}
       </ol>
-      <div className="mt-6 h-1.5 w-full max-w-xs overflow-hidden rounded-full bg-white/10">
-        <div className="h-full rounded-full bg-gradient-to-r from-haldi to-coral transition-[width] duration-300" style={{ width: `${(n / steps.length) * 100}%` }} />
+      <div className="mt-6 h-1.5 w-full max-w-xs overflow-hidden rounded-full bg-bone/10">
+        <div className="h-full rounded-full bg-data-fill transition-[width] duration-300" style={{ width: `${(n / steps.length) * 100}%` }} />
       </div>
-      <button type="button" onClick={() => setDone(true)} className="tap absolute bottom-6 right-5 rounded-full px-4 text-sm text-cream/60 underline-offset-4 hover:underline"
+      <button type="button" onClick={() => setDone(true)} className="tap absolute bottom-6 right-5 rounded-full px-4 text-sm text-muted underline-offset-4 hover:underline"
         style={{ bottom: "max(24px, env(safe-area-inset-bottom))" }}>
         Skip
       </button>

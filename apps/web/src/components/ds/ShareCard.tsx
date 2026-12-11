@@ -1,7 +1,7 @@
 "use client";
 /**
  * Share card (PRD 03 §3.4, PRD 01 §3.4 / §3.5.4): on screen 300 × 400 (mobile) / 280 × 380 (≥ 1024).
- * variant "canvas" (night sky) or "paper" (cream, for exports/receipts). Score in mono; a "?" in score.text is a
+ * variant "canvas" (flat midnight) or "paper" (bone, for exports/receipts). Score in mono; a "?" in score.text is a
  * locked digit rendered as a blurred slot-machine glyph cycling 0–9 every 90ms (static under reduced motion).
  * `reveal` lands the first digit with a spring (scale .6 → 1, 320ms). `tilt` rotates the card (deg).
  * Names truncate at 14 characters with an ellipsis.

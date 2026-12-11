@@ -1,3 +1,4 @@
+import { connection } from "next/server";
 import crypto from "node:crypto";
 import { q } from "@/lib/db";
 import { earnCoins } from "@/lib/engagement/coins";
@@ -7,6 +8,7 @@ import { anonId, rateLimit, track } from "@/lib/server";
 
 // GET -> today's missions. POST -> open today's free reward crate (all 3 done). Odds are public (CRATE_ODDS).
 export async function GET() {
+  await connection(); // per-request (reads cookies / live counts); never prerendered
   const anon = (await anonId(true))!;
   return Response.json(await missionState(anon), { headers: { "cache-control": "no-store" } });
 }

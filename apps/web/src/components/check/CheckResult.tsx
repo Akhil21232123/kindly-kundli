@@ -252,7 +252,7 @@ function ResultView({ r }: { r: FreeResult }) {
       <DevPaySheet co={co} />
       {storyEl}
       <ExitIntent enabled={!unlocked && !payBusy} checkId={r.id}
-        title={<>Your score starts with {article(d)} <span className="t-mono text-gold-400">{d}</span>. It&apos;ll be here in My checks.</>}
+        title={<>Your score starts with {article(d)} <span className="t-mono text-lime-400">{d}</span>. It&apos;ll be here in My checks.</>}
         primary={`Unlock for ${tierPrice(co.tier)}`} onPrimary={() => void co.pay()}
         secondary="Save it for later" onSecondary={() => toast("Saved to My checks on this device.", { tone: "success" })} />
     </>
@@ -280,7 +280,7 @@ function ResultView({ r }: { r: FreeResult }) {
                 <section aria-labelledby="st3" className="ck-panel ck-trust" data-paywall>
                   <StepTitle n={3} id="st3">Choose your unlock</StepTitle>
                   <p className="t-h3 mb-5" style={{ fontSize: 24 }}>
-                    Your score starts with {article(d)} <span className="t-mono text-gold-400">{d}</span>. Unlock the other digit and everything behind it.
+                    Your score starts with {article(d)} <span className="t-mono text-lime-400">{d}</span>. Unlock the other digit and everything behind it.
                   </p>
                   <TierCards co={co} idPrefix="d" firstName={r.people[0].label} />
                 </section>
@@ -372,8 +372,8 @@ function SquadCard({ squad }: { squad: NonNullable<ReportReady["squad"]> }) {
   return (
     <section className="ck-panel space-y-4" aria-labelledby="sq-h">
       <div className="flex items-center justify-between gap-3">
-        <h3 id="sq-h" className="t-h3 flex items-center gap-2"><Icon name="bestie" size={22} className="text-gold-400" />Your squad</h3>
-        <span className="ck-pill ck-pill--gold t-mono">{members}/{max} joined</span>
+        <h3 id="sq-h" className="t-h3 flex items-center gap-2"><Icon name="bestie" size={22} className="text-lime-400" />Your squad</h3>
+        <span className="ck-pill ck-pill--lime t-mono">{members}/{max} joined</span>
       </div>
       <p className="t-body text-secondary">Send the invite. When everyone&apos;s in, we find the glue and the chaos agent.</p>
       <div className="grid grid-cols-2 gap-2">
@@ -393,7 +393,7 @@ function ResultStickyBar({ co, unlocked, celebrating, onShare }: { co: Checkout;
   const pay = usePosition("#pay-btn", 0.5, `${co.state}-${!!unlocked}`);
   const block = usePosition("#pricing-block", 0.25, `${co.state}-${!!unlocked}`);
   const share = usePosition("#share-primary", 0.5, `${!!unlocked}`);
-  let visible = true, label = "See my full score →", state = "unlock", loading = false;
+  let visible = true, label = "See my full score →", state = "unlock", loading = false, tone: "primary" | "pay" = "primary";
   let action = () => { scrollToEl("#pay-btn") ?? scrollToEl("#pricing-block"); };
   if (unlocked) {
     visible = !celebrating && share !== "in";
@@ -403,16 +403,18 @@ function ResultStickyBar({ co, unlocked, celebrating, onShare }: { co: Checkout;
     visible = block !== "in";
     label = co.state === "FAILED" || co.state === "ORDER_ERROR" ? "Try again →" : "Waiting for your UPI app…";
     loading = co.state === "VERIFYING";
+    tone = "pay";
     action = () => { scrollToEl("#pricing-block"); };
   } else if (pay === "in") {
     visible = false;
   } else if (pay === "above") {
     label = shortPayLabel(co.tier);
     loading = co.state === "ORDER_CREATING";
+    tone = "pay";
     action = () => void co.pay();
   }
   return (
-    <StickyBar visible={visible} label={label} loading={loading}
+    <StickyBar visible={visible} label={label} loading={loading} variant={tone}
       onClick={() => { track("sticky_cta_tap", { bar_state: state }); action(); }} />
   );
 }

@@ -30,14 +30,14 @@ async function RunView({ params }: Props) {
     <div className="grid grid-cols-1 gap-6 desk:grid-cols-12 desk:items-start desk:gap-10">
       <div className="space-y-5 desk:col-span-6">
         <div className="text-center desk:text-left">
-          <p className="t-kicker" style={{ color: "var(--coral-400)" }}>Last Orbit · {run.mode === "daily" ? "Daily Doomsday" : run.mode}</p>
+          <p className="t-kicker" style={{ color: "var(--pink-400)" }}>Last Orbit · {run.mode === "daily" ? "Daily Doomsday" : run.mode}</p>
           <p className="t-body mt-2 text-secondary">{run.name}{sign ? ` · ${sign}` : ""}</p>
-          <p className="t-score-xl mt-1 text-gold-400">{run.score}</p>
+          <p className="t-score-xl mt-1 text-lime-400">{run.score}</p>
           <p className="t-micro mt-1 text-muted">survived <span className="t-mono-inline">{run.seconds.toFixed(1)}</span>s · {run.day}</p>
         </div>
         {run.obit && (
           <Card>
-            <p className="t-kicker" style={{ color: run.obit.rarity === "legendary" ? "var(--gold-400)" : "var(--text-secondary)" }}>{run.obit.rarity} obituary</p>
+            <p className="t-kicker" style={{ color: run.obit.rarity === "legendary" ? "var(--lime-400)" : "var(--text-secondary)" }}>{run.obit.rarity} obituary</p>
             <p className="mt-2 font-display text-[22px] font-extrabold leading-snug">&ldquo;{run.obit.text}&rdquo;</p>
           </Card>
         )}

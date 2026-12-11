@@ -24,8 +24,8 @@ export const metadata: Metadata = {
 
 function QuestPromo() {
   return (
-    <a href="/quest" className="group flex min-h-16 items-center gap-4 rounded-md border border-subtle bg-surface-1 p-4 transition-colors hover:border-gold-400 desk:rounded-lg desk:p-5">
-      <Icon name="star" size={24} className="shrink-0 text-gold-400" />
+    <a href="/quest" className="group flex min-h-16 items-center gap-4 rounded-md border border-subtle bg-surface-1 p-4 transition-colors hover:border-lime-400 desk:rounded-lg desk:p-5">
+      <Icon name="star" size={24} className="shrink-0 text-lime-400" />
       <span className="flex-1">
         <span className="t-body-strong block">Play today&apos;s Kalesh Quest</span>
         <span className="t-micro text-muted">6 choices, 60 seconds, today&apos;s real transits</span>
@@ -83,13 +83,13 @@ async function Daily({ searchParams }: Props) {
         </header>
         <Card elevation={3} className="space-y-6">
           <KaleshMeter value={f.kalesh} label={f.meter.label} />
-          <blockquote className="border-l-2 border-gold-400 pl-4">
+          <blockquote className="border-l-2 border-lime-400 pl-4">
             <p className="font-display text-[22px] font-extrabold leading-snug desk:text-[26px]">&ldquo;{f.oneLiner}&rdquo;</p>
           </blockquote>
           <ul className="grid grid-cols-1 gap-3 sm:grid-cols-3">
             {facts.map((x) => (
               <li key={x.k} className="rounded-sm border border-subtle bg-surface-1 p-4">
-                <p className="t-micro flex items-center gap-2 text-muted"><Icon name={x.icon} size={16} className="text-gold-400" />{x.k}</p>
+                <p className="t-micro flex items-center gap-2 text-muted"><Icon name={x.icon} size={16} className="text-lime-400" />{x.k}</p>
                 <p className="t-body-strong mt-1">{x.v}</p>
               </li>
             ))}
@@ -101,10 +101,10 @@ async function Daily({ searchParams }: Props) {
                 <ul className="space-y-2">
                   {f.factors.length ? f.factors.map((x) => (
                     <li key={x.key} className="t-body flex items-start gap-3">
-                      <Icon name={x.weight > 0 ? "flame" : "check"} size={18} className={`mt-1 shrink-0 ${x.weight > 0 ? "text-coral-500" : "text-success-500"}`} />{x.label}
+                      <Icon name={x.weight > 0 ? "flame" : "check"} size={18} className={`mt-1 shrink-0 ${x.weight > 0 ? "text-pink-500" : "text-success-500"}`} />{x.label}
                     </li>
                   )) : <li className="t-body">No major transit pressure on your Moon today.</li>}
-                  {f.retro.length > 0 && <li className="t-body flex items-start gap-3"><Icon name="refresh" size={18} className="mt-1 shrink-0 text-nebula-400" />Retrograde today: {f.retro.join(", ")}</li>}
+                  {f.retro.length > 0 && <li className="t-body flex items-start gap-3"><Icon name="refresh" size={18} className="mt-1 shrink-0 text-lime-400" />Retrograde today: {f.retro.join(", ")}</li>}
                 </ul>
                 <p className="t-micro text-muted">Positions at <span className="t-mono-inline">06:00</span> IST, sidereal (Lahiri), houses counted from your Moon.</p>
               </div>
@@ -118,7 +118,7 @@ async function Daily({ searchParams }: Props) {
         <Card className="space-y-4">
           {isMine ? (
             <>
-              <CardTitle icon="flame" aside={<span className="t-data text-gold-400">{streak?.current ?? 0} day{(streak?.current ?? 0) === 1 ? "" : "s"}</span>}>Graha Streak</CardTitle>
+              <CardTitle icon="flame" aside={<span className="t-data text-lime-400">{streak?.current ?? 0} day{(streak?.current ?? 0) === 1 ? "" : "s"}</span>}>Graha Streak</CardTitle>
               <CheckinButton done={!!streak?.activeToday} streak={streak?.current ?? 0} />
             </>
           ) : (
@@ -131,7 +131,7 @@ async function Daily({ searchParams }: Props) {
           <ShareCardButton kind="daily" src={`/api/daily/card?rashi=${f.rashi}&date=${day}`} link={`/daily?rashi=${f.rashi}`} text={`My ${f.rashi} Moon kalesh meter today: ${f.kalesh}%.`} />
         </Card>
         <QuestPromo />
-        <a href="/leaderboard" className="t-micro flex min-h-12 items-center justify-center gap-2 text-nebula-400 underline underline-offset-4">Weekly leaderboard</a>
+        <a href="/leaderboard" className="t-micro flex min-h-12 items-center justify-center gap-2 t-link">Weekly leaderboard</a>
       </>}
     />
   );

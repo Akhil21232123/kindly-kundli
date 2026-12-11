@@ -39,7 +39,7 @@ async function RoastView({ params }: Props) {
         <span className="-mr-2 -mt-2 shrink-0 desk:hidden"><Mascot pose={r.paid ? "success" : "reveal"} size={88} /></span>
       </div>
       <div className="mt-4"><FactPills items={facts} /></div>
-      <blockquote className="mt-6 border-l-2 border-gold-400 pl-4">
+      <blockquote className="mt-6 border-l-2 border-lime-400 pl-4">
         <p className="font-display text-[22px] font-extrabold leading-snug desk:text-[28px]">&ldquo;{f.line}&rdquo;</p>
       </blockquote>
     </Card>
@@ -110,13 +110,13 @@ async function PaidPack({ id }: { id: string }) {
     <>
       <Card className="text-center">
         <Kicker>Your archetype</Kicker>
-        <p className="t-h2 mt-2 text-gold-400">{pack.title}</p>
+        <p className="t-h2 mt-2 text-pink-500">{pack.title}</p>
       </Card>
       <Card>
         <ol className="space-y-6">
           {pack.lines.map((l, i) => (
             <li key={i} className="flex gap-4">
-              <span className="t-data mt-1 w-6 shrink-0 text-nebula-400">{String(i + 1).padStart(2, "0")}</span>
+              <span className="t-data mt-1 w-6 shrink-0 text-lime-400">{String(i + 1).padStart(2, "0")}</span>
               <div>
                 <p className="t-kicker">{plainLabel(l.label)}</p>
                 <p className="t-body mt-1">{l.text}</p>

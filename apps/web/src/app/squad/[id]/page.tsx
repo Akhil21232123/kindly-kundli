@@ -23,7 +23,7 @@ function MemberList({ members, me, n }: { members: Member[]; me: string | null; 
     <ul className="flex flex-wrap gap-2">
       {members.map((m) => (
         <li key={m.position} className="inline-flex min-h-10 items-center gap-2 rounded-pill border border-subtle bg-surface-3 px-3">
-          <Icon name="bestie" size={16} className="text-gold-400" />
+          <Icon name="bestie" size={16} className="text-lime-400" />
           <span className="t-micro font-semibold">{m.nick}{m.anon_id === me ? " (you)" : ""}</span>
         </li>
       ))}
@@ -108,7 +108,7 @@ async function SquadView({ params }: Props) {
               ) : <p className="t-body mt-2 text-secondary">Calculating…</p>}
               <p className="t-micro mt-6 text-muted">Group score</p>
               {/* the exact score is never sent before payment: this is a decoy glyph, blurred */}
-              <p className="t-score-xl mt-1 text-gold-400"><span className="blur-lock" aria-hidden="true">88</span><span className="t-data text-muted">/100</span></p>
+              <p className="t-score-xl mt-1 text-lime-400"><span className="blur-lock" aria-hidden="true">88</span><span className="t-data text-muted">/100</span></p>
               <p className="t-micro mt-2 text-muted"><span className="t-mono-inline">{n}</span> members · <span className="t-mono-inline">{(n * (n - 1)) / 2}</span> pairs checked</p>
             </Card>
             <Card>
@@ -139,17 +139,20 @@ async function SquadView({ params }: Props) {
           </Card>
         </div>
       )}
-      <p className="t-micro mt-8 text-center"><Link href="/#check" className="text-nebula-400 underline underline-offset-4">Run a solo check with anyone</Link></p>
+      <p className="t-micro mt-8 text-center"><Link href="/#check" className="t-link">Run a solo check with anyone</Link></p>
       <Disclaimer className="mt-4" />
     </Page>
   );
 }
 
-/** Pairwise heat: gold for high, coral for low (data colours; never the CTA gradient). */
+/** Pairwise heat: lime for high, pink for low (data colours, tinted into the surface; never a solid CTA fill). */
 function cellStyle(v: number | null) {
   if (v == null) return { background: "var(--surface-1)" };
-  const pct = Math.round(35 + (Math.abs(v - 50) / 50) * 60);
-  return { background: `color-mix(in srgb, ${v >= 50 ? "var(--gold-400)" : "var(--coral-500)"} ${pct}%, var(--surface-1))`, color: pct >= 62 ? "var(--text-on-cta)" : "var(--text-primary)" };
+  const raw = Math.round(35 + (Math.abs(v - 50) / 50) * 60);
+  // Tint steps chosen so the number keeps ≥ 4.5:1: pink stays ≤ 70% under bone text; lime skips 43–49% (no text colour passes there).
+  if (v < 50) return { background: `color-mix(in srgb, var(--pink-500) ${Math.min(raw, 70)}%, var(--surface-1))`, color: "var(--text-primary)" };
+  const pct = raw < 43 ? raw : Math.max(raw, 50);
+  return { background: `color-mix(in srgb, var(--lime-400) ${pct}%, var(--surface-1))`, color: pct >= 50 ? "var(--text-on-cta)" : "var(--text-primary)" };
 }
 
 async function PaidSquad({ id, members: all, me }: { id: string; members: Member[]; me: string | null }) {
@@ -162,7 +165,7 @@ async function PaidSquad({ id, members: all, me }: { id: string; members: Member
     <>
       <Card className="text-center">
         <Kicker>{arch.name}</Kicker>
-        <p className="t-score-xl mt-2 text-gold-400">{res.group_score_100}<span className="t-data text-muted">/100</span></p>
+        <p className="t-score-xl mt-2 text-lime-400">{res.group_score_100}<span className="t-data text-muted">/100</span></p>
         <p className="t-micro mt-1 text-muted">Average Guna Milan <span className="t-mono-inline text-primary">{res.group_total_36}/36</span></p>
         <p className="t-body mx-auto mt-4 max-w-[52ch] text-secondary">{arch.line} {BAND_LINE[res.band]}</p>
       </Card>
@@ -176,7 +179,7 @@ async function PaidSquad({ id, members: all, me }: { id: string; members: Member
               <li key={m.position} className="rounded-sm border border-subtle bg-surface-1 p-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="t-body-strong">{m.nick}{m.anon_id === me ? " (you)" : ""}</span>
-                  <span className="t-micro inline-flex items-center gap-1.5 font-bold text-gold-400"><Icon name={ROLE_ICON[res.roles[i]]} size={16} />{r.label}</span>
+                  <span className="t-micro inline-flex items-center gap-1.5 font-bold text-lime-400"><Icon name={ROLE_ICON[res.roles[i]]} size={16} />{r.label}</span>
                 </div>
                 <p className="t-body mt-2">{r.line}</p>
                 <p className="t-micro mt-1 text-muted">{r.why}</p>
@@ -206,7 +209,7 @@ async function PaidSquad({ id, members: all, me }: { id: string; members: Member
             </tbody>
           </table>
         </div>
-        <p className="t-micro mt-3 text-muted">Pairwise Guna Milan out of 100. Gold = besties by the stars. Coral = sparks fly.</p>
+        <p className="t-micro mt-3 text-muted">Pairwise Guna Milan out of 100. Lime = besties by the stars. Pink = sparks fly.</p>
       </Card>
     </>
   );

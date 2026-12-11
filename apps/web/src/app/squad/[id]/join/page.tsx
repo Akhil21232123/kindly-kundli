@@ -4,7 +4,7 @@ import { Suspense } from "react";
 import { Button, Card, Mascot, Skeleton } from "@/components/ds";
 import { HeroMascot } from "@/components/extras/HeroMascot";
 import SquadForm from "@/components/extras/SquadForm";
-import { Disclaimer, Gold, Hero, LandingGrid, Page } from "@/components/extras/ui";
+import { Disclaimer, Hl, Hero, LandingGrid, Page } from "@/components/extras/ui";
 import { getMembers, getSquad, joinLocked, SQUAD_MAX } from "@/lib/features/squad";
 import { anonId } from "@/lib/server";
 
@@ -27,7 +27,7 @@ async function JoinView({ params }: Props) {
   const hero = (
     <div className="flex flex-col items-center text-center desk:items-start desk:text-left">
       <HeroMascot pose="wait" className="mb-5 desk:mb-8" />
-      <Hero kicker="Squad invite" title={<>{creator} wants you in <Gold>{s.name}</Gold></>}
+      <Hero kicker="Squad invite" title={<>{creator} wants you in <Hl>{s.name}</Hl></>}
         lede={`${members.length} in so far: ${members.map((m) => m.nick).join(", ")}. Add your own details to find your role.`} />
     </div>
   );

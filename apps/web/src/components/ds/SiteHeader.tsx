@@ -1,7 +1,7 @@
 "use client";
 /**
  * Site header (PRD 01 §3.1 / AC-1..4, PRD 02 §3.1 / §4.2, PRD 03 §3.3).
- * Mobile (< 1024): 56 → 48px after 120px scroll; mascot mark 28 + wordmark (display 18/800, "Apocalypse" gold);
+ * Mobile (< 1024): 56 → 48px after 120px scroll; mascot mark 28 + wordmark (display 18/800, "Apocalypse" lime);
  *   "My checks" (48px hit) + menu button (48×48) opening a bottom-sheet menu from MENU, 56px rows with prices.
  * Desktop (≥ 1024): 72 → 60px after 80px scroll; mark 32 + wordmark 20/800; inline nav (15/600, 24px apart,
  *   underline grows from centre, price tooltip after 400ms); "My checks"; header CTA slot from useHeaderCta().

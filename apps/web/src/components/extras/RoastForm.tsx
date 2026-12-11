@@ -88,7 +88,7 @@ export default function RoastForm({ from }: { from: { id: string; nick: string }
           <p className="ds-field__label" id="heat-label">Heat level</p>
           <Segmented<Level> label="Heat level" value={lvl} onChange={setLvl}
             options={LEVELS.map((l) => ({ value: l.id, label: l.label }))} />
-          <p className="t-micro flex items-center gap-2 text-muted"><Icon name="flame" size={16} className="text-saffron-500" />{level.note}</p>
+          <p className="t-micro flex items-center gap-2 text-muted"><Icon name="flame" size={16} className="text-amber-400" />{level.note}</p>
         </div>
 
         <Checkbox checked={consent} onChange={(v) => { setConsent(v); if (v) setConsentErr(false); }} error={consentErr ? "Tick this to continue." : undefined}>

@@ -65,14 +65,14 @@ export function MyChecks({ friendPaise, rewardPaise }: { friendPaise: number; re
               const rel = RELS[c.relationship] ?? RELS.partner;
               return (
                 <li key={c.id} className="ck-panel ck-panel--low flex items-center gap-3" style={{ padding: "12px 12px 12px 16px" }}>
-                  <Icon name={rel.icon} size={22} className="flex-none text-gold-400" />
+                  <Icon name={rel.icon} size={22} className="flex-none text-lime-400" />
                   <Link href={c.href} className="min-w-0 flex-1 py-1">
                     <span className="block truncate font-bold">{c.names[0]} × {c.names[1]}</span>
                     <span className="t-micro mt-1 flex flex-wrap items-center gap-2 text-secondary">
                       {rel.label}
                       {c.unlocked
                         ? <span className="ck-pill ck-pill--trust"><Icon name="unlock" size={12} />{TIERS[c.unlocked].name}</span>
-                        : <span className="ck-pill ck-pill--gold">Free result</span>}
+                        : <span className="ck-pill ck-pill--lime">Free result</span>}
                       <span className="text-muted">{new Date(c.createdAt).toLocaleDateString("en-IN", { day: "numeric", month: "short" })}</span>
                     </span>
                   </Link>

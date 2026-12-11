@@ -7,6 +7,7 @@ import { Toaster } from "@/components/ds/Toast";
 import { PageView } from "@/components/PageView";
 import { Suspense } from "react";
 import { tierPrice } from "@/lib/pricing";
+import { P } from "@/lib/palette";
 
 // PRD 03 §2.1: Bricolage Grotesque (display) + DM Sans (body), JetBrains Mono for numbers (digits/symbols subset;
 // ₹ is not in the subset and falls back to DM Sans). swap + size-adjusted Arial fallback keep CLS < 0.05.
@@ -26,13 +27,13 @@ export const metadata: Metadata = {
   openGraph: { title: "AstroApocalypse", description: "Kindly check your kundli before you text back.", type: "website" },
   appleWebApp: { capable: true, title: "AstroApocalypse", statusBarStyle: "black-translucent" },
 };
-export const viewport: Viewport = { themeColor: "#18143d", width: "device-width", initialScale: 1, viewportFit: "cover" };
+export const viewport: Viewport = { themeColor: P.canvas, width: "device-width", initialScale: 1, viewportFit: "cover" };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" data-scroll-behavior="smooth" className={`${display.variable} ${body.variable} ${mono.variable} h-full`}>
       <body className="min-h-full flex flex-col">
-        <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[80] focus:rounded-full focus:bg-gold-400 focus:px-4 focus:py-3 focus:text-on-cta focus:font-bold">Skip to content</a>
+        <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[80] focus:rounded-full focus:bg-lime-400 focus:px-4 focus:py-3 focus:text-on-cta focus:font-bold">Skip to content</a>
         <SiteHeader />
         <div id="main" className="flex flex-1 flex-col">{children}</div>
         <SiteFooter />

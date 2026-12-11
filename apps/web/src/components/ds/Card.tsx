@@ -1,6 +1,6 @@
 /**
  * Card (PRD 03 §3.4): --surface-2, radius 16 mobile / 24 desktop, padding 20 / 32, --elev-2, 1px --border-subtle.
- * tone "trust" = payment zone (teal, PRD 03 §1.3). Server-safe.
+ * tone "trust" = payment zone (mint, PRD 03 §1.3). Server-safe.
  */
 import type { ElementType, HTMLAttributes, ReactNode } from "react";
 

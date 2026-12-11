@@ -14,14 +14,14 @@
 @keyframes ck-fade { from { opacity: 0; } to { opacity: 1; } }
 
 .ck-progress { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
-.ck-progress span { height: 4px; border-radius: 2px; background: var(--surface-3); overflow: hidden; position: relative; }
-.ck-progress span::after { content: ""; position: absolute; inset: 0; background: var(--gold-400); transform: scaleX(0); transform-origin: left; transition: transform var(--dur-base) var(--ease-out); }
+.ck-progress span { height: 4px; border-radius: 2px; background: var(--surface-4); overflow: hidden; position: relative; }
+.ck-progress span::after { content: ""; position: absolute; inset: 0; background: var(--text-primary); transform: scaleX(0); transform-origin: left; transition: transform var(--dur-base) var(--ease-out); }
 .ck-progress span.is-on::after { transform: scaleX(1); }
 .ck-steplabel.is-pop { animation: ck-pop 320ms var(--ease-spring); display: inline-block; }
 @keyframes ck-pop { 0% { transform: scale(1); } 50% { transform: scale(1.06); } 100% { transform: scale(1); } }
 
 .ck-heading { outline: none; }
-.ck-heading:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 3px; border-radius: 4px; }
+.ck-heading:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; border-radius: 4px; }
 
 .ck-fields { display: flex; flex-direction: column; gap: 14px; }
 .ck-row2 { display: grid; gap: 14px; }
@@ -46,22 +46,22 @@
 .ck-panel { background: var(--surface-2); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); box-shadow: var(--elev-2); padding: 20px; }
 @media (min-width: 1024px) { .ck-panel { border-radius: var(--radius-lg); padding: 32px; } }
 .ck-panel--low { background: var(--surface-1); box-shadow: none; }
-.ck-stepno { display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; border: 1.5px solid var(--gold-400); color: var(--gold-400); font: 700 14px/1 var(--font-mono); flex: none; }
+.ck-stepno { display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; border: 1.5px solid var(--lime-400); color: var(--lime-400); font: 700 14px/1 var(--font-mono); flex: none; }
 
 .ck-chip { display: inline-flex; align-items: center; gap: 4px; min-height: 26px; padding: 3px 10px; border-radius: var(--radius-pill); background: var(--surface-3); color: var(--text-secondary); font: 500 12px/1.35 var(--font-body); }
-.ck-chip--data { font-family: var(--font-mono); font-size: 12px; color: var(--nebula-400); background: color-mix(in srgb, var(--nebula-500) 14%, transparent); }
+.ck-chip--data { font-family: var(--font-mono); font-size: 12px; color: var(--lime-400); background: var(--surface-3); }
 .ck-pill { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: var(--radius-pill); font: 600 12px/1.3 var(--font-body); }
 .ck-pill--warn { color: var(--warning-500); background: color-mix(in srgb, var(--warning-500) 12%, transparent); }
 .ck-pill--trust { color: var(--trust-300); background: color-mix(in srgb, var(--trust-500) 14%, transparent); }
-.ck-pill--gold { color: var(--gold-400); background: color-mix(in srgb, var(--gold-400) 12%, transparent); }
+.ck-pill--lime { color: var(--lime-400); background: color-mix(in srgb, var(--lime-400) 12%, transparent); }
 
 .ck-locked { position: relative; display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 12px 16px; border-radius: var(--radius-sm); background: var(--surface-1); border: 1px solid var(--border-subtle); }
 .ck-blurlines { display: grid; gap: 6px; flex: 1; filter: blur(3px); opacity: 0.7; user-select: none; }
 .ck-blurlines i { display: block; height: 8px; border-radius: 4px; background: var(--text-muted); }
-.ck-blurbar { height: 8px; border-radius: 4px; background: var(--surface-3); overflow: hidden; }
-.ck-blurbar i { display: block; height: 100%; border-radius: 4px; background: var(--nebula-500); filter: blur(3px); }
+.ck-blurbar { height: 8px; border-radius: 4px; background: var(--data-track); overflow: hidden; }
+.ck-blurbar i { display: block; height: 100%; border-radius: 4px; background: var(--data-fill); filter: blur(3px); }
 
-/* tiers (PRD 03 §3.2: 72px mobile / 96px desktop; selected 2px trust-500 + glow) */
+/* tiers (PRD 03 §3.2: 72px mobile / 96px desktop; selected 2px trust-500 + crisp offset shadow) */
 .ck-tiers { display: grid; gap: 8px; }
 .ck-tier {
   position: relative; display: flex; align-items: center; gap: 12px; width: 100%; min-height: 72px; padding: 12px 16px; text-align: left;
@@ -70,7 +70,7 @@
 }
 @media (min-width: 1024px) { .ck-tier { min-height: 96px; padding: 16px 24px; } }
 .ck-tier:hover { background: color-mix(in srgb, var(--trust-900) 85%, transparent); }
-.ck-tier.is-on { border: 2px solid var(--trust-500); box-shadow: var(--glow-trust); padding: 11px 15px; background: var(--trust-900); }
+.ck-tier.is-on { border: 2px solid var(--trust-500); box-shadow: 3px 3px 0 var(--trust-shadow); padding: 11px 15px; background: var(--trust-900); }
 @media (min-width: 1024px) { .ck-tier.is-on { padding: 15px 23px; } }
 .ck-radio { flex: none; width: 20px; height: 20px; border-radius: 50%; border: 2px solid var(--text-muted); display: grid; place-items: center; }
 .ck-tier.is-on .ck-radio { border-color: var(--trust-500); }
@@ -81,7 +81,7 @@
 .ck-trust { background: var(--trust-900); border: 1px solid color-mix(in srgb, var(--trust-500) 30%, transparent); }
 .ck-trustline { display: flex; align-items: center; gap: 8px; font: 500 13px/1.45 var(--font-body); color: var(--text-primary); }
 .ck-trustline svg { color: var(--trust-300); flex: none; }
-.ck-mark { display: inline-flex; align-items: center; height: 20px; padding: 0 6px; border-radius: 4px; background: var(--cream-50); color: var(--cosmos-900); font: 800 10px/1 var(--font-body); letter-spacing: 0.02em; }
+.ck-mark { display: inline-flex; align-items: center; height: 20px; padding: 0 6px; border-radius: 4px; background: var(--bone-50); color: var(--text-on-paper); font: 800 10px/1 var(--font-body); letter-spacing: 0.02em; }
 .ck-mark--upi { background: transparent; color: var(--trust-300); border: 1px solid color-mix(in srgb, var(--trust-300) 60%, transparent); }
 
 .ck-seal { position: relative; width: 64px; height: 64px; flex: none; border-radius: 50%; background: var(--trust-900); box-shadow: 0 0 0 2px var(--trust-500); display: grid; place-items: center; color: var(--trust-300); }
@@ -90,7 +90,7 @@
 @keyframes ck-seal { 50% { transform: scale(1.04); } }
 
 .ck-glow { animation: ck-glow 400ms var(--ease-out); }
-@keyframes ck-glow { 0% { box-shadow: 0 0 0 0 rgba(46, 196, 182, 0.0); } 50% { box-shadow: 0 0 0 8px rgba(46, 196, 182, 0.35); } 100% { box-shadow: 0 0 0 0 rgba(46, 196, 182, 0); } }
+@keyframes ck-glow { 0%, 100% { box-shadow: 0 0 0 0 transparent; } 50% { box-shadow: 0 0 0 3px var(--trust-500); } }
 
 .ck-xsell { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(200px, 72%); gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 4px; scrollbar-width: none; }
 .ck-xsell::-webkit-scrollbar { display: none; }
@@ -98,18 +98,19 @@
 @media (min-width: 1024px) { .ck-xsell { grid-auto-flow: row; grid-auto-columns: auto; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); overflow: visible; } }
 .ck-xcard { display: flex; flex-direction: column; gap: 6px; min-height: 96px; padding: 16px; border-radius: var(--radius-md); background: var(--surface-1); border: 1px solid var(--border-subtle); transition: border-color var(--dur-fast); }
 .ck-xcard:hover { border-color: var(--border-strong); }
-.ck-pricepill { align-self: flex-start; padding: 2px 8px; border-radius: var(--radius-pill); background: var(--surface-3); font: 700 12px/1.4 var(--font-mono); color: var(--gold-400); }
+.ck-pricepill { align-self: flex-start; padding: 2px 8px; border-radius: var(--radius-pill); background: var(--surface-3); font: 700 12px/1.4 var(--font-mono); color: var(--lime-400); }
 
 /* report */
-.ck-bar { height: 10px; border-radius: 5px; background: var(--surface-3); overflow: hidden; }
-.ck-bar > i { display: block; height: 100%; border-radius: 5px; background: var(--nebula-500); transform-origin: left; transform: scaleX(0); transition: transform 700ms var(--ease-out); }
+.ck-bar { height: 10px; border-radius: 5px; background: var(--data-track); overflow: hidden; }
+.ck-bar > i { display: block; height: 100%; border-radius: 5px; background: var(--data-fill); transform-origin: left; transform: scaleX(0); transition: transform 700ms var(--ease-out); }
 .ck-bars.is-in .ck-bar > i { transform: scaleX(var(--v)); }
+.ck-bar.is-low > i { background: var(--data-low); }
 .ck-reveal { opacity: 0; transform: translateY(24px); transition: opacity var(--dur-slow) var(--ease-out), transform var(--dur-slow) var(--ease-out); }
 .ck-reveal.is-in { opacity: 1; transform: none; }
 .ck-readbar { position: fixed; left: 0; right: 0; height: 3px; z-index: 39; pointer-events: none; }
-.ck-readbar > i { display: block; height: 100%; background: var(--gold-400); transform-origin: left; transform: scaleX(var(--p, 0)); }
+.ck-readbar > i { display: block; height: 100%; background: var(--pink-500); transform-origin: left; transform: scaleX(var(--p, 0)); }
 
-.ck-slot { display: inline-block; filter: blur(3px); color: var(--gold-400); }
+.ck-slot { display: inline-block; filter: blur(3px); color: var(--lime-400); }
 
 @media (prefers-reduced-motion: reduce) {
   .ck-step, .ck-step[data-dir="-1"] { animation: ck-fade 150ms linear both !important; }

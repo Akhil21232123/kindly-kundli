@@ -1,3 +1,4 @@
+import { connection } from "next/server";
 import { q } from "@/lib/db";
 import { challengeScanId, referralStats } from "@/lib/referral";
 import { anonId } from "@/lib/server";
@@ -5,6 +6,7 @@ import { getWallet } from "@/lib/wallet";
 
 // GET /api/me → "My stuff" for the current anon cookie. Nicknames only, never birth inputs.
 export async function GET() {
+  await connection(); // per-request (reads cookies / live counts); never prerendered
   const anon = await anonId(false);
   if (!anon) return Response.json({ scans: [], wallet: { availablePaise: 0, pendingPaise: 0 }, referral: null, challengePath: null });
   const [scans, wallet, referral, cid] = await Promise.all([

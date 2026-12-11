@@ -11,7 +11,7 @@ import { anonId } from "@/lib/server";
 
 export const metadata: Metadata = { title: "Weekly Kalesh Quest leaderboard | AstroApocalypse" };
 
-const MEDAL = ["var(--gold-400)", "var(--text-secondary)", "var(--saffron-500)"];
+const MEDAL = ["var(--lime-400)", "var(--text-secondary)", "var(--amber-400)"];
 const fmt = (n: number) => n.toLocaleString("en-IN");
 
 function Rank({ r }: { r: number }) {

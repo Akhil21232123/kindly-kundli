@@ -31,7 +31,7 @@ export function preloadRazorpay() {
 }
 
 /** theme.color = --trust-500, read at runtime so the token stays the source of truth. */
-export const trustColor = () => getComputedStyle(document.documentElement).getPropertyValue("--trust-500").trim() || "teal";
+export const trustColor = () => getComputedStyle(document.documentElement).getPropertyValue("--trust-500").trim() || "#3DDC97";
 
 /** Mobile: UPI intent apps first. Desktop: UPI QR first ("Scan with any UPI app on your phone"). */
 export function displayConfig(desktop: boolean) {

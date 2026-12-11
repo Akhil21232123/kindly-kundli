@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { Button, Card, Mascot, Skeleton } from "@/components/ds";
-import { Disclaimer, Gold } from "@/components/extras/ui";
+import { Disclaimer, Hl } from "@/components/extras/ui";
 import { signName } from "@/lib/orbit/content";
 import { getPublicRun } from "@/lib/orbit/runs";
 
@@ -43,8 +43,8 @@ async function Duel({ params }: Props) {
   return (
     <Card elevation={3} className="space-y-5 text-center">
       <div className="flex justify-center"><Mascot pose="wait" size={120} /></div>
-      <p className="t-kicker" style={{ color: "var(--coral-400)" }}>Compatibility duel</p>
-      <h1 className="t-h2">{run.name}{sign ? ` (${sign})` : ""} scored <Gold><span className="t-mono-inline">{run.score}</span></Gold></h1>
+      <p className="t-kicker" style={{ color: "var(--pink-400)" }}>Compatibility duel</p>
+      <h1 className="t-h2">{run.name}{sign ? ` (${sign})` : ""} scored <Hl><span className="t-mono-inline">{run.score}</span></Hl></h1>
       <p className="t-body text-secondary">
         Same seed, same debris, same doom. Beat it within <span className="t-mono-inline text-primary">{Math.floor(left / 3_600_000)}h {Math.floor((left % 3_600_000) / 60_000)}m</span> and the bragging rights are yours.
       </p>

@@ -35,7 +35,7 @@ export function ResultCard({ r, scoreText, line, mascotRef, desktop }: {
       {locked && (
         <div className="flex w-full items-center gap-3">
           <Mascot ref={mascotRef} pose="reveal" size={desktop ? 96 : 72} animated={false} decorative />
-          <p className="t-body-strong text-secondary">Ooh. Your score starts with {article(r.score.firstDigit)} <span className="t-mono text-gold-400">{r.score.firstDigit}</span>.</p>
+          <p className="t-body-strong text-secondary">Ooh. Your score starts with {article(r.score.firstDigit)} <span className="t-mono text-lime-400">{r.score.firstDigit}</span>.</p>
         </div>
       )}
       <ShareCard names={r.people.map((p) => p.label)} signs={signsOf(r)} kicker={RELS[r.relationship].kicker}
@@ -55,7 +55,7 @@ export function Roasts({ r }: { r: FreeResult }) {
         return (
           <article key={x.key} className="ck-panel ck-panel--low space-y-3" style={{ padding: 20 }}>
             <header className="flex items-center gap-2">
-              <Icon name="flame" size={18} className="text-coral-500" />
+              <Icon name="flame" size={18} className="text-pink-500" />
               <h3 className="t-h4 truncate" style={{ fontSize: 18 }}>{p.label}</h3>
             </header>
             <ul className="flex flex-wrap gap-1.5 text-secondary" aria-label={`${p.label}'s chart`}>
@@ -81,7 +81,7 @@ export function LockedTeasers({ r }: { r: FreeResult }) {
     <ul className="grid gap-2" aria-label="Locked in the full report">
       {r.teasers.map((t, i) => (
         <li key={t.id} className="ck-locked">
-          <Icon name={TEASER_ICON[t.id] ?? "lock"} size={20} className="text-gold-400" />
+          <Icon name={TEASER_ICON[t.id] ?? "lock"} size={20} className="text-lime-400" />
           <div className="min-w-0 flex-1 space-y-2">
             <p className="t-body-strong">{t.title}</p>
             <div className="ck-blurlines" aria-hidden="true"><i style={{ width: `${88 - i * 9}%` }} /><i style={{ width: `${62 + i * 7}%` }} /></div>
@@ -99,7 +99,7 @@ export function LockedPreview({ r }: { r: FreeResult }) {
   return (
     <div className="space-y-6">
       <div>
-        <p className="t-micro mb-3 flex items-center gap-2 text-secondary"><Icon name="koota" size={16} className="text-nebula-400" />All 8 kootas, scored classically</p>
+        <p className="t-micro mb-3 flex items-center gap-2 text-secondary"><Icon name="koota" size={16} className="text-lime-400" />All 8 kootas, scored classically</p>
         <ul className="grid grid-cols-2 gap-x-6 gap-y-3">
           {KOOTA_ORDER.map((k, i) => (
             <li key={k} className="space-y-1.5">
@@ -136,7 +136,7 @@ export function CrossSell({ post, title }: { post?: boolean; title?: string }) {
         {items.map((x) => (
           <Link key={x.href} href={x.href} className="ck-xcard">
             <span className="flex items-center justify-between gap-2">
-              <span className="flex items-center gap-2 font-bold"><Icon name={x.icon} size={18} className="text-gold-400" />{x.title}</span>
+              <span className="flex items-center gap-2 font-bold"><Icon name={x.icon} size={18} className="text-lime-400" />{x.title}</span>
               <span className="ck-pricepill">{x.price}</span>
             </span>
             <span className="t-micro text-secondary">{x.line}</span>

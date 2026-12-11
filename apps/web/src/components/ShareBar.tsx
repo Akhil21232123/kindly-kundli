@@ -54,7 +54,7 @@ export default function ShareBar({ scanId, text }: { scanId: string; text: strin
         <button className="btn-ghost !px-2 !text-sm" onClick={whatsapp} aria-label="Share on WhatsApp">WhatsApp</button>
         <button className="btn-ghost !px-2 !text-sm" onClick={copy} aria-label="Copy challenge link">Copy link</button>
       </div>
-      <p aria-live="polite" className="min-h-5 text-center text-sm text-haldi">{msg}</p>
+      <p aria-live="polite" className="min-h-5 text-center text-sm text-lime-400">{msg}</p>
     </div>
   );
 }

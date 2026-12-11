@@ -30,7 +30,7 @@ export function Kicker({ children, className = "" }: { children: ReactNode; clas
   return <p className={`t-kicker ${className}`}>{children}</p>;
 }
 
-/** Hero copy block (kicker · H1 · lede). Highlighted words use solid gold via <Gold>, never the gradient. */
+/** Hero copy block (kicker · H1 · lede). Highlighted words use solid pink via <Hl> (the accent), never the lime CTA fill. */
 export function Hero({ kicker, title, lede, align = "left", children }: { kicker?: ReactNode; title: ReactNode; lede?: ReactNode; align?: "left" | "center"; children?: ReactNode }) {
   return (
     <header className={`rise ${align === "center" ? "text-center" : ""}`}>
@@ -42,11 +42,11 @@ export function Hero({ kicker, title, lede, align = "left", children }: { kicker
   );
 }
 
-export const Gold = ({ children }: { children: ReactNode }) => <span className="text-gold-400">{children}</span>;
+export const Hl = ({ children }: { children: ReactNode }) => <span className="text-pink-500">{children}</span>;
 
 /** Line-icon list, ≤ 4 items (PRD 03 §2.3). */
 export function IconList({ items, tone = "default", className = "" }: { items: { icon: IconName; text: ReactNode }[]; tone?: "default" | "trust" | "locked"; className?: string }) {
-  const ic = tone === "trust" ? "text-trust-300" : tone === "locked" ? "text-muted" : "text-gold-400";
+  const ic = tone === "trust" ? "text-trust-300" : tone === "locked" ? "text-muted" : "text-lime-400";
   return (
     <ul className={`space-y-3 ${className}`}>
       {items.map((it, i) => (
@@ -82,7 +82,7 @@ export function FactPills({ items, className = "" }: { items: { icon: IconName; 
     <ul className={`flex flex-wrap gap-2 ${className}`}>
       {items.map((f) => (
         <li key={f.label} className="inline-flex min-h-9 items-center gap-2 rounded-pill border border-subtle bg-surface-3 px-3 py-1.5">
-          <Icon name={f.icon} size={16} className="text-gold-400" />
+          <Icon name={f.icon} size={16} className="text-lime-400" />
           <span className="t-micro text-muted">{f.label}</span>
           <span className="t-micro font-semibold text-primary">{f.value}</span>
         </li>
@@ -115,7 +115,7 @@ export function Disclaimer({ className = "" }: { className?: string }) {
 export function CardTitle({ icon, children, aside }: { icon?: IconName; children: ReactNode; aside?: ReactNode }) {
   return (
     <div className="mb-3 flex items-center justify-between gap-3">
-      <h2 className="t-h4 flex items-center gap-2">{icon && <Icon name={icon} size={20} className="text-gold-400" />}{children}</h2>
+      <h2 className="t-h4 flex items-center gap-2">{icon && <Icon name={icon} size={20} className="text-lime-400" />}{children}</h2>
       {aside}
     </div>
   );

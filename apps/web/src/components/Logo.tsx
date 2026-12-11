@@ -7,9 +7,9 @@
 export default function Logo({ twinkle = false, inHeader = false }: { twinkle?: boolean; inHeader?: boolean }) {
   return (
     <a href="/" aria-label="AstroApocalypse home"
-      className={`${inHeader ? "" : "page-logo "}tap flex items-center gap-2 font-display text-lg font-extrabold tracking-tight text-cream`}>
-      <img src="/logo-96.png" alt="" width={36} height={36} className="rounded-full" />
-      <span>Astro<span className="text-haldi">Apocalypse</span>{twinkle && <span className="twinkle text-haldi">✦</span>}</span>
+      className={`${inHeader ? "" : "page-logo "}tap flex items-center gap-2 font-display text-lg font-extrabold tracking-tight text-primary`}>
+      <img src="/mascot/mark.svg" alt="" width={36} height={36} />
+      <span>Astro<span className="text-lime-400">Apocalypse</span>{twinkle && <span className="twinkle text-lime-400">✦</span>}</span>
     </a>
   );
 }

@@ -11,44 +11,38 @@ import { TIERS, tierPrice, type TierId } from "@/lib/pricing";
 // ---------- token data (hex shown as documentation; swatches paint with the CSS variables) ----------
 type Sw = { name: string; v: string; hex: string; role: string };
 const SURFACES: Sw[] = [
-  { name: "cosmos-950", v: "--cosmos-950", hex: "#0E0B26", role: "Page edges, footer" },
-  { name: "bg-canvas", v: "--bg-canvas", hex: "#18143D", role: "Page canvas" },
-  { name: "surface-1", v: "--surface-1", hex: "#221D52", role: "Bands, low cards" },
-  { name: "surface-2", v: "--surface-2", hex: "#2C266A", role: "Elevated cards" },
-  { name: "surface-3", v: "--surface-3", hex: "#3A3380", role: "Inputs, chips" },
-  { name: "bg-paper", v: "--bg-paper", hex: "#FFF7EC", role: "Share cards, exports" },
+  { name: "ink-950", v: "--ink-950", hex: "#060608", role: "Footer" },
+  { name: "bg-canvas", v: "--bg-canvas", hex: "#0B0B0F", role: "Page canvas" },
+  { name: "surface-1", v: "--surface-1", hex: "#111117", role: "Bands, low panels" },
+  { name: "surface-2", v: "--surface-2", hex: "#16161D", role: "Cards, sheets, modals" },
+  { name: "surface-3", v: "--surface-3", hex: "#1F1F28", role: "Inputs, chips, higher" },
+  { name: "surface-4", v: "--surface-4", hex: "#2A2A35", role: "Meter tracks" },
+  { name: "bg-paper", v: "--bg-paper", hex: "#F2F0E9", role: "Share cards, exports" },
 ];
 const TEXT: Sw[] = [
-  { name: "text-primary", v: "--text-primary", hex: "#FFF7EC", role: "Headlines, body" },
-  { name: "text-secondary", v: "--text-secondary", hex: "#CFC8E8", role: "Subheads" },
-  { name: "text-muted", v: "--text-muted", hex: "#9A92C4", role: "Microcopy" },
-  { name: "text-disabled", v: "--text-disabled", hex: "#6B6496", role: "Disabled (exempt)" },
+  { name: "text-primary", v: "--text-primary", hex: "#F2F0E9", role: "Headlines, body (bone)" },
+  { name: "text-secondary", v: "--text-secondary", hex: "#CFCDC5", role: "Subheads" },
+  { name: "text-muted", v: "--text-muted", hex: "#A9A79F", role: "Microcopy" },
+  { name: "text-faint", v: "--text-faint", hex: "#8A8880", role: "Non-essential labels" },
+  { name: "text-disabled", v: "--text-disabled", hex: "#6E6C66", role: "Disabled (exempt)" },
 ];
 const BRAND: Sw[] = [
-  { name: "gold-400", v: "--gold-400", hex: "#FFD166", role: "Brand, highlighted word" },
-  { name: "coral-500", v: "--coral-500", hex: "#FF5F6D", role: "CTA gradient end" },
-  { name: "saffron-500", v: "--saffron-500", hex: "#FF9F43", role: "Chai, small accents" },
-  { name: "nebula-500", v: "--nebula-500", hex: "#8B7CFF", role: "Koota bars, charts" },
-  { name: "nebula-400", v: "--nebula-400", hex: "#A99BFF", role: "Data labels, links" },
+  { name: "lime-400", v: "--lime-400", hex: "#C6F432", role: "Primary: the one CTA, kickers, scores" },
+  { name: "lime-300", v: "--lime-300", hex: "#D4FF4A", role: "CTA hover" },
+  { name: "pink-500", v: "--pink-500", hex: "#FF4FA0", role: "Accent: roasts, highlights, active chips" },
+  { name: "amber-400", v: "--amber-400", hex: "#FFC83D", role: "Streaks, warnings" },
+  { name: "data-track", v: "--data-track", hex: "#2A2A35", role: "Bar / meter track" },
 ];
 const TRUST: Sw[] = [
-  { name: "trust-900", v: "--trust-900", hex: "#0F2E3A", role: "Payment surface" },
-  { name: "trust-500", v: "--trust-500", hex: "#2EC4B6", role: "Selected tier, Razorpay" },
-  { name: "trust-300", v: "--trust-300", hex: "#7AE7C7", role: "Trust text, ticks" },
+  { name: "trust-900", v: "--trust-900", hex: "#0E1F18", role: "Payment surface" },
+  { name: "trust-500", v: "--trust-500", hex: "#3DDC97", role: "Pay button, Razorpay, seal" },
+  { name: "trust-300", v: "--trust-300", hex: "#86F0C0", role: "Trust text, ticks" },
 ];
 const STATUS: Sw[] = [
-  { name: "success-500", v: "--success-500", hex: "#34D399", role: "Valid field, paid" },
-  { name: "warning-500", v: "--warning-500", hex: "#FBBF24", role: "Time unknown" },
-  { name: "error-400", v: "--error-400", hex: "#FB7185", role: "Errors" },
-  { name: "info-400", v: "--info-400", hex: "#60A5FA", role: "Neutral notices" },
-];
-const MASCOT: Sw[] = [
-  { name: "mascot-body", v: "--mascot-body", hex: "#FFA848", role: "Planet body" },
-  { name: "mascot-band", v: "--mascot-band", hex: "#F07848", role: "Bands" },
-  { name: "mascot-shadow", v: "--mascot-shadow", hex: "#C04848", role: "Shade, kulhad, tilak" },
-  { name: "mascot-halo", v: "--mascot-halo", hex: "#F5DC94", role: "Ring / halo" },
-  { name: "mascot-cheek", v: "--mascot-cheek", hex: "#FF8A7A", role: "Blush" },
-  { name: "mascot-outline", v: "--mascot-outline", hex: "#3A1028", role: "Line art" },
+  { name: "success-500", v: "--success-500", hex: "#3DDC97", role: "Valid field, paid" },
+  { name: "warning-500", v: "--warning-500", hex: "#FFC83D", role: "Time unknown" },
+  { name: "error-400", v: "--error-400", hex: "#FF5A5F", role: "Errors" },
+  { name: "info-400", v: "--info-400", hex: "#7AB8FF", role: "Neutral notices" },
 ];
 
 function lum(hex: string) {
@@ -56,7 +50,7 @@ function lum(hex: string) {
   return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
 }
 const ratio = (a: string, b: string) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
-const CANVAS = "#18143D";
+const CANVAS = "#0B0B0F";
 
 function Swatches({ title, list }: { title: string; list: Sw[] }) {
   return (
@@ -145,9 +139,9 @@ export default function Styleguide() {
   return (
     <main className="sg" id="top">
       <p className="t-kicker">Design system · PRD 03</p>
-      <h1 className="t-display-xl" style={{ margin: "8px 0 12px" }}>Astro<span className="t-gold">Apocalypse</span> styleguide</h1>
+      <h1 className="t-display-xl" style={{ margin: "8px 0 12px" }}>Astro<span className="t-lime">Apocalypse</span> styleguide</h1>
       <p className="t-body-l" style={{ color: "var(--text-secondary)", maxWidth: "60ch", margin: 0 }}>
-        Every component, every state. Tokens from <code>styles/tokens.css</code>, prices from <code>lib/pricing.ts</code>. Only one gradient button per viewport in real pages; this page breaks that rule on purpose to show states.
+        Every component, every state. Tokens from <code>styles/tokens.css</code>, prices from <code>lib/pricing.ts</code>. Only one solid lime button per viewport in real pages; this page breaks that rule on purpose to show states.
       </p>
 
       {/* ---------------- Mascot ---------------- */}
@@ -359,9 +353,9 @@ export default function Styleguide() {
         <div className="sg-grid" style={{ gridTemplateColumns: "repeat(auto-fill, minmax(104px, 1fr))" }}>
           {ICON_NAMES.filter((n) => !CORE_ICONS.includes(n)).map((n) => <div key={n} className="sg-icon"><Icon name={n} size={28} /><span>{n}</span></div>)}
         </div>
-        <div className="sg-row" style={{ marginTop: 16, color: "var(--gold-400)" }}>
+        <div className="sg-row" style={{ marginTop: 16, color: "var(--lime-400)" }}>
           {CORE_ICONS.slice(0, 12).map((n) => <Icon key={n} name={n} size={18} />)}
-          <span className="t-micro" style={{ color: "var(--text-muted)" }}>18px, gold</span>
+          <span className="t-micro" style={{ color: "var(--text-muted)" }}>18px, lime</span>
         </div>
       </Sec>
 
@@ -383,11 +377,10 @@ export default function Styleguide() {
           <Swatches title="Brand" list={BRAND} />
           <Swatches title="Trust / payment zone" list={TRUST} />
           <Swatches title="Status" list={STATUS} />
-          <Swatches title="Mascot" list={MASCOT} />
           <div>
-            <p className="sg-label">CTA gradient (one per viewport)</p>
+            <p className="sg-label">CTA fill (solid lime, one per viewport) and pay fill (mint)</p>
             <div className="sg-row">
-              {["--cta-fill", "--cta-fill-hover", "--cta-fill-active"].map((v) => (
+              {["--cta-fill", "--cta-fill-hover", "--cta-fill-active", "--pay-fill", "--pay-fill-hover"].map((v) => (
                 <div key={v} className="sg-swatch" style={{ width: 200 }}><div className="sg-swatch__chip" style={{ background: `var(${v})` }} /><div className="sg-swatch__meta"><b>{v.slice(2)}</b></div></div>
               ))}
             </div>
@@ -411,7 +404,7 @@ export default function Styleguide() {
             <div>
               <p className="sg-label">Elevation</p>
               <div className="sg-grid" style={{ gridTemplateColumns: "repeat(3, 1fr)" }}>
-                {["elev-1", "elev-2", "elev-3", "elev-4", "elev-cta", "glow-trust"].map((e) => <div key={e} className="sg-elev" style={{ boxShadow: `var(--${e})` }}>{e}</div>)}
+                {["elev-1", "elev-2", "elev-3", "elev-4", "elev-cta", "elev-pay"].map((e) => <div key={e} className="sg-elev" style={{ boxShadow: `var(--${e})` }}>{e}</div>)}
               </div>
             </div>
           </div>
@@ -428,10 +421,10 @@ export default function Styleguide() {
 
       <Sec id="contrast" title="Contrast note">
         <div className="sg-note">
-          <p style={{ marginTop: 0 }}><b>Primary CTA labels</b> are #18143D at 20px / 800 (WCAG large text): <b>{ratio("#18143D", "#FFD166").toFixed(2)} : 1</b> on the gold end and <b>{ratio("#18143D", "#FF5F6D").toFixed(2)} : 1</b> on the coral end — AAA for large text across the whole gradient. The S size (16px / 800, header only) is AA.</p>
-          <p><b>Text on canvas:</b> primary {ratio("#FFF7EC", CANVAS).toFixed(2)}, secondary {ratio("#CFC8E8", CANVAS).toFixed(2)}, muted {ratio("#9A92C4", CANVAS).toFixed(2)} (AA; use for micro-copy only). Disabled {ratio("#6B6496", CANVAS).toFixed(2)} is exempt and never the only cue.</p>
-          <p><b>Focus ring</b> gold #FFD166, 3px at 3px offset: {ratio("#FFD166", CANVAS).toFixed(2)} : 1 against the canvas; primary buttons add a 2px canvas gap so the ring separates from the gold fill.</p>
-          <p style={{ marginBottom: 0 }}><b>Errors</b> (#FB7185, {ratio("#FB7185", CANVAS).toFixed(2)} : 1) always pair colour with an icon and words. <code>prefers-contrast: more</code> swaps subtle borders for strong ones and muted text for secondary.</p>
+          <p style={{ marginTop: 0 }}><b>Primary CTA labels</b> are #0B0B0F on solid lime: <b>{ratio("#0B0B0F", "#C6F432").toFixed(2)} : 1</b> (hover {ratio("#0B0B0F", "#D4FF4A").toFixed(2)}, pressed {ratio("#0B0B0F", "#B4DF22").toFixed(2)}). Pay labels are #0B0B0F on mint: <b>{ratio("#0B0B0F", "#3DDC97").toFixed(2)} : 1</b>. AAA at every size.</p>
+          <p><b>Text on canvas:</b> primary {ratio("#F2F0E9", CANVAS).toFixed(2)}, secondary {ratio("#CFCDC5", CANVAS).toFixed(2)}, muted {ratio("#A9A79F", CANVAS).toFixed(2)} (also {ratio("#A9A79F", "#1F1F28").toFixed(2)} on surface-3), faint {ratio("#8A8880", "#1F1F28").toFixed(2)} at worst (non-essential labels only). Pink accent {ratio("#FF4FA0", CANVAS).toFixed(2)} : 1. Disabled {ratio("#6E6C66", CANVAS).toFixed(2)} is exempt and never the only cue.</p>
+          <p><b>Focus ring</b> lime #C6F432, 2px at 2px offset: {ratio("#C6F432", CANVAS).toFixed(2)} : 1 against the canvas (mint on the pay button).</p>
+          <p style={{ marginBottom: 0 }}><b>Errors</b> (#FF5A5F, {ratio("#FF5A5F", CANVAS).toFixed(2)} : 1) always pair colour with an icon and words. <code>prefers-contrast: more</code> swaps every border for the bone control border and muted text for secondary.</p>
         </div>
       </Sec>
 

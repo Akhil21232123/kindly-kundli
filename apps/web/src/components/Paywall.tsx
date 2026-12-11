@@ -77,7 +77,7 @@ export default function Paywall({ product = "compat_scan", targetId, scanId: leg
     const rzp = new window.Razorpay({
       key: o.keyId, order_id: o.orderId, amount: o.amount, currency: "INR",
       name: "AstroApocalypse", description: description ?? (a && b ? `Full kalesh report: ${a} × ${b}` : cta),
-      theme: { color: "#e8743b" },
+      theme: { color: getComputedStyle(document.documentElement).getPropertyValue("--trust-500").trim() },
       config: { display: { preferences: { show_default_blocks: true }, sequence: ["block.upi"], blocks: { upi: { name: "Pay with UPI", instruments: [{ method: "upi" }] } } } },
       handler: async (resp: object) => {
         const v = await fetch("/api/checkout/verify", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(resp) });
@@ -97,29 +97,29 @@ export default function Paywall({ product = "compat_scan", targetId, scanId: leg
   return (
     <div className="space-y-3">
       <div ref={inlineRef}>
-        <button className="btn-primary btn-shine min-h-14" disabled={busy} onClick={pay} aria-label={`${cta}, ${price} one-time, pay with UPI`}>
+        <button className="btn-primary btn-pay min-h-14" disabled={busy} onClick={pay} aria-label={`${cta}, ${price} one-time, pay with UPI`}>
           {busy ? "Opening UPI…" : <>{cta} <span className="rounded-full bg-ink/15 px-2.5 py-0.5 text-base">{price}</span></>}
         </button>
       </div>
       {mockOrder && (
-        <button className="tap w-full rounded-full border border-dashed border-haldi px-4 py-3 text-sm text-haldi" onClick={simulate}>
+        <button className="tap w-full rounded-full border border-dashed border-border-control px-4 py-3 text-sm text-secondary" onClick={simulate}>
           DEV MODE: simulate successful UPI payment
         </button>
       )}
-      {err && <p role="alert" className="text-center text-sm font-semibold text-coral">{err}</p>}
-      <div className="flex flex-wrap items-center justify-center gap-1.5 text-[11px] text-cream/65" aria-label="Payment options">
-        {["GPay", "PhonePe", "Paytm", "BHIM", "any UPI"].map((u) => <span key={u} className="rounded-md border border-white/15 px-2 py-0.5">{u}</span>)}
+      {err && <p role="alert" className="text-center text-sm font-semibold text-error-400">{err}</p>}
+      <div className="flex flex-wrap items-center justify-center gap-1.5 text-[11px] text-muted" aria-label="Payment options">
+        {["GPay", "PhonePe", "Paytm", "BHIM", "any UPI"].map((u) => <span key={u} className="rounded-md border border-bone/15 px-2 py-0.5">{u}</span>)}
       </div>
-      {quote && <p className="text-center text-sm font-semibold text-haldi"><s className="text-cream/50">{listPrice}</s> {price} · {quote.reason ?? "discount applied"}</p>}
-      <p className="text-center text-xs text-cream/55">One-time {price}. No subscription, no auto-renew, no login.</p>
+      {quote && <p className="text-center text-sm font-semibold text-trust-300"><s className="text-muted">{listPrice}</s> {price} · {quote.reason ?? "discount applied"}</p>}
+      <p className="text-center text-xs text-muted">One-time {price}. No subscription, no auto-renew, no login.</p>
       {/* sticky CTA: portalled to <body> so a parent with backdrop-filter/transform can't trap position:fixed */}
       {mounted && createPortal(
         /* one thumb-tap away while they read the free part; hides while the main button is on screen */
-      <div aria-hidden={inlineVisible} className={`fixed inset-x-0 bottom-0 z-30 border-t border-white/10 bg-ink/90 px-4 pt-3 backdrop-blur transition-transform duration-300 ${inlineVisible ? "translate-y-full" : "translate-y-0"}`}
+      <div aria-hidden={inlineVisible} className={`fixed inset-x-0 bottom-0 z-30 border-t border-bone/10 bg-ink/90 px-4 pt-3 backdrop-blur transition-transform duration-300 ${inlineVisible ? "translate-y-full" : "translate-y-0"}`}
         style={{ paddingBottom: "max(12px, env(safe-area-inset-bottom))" }}>
         <div className="mx-auto flex max-w-md items-center gap-3">
-          <div className="max-w-[9.5rem] text-xs leading-tight text-cream/75">{stickyNote}</div>
-          <button tabIndex={inlineVisible ? -1 : 0} className="btn-primary !w-auto min-h-12 flex-1 !py-3 !text-base" disabled={busy} onClick={pay}>Unlock · {price}</button>
+          <div className="max-w-[9.5rem] text-xs leading-tight text-secondary">{stickyNote}</div>
+          <button tabIndex={inlineVisible ? -1 : 0} className="btn-primary btn-pay !w-auto min-h-12 flex-1 !py-3 !text-base" disabled={busy} onClick={pay}>Unlock · {price}</button>
         </div>
       </div>
       , document.body)}

@@ -1,3 +1,4 @@
+import { connection } from "next/server";
 import { getServerUser } from "@/lib/auth-server";
 import { relOf } from "@/lib/checks";
 import { q } from "@/lib/db";
@@ -6,6 +7,7 @@ import { anonId } from "@/lib/server";
 // GET /api/me/checks → "My checks" for this device (anon cookie) and, if signed in, the account.
 // Nicknames only (or Person A/B when hidden); never birth details or the exact score.
 export async function GET() {
+  await connection(); // per-request (reads cookies / live counts); never prerendered
   const [anon, user] = await Promise.all([anonId(false), getServerUser()]);
   if (!anon && !user) return Response.json({ checks: [], signedIn: false });
   const rows = await q<{ id: string; mode: string; a_nick: string; b_nick: string; hide_names: boolean; unlocked_tier: string | null; paid: boolean; engine_version: number; created_at: string }>(

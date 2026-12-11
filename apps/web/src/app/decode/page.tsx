@@ -3,7 +3,7 @@ import { Suspense } from "react";
 import { Skeleton } from "@/components/ds";
 import DecodeForm from "@/components/extras/DecodeForm";
 import { HeroMascot } from "@/components/extras/HeroMascot";
-import { FreeVsPaid, Gold, Hero, LandingGrid, Page } from "@/components/extras/ui";
+import { FreeVsPaid, Hl, Hero, LandingGrid, Page } from "@/components/extras/ui";
 import { ownScan } from "@/lib/features/decode";
 import { tierPrice } from "@/lib/pricing";
 
@@ -15,7 +15,7 @@ const hero = (
   <div className="flex flex-col items-center text-center desk:items-start desk:text-left">
     <HeroMascot pose="reading" className="mb-5 desk:mb-8" />
     <Hero kicker={`Kalesh Decoder · full decode ${tierPrice("single")}`}
-      title={<>Why is my person <Gold>fighting with me?</Gold></>}
+      title={<>Why is my person <Hl>fighting with me?</Hl></>}
       lede="Your chart, their chart and today's sky. We find the planet pair that's causing the kalesh." />
   </div>
 );

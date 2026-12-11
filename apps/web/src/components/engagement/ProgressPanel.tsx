@@ -33,13 +33,13 @@ export default async function ProgressPanel({ anon }: { anon: string }) {
             <p className="t-h3 mt-1">{level.name}</p>
           </div>
           <div className="text-right">
-            <p className="t-mono text-2xl font-bold text-gold-400">{p.coins}</p>
+            <p className="t-mono text-2xl font-bold text-lime-400">{p.coins}</p>
             <p className="t-micro text-muted">Karma Coins · worth {rupees(Math.floor((p.coins * COIN_PAISE) / 100) * 100)}</p>
           </div>
         </div>
         <div>
           <div className="h-3 overflow-hidden rounded-pill bg-surface-3" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(level.progress * 100)} aria-label="Level progress">
-            <div className="h-full rounded-pill bg-nebula-500" style={{ width: `${Math.round(level.progress * 100)}%` }} />
+            <div className="h-full rounded-pill bg-data-fill" style={{ width: `${Math.round(level.progress * 100)}%` }} />
           </div>
           <div className="t-micro mt-2 flex justify-between text-muted">
             <span><span className="t-mono-inline">{level.xp}</span> XP</span>
@@ -48,7 +48,7 @@ export default async function ProgressPanel({ anon }: { anon: string }) {
         </div>
         <div className="grid grid-cols-2 gap-3">
           <div className="rounded-sm border border-subtle bg-surface-1 p-4">
-            <p className="t-h4 flex items-center gap-2"><Icon name="flame" size={18} className="text-saffron-500" /><span className="t-mono-inline">{streak.current}</span> day{streak.current === 1 ? "" : "s"}</p>
+            <p className="t-h4 flex items-center gap-2"><Icon name="flame" size={18} className="text-amber-400" /><span className="t-mono-inline">{streak.current}</span> day{streak.current === 1 ? "" : "s"}</p>
             <p className="t-micro mt-1 text-muted">Graha Streak{streak.activeToday ? " · done today" : " · check in today"}</p>
           </div>
           <div className="rounded-sm border border-subtle bg-surface-1 p-4">
@@ -67,8 +67,8 @@ export default async function ProgressPanel({ anon }: { anon: string }) {
           {Object.entries(BADGES).map(([k, b]) => {
             const on = earned.has(k);
             return (
-              <li key={k} title={b.how} className={`flex min-h-24 flex-col items-center justify-start gap-1 rounded-sm border p-2 text-center ${on ? "border-gold-400/50 bg-surface-3" : "border-subtle bg-surface-1 opacity-50"}`}>
-                <Icon name={BADGE_ICON[k] ?? "star"} size={22} className={on ? "text-gold-400" : "text-muted"} />
+              <li key={k} title={b.how} className={`flex min-h-24 flex-col items-center justify-start gap-1 rounded-sm border p-2 text-center ${on ? "border-lime-400/50 bg-surface-3" : "border-subtle bg-surface-1 opacity-50"}`}>
+                <Icon name={BADGE_ICON[k] ?? "star"} size={22} className={on ? "text-lime-400" : "text-muted"} />
                 <span className="text-[12px] font-bold leading-tight">{b.name}</span>
                 <span className="text-[10px] leading-tight text-muted">{b.how}</span>
                 {!on && <span className="sr-only">Not earned yet</span>}
@@ -81,7 +81,7 @@ export default async function ProgressPanel({ anon }: { anon: string }) {
       <Card className="space-y-5">
         <h3 className="t-h4">Archetype cards <span className="t-micro font-normal text-muted"><span className="t-mono-inline">{col.cards.length}</span> collected</span></h3>
         {col.mine ? <ArchetypeCard a={col.mine} real={real} /> : (
-          <p className="t-body text-secondary">Run a compatibility check (or enter your birth details on <a className="text-nebula-400 underline" href="/daily">Daily Kalesh</a>) to reveal your archetype.</p>
+          <p className="t-body text-secondary">Run a compatibility check (or enter your birth details on <a className="t-link" href="/daily">Daily Kalesh</a>) to reveal your archetype.</p>
         )}
         {bySet.map(({ e, cards }) => (
           <div key={e}>

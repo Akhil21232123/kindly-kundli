@@ -1,8 +1,8 @@
 "use client";
 /**
- * Button (PRD 03 §1.2, §3.2, §4.3). The gold→coral gradient is ONLY for variant "primary"/"pay": one per viewport.
+ * Button (PRD 03 §1.2, §3.2, §4.3). Solid lime is ONLY for variant "primary" (one per viewport); "pay" is solid mint (trust zone).
  * Sizes (primary): L 60px · M 52px mobile / 56px desktop · S 40px. Secondary 48px · tertiary 48px hit area.
- * States: default / hover (lift 2px, arrow +4px) / pressed (scale .97, 80ms) / focus-visible (3px gold ring + 2px
+ * States: default / hover (2px offset lift, arrow +4px) / pressed (drops onto its shadow, 80ms) / focus-visible (2px lime ring + 2px
  * canvas gap) / loading (label hidden, width locked, aria-busy) / disabled (only when truly impossible).
  * `aria-disabled` gives the disabled LOOK while staying clickable (incomplete forms point to the problem).
  */

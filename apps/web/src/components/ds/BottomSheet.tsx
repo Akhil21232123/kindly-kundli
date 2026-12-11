@@ -1,7 +1,7 @@
 "use client";
 /**
  * Bottom sheet (PRD 03 §3.4, PRD 01 §3.9 / AC-4, AC-10): portal, --surface-2, top radius 24, drag handle 36×4
- * 8px from the top, max-height 85svh (pass "70svh" for explainers), --elev-4, scrim rgba(14,11,38,.6).
+ * 8px from the top, max-height 85svh (pass "70svh" for explainers), offset shadow, scrim ink-950 at 72%.
  * Closes on swipe-down, scrim tap, Esc or the close button; traps focus and returns it to the opener.
  * Slides with --ease-sheet over 360ms (opacity-only under reduced motion). Hides the StickyBar while open.
  */
