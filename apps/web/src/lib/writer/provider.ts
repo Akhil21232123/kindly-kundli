@@ -119,6 +119,7 @@ const GEMINI_PREFS: Record<ModelKind, string[]> = {
 };
 const cooldown = new Map<string, number>();
 let listed: Promise<Set<string> | null> | null = null;
+let listedSet: Set<string> | null = null;
 
 function geminiBase() {
   return (mockUrl() ?? process.env.GEMINI_BASE_URL?.trim() ?? "https://generativelanguage.googleapis.com").replace(/\/$/, "");
@@ -139,8 +140,9 @@ async function geminiChain(kind: ModelKind): Promise<string[]> {
   const pinned = [env(kind === "fast" ? "GEMINI_MODEL_FAST" : "GEMINI_MODEL_REPORT"), ...(env("GEMINI_MODELS")?.split(",") ?? [])]
     .map((m) => m?.trim()).filter((m): m is string => !!m);
   const prefs = [...new Set([...pinned, ...GEMINI_PREFS[kind]])];
-  listed ??= listGeminiModels().then((set) => { if (!set) setTimeout(() => { listed = null; }, 60_000); return set; });
-  const avail = await listed;
+  // Never block a request on the model list: start it in the background and use it once it has arrived.
+  listed ??= listGeminiModels().then((set) => { listedSet = set; if (!set) setTimeout(() => { listed = null; }, 60_000); return set; });
+  const avail = listedSet;
   const chain = avail ? prefs.filter((m) => avail.has(m)) : prefs;
   const now = Date.now();
   const fresh = chain.filter((m) => (cooldown.get(m) ?? 0) < now);
