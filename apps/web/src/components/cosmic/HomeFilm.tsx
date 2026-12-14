@@ -24,6 +24,8 @@ export function HomeFilm({ priceLine }: { priceLine: string }) {
   const [phase, setPhase] = useState<Phase>("opening");
   const [geo, setGeo] = useState<Geo>(DELHI);
   const [view, setView] = useState<IdView | null>(null);
+  // the sky scene is keyed to the ID it was created for, so later view updates (the AI reading) don't restart it
+  const [skyView, setSkyView] = useState<IdView | null>(null);
   const [arrived, setArrived] = useState(false);
   const [bars, setBars] = useState(0);
   const yr = useRef<HTMLDivElement>(null), sub = useRef<HTMLParagraphElement>(null);
@@ -39,14 +41,14 @@ export function HomeFilm({ priceLine }: { priceLine: string }) {
 
   const film = phase === "rewind" || phase === "card";
   const scene = useMemo<SkyScene>(() => {
-    if (film && view?.sky) {
-      const place = rewindPlace(view);
-      const bodies = viewBodies(view.sky);
-      if (place && view.birth?.jd) return { kind: "rewind", place, birthJd: view.birth.jd, bodies, ayanamsa: view.sky.ayanamsa ?? undefined };
-      return { kind: "still", lat: view.sky.lat, lst: view.sky.lst, bodies, ayanamsa: view.sky.ayanamsa ?? undefined };
+    if (film && skyView?.sky) {
+      const place = rewindPlace(skyView);
+      const bodies = viewBodies(skyView.sky);
+      if (place && skyView.birth?.jd) return { kind: "rewind", place, birthJd: skyView.birth.jd, bodies, ayanamsa: skyView.sky.ayanamsa ?? undefined };
+      return { kind: "still", lat: skyView.sky.lat, lst: skyView.sky.lst, bodies, ayanamsa: skyView.sky.ayanamsa ?? undefined };
     }
     return { kind: "live", place: { lat: geo.lat, lon: geo.lon } };
-  }, [film, view, geo]);
+  }, [film, skyView, geo]);
 
   function onFrame(i: SkyFrameInfo) {
     if (phase !== "rewind" && phase !== "card") return;
@@ -106,7 +108,9 @@ export function HomeFilm({ priceLine }: { priceLine: string }) {
             <Caption className="hf-notice">{priceLine}</Caption>
           </div>
         ) : phase === "form" ? (
-          <BirthForm geo={geo} onBack={() => setPhase("live")} onDone={(v) => { flags.current = { arrived: false, card: false }; setArrived(false); setView(v); if (v.birth?.jd && v.sky) setPhase("rewind"); else { setPhase("card"); history.replaceState(null, "", `/id/${v.id}`); } }} />
+          <BirthForm geo={geo} onBack={() => setPhase("live")} onDone={(v) => { flags.current = { arrived: false, card: false }; setArrived(false); setView(v); setSkyView(v);
+            // the personal reading is written while the sky rewinds; swap it in when it lands (same layout)
+            fetch(`/api/id/${v.id}?wait=1`).then((r) => (r.ok ? r.json() : null)).then((n: IdView | null) => { if (n?.reading) setView((cur) => (cur && cur.id === n.id ? { ...cur, reading: n.reading } : cur)); }).catch(() => {}); if (v.birth?.jd && v.sky) setPhase("rewind"); else { setPhase("card"); history.replaceState(null, "", `/id/${v.id}`); } }} />
         ) : phase === "card" && view ? (
           <div className="hf-card f-in">
             <IdCard v={view} actions={<>

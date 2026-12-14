@@ -7,6 +7,7 @@ import { IdCard } from "@/components/cosmic/IdCard";
 import { ShareButton } from "@/components/cosmic/HomeFilm";
 import { StillSky } from "@/components/cosmic/StillSky";
 import { getCosmicId, idView } from "@/lib/cosmic";
+import { readingWithin } from "@/lib/writer/id";
 import { ID_RE } from "@/lib/features/input";
 import { anonId } from "@/lib/server";
 
@@ -34,6 +35,8 @@ async function IdPage({ params }: P) {
   if (!ID_RE.test(id)) notFound();
   const row = await getCosmicId(id);
   if (!row) notFound();
+  const reading = await readingWithin(row, 3000);
+  if (reading) row.copy = { ...(row.copy ?? { couplet: ["", ""] }), reading, ai: true };
   const v = await idView(row, await anonId(false));
   return (
     <>

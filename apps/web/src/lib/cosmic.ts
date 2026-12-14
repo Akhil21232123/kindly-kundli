@@ -7,7 +7,7 @@ import { q } from "./db";
 import type { ChartV2 } from "./engine-types";
 import { shortId } from "./server";
 import { PUBLIC_AYANAMSA, publicSky } from "./sky-privacy";
-import { ERA, GANA_HI, GRAHA_HI, LORD_COUPLETS, NAK_DEVA, NAK_TITLE, YONI_HI, YONI_LINE, lordOfNak, seeded } from "./copy/id-lines";
+import { ERA, GANA_HI, GRAHA_HI, NAK_DEVA, NAK_TITLE, YONI_HI, YONI_LINE, coupletFor } from "./copy/id-lines";
 
 const BASE = (process.env.ASTRO_SERVICE_URL?.trim() || (process.env.VERCEL ? "https://kindly-kundli-production.up.railway.app" : "http://127.0.0.1:8000"));
 const SECRET = process.env.ASTRO_SERVICE_SECRET ?? "dev-secret";
@@ -20,7 +20,8 @@ export type CosmicRow = {
 };
 
 export class EngineError extends Error {
-  constructor(public status: number, public detail: string) { super(`astro ${status}: ${detail}`); }
+  status: number; detail: string;
+  constructor(status: number, detail: string) { super(`astro ${status}: ${detail}`); this.status = status; this.detail = detail; }
 }
 export async function engine<T>(path: string, body: unknown, timeoutMs = 5000): Promise<T> {
   const res = await fetch(BASE + path, {
@@ -64,8 +65,7 @@ export type IdView = {
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
 export function bankCouplet(row: Pick<CosmicRow, "id" | "chart">): [string, string] {
-  const lord = lordOfNak(row.chart.moon.nakshatra_index);
-  return seeded(LORD_COUPLETS[lord], row.id, "couplet");
+  return coupletFor(row.id, row.chart.moon.nakshatra_index);
 }
 
 /** Fallback reading when the AI isn't available: the couplet + the yoni and era lines, all keyed to the chart. */

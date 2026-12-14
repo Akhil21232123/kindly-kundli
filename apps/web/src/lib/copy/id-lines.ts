@@ -139,3 +139,8 @@ export function seeded<T>(list: T[], id: string, salt = ""): T {
 
 /** Words that must never appear in a roast line (checked in tests and on AI output). */
 export const BANNED = /\b(caste|jaat|jaati|brahmin|dalit|religion|hindu|muslim|christian|sikh|fat|mota|moti|kaala|kaali|gora|ugly|skinny|dark-skinned|pregnan|divorce|cancer|disease|bimaari|paisa milega|rich|amir ban|shaadi hogi|shaadi pakki)\b/i;
+
+/** The bank couplet for an ID (deterministic): keyed to the Moon nakshatra's Vimshottari lord. */
+export function coupletFor(id: string, nakshatraIndex: number): [string, string] {
+  return seeded(LORD_COUPLETS[lordOfNak(nakshatraIndex)], id, "couplet");
+}
