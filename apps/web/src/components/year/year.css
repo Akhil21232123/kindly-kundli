@@ -11,7 +11,7 @@
 
 .yh { position: relative; min-height: 100svh; overflow: hidden; isolation: isolate; }
 .yh-ui { position: relative; z-index: 2; min-height: 100svh; display: flex; flex-direction: column; justify-content: flex-end; max-width: 520px; margin: 0 auto; padding: 0 16px calc(28px + env(safe-area-inset-bottom)); gap: 8px; text-align: center; }
-.yh-word { font-family: var(--font-display); font-style: italic; font-size: 28px; color: var(--text-primary); }
+.yh-word { font-family: var(--font-display); font-weight: 600; font-size: 26px; color: var(--amber-400); }
 .yh-line { color: var(--text-secondary); font-size: 16px; max-width: 34ch; margin: 0 auto; }
 
 .ys { margin: 0 auto; max-width: 480px; display: grid; gap: 6px; text-align: center; }

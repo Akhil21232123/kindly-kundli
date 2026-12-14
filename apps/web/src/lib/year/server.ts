@@ -4,15 +4,16 @@ import { engine, type CosmicRow } from "../cosmic";
 import { shortId } from "../server";
 import { bundleCovers } from "../pair";
 import { composeYear, type Answers, type EngineYear, type YearFree, type YearFull } from "./compose";
+import type { YearCopy } from "../writer/year";
 
 export const YEAR = 2027;
-export type YearRow = { id: string; cosmic_id: string; anon_id: string; year: number; answers: Answers; data: EngineYear; paid: boolean; created_at: string };
+export type YearRow = { id: string; cosmic_id: string; anon_id: string; year: number; answers: Answers; data: EngineYear; paid: boolean; created_at: string; copy?: YearCopy | null };
 
 /** One reading per Cosmic ID per year; answering again updates the answers (the maths is the same). */
 export async function upsertYear(c: CosmicRow, answers: Answers, anon: string): Promise<YearRow> {
   const existing = (await q<YearRow>(`select * from years where cosmic_id=$1 and year=$2`, [c.id, YEAR]))[0];
   if (existing) {
-    return (await q<YearRow>(`update years set answers=$2 where id=$1 returning *`, [existing.id, answers]))[0];
+    return (await q<YearRow>(`update years set answers=$2, copy=null where id=$1 returning *`, [existing.id, answers]))[0];
   }
   if (!("birth_date" in c.input)) throw new Error("inputs purged");
   const { year } = await engine<{ year: EngineYear }>("/v2/year", { person: { birth_date: c.input.birth_date, birth_time: c.input.birth_time, place_id: c.input.place_id }, year: YEAR }, 8000);
@@ -30,10 +31,17 @@ export type YearView = { id: string; cosmicId: string; nick: string; owner: bool
 /** Paid detail (all 12 months) only when unlocked. Public viewers see the free view. */
 export function yearView(row: YearRow, nick: string, viewerAnon: string | null): YearView {
   const owner = !!viewerAnon && viewerAnon === row.anon_id;
-  return {
-    id: row.id, cosmicId: row.cosmic_id, nick, owner, paid: row.paid,
-    content: composeYear(row.data, row.answers, row.id, row.paid && owner), // the 12 months are the buyer's only (QA v4 S2)
-  };
+  const content = composeYear(row.data, row.answers, row.id, row.paid && owner); // the 12 months are the buyer's only (QA v4 S2)
+  // AI-written text from the same facts replaces the bank lines when it exists (writer/year.ts)
+  const ai = row.copy;
+  if (ai?.free) {
+    content.headline = ai.free.headline;
+    content.best = { ...content.best, line: ai.free.best };
+    content.toughest = { ...content.toughest, line: ai.free.toughest };
+    content.themes = content.themes.map((t) => ({ ...t, line: ai.free!.themes[t.graha] ?? t.line }));
+  }
+  if (ai?.months?.length === 12 && "months" in content) content.months = content.months.map((m, i) => ({ ...m, line: ai.months![i] }));
+  return { id: row.id, cosmicId: row.cosmic_id, nick, owner, paid: row.paid, content };
 }
 
 /**
