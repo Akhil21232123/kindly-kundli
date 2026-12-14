@@ -105,7 +105,7 @@ function subjectDetail(name: string, detail: unknown): string | null {
     const [x, y] = detail.map(String);
     return name === "graha_maitri" ? `${HI[x] ?? x} × ${HI[y] ?? y}` : `${x} × ${y}`;
   }
-  if (typeof detail === "string" && name === "bhakoot") return `Moon signs ${detail} apart`;
+  if (typeof detail === "string" && name === "bhakoot") return detail === "1/1" ? "same Moon sign" : `Moon signs ${detail} apart`;
   return null;
 }
 

@@ -1,9 +1,10 @@
 /* /check/[id] pair result, receipt and Guna Marksheet (v4 "Cinematic cosmic"). Tokens only; square corners,
    hairlines, no shadows, no glows. */
 .pr { position: relative; }
-.pr-scene { min-height: 100svh; background: var(--bg-canvas); }
+/* the site header sits above the scene: fit names + title in the first screen */
+.pr-scene { min-height: calc(100svh - 56px); background: var(--bg-canvas); }
 .pr-shade { position: absolute; left: 0; right: 0; bottom: 0; height: 34%; z-index: 1; background: rgba(4, 5, 10, .55); pointer-events: none; }
-.pr-ui { min-height: 100svh; }
+.pr-ui { min-height: calc(100svh - 56px); padding-bottom: 28px; }
 .pr-top { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
 .pr-reveal { margin: auto 0; padding-top: 24px; display: grid; justify-items: center; }
 .pr-wait { margin: auto; color: var(--text-muted); }

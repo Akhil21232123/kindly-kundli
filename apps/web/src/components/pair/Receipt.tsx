@@ -13,11 +13,12 @@ const REL: Record<FreeResult["relationship"], string> = {
 
 export function Receipt({ r, opened }: { r: FreeResult; opened?: ReactNode }) {
   const [a, b] = r.people;
+  const x = (p: string, q: string) => (p === q ? `Both ${p}` : `${p} × ${q}`);
   const rows = [
-    a.yoni && b.yoni ? { k: "Animal · Yoni", v: `${a.yoni} × ${b.yoni}`, s: a.yoniSanskrit && b.yoniSanskrit ? `${a.yoniSanskrit} × ${b.yoniSanskrit}` : null } : null,
-    a.gana && b.gana ? { k: "Gana · temperament", v: `${a.gana} × ${b.gana}`, s: null } : null,
-    { k: "Chandra · Moon sign", v: `${a.moonRashi} × ${b.moonRashi}`, s: `${a.nakshatra} × ${b.nakshatra}` },
-  ].filter((x): x is { k: string; v: string; s: string | null } => !!x);
+    a.yoni && b.yoni ? { k: "Animal · Yoni", v: x(a.yoni, b.yoni), s: a.yoniSanskrit && b.yoniSanskrit ? x(a.yoniSanskrit, b.yoniSanskrit) : null } : null,
+    a.gana && b.gana ? { k: "Gana · temperament", v: x(a.gana, b.gana), s: null } : null,
+    { k: "Chandra · Moon sign", v: x(a.moonRashi, b.moonRashi), s: x(a.nakshatra, b.nakshatra) },
+  ].filter((row): row is { k: string; v: string; s: string | null } => !!row);
   return (
     <section className="rc" aria-labelledby="rc-h">
       <div className="rc-head">
@@ -26,10 +27,10 @@ export function Receipt({ r, opened }: { r: FreeResult; opened?: ReactNode }) {
       </div>
       <p className="rc-names">{a.label} <span aria-hidden="true">×</span><span className="sr-only">and</span> {b.label}</p>
       <dl className="rc-rows">
-        {rows.map((x) => (
-          <div key={x.k}>
-            <dt>{x.k}</dt>
-            <dd>{x.v}{x.s && <span className="rc-sub">{x.s}</span>}</dd>
+        {rows.map((row) => (
+          <div key={row.k}>
+            <dt>{row.k}</dt>
+            <dd>{row.v}{row.s && <span className="rc-sub">{row.s}</span>}</dd>
           </div>
         ))}
       </dl>

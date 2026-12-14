@@ -7,7 +7,7 @@
 import { Caption, Title } from "@/components/film";
 import type { FreeResult, Marksheet as Sheet } from "@/lib/check-view";
 import type { Report } from "@/lib/writer/report";
-import { gunaText } from "@/components/pay/EclipseReveal";
+import { Guna } from "@/components/pay/EclipseReveal";
 
 type Para = Report["sections"][number]["paragraphs"][number];
 
@@ -53,7 +53,7 @@ export function Marksheet({ r, report, sheet }: { r: FreeResult; report: Report;
                 <p className="ms-subj">{s.subject}</p>
                 <p className="ms-sk">{s.sanskrit}{s.detail ? ` · ${s.detail}` : ""}</p>
               </div>
-              <p className="ms-marks"><b>{gunaText(s.score)}</b>/{s.max}</p>
+              <p className="ms-marks"><b><Guna n={s.score} /></b>/{s.max}</p>
             </div>
             <div className="ms-bar" aria-hidden="true"><span style={{ width: `${(s.score / s.max) * 100}%` }} /></div>
             <blockquote className="ms-remark"><p>{s.remark[0]}</p><p>{s.remark[1]}</p></blockquote>
@@ -65,7 +65,7 @@ export function Marksheet({ r, report, sheet }: { r: FreeResult; report: Report;
       <div className="ms-total">
         <div className="ms-row__top">
           <p className="ms-subj">Total</p>
-          <p className="ms-marks ms-marks--total"><b>{gunaText(sheet.total)}</b>/36</p>
+          <p className="ms-marks ms-marks--total"><b><Guna n={sheet.total} /></b>/36</p>
         </div>
         <blockquote className="ms-remark ms-remark--total"><p>{sheet.result[0]}</p><p>{sheet.result[1]}</p></blockquote>
         {sheet.uncertain && <p className="ms-plain">One birth time is missing, so a mark or two could shift.</p>}

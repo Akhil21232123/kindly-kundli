@@ -14,7 +14,7 @@ import { toast, useIsDesktop } from "@/components/ds";
 import { track } from "@/lib/analytics";
 import type { TierId } from "@/lib/pricing";
 import { cacheResult, cachedResult, markLocalUnlocked, saveLocalCheck, type FreeResult, type ReportReady } from "@/components/check/lib";
-import { EclipseReveal, gunaText } from "@/components/pay/EclipseReveal";
+import { EclipseReveal, Guna, gunaText } from "@/components/pay/EclipseReveal";
 import { PackOffer, Paywall } from "@/components/pay/Paywall";
 import { usePay } from "@/components/pay/usePay";
 import { Marksheet } from "./Marksheet";
@@ -126,7 +126,7 @@ function PairView({ r }: { r: FreeResult }) {
   return (
     <div className="pr">
       <div className="f-scene pr-scene" ref={revealRef}>
-        <PairSky r={r} dim={unlocked ? 0.35 : 0} />
+        <PairSky r={r} dim={unlocked ? 0.55 : 0} />
         <div className="pr-shade" aria-hidden="true" />
         <div className="f-scene__ui pr-ui">
           <div className="pr-top">
@@ -178,10 +178,9 @@ function PairView({ r }: { r: FreeResult }) {
 }
 
 function OpenedStamp({ total }: { total: number }) {
-  const t = gunaText(total);
   return (
     <div className="rc-open">
-      <p className="rc-open__n">{t}<small>/36</small></p>
+      <p className="rc-open__n"><Guna n={total} /><small>/36</small></p>
       <p className="f-cap">Seal opened</p>
     </div>
   );

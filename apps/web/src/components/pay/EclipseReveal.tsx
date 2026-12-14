@@ -10,8 +10,15 @@ import { Caption } from "@/components/film";
 /** 27.5 → "27½" (gunas come in halves). */
 export const gunaText = (n: number) => {
   const whole = Math.floor(n), half = n - whole >= 0.5;
-  return `${whole}${half ? "½" : ""}`;
+  return whole === 0 && half ? "½" : `${whole}${half ? "½" : ""}`;
 };
+
+/** The same number for display: the ½ glyph set small and high (Bodoni's fraction is as tall as the digits). */
+export function Guna({ n }: { n: number }) {
+  const whole = Math.floor(n), half = n - whole >= 0.5;
+  if (whole === 0 && half) return <>½</>;
+  return <>{whole}{half && <span className="g-half" aria-label=" and a half">½</span>}</>;
+}
 
 export function EclipseReveal({ id, total, names, onDone }: { id: string; total: number; names: [string, string]; onDone?: () => void }) {
   const key = `aa_ecl_${id}`;
@@ -35,7 +42,7 @@ export function EclipseReveal({ id, total, names, onDone }: { id: string; total:
         <circle cx="100" cy="60" r="34" className="ecl-a" />
         <g className="ecl-b-wrap"><circle cx="100" cy="60" r="34" className="ecl-b" /></g>
       </svg>
-      <p className="ecl-score ecl-num" style={mode === null ? { opacity: 0 } : undefined}>{gunaText(total)}<small>/36</small></p>
+      <p className="ecl-score ecl-num" style={mode === null ? { opacity: 0 } : undefined}><Guna n={total} /><small>/36</small></p>
       <Caption className="ecl-cap">Guna Milan · 36 mein se</Caption>
     </div>
   );
