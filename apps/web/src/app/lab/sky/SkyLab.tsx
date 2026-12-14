@@ -15,7 +15,7 @@ export function SkyLab() {
   const yr = useRef<HTMLDivElement>(null);
   const scene = useMemo<SkyScene>(() => {
     if (kind === "rewind") return { kind, place: JAIPUR, birthJd: 2452744.215277778, bodies: A };
-    if (kind === "still") return { kind, place: JAIPUR, jd: 2452744.215277778, bodies: A };
+    if (kind === "still") return { kind, lat: 26.9, lst: 175.747, bodies: A };
     if (kind === "pair") return { kind, lat: JAIPUR.lat, a: A, b: B };
     return { kind: "live", place: JAIPUR };
   }, [kind]);

@@ -143,12 +143,13 @@ def compute_chart(b: BirthInput) -> dict:
             "rashi": moon.rashi, "sign": moon.sign, "sign_index": moon.sign_index,
             "nakshatra": NAKSHATRAS[nak_idx], "nakshatra_index": nak_idx, "pada": pada,
             "uncertain": moon_uncertain,
+            "yoni": _yoni_gana(nak_idx)[0], "gana": _yoni_gana(nak_idx)[1],
         },
         "lagna": ({"sign": SIGNS[lagna_idx], "rashi": RASHIS[lagna_idx], "sign_index": lagna_idx,
                    "lon": round(lagna_lon, 4)} if time_known else None),
         "planets": [asdict(p) for p in placements],
         "mangal_dosh": mangal,
-        "sky": sky_positions(jd),
+        "sky": {**sky_positions(jd), "lst": round((swe.sidtime(jd) * 15 + b.lon) % 360, 3), "lat": round(b.lat, 1)},
     }
 
 
@@ -162,6 +163,11 @@ def sky_positions(jd: float) -> dict:
         pos, _ = swe.calc_ut(jd, body, swe.FLG_MOSEPH | swe.FLG_EQUATORIAL)
         bodies[name] = [round(pos[0] % 360.0, 3), round(pos[1], 3)]
     return {"jd": round(jd, 6), "bodies": bodies}
+
+
+def _yoni_gana(nak_idx: int) -> tuple[str, str]:
+    from .match import GANA_BY_NAK, GANA_NAMES, YONI_BY_NAK, YONI_NAMES  # local import: match imports engine
+    return YONI_NAMES[YONI_BY_NAK[nak_idx]], GANA_NAMES[GANA_BY_NAK[nak_idx]]
 
 
 def current_transits(at: datetime | None = None) -> dict:

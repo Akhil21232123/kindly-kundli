@@ -38,6 +38,7 @@ export type ChartV2 = {
   moon: {
     rashi: string; sign: string; sign_index: number; nakshatra: string; nakshatra_index: number; pada: number;
     uncertain: { nakshatra: boolean; rashi: boolean };
+    yoni?: string; gana?: string;
   };
   lagna: { sign: string; rashi: string; sign_index: number } | null;
   planets: PlanetV2[];
@@ -50,7 +51,7 @@ export type ChartV2 = {
   };
   navamsa?: { vargottama?: string[] };
   /** Display-only real-sky positions at birth (engine ≥ v4): apparent RA/Dec in degrees, Rahu excluded. */
-  sky?: { jd: number; bodies: Record<string, [ra: number, dec: number]> };
+  sky?: { jd: number; lst: number; lat: number; bodies: Record<string, [ra: number, dec: number]> };
   ayanamsa?: number;
   dasha?: {
     approximate: boolean;

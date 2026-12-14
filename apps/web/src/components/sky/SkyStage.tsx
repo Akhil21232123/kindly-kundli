@@ -17,7 +17,8 @@ export type Place = { lat: number; lon: number };
 export type SkyScene =
   | { kind: "live"; place: Place }
   | { kind: "rewind"; place: Place; birthJd: number; bodies: SkyBody[]; ayanamsa?: number; focus?: string }
-  | { kind: "still"; place: Place; jd: number; bodies: SkyBody[]; ayanamsa?: number; focus?: string; lines?: boolean }
+  /** `lst`/`lat` come from chart.sky (no birth date needed, so public views never carry one). */
+  | { kind: "still"; lat: number; lst: number; bodies: SkyBody[]; ayanamsa?: number; focus?: string; lines?: boolean }
   | { kind: "pair"; lat: number; a: SkyBody[]; b: SkyBody[]; ayanamsa?: number; jd?: number };
 
 export type SkyPhase = "live" | "rewinding" | "arrived" | "focused" | "still" | "pair";
@@ -103,15 +104,16 @@ function compute(s: SkyScene, t: number, r: SkyRenderer, mem: { lst: number; cam
     return { frame: { t, lat: s.place.lat, lst, cam }, info: { phase: "live", jd: nowJd, progress: 1, belowHorizon: false }, done: true };
   }
   if (s.kind === "rewind" || s.kind === "still") {
-    const jd = s.kind === "rewind" ? s.birthJd : s.jd;
-    const lb = lstOf(jd, s.place.lon);
+    const jd = s.kind === "rewind" ? s.birthJd : nowJd;
+    const lat = s.kind === "rewind" ? s.place.lat : s.lat;
+    const lb = s.kind === "rewind" ? lstOf(jd, s.place.lon) : s.lst;
     const focus = s.bodies.find((b) => b.key === (s.focus ?? "Moon")) ?? s.bodies.find((b) => b.big);
-    const target = aim(focus, lb, s.place.lat, w, h);
+    const target = aim(focus, lb, lat, w, h);
     const settled = (tt: number) => {
       const k = win(tt, 0, 40), cam = { ...target.cam, az: target.cam.az + Math.sin(k * Math.PI) * 4, fov: target.cam.fov - k * 3 };
       return cam;
     };
-    const common = { lat: s.place.lat, ayanamsa: s.ayanamsa, jd, horizon: !target.below, bodies: s.bodies };
+    const common = { lat, ayanamsa: s.ayanamsa, jd: s.kind === "rewind" ? jd : undefined, horizon: !target.below, bodies: s.bodies };
     if (s.kind === "still" || still) {
       const cam = still ? target.cam : settled(t);
       return {
@@ -120,7 +122,8 @@ function compute(s: SkyScene, t: number, r: SkyRenderer, mem: { lst: number; cam
       };
     }
     // rewind
-    const from = mem.cam ?? baseCam(w, h), lst0 = mem.lst || lstOf(nowJd, s.place.lon);
+    const place = (s as Extract<SkyScene, { kind: "rewind" }>).place;
+    const from = mem.cam ?? baseCam(w, h), lst0 = mem.lst || lstOf(nowJd, place.lon);
     const rew = easeInOut(win(t, 0, REWIND.spinEnd));
     const delta = ((((lst0 - lb) % 360) + 360) % 360);
     const lst = lb + (1 - rew) * (3 * 360 + delta);
