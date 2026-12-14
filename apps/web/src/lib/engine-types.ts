@@ -49,6 +49,9 @@ export type ChartV2 = {
     cancellations: { rule: string; evidence: string[] | string }[];
   };
   navamsa?: { vargottama?: string[] };
+  /** Display-only real-sky positions at birth (engine ≥ v4): apparent RA/Dec in degrees, Rahu excluded. */
+  sky?: { jd: number; bodies: Record<string, [ra: number, dec: number]> };
+  ayanamsa?: number;
   dasha?: {
     approximate: boolean;
     current: DashaNow | null;

@@ -1,16 +1,17 @@
 /**
- * "Midnight lime" palette as literal hex for places that cannot read CSS variables: next/og image routes,
- * canvas drawing (Last Orbit), the web manifest and the viewport themeColor. Mirrors src/styles/tokens.css;
- * change both together. Components that render HTML must keep using the CSS variables / Tailwind theme names.
+ * v4 "Cinematic cosmic" palette as literal hex for places that cannot read CSS variables: next/og image routes,
+ * canvas drawing (the sky), the web manifest and the viewport themeColor. Mirrors src/styles/tokens.css;
+ * change both together. Legacy key names are kept: lime = bone primary, pink = sindoor accent, mint = sage.
  */
 export const P = {
-  canvas: "#0B0B0F", ink950: "#060608", surface1: "#111117", surface2: "#16161D", surface3: "#1F1F28", surface4: "#2A2A35",
-  bone: "#F2F0E9", bone100: "#E2DFD4", secondary: "#CFCDC5", muted: "#A9A79F", faint: "#8A8880",
-  lime: "#C6F432", limeHover: "#D4FF4A", limeShadow: "#4E6010",
-  pink: "#FF4FA0", pinkDeep: "#B3166A",
-  mint: "#3DDC97", mint300: "#86F0C0", mint900: "#0E1F18",
-  amber: "#FFC83D", error: "#FF5A5F", info: "#7AB8FF",
-  border: "rgba(242, 240, 233, 0.10)", borderStrong: "rgba(242, 240, 233, 0.18)",
+  canvas: "#04050A", ink950: "#020203", surface1: "#090A10", surface2: "#0E1017", surface3: "#161821", surface4: "#22252F",
+  bone: "#EDE9E1", bone100: "#DDD8CD", secondary: "#C9C5BC", muted: "#9D998F", faint: "#7B786F",
+  lime: "#EDE9E1", limeHover: "#FFFFFF", limeShadow: "#000000",
+  pink: "#D9532F", pinkDeep: "#8F2F17",
+  mint: "#9CC5A4", mint300: "#C4DEC9", mint900: "#0F1712",
+  amber: "#D8B56A", error: "#E86A4C", info: "#A9B8D6",
+  sindoor: "#D9532F", brass: "#D8B56A", glow: "#784A26",
+  border: "rgba(237, 233, 225, 0.10)", borderStrong: "rgba(237, 233, 225, 0.26)",
 } as const;
 
 /** `hex` at `alpha` (0..1) as rgba(), for canvas/OG code that needs a translucent palette colour. */

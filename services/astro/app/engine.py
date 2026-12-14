@@ -148,7 +148,20 @@ def compute_chart(b: BirthInput) -> dict:
                    "lon": round(lagna_lon, 4)} if time_known else None),
         "planets": [asdict(p) for p in placements],
         "mangal_dosh": mangal,
+        "sky": sky_positions(jd),
     }
+
+
+def sky_positions(jd: float) -> dict:
+    """Apparent equatorial RA/Dec (degrees) of the visible grahas at `jd`, for drawing the real sky.
+    Display only: nothing astrological reads this."""
+    bodies = {}
+    for name, body in PLANETS.items():
+        if name == "Rahu":
+            continue
+        pos, _ = swe.calc_ut(jd, body, swe.FLG_MOSEPH | swe.FLG_EQUATORIAL)
+        bodies[name] = [round(pos[0] % 360.0, 3), round(pos[1], 3)]
+    return {"jd": round(jd, 6), "bodies": bodies}
 
 
 def current_transits(at: datetime | None = None) -> dict:

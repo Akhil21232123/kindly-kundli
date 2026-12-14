@@ -9,12 +9,18 @@ import { Suspense } from "react";
 import { tierPrice } from "@/lib/pricing";
 import { P } from "@/lib/palette";
 
-// PRD 03 §2.1: Bricolage Grotesque (display) + DM Sans (body), JetBrains Mono for numbers (digits/symbols subset;
-// ₹ is not in the subset and falls back to DM Sans). swap + size-adjusted Arial fallback keep CLS < 0.05.
-const display = localFont({ src: "../fonts/bricolage.woff2", variable: "--nf-display", weight: "200 800", display: "swap", adjustFontFallback: "Arial" });
-const body = localFont({ src: "../fonts/dmsans.woff2", variable: "--nf-body", weight: "100 1000", display: "swap", adjustFontFallback: "Arial" });
+// v4 "Cinematic cosmic" (docs/design-v4.md): Bodoni Moda (display, optical size axis) for titles and names,
+// IBM Plex Sans for UI, IBM Plex Mono for data captions and numbers. Latin subsets; ₹ falls back to the system face.
+const display = localFont({
+  src: [{ path: "../fonts/bodoni.woff2", style: "normal", weight: "400 900" }, { path: "../fonts/bodoni-italic.woff2", style: "italic", weight: "400 900" }],
+  variable: "--nf-display", display: "swap", adjustFontFallback: "Times New Roman",
+});
+const body = localFont({
+  src: [{ path: "../fonts/plexsans-400.woff2", weight: "400" }, { path: "../fonts/plexsans-500.woff2", weight: "500" }, { path: "../fonts/plexsans-600.woff2", weight: "600" }],
+  variable: "--nf-body", display: "swap", adjustFontFallback: "Arial",
+});
 const mono = localFont({
-  src: [{ path: "../fonts/jbmono-500.woff2", weight: "500" }, { path: "../fonts/jbmono-700.woff2", weight: "700" }],
+  src: [{ path: "../fonts/plexmono-400.woff2", weight: "400" }, { path: "../fonts/plexmono-500.woff2", weight: "500" }],
   variable: "--nf-mono", display: "swap", adjustFontFallback: false,
 });
 
