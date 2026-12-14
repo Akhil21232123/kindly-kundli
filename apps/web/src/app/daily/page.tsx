@@ -1,12 +1,11 @@
 import type { Metadata } from "next";
 import { io } from "next/cache";
 import { Suspense } from "react";
-import { Accordion, Button, Card, Icon, Skeleton, SkeletonText } from "@/components/ds";
 import CheckinButton from "@/components/engagement/CheckinButton";
-import KaleshMeter from "@/components/engagement/KaleshMeter";
 import RashiSetup from "@/components/engagement/RashiSetup";
 import ShareCardButton from "@/components/engagement/ShareCardButton";
-import { CardTitle, Disclaimer, Hero, Kicker, Page, Split } from "@/components/extras/ui";
+import { BtnLink, Title } from "@/components/film";
+import "@/components/engagement/daily.css";
 import { RASHIS } from "@/lib/engagement/archetype";
 import { forecast } from "@/lib/engagement/forecast";
 import { getStreak } from "@/lib/engagement/progress";
@@ -21,6 +20,8 @@ export const metadata: Metadata = {
   description: "Free daily forecast from real sidereal transits and your Moon rashi. Kalesh meter, lucky chai, who to avoid.",
 };
 
+const tone = (k: number) => (k >= 75 ? "var(--pink-500)" : k >= 50 ? "var(--amber-400)" : "var(--trust-500)");
+
 async function Daily({ searchParams }: Props) {
   await io();
   const sp = await searchParams;
@@ -33,12 +34,17 @@ async function Daily({ searchParams }: Props) {
 
   if (moon === null) {
     return (
-      <div className="grid grid-cols-1 gap-8 desk:grid-cols-12 desk:gap-10">
-        <div className="flex flex-col items-center text-center desk:col-span-6 desk:items-start desk:text-left">
-          <Hero kicker={`${prettyDay(day)} · Daily Kalesh Forecast`} title="Your free daily kalesh forecast"
-            lede="Real sidereal transits against your Moon rashi. Kalesh meter, lucky chai and who to avoid, every morning." />
-        </div>
-        <div className="desk:col-span-5 desk:col-start-8"><RashiSetup /></div>
+      <div className="dk-wrap">
+        <header className="dk-head">
+          <p className="f-deva" lang="hi">रोज़ का कलेश</p>
+          <Title size="l">Today&apos;s drama, from <em>today&apos;s real sky.</em></Title>
+          <p className="dk-lede">Where the planets sit this morning, counted from your Moon sign. One meter, one line, who to avoid. Free, every day.</p>
+        </header>
+        <section className="f-panel dk-setup">
+          <h2 className="dk-h2">First, your Moon sign</h2>
+          <p className="dk-muted">Indian astrology runs on your Chandra rashi, not the sun sign from Instagram. Made your sky already? We use it automatically.</p>
+          <RashiSetup compact />
+        </section>
       </div>
     );
   }
@@ -46,86 +52,58 @@ async function Daily({ searchParams }: Props) {
   const [t, streak] = await Promise.all([getTransits(day), anon ? getStreak(anon) : null]);
   const f = forecast(moon, day, t);
   const isMine = mine === moon;
-
-  const facts = [
-    { icon: "sun" as const, k: "Lucky chai", v: f.chai },
-    { icon: "flag" as const, k: "Avoid", v: <>{f.avoid.rashi} moons</> },
-    { icon: "bestie" as const, k: "Vibe with", v: <>{f.vibe.rashi}</> },
-  ];
+  const c = tone(f.kalesh);
 
   return (
-    <Split
-      main={<>
-        <header className="rise flex items-start justify-between gap-4">
-          <div className="min-w-0">
-            <Kicker>{prettyDay(day)} · Daily Kalesh Forecast</Kicker>
-            <h1 className="t-display-xl mt-2">{f.rashi} Moon</h1>
-            <p className="t-body-l mt-2 text-secondary">
-              Chandra today in {f.moonTransit.rashi}{f.moonTransit.nakshatra ? `, ${f.moonTransit.nakshatra}` : ""}
-            </p>
-          </div>
-        </header>
-        <Card elevation={3} className="space-y-6">
-          <KaleshMeter value={f.kalesh} label={f.meter.label} />
-          <blockquote className="border-l-2 border-lime-400 pl-4">
-            <p className="font-display text-[22px] font-extrabold leading-snug desk:text-[26px]">&ldquo;{f.oneLiner}&rdquo;</p>
-          </blockquote>
-          <ul className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-            {facts.map((x) => (
-              <li key={x.k} className="rounded-sm border border-subtle bg-surface-1 p-4">
-                <p className="t-micro flex items-center gap-2 text-muted"><Icon name={x.icon} size={16} className="text-lime-400" />{x.k}</p>
-                <p className="t-body-strong mt-1">{x.v}</p>
-              </li>
-            ))}
-          </ul>
-          <Accordion items={[{
-            id: "why", title: "Why? The real transits",
-            content: (
-              <div className="space-y-3">
-                <ul className="space-y-2">
-                  {f.factors.length ? f.factors.map((x) => (
-                    <li key={x.key} className="t-body flex items-start gap-3">
-                      <Icon name={x.weight > 0 ? "flame" : "check"} size={18} className={`mt-1 shrink-0 ${x.weight > 0 ? "text-pink-500" : "text-success-500"}`} />{x.label}
-                    </li>
-                  )) : <li className="t-body">No major transit pressure on your Moon today.</li>}
-                  {f.retro.length > 0 && <li className="t-body flex items-start gap-3"><Icon name="refresh" size={18} className="mt-1 shrink-0 text-lime-400" />Retrograde today: {f.retro.join(", ")}</li>}
-                </ul>
-                <p className="t-micro text-muted">Positions at <span className="t-mono-inline">06:00</span> IST, sidereal (Lahiri), houses counted from your Moon.</p>
-              </div>
-            ),
-          }]} />
-        </Card>
-        {isMine && <Accordion items={[{ id: "wrong", title: "Wrong Moon sign?", content: <RashiSetup compact /> }]} />}
-      </>}
-      aside={<>
-        <Card className="space-y-4">
-          {isMine ? (
-            <>
-              <CardTitle icon="flame" aside={<span className="t-data text-lime-400">{streak?.current ?? 0} day{(streak?.current ?? 0) === 1 ? "" : "s"}</span>}>Graha Streak</CardTitle>
-              <CheckinButton done={!!streak?.activeToday} streak={streak?.current ?? 0} />
-            </>
-          ) : (
-            <>
-              <CardTitle icon="moon">Shared forecast</CardTitle>
-              <p className="t-body text-secondary">This is the {f.rashi} forecast someone shared. What does your Moon say?</p>
-              <Button href="/daily" variant="primary" size="L" block>Get my forecast</Button>
-            </>
-          )}
-          <ShareCardButton kind="daily" src={`/api/daily/card?rashi=${f.rashi}&date=${day}`} link={`/daily?rashi=${f.rashi}`} text={`My ${f.rashi} Moon kalesh meter today: ${f.kalesh}%.`} />
-        </Card>
-      </>}
-    />
+    <div className="dk-wrap">
+      <header className="dk-head">
+        <p className="dk-date">{prettyDay(day)} · Daily Kalesh</p>
+        <Title size="l">{f.rashi} <em>Moon</em></Title>
+        <p className="dk-muted">Chandra today in {f.moonTransit.rashi}{f.moonTransit.nakshatra ? `, ${f.moonTransit.nakshatra}` : ""}</p>
+      </header>
+
+      <section className="f-panel dk-meter" style={{ ["--dk" as string]: c }}>
+        <div className="dk-num"><span>{f.kalesh}</span><small>%</small></div>
+        <p className="dk-band">{f.meter.label}</p>
+        <div className="dk-bar" role="meter" aria-valuemin={0} aria-valuemax={100} aria-valuenow={f.kalesh} aria-label={`Kalesh meter ${f.kalesh}%: ${f.meter.label}`}><i style={{ width: `${f.kalesh}%` }} /></div>
+        <p className="dk-quote">&ldquo;{f.oneLiner}&rdquo;</p>
+        <dl className="dk-facts">
+          <div><dt>Lucky chai</dt><dd>{f.chai}</dd></div>
+          <div><dt>Avoid</dt><dd>{f.avoid.rashi} Moons</dd></div>
+          <div><dt>Vibe with</dt><dd>{f.vibe.rashi}</dd></div>
+        </dl>
+      </section>
+
+      <section className="dk-actions">
+        {isMine ? <CheckinButton done={!!streak?.activeToday} streak={streak?.current ?? 0} /> : <BtnLink href="/daily" block glyph="→">Get my own forecast</BtnLink>}
+        <ShareCardButton kind="daily" src={`/api/daily/card?rashi=${f.rashi}&date=${day}`} link={`/daily?rashi=${f.rashi}`} text={`My ${f.rashi} Moon kalesh meter today: ${f.kalesh}%.`} />
+      </section>
+
+      <details className="dk-why">
+        <summary>Why today? The real transits</summary>
+        <ul>
+          {f.factors.length ? f.factors.map((x) => <li key={x.key} data-hot={x.weight > 0 || undefined}>{x.label}</li>) : <li>No major transit pressure on your Moon today.</li>}
+          {f.retro.length > 0 && <li>Retrograde today: {f.retro.join(", ")}</li>}
+        </ul>
+        <p className="dk-muted dk-small">Positions at 06:00 IST, sidereal (Lahiri), houses counted from your Moon.</p>
+      </details>
+      {isMine && (
+        <details className="dk-why">
+          <summary>Wrong Moon sign?</summary>
+          <RashiSetup compact />
+        </details>
+      )}
+    </div>
   );
 }
 
 export default function DailyPage(props: Props) {
   return (
-    <Page>
-      <Suspense fallback={<Split main={<Card><SkeletonText lines={8} /></Card>} aside={<Skeleton height={240} radius={24} />} />}>
+    <main className="f-grain flex-1">
+      <Suspense fallback={<div className="dk-wrap"><div className="f-panel" style={{ minHeight: 420 }} /></div>}>
         <Daily {...props} />
       </Suspense>
-      <Disclaimer className="mt-12" />
-      <p className="t-legal mt-1 text-center text-muted">Real planetary maths, unserious advice. No health, money or marriage predictions.</p>
-    </Page>
+      <p className="f-cap f-note">For entertainment only · real Gochar, unserious advice · no health, money or marriage predictions</p>
+    </main>
   );
 }

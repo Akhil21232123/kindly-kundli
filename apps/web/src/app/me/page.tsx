@@ -42,7 +42,7 @@ async function Me() {
       {empty && (
         <div className="me-empty">
           <p>Nothing here yet. Your Rashi Patra, your 2027 and your matches show up here once you make them.</p>
-          <BtnLink href="/" block glyph="↺">Rewind my sky</BtnLink>
+          <BtnLink href="/?start=1" block glyph="↺">Rewind my sky</BtnLink>
         </div>
       )}
       {skies.length > 0 && (

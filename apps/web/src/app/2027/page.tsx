@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { connection } from "next/server";
-import { BtnLink, Caption, Title } from "@/components/film";
+import { BtnLink, Title } from "@/components/film";
+import { YearOrrery } from "@/components/year/YearOrrery";
+import { PRICE_TEXT } from "@/lib/pricing";
 import { q } from "@/lib/db";
 import { anonId } from "@/lib/server";
 
@@ -18,17 +20,24 @@ async function Pick() {
   if (anon) {
     const y = (await q<{ id: string }>(`select id from years where anon_id=$1 order by created_at desc limit 1`, [anon]))[0];
     if (y) redirect(`/2027/${y.id}`);
-    const c = (await q<{ id: string }>(`select id from cosmic_ids where anon_id=$1 order by created_at desc limit 1`, [anon]))[0];
+    const c = (await q<{ id: string }>(`select id from cosmic_ids where anon_id=$1 and from_id is null order by created_at desc limit 1`, [anon]))[0]; // own sky, not someone they added
     if (c) redirect(`/2027/new?c=${c.id}`);
   }
   return (
-    <div className="yq f-grain">
-      <div className="yq-body">
-        <Caption tone="bright">Your 2027</Caption>
-        <Title size="l">Your year starts with <em>your sky.</em></Title>
-        <p className="yq-sub">2027 is read from where your Chandra was the night you were born. Rewind your sky first; it takes 30 seconds.</p>
-        <BtnLink href="/" block glyph="↺">Rewind my sky</BtnLink>
+    <main className="yl f-grain">
+      <div className="yl-orrery"><YearOrrery /></div>
+      <div className="yl-body">
+        <p className="f-deva" lang="hi">आपका 2027</p>
+        <Title size="l">Your 2027, <em>month by month.</em></Title>
+        <p className="yl-sub">Read from where your Moon was the night you were born, and where Shani, Guru, Rahu and Ketu walk across it next year.</p>
+        <ul className="yl-list">
+          <li><b>Your best and toughest months</b><span>Gochar from your Chandra, with vedha checked</span></li>
+          <li><b>Sade Sati or Dhaiya</b><span>Only if it&apos;s actually yours, with the dates</span></li>
+          <li><b>Your dasha periods</b><span>Which Mahadasha and Antardasha run in 2027</span></li>
+        </ul>
+        <BtnLink href="/?start=1" block glyph="↺">Start with my sky</BtnLink>
+        <p className="yl-fine">Free preview · all twelve months {PRICE_TEXT.year} · takes about 40 seconds</p>
       </div>
-    </div>
+    </main>
   );
 }

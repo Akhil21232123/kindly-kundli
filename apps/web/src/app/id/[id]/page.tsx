@@ -53,7 +53,7 @@ async function IdPage({ params }: P) {
               <ShareButton id={v.id} nick={v.nick} />
             </> : <>
               <BtnLink href={`/v/${v.id}`} block glyph="→">Match your sky with {v.nick}</BtnLink>
-              <BtnLink href="/" variant="line" block glyph="↺">Rewind my own sky</BtnLink>
+              <BtnLink href="/?start=1" variant="line" block glyph="↺">Rewind my own sky</BtnLink>
             </>} />
           </div>
         </div>

@@ -37,6 +37,8 @@ export function HomeFilm({ priceLine }: { priceLine: string }) {
   useEffect(() => {
     setNow(new Date());
     try { if (sessionStorage.getItem("aa:opened")) setPhase("live"); } catch {}
+    // deep link from other pages ("Start with my sky"): skip the opening, straight to the form
+    if (new URLSearchParams(location.search).get("start") === "1") { setPhase("form"); history.replaceState(null, "", "/"); }
     fetch("/api/geo").then((r) => r.json()).then((g) => { if (g?.lat != null) setGeo({ city: g.city, lat: g.lat, lon: g.lon, real: true }); }).catch(() => {});
   }, []);
 

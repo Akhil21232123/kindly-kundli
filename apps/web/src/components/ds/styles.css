@@ -149,7 +149,7 @@
 .ds-seg { display: flex; align-items: center; flex: 1 1 0; min-width: 0; }
 .ds-seg--y { flex-grow: 1.55; }
 .ds-seg__sep { flex: none; width: 16px; text-align: center; color: var(--text-muted); font: 500 16px/1 var(--font-mono); }
-.ds-input--seg { padding: 0 8px; text-align: center; font-family: var(--font-mono); font-weight: 500; letter-spacing: 0.04em; font-variant-numeric: tabular-nums; }
+.ds-input--seg { padding: 0 8px; text-align: center; font-family: var(--font-body); font-weight: 500; letter-spacing: 0; font-variant-numeric: tabular-nums; }
 .ds-input--seg::placeholder { font-family: var(--font-body); letter-spacing: 0.06em; font-size: 15px; }
 .ds-segs--time .ds-seg { flex: 0 0 72px; }
 .ds-segs--time .ds-ampm { flex: 1 1 auto; margin-left: 12px; min-width: 112px; }

@@ -44,7 +44,11 @@ export async function getProfile(anon: string, deriveFromScan = true): Promise<P
   // Most recent scan the user made: their own side (challenge scans put the creator on side b).
   const s = await q<{ result: { a: ArchChart; b: ArchChart }; side: string | null }>(
     `select result, to_jsonb(scans)->>'owner_side' side from scans where anon_id=$1 order by created_at desc limit 1`, [anon]);
-  if (!s[0]) return null;
+  if (!s[0]) {
+    // No match yet: use the Moon from the person's own Cosmic ID (their birth sky), if they made one
+    const c = await q<{ chart: ArchChart }>(`select chart from cosmic_ids where anon_id=$1 and from_id is null order by created_at desc limit 1`, [anon]);
+    return c[0]?.chart?.moon ? saveChartProfile(anon, c[0].chart, "scan") : null;
+  }
   const me = s[0].side === "b" ? s[0].result.b : s[0].result.a;
   return saveChartProfile(anon, me, "scan");
 }

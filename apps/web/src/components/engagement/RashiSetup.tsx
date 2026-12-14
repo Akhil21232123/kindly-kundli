@@ -2,8 +2,9 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { Button, Card, CityCombobox, DateSegments, Icon, Mascot, Segmented, TimeInput, type City } from "@/components/ds";
-import { RASHIS, SIGNS } from "@/lib/engagement/archetype";
+import { Button, Card, CityCombobox, DateSegments, Icon, Segmented, TimeInput, type City } from "@/components/ds";
+import { RASHIS } from "@/lib/engagement/archetype";
+import { RASHI_DEVA } from "@/lib/copy/id-lines";
 
 /** One-time setup: pick your moon rashi, or compute it from birth details (details are NOT stored). */
 export default function RashiSetup({ compact = false }: { compact?: boolean }) {
@@ -41,9 +42,9 @@ export default function RashiSetup({ compact = false }: { compact?: boolean }) {
           {RASHIS.map((r, i) => (
             <li key={r}>
               <button type="button" disabled={busy !== null} onClick={() => save({ pick: i }, i)} aria-busy={busy === i || undefined}
-                className="flex min-h-16 w-full flex-col items-center justify-center rounded-sm border border-subtle bg-surface-3 px-2 py-2 text-center transition-[border-color,transform] duration-150 hover:border-lime-400 active:scale-[.97] disabled:opacity-60">
-                <span className="t-body-strong leading-tight">{r}</span>
-                <span className="t-micro text-muted">{SIGNS[i]}</span>
+                className="rs-pick">
+                <span className="rs-pick__deva" lang="hi">{RASHI_DEVA[i]}</span>
+                <span className="rs-pick__name">{r}</span>
               </button>
             </li>
           ))}
@@ -65,7 +66,6 @@ export default function RashiSetup({ compact = false }: { compact?: boolean }) {
   return (
     <Card elevation={3} className="space-y-5">
       <div className="flex items-center gap-4">
-        <Mascot pose="listening" size={64} animated={false} decorative />
         <div>
           <p className="t-kicker">One-time setup</p>
           <h2 className="t-h3 mt-1">First, your Moon rashi</h2>
