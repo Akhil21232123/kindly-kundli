@@ -1,0 +1,59 @@
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { Suspense } from "react";
+import { connection } from "next/server";
+import { BtnLink, EntertainmentNote } from "@/components/film";
+import { IdCard } from "@/components/cosmic/IdCard";
+import { ShareButton } from "@/components/cosmic/HomeFilm";
+import { StillSky } from "@/components/cosmic/StillSky";
+import { getCosmicId, idView } from "@/lib/cosmic";
+import { ID_RE } from "@/lib/features/input";
+import { anonId } from "@/lib/server";
+
+type P = { params: Promise<{ id: string }> };
+
+export async function generateMetadata({ params }: P): Promise<Metadata> {
+  const { id } = await params;
+  const row = ID_RE.test(id) ? await getCosmicId(id) : null;
+  if (!row) return { title: "Sky not found", robots: { index: false } };
+  const m = row.chart.moon;
+  return {
+    title: `${row.nick}'s sky · born under ${m.nakshatra}`,
+    description: `${row.nick}'s Rashi Patra: Chandra in ${m.rashi}, ${m.nakshatra} nakshatra. Rewind your own birth-night sky on AstroApocalypse.`,
+    robots: { index: false },
+  };
+}
+
+export default function Page({ params }: P) {
+  return <Suspense fallback={<div className="f-scene" />}><IdPage params={params} /></Suspense>;
+}
+
+async function IdPage({ params }: P) {
+  await connection();
+  const { id } = await params;
+  if (!ID_RE.test(id)) notFound();
+  const row = await getCosmicId(id);
+  if (!row) notFound();
+  const v = await idView(row, await anonId(false));
+  return (
+    <>
+      <div className="f-scene">
+        <StillSky sky={v.sky} />
+        <div className="hf-card-bg" />
+        <div className="f-scene__ui">
+          <div className="hf-card f-in">
+            <IdCard v={v} actions={v.owner ? <>
+              <BtnLink href={`/2027/new?c=${v.id}`} block glyph="→">See your 2027</BtnLink>
+              <BtnLink href={`/id/${v.id}/add`} variant="line" block glyph="+">Match with someone</BtnLink>
+              <ShareButton id={v.id} nick={v.nick} />
+            </> : <>
+              <BtnLink href={`/v/${v.id}`} block glyph="→">Match your sky with {v.nick}</BtnLink>
+              <BtnLink href="/" variant="line" block glyph="↺">Rewind my own sky</BtnLink>
+            </>} />
+          </div>
+        </div>
+      </div>
+      <EntertainmentNote />
+    </>
+  );
+}

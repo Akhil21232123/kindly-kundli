@@ -1,8 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
-import { SiteHeader } from "@/components/ds/SiteHeader";
-import { SiteFooter } from "@/components/ds/SiteFooter";
+import { FilmHeader, FilmFooter } from "@/components/film/FilmHeader";
 import { Toaster } from "@/components/ds/Toast";
 import { PageView } from "@/components/PageView";
 import { Suspense } from "react";
@@ -28,9 +27,9 @@ const SITE = process.env.NEXT_PUBLIC_SITE_URL || (process.env.VERCEL_PROJECT_PRO
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE),
-  title: "AstroApocalypse: check your situationship's kundli",
-  description: `Real Vedic chart maths, unreal roasts. Check compatibility with your partner, crush, ex or bestie. Free hook, ${tierPrice("match")} full report.`,
-  openGraph: { title: "AstroApocalypse", description: "Kindly check your kundli before you text back.", type: "website" },
+  title: { default: "AstroApocalypse · your sky, rewound", template: "%s · AstroApocalypse" },
+  description: `Your real birth-night sky, your 2027 by Gochar and Dasha, and a kundli match that roasts you both. Indian astrology, done properly. Free to start; full match ${tierPrice("match")}.`,
+  openGraph: { title: "AstroApocalypse", description: "Your sky, rewound to the night you were born.", type: "website" },
   appleWebApp: { capable: true, title: "AstroApocalypse", statusBarStyle: "black-translucent" },
 };
 export const viewport: Viewport = { themeColor: P.canvas, width: "device-width", initialScale: 1, viewportFit: "cover" };
@@ -38,11 +37,11 @@ export const viewport: Viewport = { themeColor: P.canvas, width: "device-width",
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" data-scroll-behavior="smooth" className={`${display.variable} ${body.variable} ${mono.variable} h-full`}>
-      <body className="min-h-full flex flex-col">
-        <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[80] focus:rounded-full focus:bg-lime-400 focus:px-4 focus:py-3 focus:text-on-cta focus:font-bold">Skip to content</a>
-        <SiteHeader />
+      <body className="min-h-full flex flex-col relative">
+        <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[80] focus:bg-lime-400 focus:px-4 focus:py-3 focus:text-on-cta focus:font-bold">Skip to content</a>
+        <FilmHeader />
         <div id="main" className="flex flex-1 flex-col">{children}</div>
-        <SiteFooter />
+        <FilmFooter />
         <Toaster />
         <Suspense fallback={null}><PageView /></Suspense>
       </body>

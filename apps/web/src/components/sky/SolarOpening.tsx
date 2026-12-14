@@ -4,7 +4,7 @@
  * sidereal rashi as seen from Earth), then the camera flies to Prithvi and fades out so <SkyStage> (your city's sky)
  * can take over. ~6.8 s, skippable, one frame on the static tier. Calls onDone once.
  */
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { clamp, easeInOut, jdFromDate, win } from "./sky-math";
 import { SOLAR_HINDI, SOLAR_ORDER, helio, orbitDays, siderealFromEarth } from "./solar";
 import { detectTier } from "./SkyRenderer";
@@ -26,12 +26,14 @@ export function SolarOpening({ onDone, className }: { onDone: () => void; classN
   const cap = useRef<HTMLDivElement>(null);
   const done = useRef(onDone); done.current = onDone;
   const fired = useRef(false);
+  const [sr, setSr] = useState("");
   const fire = () => { if (!fired.current) { fired.current = true; done.current(); } };
 
   useEffect(() => {
     const c = cv.current!, ctx = c.getContext("2d")!;
     const tier = detectTier();
     const jd = jdFromDate(new Date());
+    setSr(`The solar system tonight: Shani in ${siderealFromEarth("Saturn", jd).rashi}, Guru in ${siderealFromEarth("Jupiter", jd).rashi}.`);
     const cs = getComputedStyle(document.documentElement);
     const fDisplay = cs.getPropertyValue("--nf-display").trim() || "serif";
     const fMono = cs.getPropertyValue("--nf-mono").trim() || "monospace";
@@ -182,8 +184,6 @@ export function SolarOpening({ onDone, className }: { onDone: () => void; classN
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const jd = jdFromDate(new Date());
-  const s = siderealFromEarth("Saturn", jd), g = siderealFromEarth("Jupiter", jd);
   return (
     <div className={className} style={{ position: "absolute", inset: 0, zIndex: 5, background: "#04050A" }}>
       <canvas ref={cv} aria-hidden="true" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", display: "block" }} />
@@ -191,7 +191,7 @@ export function SolarOpening({ onDone, className }: { onDone: () => void; classN
         <p className="f-title f-title--m" style={{ opacity: 0 }}>The solar system, <em>tonight.</em></p>
         <p className="f-title f-title--m" style={{ opacity: 0 }}>Now, <em>your</em> corner of Prithvi.</p>
       </div>
-      <p className="sr-only">{`The solar system tonight: Shani in ${s.rashi}, Guru in ${g.rashi}.`}</p>
+      <p className="sr-only">{sr}</p>
       <button type="button" onClick={fire} className="f-cap f-cap--bright" style={{ position: "absolute", right: 16, bottom: "calc(24px + env(safe-area-inset-bottom))", minHeight: 44, padding: "0 4px" }}>
         Skip ↦
       </button>
