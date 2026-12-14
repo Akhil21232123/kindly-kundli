@@ -67,7 +67,14 @@ def utc_offset_hours(b: BirthInput) -> float:
     return dt.utcoffset().total_seconds() / 3600
 
 
+def _lahiri() -> None:
+    """Swiss Ephemeris keeps its sidereal mode per THREAD, and FastAPI runs sync endpoints in a thread pool, so the
+    import-time set_sid_mode above only covers the main thread. Set it before every sidereal calculation."""
+    swe.set_sid_mode(swe.SIDM_LAHIRI)
+
+
 def _sidereal(jd: float, body: int) -> tuple[float, float]:
+    _lahiri()
     pos, _ = swe.calc_ut(jd, body, FLAGS | swe.FLG_SIDEREAL)
     return pos[0] % 360.0, pos[3]
 
@@ -93,6 +100,7 @@ def compute_chart(b: BirthInput) -> dict:
     lagna_idx = None
     lagna_lon = None
     if time_known:
+        _lahiri()
         _, ascmc = swe.houses_ex(jd, b.lat, b.lon, b"W", swe.FLG_SIDEREAL)
         lagna_lon = ascmc[0] % 360.0
         lagna_idx = int(lagna_lon // 30)
@@ -136,7 +144,7 @@ def compute_chart(b: BirthInput) -> dict:
     return {
         "time_known": time_known,
         "utc_offset_hours": utc_offset_hours(b),
-        "ayanamsa": round(swe.get_ayanamsa_ut(jd), 4),
+        "ayanamsa": (_lahiri(), round(swe.get_ayanamsa_ut(jd), 4))[1],
         "sun_sign_western": SIGNS[int(sun_trop // 30)],
         "sun_sign_vedic": by["Sun"].sign,
         "moon": {
