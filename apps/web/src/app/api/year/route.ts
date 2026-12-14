@@ -1,0 +1,34 @@
+import { z } from "zod";
+import { getCosmicId } from "@/lib/cosmic";
+import { anonId, rateLimit, track } from "@/lib/server";
+import { ID_RE, ipOf } from "@/lib/features/input";
+import { upsertYear, yearView } from "@/lib/year/server";
+
+const Body = z.object({
+  cosmic_id: z.string().regex(ID_RE),
+  answers: z.object({
+    focus: z.enum(["love", "career", "self", "peace", "people"]),
+    status: z.enum(["student", "working", "figuring"]).optional(),
+    life: z.enum(["single", "situationship", "committed", "complicated", "skip"]).optional(),
+    lesson: z.enum(["patience", "letting_go", "saying_no", "trusting_me", "showing_up"]).optional(),
+  }),
+});
+
+export async function POST(req: Request) {
+  if (!rateLimit("year:" + ipOf(req), 20, 60_000)) return Response.json({ error: "Too many at once. Try again in a minute." }, { status: 429 });
+  const parsed = Body.safeParse(await req.json().catch(() => null));
+  if (!parsed.success) return Response.json({ error: "Pick an answer for each question." }, { status: 400 });
+  const anon = await anonId(false);
+  const c = await getCosmicId(parsed.data.cosmic_id);
+  if (!c) return Response.json({ error: "not found" }, { status: 404 });
+  if (!anon || anon !== c.anon_id) return Response.json({ error: "Only the owner of this sky can read its 2027." }, { status: 403 });
+  try {
+    const row = await upsertYear(c, parsed.data.answers, anon);
+    await track("year_created", { anon, scanId: row.id, props: { focus: parsed.data.answers.focus } });
+    return Response.json({ id: row.id, view: yearView(row, c.nick, anon) });
+  } catch (e) {
+    if (e instanceof Error && e.message === "inputs purged") return Response.json({ error: "Birth details on this sky were auto-deleted after 30 days. Make a fresh one." }, { status: 410 });
+    console.error(e);
+    return Response.json({ error: "The planets are slow right now. Try again." }, { status: 502 });
+  }
+}

@@ -1,0 +1,103 @@
+import "server-only";
+/**
+ * Cosmic ID ("Rashi Patra"): one person's chart + their real birth sky. Public views carry NO birth date, time or
+ * city (docs/design-v4.md §6); only the creator's browser (anon cookie) gets them, for the rewind.
+ */
+import { q } from "./db";
+import type { ChartV2 } from "./engine-types";
+import { shortId } from "./server";
+import { ERA, GANA_HI, GRAHA_HI, LORD_COUPLETS, NAK_TITLE, YONI_HI, YONI_LINE, lordOfNak, seeded } from "./copy/id-lines";
+
+const BASE = (process.env.ASTRO_SERVICE_URL?.trim() || (process.env.VERCEL ? "https://kindly-kundli-production.up.railway.app" : "http://127.0.0.1:8000"));
+const SECRET = process.env.ASTRO_SERVICE_SECRET ?? "dev-secret";
+
+export type BirthIn = { birth_date: string; birth_time: string | null; place_id: number };
+export type CosmicInput = BirthIn & { place_name?: string };
+export type CosmicRow = {
+  id: string; anon_id: string; nick: string; input: CosmicInput | Record<string, never>; chart: ChartV2;
+  copy: { couplet: [string, string]; ai: boolean } | null; from_id: string | null; created_at: string;
+};
+
+export class EngineError extends Error {
+  constructor(public status: number, public detail: string) { super(`astro ${status}: ${detail}`); }
+}
+export async function engine<T>(path: string, body: unknown, timeoutMs = 5000): Promise<T> {
+  const res = await fetch(BASE + path, {
+    method: "POST", body: JSON.stringify(body), cache: "no-store", signal: AbortSignal.timeout(timeoutMs),
+    headers: { "content-type": "application/json", "x-service-secret": SECRET },
+  });
+  if (!res.ok) throw new EngineError(res.status, await res.text());
+  return res.json() as Promise<T>;
+}
+
+export async function createCosmicId(input: CosmicInput, nick: string, anon: string, fromId: string | null): Promise<CosmicRow> {
+  const chart = await engine<ChartV2>("/v2/chart", { birth_date: input.birth_date, birth_time: input.birth_time, place_id: input.place_id });
+  const id = shortId(8);
+  const rows = await q<CosmicRow>(
+    `insert into cosmic_ids(id, anon_id, nick, input, chart, from_id) values ($1,$2,$3,$4,$5,$6) returning *`,
+    [id, anon, nick, input, chart, fromId]);
+  return rows[0];
+}
+
+export async function getCosmicId(id: string): Promise<CosmicRow | null> {
+  const rows = await q<CosmicRow>(`select * from cosmic_ids where id=$1`, [id]);
+  return rows[0] ?? null;
+}
+
+export type SkyView = { lat: number; lst: number; ayanamsa: number | null; bodies: Record<string, [number, number]>; planets: { planet: string; rashi: string; degree: number; nakshatra: string }[] };
+export type IdView = {
+  id: string; nick: string; owner: boolean;
+  title: string; nakshatra: string; pada: number; rashi: string; uncertain: boolean;
+  yoni: { en: string; hi: string; line: string } | null;
+  gana: { name: string; gloss: string } | null;
+  era: { lord: string; hi: string; name: string; line: string; endYear: number } | null;
+  couplet: [string, string]; ai: boolean;
+  rarity: string | null;
+  sky: SkyView | null;
+  /** owner only */
+  birth?: { jd: number | null; label: string; lon: number | null };
+};
+
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+export function bankCouplet(row: Pick<CosmicRow, "id" | "chart">): [string, string] {
+  const lord = lordOfNak(row.chart.moon.nakshatra_index);
+  return seeded(LORD_COUPLETS[lord], row.id, "couplet");
+}
+
+export async function idView(row: CosmicRow, viewerAnon: string | null): Promise<IdView> {
+  const c = row.chart, m = c.moon as ChartV2["moon"] & { yoni?: string; gana?: string };
+  const owner = !!viewerAnon && viewerAnon === row.anon_id;
+  const cur = (c.dasha as { current?: { maha: string; maha_end: string } } | undefined)?.current;
+  const total = await q<{ n: number; same: number }>(
+    `select count(*)::int as n, count(*) filter (where chart->'moon'->>'nakshatra' = $1)::int as same from cosmic_ids`, [m.nakshatra]);
+  const t = total[0];
+  const rarity = t && t.n >= 500 ? `${((t.same / t.n) * 100).toFixed(1)}% of Rashi Patras are ${m.nakshatra}` : null;
+  const sky = c.sky ? {
+    lat: c.sky.lat, lst: c.sky.lst, ayanamsa: (c as { ayanamsa?: number }).ayanamsa ?? null, bodies: c.sky.bodies,
+    planets: c.planets.map((p) => ({ planet: p.planet, rashi: p.rashi ?? p.sign, degree: p.degree, nakshatra: p.nakshatra })),
+  } : null;
+  const v: IdView = {
+    id: row.id, nick: row.nick, owner,
+    title: NAK_TITLE[m.nakshatra_index] ?? "", nakshatra: m.nakshatra, pada: m.pada, rashi: m.rashi,
+    uncertain: !!(m.uncertain?.nakshatra || m.uncertain?.rashi),
+    yoni: m.yoni ? { en: m.yoni, hi: YONI_HI[m.yoni] ?? m.yoni, line: YONI_LINE[m.yoni] ?? "" } : null,
+    gana: m.gana ? GANA_HI[m.gana] ?? null : null,
+    era: cur ? { lord: cur.maha, hi: GRAHA_HI[cur.maha] ?? cur.maha, name: ERA[cur.maha]?.[0] ?? cur.maha, line: ERA[cur.maha]?.[1] ?? "", endYear: Number(cur.maha_end.slice(0, 4)) } : null,
+    couplet: row.copy?.couplet ?? bankCouplet(row), ai: !!row.copy?.ai,
+    rarity, sky,
+  };
+  if (owner && "birth_date" in row.input) {
+    const [y, mo, d] = row.input.birth_date.split("-").map(Number);
+    const time = row.input.birth_time ?? "time unknown";
+    v.birth = {
+      jd: c.sky?.jd ?? null,
+      label: `${d} ${MONTHS[mo - 1]} ${y} · ${time}${row.input.place_name ? ` · ${row.input.place_name}` : ""}`,
+      lon: null,
+    };
+  }
+  return v;
+}
+
+/** The engine chart for the year page / pair, by ID (server only). */
+export const chartOf = (row: CosmicRow) => row.chart;
