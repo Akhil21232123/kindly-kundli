@@ -58,7 +58,7 @@ export function SolarOpening({ onDone, className }: { onDone: () => void; classN
 
     let w = 0, h = 0, dpr = 1, raf = 0, dead = false;
     const resize = () => {
-      const r = c.getBoundingClientRect(); dpr = Math.min(devicePixelRatio || 1, tier === "full" ? 2 : 1.5);
+      const r = c.getBoundingClientRect(); dpr = Math.min(devicePixelRatio || 1, tier === "full" ? 1.5 : 1);
       w = Math.max(1, r.width); h = Math.max(1, r.height);
       c.width = Math.round(w * dpr); c.height = Math.round(h * dpr); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     };

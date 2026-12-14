@@ -48,7 +48,7 @@ export function InviteView({ v, rel }: { v: IdView; rel: string }) {
             <PersonFields p={p} set={setP} who="you" err={err} idPrefix="me" />
             {err && !err.field && <p className="hf-error" role="alert">{err.msg}</p>}
             <Btn type="submit" block glyph="→" busy={busy}>Match my sky with {v.nick}</Btn>
-            <Caption className="hf-notice">Made for 18+ · Nicknames only · Birth details auto-delete in 30 days</Caption>
+            <Caption className="hf-notice">Nicknames only · Birth details auto-delete in 30 days</Caption>
           </Panel>
         )}
       </div>

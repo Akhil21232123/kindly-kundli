@@ -86,8 +86,25 @@ export function CityCombobox({ value, onChange, label = "Birth city", id: idProp
   useEffect(() => { onErrorChange?.(err); }, [err, onErrorChange]);
 
   const typed = fold(text).length >= 2 && text !== value?.label;
-  const results: City[] = useMemo(() => (typed ? (rows ? searchCities(rows, text) : []) : POPULAR_CITIES), [typed, rows, text]);
-  const loading = typed && !rows && !failed;
+  const local: City[] = useMemo(() => (typed ? (rows ? searchCities(rows, text) : []) : POPULAR_CITIES), [typed, rows, text]);
+  // Small towns that aren't in the bundled list: ask the engine's full GeoNames index (debounced).
+  const [remote, setRemote] = useState<{ q: string; list: City[] } | null>(null);
+  const q3 = typed && fold(text).length >= 3 && rows && local.length < 4 ? fold(text) : null;
+  useEffect(() => {
+    if (!q3) return;
+    const ctl = new AbortController();
+    const t = setTimeout(() => {
+      fetch(`/api/places?q=${encodeURIComponent(q3)}`, { signal: ctl.signal })
+        .then((r) => (r.ok ? r.json() : [])).then((l: City[]) => setRemote({ q: q3, list: Array.isArray(l) ? l : [] })).catch(() => {});
+    }, 220);
+    return () => { clearTimeout(t); ctl.abort(); };
+  }, [q3]);
+  const results: City[] = useMemo(() => {
+    if (!q3 || remote?.q !== q3) return local;
+    const seen = new Set(local.map((c) => c.id));
+    return [...local, ...remote.list.filter((c) => !seen.has(c.id))].slice(0, 8);
+  }, [local, q3, remote]);
+  const loading = typed && ((!rows && !failed) || (!!q3 && remote?.q !== q3 && local.length === 0));
 
   function ensureData() {
     if (rows) return;

@@ -78,7 +78,6 @@ function parse(raw: unknown) {
     if (nick.length < 1 || nick.length > 24) throw new FieldError(`${key}.nick`, "nick");
     if (!cleanNick(nick)) throw new FieldError(`${key}.nick`, "nick_blocked");
     const dob = checkDob(x.dob, `${key}.dob`);
-    if (key === "a" && age(dob) < 18) throw new FieldError("a.dob", "under18");
     const time = x.time ?? null;
     if (time !== null) {
       const t = /^(\d{2}):(\d{2})$/.exec(time);

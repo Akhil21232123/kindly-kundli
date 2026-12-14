@@ -195,7 +195,7 @@ export function CheckFlow({ variant = "inline" }: { variant?: "inline" | "hero-c
         <div className="cf-foot">
           {s.phase === "offline" && <p className="f-field__hint" role="status">You&apos;re offline. We&apos;ll check as soon as you&apos;re back.</p>}
           <Btn block glyph="→" busy={computing} onClick={() => next()}>{s.step === 1 ? "Next: about them" : "Make our receipt"}</Btn>
-          <p className="cf-notice">Made for 18+. Nicknames only. Birth details auto-delete in 30 days.</p>
+          <p className="cf-notice">Nicknames only. Birth details auto-delete in 30 days.</p>
           <p className="cf-notice">Free receipt · full match {PRICE_TEXT.match}, opens for both · <a href="/privacy">Privacy</a></p>
         </div>
       )}

@@ -17,11 +17,14 @@ export function BirthForm({ geo, onDone, onBack }: { geo: Geo; onDone: (v: IdVie
   const nickRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => { nickRef.current?.focus(); }, []);
-  // prefill the birth city with the visitor's current city (editable; most people are born near where they live)
+  // Suggest the visitor's current city ONCE (most people are born near where they live). Never again after that:
+  // re-filling on every change fought the user's typing (owner bug report, 14 Dec).
+  const prefilled = useRef(false);
   useEffect(() => {
-    if (!geo.real || !geo.city || city) return;
+    if (prefilled.current || !geo.real || !geo.city) return;
+    prefilled.current = true;
     loadCities().then((rows) => { const m = searchCities(rows, geo.city!, 1)[0]; if (m) setCity((c) => c ?? m); }).catch(() => {});
-  }, [geo.real, geo.city, city]);
+  }, [geo.real, geo.city]);
 
   async function submit(e: FormEvent) {
     e.preventDefault();
@@ -53,7 +56,7 @@ export function BirthForm({ geo, onDone, onBack }: { geo: Geo; onDone: (v: IdVie
       </div>
       {err && !["dob", "place"].includes(err.field ?? "") && <p className="hf-error" role="alert">{err.msg}</p>}
       <Btn type="submit" block glyph="↺" busy={busy}>Rewind my sky</Btn>
-      <Caption className="hf-notice">Made for 18+ · Nicknames only · Birth details auto-delete in 30 days</Caption>
+      <Caption className="hf-notice">Nicknames only · Birth details auto-delete in 30 days</Caption>
     </Panel>
   );
 }

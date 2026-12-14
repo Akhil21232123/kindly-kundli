@@ -7,7 +7,7 @@ import { q } from "./db";
 import type { ChartV2 } from "./engine-types";
 import { shortId } from "./server";
 import { PUBLIC_AYANAMSA, publicSky } from "./sky-privacy";
-import { ERA, GANA_HI, GRAHA_HI, LORD_COUPLETS, NAK_TITLE, YONI_HI, YONI_LINE, lordOfNak, seeded } from "./copy/id-lines";
+import { ERA, GANA_HI, GRAHA_HI, LORD_COUPLETS, NAK_DEVA, NAK_TITLE, YONI_HI, YONI_LINE, lordOfNak, seeded } from "./copy/id-lines";
 
 const BASE = (process.env.ASTRO_SERVICE_URL?.trim() || (process.env.VERCEL ? "https://kindly-kundli-production.up.railway.app" : "http://127.0.0.1:8000"));
 const SECRET = process.env.ASTRO_SERVICE_SECRET ?? "dev-secret";
@@ -16,7 +16,7 @@ export type BirthIn = { birth_date: string; birth_time: string | null; place_id:
 export type CosmicInput = BirthIn & { place_name?: string };
 export type CosmicRow = {
   id: string; anon_id: string; nick: string; input: CosmicInput | Record<string, never>; chart: ChartV2;
-  copy: { couplet: [string, string]; ai: boolean } | null; from_id: string | null; created_at: string;
+  copy: { couplet: [string, string]; reading?: string; ai: boolean } | null; from_id: string | null; created_at: string;
 };
 
 export class EngineError extends Error {
@@ -48,7 +48,9 @@ export async function getCosmicId(id: string): Promise<CosmicRow | null> {
 export type SkyView = { lat: number; lst: number; ayanamsa: number | null; bodies: Record<string, [number, number]>; planets: { planet: string; rashi: string; degree: number; nakshatra: string }[] };
 export type IdView = {
   id: string; nick: string; owner: boolean;
-  title: string; nakshatra: string; pada: number; rashi: string; uncertain: boolean;
+  title: string; nakshatra: string; nakDeva: string; pada: number; rashi: string; uncertain: boolean;
+  /** One short paragraph about the person, written from the computed facts (AI when available, else the bank). */
+  reading: string;
   yoni: { en: string; hi: string; line: string } | null;
   gana: { name: string; gloss: string } | null;
   era: { lord: string; hi: string; name: string; line: string; endYear: number } | null;
@@ -64,6 +66,16 @@ const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "
 export function bankCouplet(row: Pick<CosmicRow, "id" | "chart">): [string, string] {
   const lord = lordOfNak(row.chart.moon.nakshatra_index);
   return seeded(LORD_COUPLETS[lord], row.id, "couplet");
+}
+
+/** Fallback reading when the AI isn't available: the couplet + the yoni and era lines, all keyed to the chart. */
+export function bankReading(row: Pick<CosmicRow, "id" | "chart">): string {
+  const m = row.chart.moon as CosmicRow["chart"]["moon"] & { yoni?: string };
+  const [l1, l2] = bankCouplet(row);
+  const cur = (row.chart.dasha as { current?: { maha: string; maha_end: string } } | undefined)?.current;
+  const era = cur ? ` ${ERA[cur.maha]?.[1] ?? ""} (${GRAHA_HI[cur.maha] ?? cur.maha} Mahadasha till ${cur.maha_end.slice(0, 4)}.)` : "";
+  const yoni = m.yoni ? ` ${YONI_LINE[m.yoni] ?? ""}` : "";
+  return `${l1.replace(/,$/, "")}, ${l2.replace(/^./, (c) => c.toLowerCase())}${yoni}${era}`.replace(/\s+/g, " ").trim();
 }
 
 export async function idView(row: CosmicRow, viewerAnon: string | null): Promise<IdView> {
@@ -82,7 +94,8 @@ export async function idView(row: CosmicRow, viewerAnon: string | null): Promise
   ) : null;
   const v: IdView = {
     id: row.id, nick: row.nick, owner,
-    title: NAK_TITLE[m.nakshatra_index] ?? "", nakshatra: m.nakshatra, pada: m.pada, rashi: m.rashi,
+    title: NAK_TITLE[m.nakshatra_index] ?? "", nakshatra: m.nakshatra, nakDeva: NAK_DEVA[m.nakshatra_index] ?? "", pada: m.pada, rashi: m.rashi,
+    reading: row.copy?.reading ?? bankReading(row),
     uncertain: !!(m.uncertain?.nakshatra || m.uncertain?.rashi),
     yoni: m.yoni ? { en: m.yoni, hi: YONI_HI[m.yoni] ?? m.yoni, line: YONI_LINE[m.yoni] ?? "" } : null,
     gana: m.gana ? GANA_HI[m.gana] ?? null : null,

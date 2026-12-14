@@ -68,9 +68,15 @@ export function SkyStage({ scene, onFrame, className, ref, dim = 0, lift = 0 }: 
     const onVis = () => schedule();
     document.addEventListener("visibilitychange", onVis);
 
+    let lastDraw = 0;
     function frame(now: number) {
       raf = 0;
       if (dead || !r.data) return;
+      // Calm scenes (live drift, still, pair) don't need 60 fps: ~24 fps halves the CPU. Rewinds and lifts run full.
+      const sc = sceneRef.current, tt = (now - st.current.t0) / 1000;
+      const busy = (sc.kind === "rewind" && tt < REWIND.panEnd + 1.5) || Math.abs(liftRef.current - liftNow.current) > 0.002;
+      if (!busy && now - lastDraw < 41) { schedule(); return; }
+      lastDraw = now;
       r.governor(now - last); last = now;
       const t = (now - st.current.t0) / 1000;
       const out = compute(sceneRef.current, t, r, st.current);

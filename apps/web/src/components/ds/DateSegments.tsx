@@ -3,7 +3,7 @@
  * Date of birth as DD / MM / YYYY numeric segments (PRD 01 §3.5.2, §5.4, AC-13..16; PRD 02 §5.6/§5.7).
  * - inputmode numeric, digits only, auto-advance after 2/2/4, Backspace in an empty segment moves back,
  *   a lone day 4–9 or month 2–9 is padded and advances, paste "12/05/1998" fills all three.
- * - mode "self": autocomplete bday-day/month/year, year 1940 … (current − 18), 18+ check.
+ * - mode "self": autocomplete bday-day/month/year, year 1940 … today (no age gate, owner 14 Dec).
  *   mode "other": autocomplete off + unique names (never autofilled from the user's profile), 1900 … today.
  * - Validates on group blur and on year completion; after an error, on every keystroke.
  * onChange emits "YYYY-MM-DD" for a real calendar date (leap years included), else "".
@@ -43,8 +43,7 @@ export function checkDate(d: string, m: string, y: string, mode: "self" | "other
   const iso = `${yy}-${pad(mm)}-${pad(dd)}`;
   if (mode === "self") {
     if (yy < 1940) return { iso: "", error: "Pick a year from 1940 on." };
-    const adult = new Date(now.getFullYear() - 18, now.getMonth(), now.getDate());
-    if (new Date(yy, mm - 1, dd) > adult) return { iso: "", error: "Must be 18+ to use AstroApocalypse." };
+    if (new Date(yy, mm - 1, dd) > now) return { iso: "", error: "That date is in the future." };
   } else {
     if (yy < 1900) return { iso: "", error: "Pick a year from 1900 on." };
     if (new Date(yy, mm - 1, dd) > now) return { iso: "", error: "That date is in the future." };

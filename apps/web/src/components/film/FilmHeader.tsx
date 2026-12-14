@@ -18,7 +18,7 @@ export function FilmHeader() {
   }, [open]);
   return (
     <header className="fh">
-      <Link href="/" className="fh-mark" aria-label="AstroApocalypse home">ASTRO<span>APOCALYPSE</span></Link>
+      <Link href="/" className="fh-mark" aria-label="AstroApocalypse home">Astro<span>Apocalypse</span></Link>
       <button type="button" className="fh-menu" aria-expanded={open} aria-controls="fh-sheet" onClick={() => setOpen((o) => !o)}>{open ? "Close" : "Menu"}</button>
       {open && (
         <nav id="fh-sheet" className="fh-sheet" aria-label="Main">

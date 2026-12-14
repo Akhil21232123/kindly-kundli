@@ -48,8 +48,9 @@ test("validation errors carry a field and human copy", { skip }, async () => {
   assert.equal(r.status, 400);
   assert.equal(r.body.field, "a.dob");
   assert.equal(r.body.error, "That date doesn't exist — check the month.");
-  const u18 = await api("/api/check", { method: "POST", body: JSON.stringify({ ...CHECK, a: { ...CHECK.a, dob: `${new Date().getFullYear() - 10}-01-01` } }) });
-  assert.equal(u18.body.field, "a.dob");
+  // no age gate (owner, 14 Dec): a recent birth date is accepted
+  const young = await api("/api/check", { method: "POST", body: JSON.stringify({ ...CHECK, a: { ...CHECK.a, dob: `${new Date().getFullYear() - 10}-01-01` } }) });
+  assert.equal(young.status, 200);
   // v4: no 18+ checkbox (a notice line instead); `consent` is accepted and ignored
   const c = await api("/api/check", { method: "POST", body: JSON.stringify({ ...CHECK, consent: false }) });
   assert.equal(c.status, 200);

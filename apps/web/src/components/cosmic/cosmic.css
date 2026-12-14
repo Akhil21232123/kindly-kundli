@@ -1,18 +1,10 @@
 /* Cosmic ID title card + landing film overlays (v4). Tokens only. */
-.idc { text-align: center; display: grid; gap: 10px; justify-items: center; }
-.idc-kicker { letter-spacing: .22em; }
-.idc-name { margin-top: 4px; }
-.idc-born { font-family: var(--font-display); font-size: 22px; color: var(--text-secondary); margin-top: -2px; }
-.idc-born em { font-style: italic; color: var(--text-primary); }
-.idc-title { color: var(--text-faint); }
+.idc { display: grid; gap: 10px; justify-items: start; text-align: left; }
+.idc-born { font-size: 20px; font-weight: 500; color: var(--text-secondary); margin-top: -2px; }
+.idc-gana { color: var(--text-muted); font-weight: 400; }
 .idc-facts { margin-top: 10px; }
-.idc-to { font-family: var(--font-mono); font-size: 12px; color: var(--text-muted); }
-.idc-couplet { margin: 14px 0 2px; font-family: var(--font-display); font-style: italic; font-size: 19px; line-height: 1.35; color: var(--text-primary); max-width: 34ch; }
-.idc-couplet p { text-wrap: balance; }
-.idc-yoni { font-size: 14px; color: var(--text-secondary); max-width: 36ch; }
-.idc-yoni .f-cap { display: block; margin-bottom: 2px; }
-.idc-note { color: var(--text-faint); max-width: 36ch; }
-.idc-actions { width: 100%; display: grid; gap: 10px; margin-top: 14px; }
+.idc-read { margin-top: 10px; font-size: 17px; line-height: 1.5; color: var(--text-secondary); max-width: 40ch; }
+.idc-actions { width: 100%; display: grid; gap: 10px; margin-top: 16px; }
 
 .hf-top { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
 .hf-mid { margin-top: auto; display: grid; gap: 14px; }

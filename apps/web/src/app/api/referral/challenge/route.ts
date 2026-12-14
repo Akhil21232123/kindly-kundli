@@ -34,7 +34,6 @@ export async function POST(req: Request) {
   if (!parsed.success) return Response.json({ error: "Check your details and try again." }, { status: 400 });
   const { scanId, mode, me } = parsed.data;
   if (!cleanNick(me.nick)) return Response.json({ error: "Pick a different nickname.", field: "nick" }, { status: 400 });
-  if (!isAdult(me.birth_date)) return Response.json({ error: "Must be 18+ to use AstroApocalypse.", field: "dob" }, { status: 400 });
 
   const rows = await q<{ nick: string; input: PersonInput | Record<string, never>; hide_names: boolean; purge_at: string }>(
     `select case owner_side when 'b' then b_nick else a_nick end as nick,

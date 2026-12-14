@@ -62,7 +62,6 @@ export class SkyRenderer {
   readonly el: HTMLElement;
   private cv: HTMLCanvasElement[];
   private sky: CanvasRenderingContext2D; private trail: CanvasRenderingContext2D; private fg: CanvasRenderingContext2D;
-  private grain: HTMLCanvasElement;
   private prev: ([number, number] | null)[] | null = null;
   private eclCache: { ay: number; pts: [number, number, number][] } | null = null;
   private slow = 0; private frames = 0;
@@ -75,6 +74,7 @@ export class SkyRenderer {
   /** Canvas cannot read CSS variables: resolve the next/font family stacks once. */
   private fonts = { display: "serif", mono: "monospace" };
   private keepOut: [number, number][] = [];
+  private vignette: HTMLCanvasElement | null = null;
 
   constructor(el: HTMLElement, tier: Tier) {
     this.el = el; this.tier = tier;
@@ -86,16 +86,6 @@ export class SkyRenderer {
       return c;
     });
     [this.sky, this.trail, this.fg] = this.cv.map((c) => c.getContext("2d", { alpha: c !== this.cv[0] })!);
-    this.grain = document.createElement("canvas");
-    this.grain.width = this.grain.height = 256;
-    const g = this.grain.getContext("2d")!, img = g.createImageData(256, 256);
-    let seed = 7;
-    for (let i = 0; i < img.data.length; i += 4) {
-      seed = (seed * 16807) % 2147483647;
-      const v = (seed / 2147483647) * 255;
-      img.data[i] = img.data[i + 1] = img.data[i + 2] = v; img.data[i + 3] = 255;
-    }
-    g.putImageData(img, 0, 0);
     const cs = getComputedStyle(document.documentElement);
     this.fonts = {
       display: cs.getPropertyValue("--nf-display").trim() || "serif",
@@ -106,13 +96,20 @@ export class SkyRenderer {
 
   resize() {
     const r = this.el.getBoundingClientRect();
-    const dpr = Math.min(window.devicePixelRatio || 1, this.tier === "full" ? 2 : 1.5);
+    const dpr = Math.min(window.devicePixelRatio || 1, this.tier === "full" ? 1.5 : 1);
     const w = Math.max(1, Math.round(r.width)), h = Math.max(1, Math.round(r.height));
     if (w === this.w && h === this.h && dpr === this.dpr) return;
     this.w = w; this.h = h; this.dpr = dpr;
     for (const c of this.cv) { c.width = Math.round(w * dpr); c.height = Math.round(h * dpr); }
     for (const x of [this.sky, this.trail, this.fg]) x.setTransform(dpr, 0, 0, dpr, 0, 0);
     this.prev = null;
+    // the vignette never changes for a given size: draw it once (at low resolution; it's a soft gradient)
+    const v = document.createElement("canvas"); v.width = Math.max(1, Math.round(w / 4)); v.height = Math.max(1, Math.round(h / 4));
+    const vx = v.getContext("2d")!, vw = v.width, vh = v.height;
+    const vg = vx.createRadialGradient(vw / 2, vh * 0.45, Math.min(vw, vh) * 0.3, vw / 2, vh * 0.5, Math.max(vw, vh) * 0.75);
+    vg.addColorStop(0, "rgba(0,0,0,0)"); vg.addColorStop(1, "rgba(0,0,0,0.6)");
+    vx.fillStyle = vg; vx.fillRect(0, 0, vw, vh);
+    this.vignette = v;
   }
 
   clearTrails() { this.trail.clearRect(0, 0, this.w, this.h); this.prev = null; }
@@ -197,16 +194,8 @@ export class SkyRenderer {
     if (f.horizon !== false) this.drawGround();
     if (f.bodies?.length && (f.bodyAlpha ?? 1) > 0) this.drawBodies(f);
 
-    // grain + vignette + dim
-    if (this.tier !== "static") {
-      fg.globalAlpha = 0.07; fg.globalCompositeOperation = "overlay";
-      const k = Math.floor(f.t * 30), ox = (k * 97) % 256, oy = (k * 61) % 256;
-      for (let x = -ox; x < w; x += 256) for (let y = -oy; y < h; y += 256) fg.drawImage(this.grain, x, y);
-      fg.globalCompositeOperation = "source-over"; fg.globalAlpha = 1;
-    }
-    const vg = fg.createRadialGradient(w / 2, h * 0.45, Math.min(w, h) * 0.3, w / 2, h * 0.5, Math.max(w, h) * 0.75);
-    vg.addColorStop(0, "rgba(0,0,0,0)"); vg.addColorStop(1, "rgba(0,0,0,0.6)");
-    fg.fillStyle = vg; fg.fillRect(0, 0, w, h);
+    // vignette (cached) + dim. No per-frame film grain: it cost more than the whole star field (owner: "lag").
+    if (this.vignette) fg.drawImage(this.vignette, 0, 0, w, h);
     if (f.dim) { fg.fillStyle = `rgba(2,3,6,${clamp(f.dim)})`; fg.fillRect(0, 0, w, h); }
   }
 
