@@ -52,7 +52,7 @@
 
 /* Scene layout: content sits on the ground (bottom) of a full-height sky. */
 .f-scene { position: relative; min-height: 100svh; isolation: isolate; overflow: hidden; }
-.f-scene__ui { position: relative; z-index: 2; min-height: 100svh; display: flex; flex-direction: column; padding: 18px 16px calc(20px + env(safe-area-inset-bottom)); max-width: 480px; margin: 0 auto; }
+.f-scene__ui { position: relative; z-index: 2; min-height: 100svh; display: flex; flex-direction: column; padding: calc(60px + env(safe-area-inset-top)) 16px calc(20px + env(safe-area-inset-bottom)); max-width: 480px; margin: 0 auto; }
 
 /* Film grain for pages without the sky canvas. */
 .f-grain::after { content: ""; position: fixed; inset: -50%; pointer-events: none; z-index: 1; opacity: .06; mix-blend-mode: overlay;
