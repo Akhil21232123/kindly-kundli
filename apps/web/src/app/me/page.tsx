@@ -1,27 +1,67 @@
+/**
+ * "My skies": everything this person made, from the database: their Rashi Patras, 2027 readings and matches.
+ * Found by this device's anon cookie, plus the signed-in account (Google) so it follows them across phones.
+ */
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Suspense } from "react";
-import { MyChecks } from "@/components/check/MyChecks";
-import ProgressPanel from "@/components/engagement/ProgressPanel";
-import { FRIEND_DISCOUNT_PAISE, REFERRER_REWARD_PAISE } from "@/lib/referral";
+import { connection } from "next/server";
+import { BtnLink, Caption, EntertainmentNote, Title } from "@/components/film";
+import { SignInGoogle } from "@/components/cosmic/SignInGoogle";
+import { getServerUser } from "@/lib/auth-server";
+import { q } from "@/lib/db";
 import { anonId } from "@/lib/server";
 
-export const metadata: Metadata = { title: "My checks | AstroApocalypse", robots: { index: false } };
-
-async function Progress() {
-  const anon = await anonId(false);
-  return anon ? <ProgressPanel anon={anon} /> : null;
-}
+export const metadata: Metadata = { title: "My skies", robots: { index: false } };
 
 export default function Page() {
+  return <Suspense fallback={<div className="me" />}><Me /></Suspense>;
+}
+
+type Sky = { id: string; nick: string; nak: string; rashi: string; created_at: string };
+type Yr = { id: string; nick: string; paid: boolean };
+type Match = { id: string; a_nick: string; b_nick: string; mode: string; unlocked_tier: string | null; paid: boolean; created_at: string };
+
+async function Me() {
+  await connection();
+  const [anon, user] = await Promise.all([anonId(false), getServerUser().catch(() => null)]);
+  const who = `(anon_id = $1 or (user_id is not null and user_id = $2))`;
+  const args = [anon ?? "-", user?.id ?? null];
+  const [skies, years, matches] = anon || user ? await Promise.all([
+    q<Sky>(`select id, nick, chart->'moon'->>'nakshatra' as nak, chart->'moon'->>'rashi' as rashi, created_at from cosmic_ids where ${who} order by created_at desc limit 50`, args),
+    q<Yr>(`select y.id, c.nick, y.paid from years y join cosmic_ids c on c.id = y.cosmic_id where (y.anon_id = $1 or (y.user_id is not null and y.user_id = $2)) order by y.created_at desc limit 50`, args),
+    q<Match>(`select id, a_nick, b_nick, mode, unlocked_tier, paid, created_at from scans where ${who} order by created_at desc limit 50`, args),
+  ]) : [[], [], []];
+  const empty = !skies.length && !years.length && !matches.length;
   return (
-    <main className="mx-auto w-full max-w-[720px] space-y-6 px-5 pb-24 pt-6 desk:pt-12">
-      <div className="space-y-1">
-        <p className="t-kicker">Saved on this device</p>
-        <h1 className="t-h2">My checks</h1>
+    <main className="me">
+      <div>
+        <Caption>{user ? `Signed in${user.email ? ` as ${user.email}` : ""}` : "Saved on this phone"}</Caption>
+        <Title size="l">My skies</Title>
       </div>
-      <MyChecks friendPaise={FRIEND_DISCOUNT_PAISE} rewardPaise={REFERRER_REWARD_PAISE} />
-      <Suspense fallback={null}><Progress /></Suspense>
-      <p className="t-legal pt-4 text-center text-muted">Credits only, no cash value. For entertainment only.</p>
+      {empty && (
+        <div className="me-empty">
+          <p>Nothing here yet. Your Rashi Patra, your 2027 and your matches show up here once you make them.</p>
+          <BtnLink href="/" block glyph="↺">Rewind my sky</BtnLink>
+        </div>
+      )}
+      {skies.length > 0 && (
+        <section className="me-sec"><h2 className="f-title f-title--s">Rashi Patras</h2>
+          {skies.map((s) => <Link key={s.id} href={`/id/${s.id}`} className="me-row"><b>{s.nick}</b><span>{s.rashi} · {s.nak}</span></Link>)}
+        </section>
+      )}
+      {years.length > 0 && (
+        <section className="me-sec"><h2 className="f-title f-title--s">2027 readings</h2>
+          {years.map((y) => <Link key={y.id} href={`/2027/${y.id}`} className="me-row"><b>{y.nick}&apos;s 2027</b><span>{y.paid ? "All 12 months" : "Preview"}</span></Link>)}
+        </section>
+      )}
+      {matches.length > 0 && (
+        <section className="me-sec"><h2 className="f-title f-title--s">Matches</h2>
+          {matches.map((m) => <Link key={m.id} href={`/check/${m.id}`} className="me-row"><b>{m.a_nick} × {m.b_nick}</b><span>{m.unlocked_tier || m.paid ? "Unlocked" : "Sealed"}</span></Link>)}
+        </section>
+      )}
+      {!user && !empty && <SignInGoogle next="/me" />}
+      <EntertainmentNote />
     </main>
   );
 }

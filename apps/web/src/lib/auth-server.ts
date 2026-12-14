@@ -41,5 +41,7 @@ export async function claimForUser(userId: string, anon: string | null) {
   const checks = await q(`update scans set user_id=$1 where anon_id=$2 and user_id is null returning id`, [userId, anon]);
   const orders = await q(`update orders set user_id=$1 where anon_id=$2 and user_id is null returning id`, [userId, anon]);
   await q(`update squads set user_id=$1 where anon_id=$2 and user_id is null`, [userId, anon]);
+  await q(`update cosmic_ids set user_id=$1 where anon_id=$2 and user_id is null`, [userId, anon]);
+  await q(`update years set user_id=$1 where anon_id=$2 and user_id is null`, [userId, anon]);
   return { checks: checks.length, orders: orders.length };
 }
