@@ -30,18 +30,18 @@ const METER = [
 ];
 
 const LINES: Record<string, string[]> = {
-  chandrashtama: ["Moon is 8th from yours. Everything feels personal today, even the weather app.", "Chandrashtama day: don't start fights, don't start group projects, don't start reading the comments."],
+  chandrashtama: ["Chandra is 8th from yours. Everything feels personal today, even the weather app.", "Chandrashtama day: don't start fights, don't start group projects, don't start reading the comments."],
   sadesati: ["Shani is doing a slow audit of your life. Be on time. Shani notices.", "Sade Sati vibes: lessons today, results later. Very 'character development arc'."],
-  ashtama_shani: ["Saturn in your 8th: pressure builds quietly. Do the boring task first."],
-  kantaka: ["Saturn in your 4th: home turf feels heavy. Call your mom anyway."],
-  mars: ["Mars is in a fight-y spot from your Moon. Type the reply, then don't send it.", "Mars energy is loud today. Channel it into the gym, the deadline, or the dishes."],
+  ashtama_shani: ["Shani in your 8th: pressure builds quietly. Do the boring task first."],
+  kantaka: ["Shani in your 4th: home turf feels heavy. Call your mom anyway."],
+  mars: ["Mangal is in a fight-y spot from your Chandra. Type the reply, then don't send it.", "Mangal energy is loud today. Channel it into the gym, the deadline, or the dishes."],
   nodes: ["Rahu-Ketu are scrambling the signal. Double-check plans before you leave."],
-  merc_rx: ["Mercury retrograde: your texts will be read in the worst possible tone.", "Mercury retrograde: your ex has your number and a reason. Stay strong."],
-  venus_rx: ["Venus retrograde: old crushes resurface. Old crushes are old for a reason."],
-  mars_rx: ["Mars retrograde: anger arrives late and with receipts."],
-  moon_bad: ["Moon's in a moody spot from yours. Low battery mode is allowed."],
-  jupiter: ["Jupiter has your back today. Ask for the thing.", "Guru bala is on: good day to apologise first and look mature doing it."],
-  moon_good: ["Moon is friendly today. Say yes to the plan.", "Good Moon day: your vibe is contagious. Use it for good."],
+  merc_rx: ["Budh vakri: your texts will be read in the worst possible tone.", "Budh vakri: your ex has your number and a reason. Stay strong."],
+  venus_rx: ["Shukra vakri (retrograde): old crushes resurface. Old crushes are old for a reason."],
+  mars_rx: ["Mangal vakri (retrograde): anger arrives late and with receipts."],
+  moon_bad: ["Chandra's in a moody spot from yours. Low battery mode is allowed."],
+  jupiter: ["Guru has your back today. Ask for the thing.", "Guru bala is on: good day to apologise first and look mature doing it."],
+  moon_good: ["Chandra is friendly today. Say yes to the plan.", "Good Chandra day: your vibe is contagious. Use it for good."],
   calm: ["The sky is quiet for you. Suspicious. Enjoy it anyway."],
 };
 
@@ -51,18 +51,18 @@ export function kaleshFactors(moon: number, t: Transits): Factor[] {
   const p = t.planets, f: Factor[] = [];
   const hm = house(moon, p.Moon.sign_index), hs = house(moon, p.Saturn.sign_index), hma = house(moon, p.Mars.sign_index);
   const hj = house(moon, p.Jupiter.sign_index), hr = house(moon, p.Rahu.sign_index), hk = house(moon, p.Ketu.sign_index);
-  if (hm === 8) f.push({ key: "chandrashtama", weight: 25, label: "Chandrashtama: transit Moon is 8th from your Moon" });
-  else if (hm === 4 || hm === 12) f.push({ key: "moon_bad", weight: 10, label: `Transit Moon is ${ord(hm)} from your Moon` });
-  else if ([1, 3, 6, 7, 10, 11].includes(hm)) f.push({ key: "moon_good", weight: -6, label: `Transit Moon is ${ord(hm)} from your Moon (supportive)` });
-  if ([12, 1, 2].includes(hs)) f.push({ key: "sadesati", weight: 12, label: `Sade Sati: Saturn is ${ord(hs)} from your Moon` });
-  else if (hs === 8) f.push({ key: "ashtama_shani", weight: 12, label: "Ashtama Shani: Saturn is 8th from your Moon" });
-  else if (hs === 4) f.push({ key: "kantaka", weight: 8, label: "Kantaka Shani: Saturn is 4th from your Moon" });
-  if ([1, 4, 7, 8, 12].includes(hma)) f.push({ key: "mars", weight: 8, label: `Mars is ${ord(hma)} from your Moon` });
-  if ([1, 7].includes(hr) || [1, 7].includes(hk)) f.push({ key: "nodes", weight: 6, label: "Rahu/Ketu on your 1st–7th axis from the Moon" });
-  if (p.Mercury.retrograde) f.push({ key: "merc_rx", weight: 10, label: "Mercury is retrograde" });
-  if (p.Venus.retrograde) f.push({ key: "venus_rx", weight: 8, label: "Venus is retrograde" });
-  if (p.Mars.retrograde) f.push({ key: "mars_rx", weight: 8, label: "Mars is retrograde" });
-  if ([2, 5, 7, 9, 11].includes(hj)) f.push({ key: "jupiter", weight: -10, label: `Jupiter is ${ord(hj)} from your Moon (protective)` });
+  if (hm === 8) f.push({ key: "chandrashtama", weight: 25, label: "Chandrashtama: transit Chandra is 8th from your Chandra" });
+  else if (hm === 4 || hm === 12) f.push({ key: "moon_bad", weight: 10, label: `Transit Chandra is ${ord(hm)} from your Chandra` });
+  else if ([1, 3, 6, 7, 10, 11].includes(hm)) f.push({ key: "moon_good", weight: -6, label: `Transit Chandra is ${ord(hm)} from your Chandra (supportive)` });
+  if ([12, 1, 2].includes(hs)) f.push({ key: "sadesati", weight: 12, label: `Sade Sati: Shani is ${ord(hs)} from your Chandra` });
+  else if (hs === 8) f.push({ key: "ashtama_shani", weight: 12, label: "Ashtama Shani: Shani is 8th from your Chandra" });
+  else if (hs === 4) f.push({ key: "kantaka", weight: 8, label: "Kantaka Shani: Shani is 4th from your Chandra" });
+  if ([1, 4, 7, 8, 12].includes(hma)) f.push({ key: "mars", weight: 8, label: `Mangal is ${ord(hma)} from your Chandra` });
+  if ([1, 7].includes(hr) || [1, 7].includes(hk)) f.push({ key: "nodes", weight: 6, label: "Rahu/Ketu on your 1st–7th axis from the Chandra" });
+  if (p.Mercury.retrograde) f.push({ key: "merc_rx", weight: 10, label: "Budh is vakri (retrograde)" });
+  if (p.Venus.retrograde) f.push({ key: "venus_rx", weight: 8, label: "Shukra is vakri (retrograde)" });
+  if (p.Mars.retrograde) f.push({ key: "mars_rx", weight: 8, label: "Mangal is vakri (retrograde)" });
+  if ([2, 5, 7, 9, 11].includes(hj)) f.push({ key: "jupiter", weight: -10, label: `Guru is ${ord(hj)} from your Chandra (protective)` });
   return f;
 }
 
