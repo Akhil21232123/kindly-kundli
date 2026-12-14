@@ -72,7 +72,7 @@ export class SkyRenderer {
   /** Set when the frame-time governor demoted a full-tier device. */
   degraded = false;
   /** Canvas cannot read CSS variables: resolve the next/font family stacks once. */
-  private fonts = { display: "serif", mono: "monospace" };
+  private fonts = { display: "sans-serif", body: "sans-serif", mono: "monospace" };
   private keepOut: [number, number][] = [];
   private vignette: HTMLCanvasElement | null = null;
 
@@ -89,6 +89,7 @@ export class SkyRenderer {
     const cs = getComputedStyle(document.documentElement);
     this.fonts = {
       display: cs.getPropertyValue("--nf-display").trim() || "serif",
+      body: cs.getPropertyValue("--nf-body").trim() || "sans-serif",
       mono: cs.getPropertyValue("--nf-mono").trim() || "monospace",
     };
     this.resize();
@@ -244,6 +245,7 @@ export class SkyRenderer {
 
   private drawBodies(f: SkyFrame) {
     const { fg, w, h, cam } = this, A = f.bodyAlpha ?? 1;
+    const placed: [number, number, number, number][] = [];
     for (const b of f.bodies!) {
       const v = altaz(b.ra, b.dec, f.lst, f.lat); if (v[3] < 1 && f.horizon !== false) continue;
       const s = project(v, cam); if (!s || s[0] < 10 || s[0] > w - 10 || s[1] < (b.label ? 50 : 20) || s[1] > h - 50) continue;
@@ -254,18 +256,29 @@ export class SkyRenderer {
       if (b.big) { fg.strokeStyle = `rgba(${rgb},.35)`; fg.lineWidth = 0.7; fg.beginPath(); fg.arc(s[0], s[1], 13, 0, 7); fg.stroke(); }
       if (b.label || b.sub) {
         fg.font = `400 15px ${this.fonts.display}`; const lw = b.label ? fg.measureText(b.label).width : 0;
-        fg.font = `500 9.5px ${this.fonts.mono}`; const sw = b.sub ? fg.measureText(b.sub).width : 0;
+        fg.font = `500 10px ${this.fonts.body}`; const sw = b.sub ? fg.measureText(b.sub).width : 0;
         const tw = Math.max(lw, sw);
-        let left = b.side ? b.side === "left" : s[0] + 34 + tw > w - 10;
-        if (left && s[0] - 34 - tw < 10) left = false;
-        if (!left && s[0] + 34 + tw > w - 10 && s[0] - 34 - tw >= 10) left = true;
-        const dir = left ? -1 : 1;
+        // four places a label can sit (up-right, up-left, down-right, down-left); take the first that is on screen and
+        // clear of labels already drawn this frame, so close Moons (pair skies) never stack their names
+        const pref = b.side ? b.side === "left" : s[0] + 34 + tw > w - 10;
+        const cands = [[pref, -1], [!pref, -1], [pref, 1], [!pref, 1]] as [boolean, number][];
+        const box = (left: boolean, v: number) => {
+          const x = left ? Math.max(10 + tw, s[0] - 34) : Math.min(w - 10 - tw, s[0] + 34);
+          const y0 = v < 0 ? s[1] - 42 : s[1] + 12, y1 = v < 0 ? s[1] - 6 : s[1] + 46;
+          return { x, rect: [left ? x - tw : x, y0, left ? x : x + tw, y1] as [number, number, number, number] };
+        };
+        const clear = (r: number[]) => r[0] >= 6 && r[2] <= w - 6 && r[1] >= 44 && r[3] <= h - 40 &&
+          placed.every((q) => r[2] < q[0] - 6 || r[0] > q[2] + 6 || r[3] < q[1] - 2 || r[1] > q[3] + 2);
+        let pick = cands[0], bx = box(pick[0], pick[1]);
+        for (const c of cands) { const t = box(c[0], c[1]); if (clear(t.rect)) { pick = c; bx = t; break; } }
+        placed.push(bx.rect);
+        const [left, v] = pick, dir = left ? -1 : 1;
         fg.strokeStyle = "rgba(237,233,225,.55)"; fg.lineWidth = 0.7;
-        fg.beginPath(); fg.moveTo(s[0] + dir * (r + 3), s[1] - r - 3); fg.lineTo(s[0] + dir * 22, s[1] - 22); fg.lineTo(s[0] + dir * 30, s[1] - 22); fg.stroke();
+        fg.beginPath(); fg.moveTo(s[0] + dir * (r + 3), s[1] + v * (r + 3)); fg.lineTo(s[0] + dir * 22, s[1] + v * 22); fg.lineTo(s[0] + dir * 30, s[1] + v * 22); fg.stroke();
         fg.textAlign = left ? "right" : "left";
-        const x = left ? Math.max(10 + tw, s[0] - 34) : Math.min(w - 10 - tw, s[0] + 34);
-        if (b.label) { fg.fillStyle = "#EDE9E1"; fg.font = `400 15px ${this.fonts.display}`; fg.fillText(b.label, x, s[1] - 26); }
-        if (b.sub) { fg.fillStyle = "rgba(237,233,225,.8)"; fg.font = `500 9.5px ${this.fonts.mono}`; fg.fillText(b.sub, x, s[1] - 12); }
+        const ly = v < 0 ? s[1] - 26 : s[1] + 27, sy = v < 0 ? s[1] - 12 : s[1] + 41;
+        if (b.label) { fg.fillStyle = "#EDE9E1"; fg.font = `400 15px ${this.fonts.display}`; fg.fillText(b.label, bx.x, ly); }
+        if (b.sub) { fg.fillStyle = "rgba(237,233,225,.8)"; fg.font = `500 10px ${this.fonts.body}`; fg.fillText(b.sub, bx.x, sy); }
       }
       fg.globalAlpha = 1;
     }

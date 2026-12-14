@@ -2,7 +2,7 @@
 .f-cap { font-family: var(--font-body); font-weight: 500; font-size: 13px; line-height: 1.45; letter-spacing: 0; color: var(--text-muted); }
 .f-cap--bright { color: var(--text-primary); }
 .f-cap--sindoor { color: var(--pink-400); }
-.f-data { font-family: var(--font-mono); font-size: 12px; letter-spacing: .02em; color: var(--text-muted); }
+.f-data { font-family: var(--font-body); font-size: 12px; letter-spacing: 0; color: var(--text-muted); }
 .f-deva { font-family: var(--nf-deva), var(--font-display); font-size: 30px; line-height: 1.1; color: var(--amber-400); }
 
 .f-title { font-family: var(--font-display); font-weight: 700; letter-spacing: -.035em; color: var(--text-primary); text-wrap: balance; }

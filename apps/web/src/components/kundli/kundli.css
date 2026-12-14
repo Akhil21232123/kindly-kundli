@@ -2,7 +2,7 @@
 .kd-chart { display: grid; gap: 8px; justify-items: center; }
 .kd-chart svg { width: min(100%, 380px); height: auto; }
 .kd-l { fill: none; stroke: var(--border-strong); stroke-width: 1.2; }
-.kd-n { font: 500 13px var(--font-mono); fill: var(--text-faint); }
+.kd-n { font: 500 13px var(--font-body); fill: var(--text-faint); }
 .kd-p { font: 400 21px var(--nf-deva), var(--font-display); fill: var(--text-primary); }
 .kd-moon { fill: var(--amber-400); }
 .kd-asc { font: 400 14px var(--nf-deva), var(--font-display); fill: var(--amber-400); }

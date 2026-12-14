@@ -1,6 +1,6 @@
 /* Paywall, pack offer, dev sheet and the eclipse reveal (v4). Tokens only; square corners, hairlines, no shadows. */
 .pw { display: grid; gap: 14px; border-top: 1px solid var(--border-strong); padding-top: 20px; }
-.pw-title em { font-style: italic; font-weight: 400; }
+.pw-title em { font-style: normal; color: var(--amber-400); }
 .pw-note { font-size: 15px; line-height: 1.5; color: var(--text-secondary); }
 .pw-list { display: grid; gap: 0; border-top: 1px solid var(--border-subtle); }
 .pw-list li { font-size: 15px; color: var(--text-secondary); padding: 10px 0 10px 22px; border-bottom: 1px solid var(--border-subtle); position: relative; }
@@ -13,7 +13,7 @@
 .pw-opt__name { font-family: var(--font-body); font-weight: 500; font-size: 16px; color: var(--text-primary); }
 .pw-opt__price { font-family: var(--font-display); font-size: 24px; line-height: 1; color: var(--text-primary); font-variant-numeric: lining-nums; }
 .pw-opt__sub { grid-column: 2 / 4; font-size: 13px; color: var(--text-muted); }
-.pw-fine { font-family: var(--font-mono); font-size: 11px; letter-spacing: .06em; color: var(--text-muted); text-align: center; }
+.pw-fine { font-family: var(--font-body); font-size: 12px; letter-spacing: 0; color: var(--text-muted); text-align: center; }
 .pw-fine a { text-decoration: underline; text-underline-offset: 3px; color: var(--text-secondary); }
 .pw-alt { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .pw-alt .f-btn { min-height: 48px; font-size: 14px; padding: 0 12px; justify-content: center; text-align: center; }

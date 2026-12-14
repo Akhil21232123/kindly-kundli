@@ -16,7 +16,7 @@
 
 .ys { margin: 0 auto; max-width: 480px; display: grid; gap: 6px; text-align: center; }
 .ys svg { width: 100%; height: auto; overflow: visible; }
-.ys-m { font-family: var(--font-mono); font-size: 8.5px; fill: var(--text-muted); }
+.ys-m { font-family: var(--font-body); font-size: 8.5px; fill: var(--text-muted); }
 
 .yv { max-width: 560px; margin: 0 auto; padding: 32px 16px 24px; display: grid; gap: 36px; }
 .yv-sec { display: grid; gap: 14px; border-top: 1px solid var(--border-default); padding-top: 16px; }
@@ -26,7 +26,7 @@
 .yv-theme p:last-child, .ym p { color: var(--text-secondary); }
 .yv-dasha li { display: grid; gap: 2px; padding: 6px 0; }
 .yv-shani p { color: var(--text-primary); }
-.yv-keys li { font-family: var(--font-mono); font-size: 13px; color: var(--text-secondary); padding: 8px 0; border-bottom: 1px solid var(--border-subtle); }
+.yv-keys li { font-family: var(--font-body); font-size: 13px; color: var(--text-secondary); padding: 8px 0; border-bottom: 1px solid var(--border-subtle); }
 .ym { display: grid; gap: 6px; padding: 6px 0 14px; border-bottom: 1px solid var(--border-subtle); }
 .ym-h { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
 .ym-shani { color: var(--pink-300) !important; font-size: 14px; }
