@@ -42,7 +42,14 @@ const mockUrl = () => process.env.WRITER_MOCK_URL?.trim() || undefined;
 export async function generate(req: GenRequest): Promise<GenResult> {
   const p = activeProvider();
   if (!p) throw new Error("no AI provider configured");
-  return p === "anthropic" ? anthropicGenerate(req) : p === "openrouter" ? openrouterGenerate(req) : geminiGenerate(req);
+  const r = p === "anthropic" ? await anthropicGenerate(req) : p === "openrouter" ? await openrouterGenerate(req) : await geminiGenerate(req);
+  // A misconfigured primary (bad key, account guardrails, unknown model: 4xx other than 429) falls back to Gemini
+  // when that key exists, so readings keep being written while the primary is fixed.
+  if (!r.data && p !== "gemini" && process.env.GEMINI_API_KEY?.trim() && /^4(0[0-9]|1[0-9]|2[0-8])\b/.test(r.error ?? "")) {
+    const g = await geminiGenerate(req);
+    return g.data ? g : r;
+  }
+  return r;
 }
 
 const userTurns = (req: GenRequest) =>
