@@ -4,7 +4,7 @@ import { Prose, Sec } from "@/components/home/Prose";
 
 export const metadata: Metadata = {
   title: "How we calculate | AstroApocalypse",
-  description: "Swiss Ephemeris positions, sidereal Lahiri ayanamsa, whole-sign houses and the classical 36-point Ashtakoota Guna Milan. The maths behind every AstroApocalypse check.",
+  description: "Drik Ganita planet positions, sidereal Lahiri ayanamsa, whole-sign houses and the classical 36-point Ashtakoota Guna Milan. The maths behind every AstroApocalypse check.",
   alternates: { canonical: "https://astroapocalypse.com/how-we-calculate" },
 };
 
@@ -20,7 +20,7 @@ const KOOTAS: [string, number, string][] = [
 ];
 
 const TOC = [
-  ["ephemeris", "Swiss Ephemeris"], ["lahiri", "Sidereal · Lahiri"], ["houses", "Houses"],
+  ["ephemeris", "Drik Ganita"], ["lahiri", "Sidereal · Lahiri"], ["houses", "Houses"],
   ["guna-milan", "Guna Milan"], ["beyond", "Dashas, aspects, navamsa"], ["birth-time", "No birth time"],
   ["validation", "Validation"], ["ai", "Where AI comes in"],
 ];
@@ -31,8 +31,8 @@ export default function HowWeCalculate() {
       lede="Every check runs the same calculations a professional astrologer's software would. Then we translate it into plain language and roast it. Here's exactly what happens to your numbers.">
       <nav aria-label="On this page"><ul className="pz__toc">{TOC.map(([id, l]) => <li key={id}><a href={`#${id}`}>{l}</a></li>)}</ul></nav>
 
-      <Sec id="ephemeris" title="1. Planet positions: Swiss Ephemeris">
-        <p>From the date, time and city of birth we work out the exact moment in universal time, then compute where the Sun, Moon, Mars, Mercury, Jupiter, Venus, Saturn, Rahu and Ketu were, using the <b>Swiss Ephemeris</b>, the astronomical engine behind professional astrology software. Positions are accurate to the arc-second.</p>
+      <Sec id="ephemeris" title="1. Planet positions: Drik Ganita">
+        <p>From the date, time and city of birth we work out the exact moment in universal time, then compute where the Sun, Moon, Mars, Mercury, Jupiter, Venus, Saturn, Rahu and Ketu were, the <b>Drik Ganita</b> way: from the real, observed sky, with the same high-precision astronomical data that modern panchang software uses. Positions are accurate to the arc-second, so your Chandra, nakshatra and pada are exactly where a panchang puts them.</p>
         <p>Rahu is the mean lunar node and Ketu sits exactly opposite it. Both are always treated as retrograde.</p>
       </Sec>
 

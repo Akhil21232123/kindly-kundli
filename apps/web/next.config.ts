@@ -19,6 +19,15 @@ const nextConfig: NextConfig = {
       ],
     }];
   },
+  // v4 scope (owner, 14 Dec): only Cosmic ID, Your 2027, Match and Daily Kalesh are live. Parked features keep their
+  // code and tables but their pages redirect home; nothing links to them.
+  async redirects() {
+    const parked = ["/orbit", "/quest", "/leaderboard", "/roast", "/decode", "/squad"];
+    return parked.flatMap((p) => [
+      { source: p, destination: "/", permanent: false },
+      { source: `${p}/:path*`, destination: "/", permanent: false },
+    ]);
+  },
   partialPrefetching: true,
   turbopack: {
     rules: {

@@ -22,19 +22,6 @@ export const metadata: Metadata = {
   description: "Free daily forecast from real sidereal transits and your Moon rashi. Kalesh meter, lucky chai, who to avoid.",
 };
 
-function QuestPromo() {
-  return (
-    <a href="/quest" className="group flex min-h-16 items-center gap-4 rounded-md border border-subtle bg-surface-1 p-4 transition-colors hover:border-lime-400 desk:rounded-lg desk:p-5">
-      <Icon name="star" size={24} className="shrink-0 text-lime-400" />
-      <span className="flex-1">
-        <span className="t-body-strong block">Play today&apos;s Kalesh Quest</span>
-        <span className="t-micro text-muted">6 choices, 60 seconds, today&apos;s real transits</span>
-      </span>
-      <Icon name="arrow-right" size={20} className="text-secondary transition-transform group-hover:translate-x-1" />
-    </a>
-  );
-}
-
 async function Daily({ searchParams }: Props) {
   await io();
   const sp = await searchParams;
@@ -130,8 +117,6 @@ async function Daily({ searchParams }: Props) {
           )}
           <ShareCardButton kind="daily" src={`/api/daily/card?rashi=${f.rashi}&date=${day}`} link={`/daily?rashi=${f.rashi}`} text={`My ${f.rashi} Moon kalesh meter today: ${f.kalesh}%.`} />
         </Card>
-        <QuestPromo />
-        <a href="/leaderboard" className="t-micro flex min-h-12 items-center justify-center gap-2 t-link">Weekly leaderboard</a>
       </>}
     />
   );
