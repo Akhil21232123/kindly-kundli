@@ -59,11 +59,21 @@ export const SHANI_LINE: Record<string, string> = {
 
 /** Month lines: by band, then "{lead}" = the graha driving the month, "{area}" = its house area. */
 export const MONTH_LINE: Record<string, string[]> = {
-  strong: ["{lead} {area} ko boost kar raha hai. Is mahine bada move banta hai.", "Is mahine {lead} tumhari side pe: {area} mein jo try karoge, chalega.", "Green signal: {lead} {area} mein. Pitch karo, pucho, shuru karo."],
-  good: ["{lead} {area} mein madad kar raha hai. Chhote steps, achha result.", "Steady mahina: {lead} {area} ko support de raha hai.", "{area} mein halka tailwind. {lead} ka saath hai, use karo."],
-  mixed: ["Mixed mahina: {lead} {area} mein khinchaav laayega, par raasta bhi.", "Aadha green, aadha yellow. {area} mein soch samajh ke chalo.", "{lead} {area} mein ulta-seedha khel raha hai. Bade faisle thoda aage."],
-  testing: ["{lead} {area} pe pressure daal raha hai. Patience rakho, react kam.", "Test mahina: {area} mein jaldbaazi mat karo. {lead} dheere chalwa raha hai.", "{area} mein friction. {lead} sikha raha hai ki boundaries kaise banaate hain."],
-  heavy: ["Slow mahina: {lead} {area} ko bhaari bana raha hai. Rest bhi strategy hai.", "{lead} {area} mein brake laga raha hai. Naye promises kam, purane poore.", "Low-battery mahina for {area}. Charge karo, agle mahine ke liye bacha ke rakho."],
+  strong: ["{lead} {area} ko boost kar raha hai. Is mahine bada move banta hai.", "Is mahine {lead} tumhari side pe: {area} mein jo try karoge, chalega.",
+    "Green signal: {lead} {area} mein. Pitch karo, pucho, shuru karo.", "{Area}: is mahine darwaaze khulenge. {lead} ka full support hai.",
+    "Saal ke top mahino mein se ek. {lead} {area} mein momentum de raha hai.", "Jo kaam atka tha, ab chalega: {lead} {area} ko aage dhakel raha hai."],
+  good: ["{lead} {area} mein madad kar raha hai. Chhote steps, achha result.", "Steady mahina: {lead} {area} ko support de raha hai.",
+    "{Area} mein halka tailwind. {lead} ka saath hai, use karo.", "Achha flow: {area} mein consistency ka fal dikhega. {lead} saath hai.",
+    "{lead} {area} pe meherbaan. Naye logon se milna, naye plans banana: dono theek.", "Smooth mahina for {area}. {lead} keh raha hai: bas lage raho."],
+  mixed: ["Mixed mahina: {lead} {area} mein khinchaav laayega, par raasta bhi.", "Aadha green, aadha yellow. {Area} mein soch samajh ke chalo.",
+    "{lead} {area} mein ulta-seedha khel raha hai. Bade faisle thoda aage.", "{Area}: kuch din full speed, kuch din pause. {lead} ka mood swing.",
+    "Na zyada push, na zyada pause: {lead} {area} mein balance maang raha hai.", "Is mahine {area} mein double-check rule. {lead} ke signals mixed hain."],
+  testing: ["{lead} {area} pe pressure daal raha hai. Patience rakho, react kam.", "Test mahina: {area} mein jaldbaazi mat karo. {lead} dheere chalwa raha hai.",
+    "{Area} mein friction. {lead} sikha raha hai ki boundaries kaise banaate hain.", "{lead} {area} mein homework de raha hai. Shortcut nahi, seedha raasta.",
+    "Is mahine {area} mein expectations thodi kam rakho. {lead} sabr dekh raha hai.", "{Area} mein ek-do mushkil baatein. {lead} keh raha hai: jawab kal dena."],
+  heavy: ["Slow mahina: {lead} {area} ko bhaari bana raha hai. Rest bhi strategy hai.", "{lead} {area} mein brake laga raha hai. Naye promises kam, purane poore.",
+    "Low-battery mahina for {area}. Charge karo, agle mahine ke liye bacha ke rakho.", "{Area} mein bojh mehsoos hoga. {lead} sikha raha hai: sab ek saath nahi.",
+    "Is mahine {area} mein 'no' bolna seekho. {lead} energy bachaane ko keh raha hai.", "{lead} {area} pe dhund laga raha hai. Bade faisle agle mahine."],
 };
 
 export const RETRO_LINE: Record<string, string> = {

@@ -93,5 +93,5 @@ export function Letterbox({ open, size = 72 }: { open: number; size?: number }) 
 
 /** Required on every result screen (CLAUDE.md rule 7). */
 export function EntertainmentNote({ className }: { className?: string }) {
-  return <p className={cx("f-cap f-note", className)}>For entertainment only · Maths by Swiss Ephemeris, words drafted by AI from the maths</p>;
+  return <p className={cx("f-cap f-note", className)}>For entertainment only · Drik Ganita maths, Lahiri ayanamsa · words drafted by AI from the maths</p>;
 }

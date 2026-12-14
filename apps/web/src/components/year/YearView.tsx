@@ -1,0 +1,85 @@
+/** The 2027 reading (server-safe). Free: theme, shape of the year, best/toughest month, Shani, dashas, key dates. */
+import type { ReactNode } from "react";
+import { Caption, Title } from "@/components/film";
+import type { MonthOut, YearFree, YearFull } from "@/lib/year/compose";
+
+const RANK: Record<string, number> = { heavy: 0, testing: 1, mixed: 2, good: 3, strong: 4 };
+const fmt = (iso: string) => { const d = new Date(iso + "T00:00:00Z"); return d.toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }); };
+
+export function YearStrip({ c }: { c: YearFree }) {
+  return (
+    <figure className="ys" aria-label="The shape of your 2027, month by month">
+      <svg viewBox="0 0 360 120" role="img" aria-hidden="true">
+        <polyline fill="none" stroke="rgba(237,233,225,.35)" strokeWidth="1" points={c.strip.map((m, i) => `${15 + i * 30},${100 - RANK[m.band] * 20}`).join(" ")} />
+        {c.strip.map((m, i) => {
+          const x = 15 + i * 30, y = 100 - RANK[m.band] * 20, best = m.month === c.best.month, tough = m.month === c.toughest.month;
+          return (
+            <g key={m.month}>
+              <circle cx={x} cy={y} r={best ? 4.5 : 2.6} fill={best ? "#D8B56A" : tough ? "#D9532F" : "#EDE9E1"} />
+              {best && <circle cx={x} cy={y} r={9} fill="none" stroke="#D8B56A" strokeWidth=".8" />}
+              <text x={x} y={116} textAnchor="middle" className="ys-m">{"JFMAMJJASOND"[i]}</text>
+            </g>
+          );
+        })}
+      </svg>
+      <figcaption className="f-cap">The shape of your year · <span style={{ color: "var(--amber-400)" }}>●</span> best · <span style={{ color: "var(--pink-400)" }}>●</span> toughest</figcaption>
+    </figure>
+  );
+}
+
+function Month({ m, tag }: { m: MonthOut; tag?: ReactNode }) {
+  return (
+    <article className="ym">
+      <div className="ym-h"><Title size="m" as="h3">{m.name}</Title><Caption tone={m.band === "heavy" || m.band === "testing" ? "sindoor" : "bright"}>{tag ?? m.word}</Caption></div>
+      <p>{m.line}</p>
+      {m.shani && <p className="ym-shani">{m.shani}</p>}
+      {m.dates.length > 0 && <ul className="ym-dates">{m.dates.map((d) => <li key={d} className="f-cap">{d}</li>)}</ul>}
+    </article>
+  );
+}
+
+export function YearBody({ c, pay }: { c: YearFree | YearFull; pay?: ReactNode }) {
+  const full = "months" in c;
+  return (
+    <div className="yv">
+      <section className="yv-sec">
+        <Caption>Your periods (Vimshottari dasha)</Caption>
+        <ul className="yv-dasha">
+          {c.dasha.map((d) => <li key={d.from}><span className="yv-g">{d.maha} Mahadasha · {d.antar} Antardasha</span><span className="f-cap">{fmt(d.from)} → {fmt(d.to)}</span></li>)}
+        </ul>
+        {c.approximateDasha && <p className="f-cap">Birth time unknown, so period dates can shift by a few weeks.</p>}
+      </section>
+
+      <section className="yv-sec">
+        <Caption>Where the slow grahas sit for you · counted from your Chandra ({c.moon.rashi})</Caption>
+        {c.themes.map((t) => (
+          <div key={t.graha} className="yv-theme">
+            <p className="yv-g">{t.hi}<span className="f-cap" data-good={t.good || undefined}>{t.good ? "Favourable" : "Testing"}</span></p>
+            <p>{t.line}</p>
+          </div>
+        ))}
+      </section>
+
+      {c.shani && <section className="yv-sec yv-shani"><Caption tone="sindoor">Shani check</Caption><p>{c.shani}</p></section>}
+
+      <section className="yv-sec">
+        <Month m={c.best} tag="Your best month" />
+        <Month m={c.toughest} tag="Your toughest month" />
+      </section>
+
+      {c.keyDates.length > 0 && (
+        <section className="yv-sec">
+          <Caption>Dates to save</Caption>
+          <ul className="yv-keys">{c.keyDates.map((k) => <li key={k}>{k}</li>)}</ul>
+        </section>
+      )}
+
+      {full ? (
+        <section className="yv-sec">
+          <Caption tone="bright">All twelve months</Caption>
+          {(c as YearFull).months.map((m) => <Month key={m.month} m={m} />)}
+        </section>
+      ) : pay}
+    </div>
+  );
+}

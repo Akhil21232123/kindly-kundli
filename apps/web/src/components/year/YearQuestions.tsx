@@ -1,0 +1,55 @@
+"use client";
+/** Four quick questions before the 2027 reading. Answers choose emphasis only; the maths never changes. */
+import { useRouter } from "next/navigation";
+import { useState } from "react";
+import { Btn, Caption, Title } from "@/components/film";
+
+type Q = { key: "focus" | "status" | "life" | "lesson"; q: string; sub: string; options: [string, string][]; optional?: boolean };
+const QS: Q[] = [
+  { key: "focus", q: "2027 mein sabse zyada kya chahiye?", sub: "We'll read the year through this lens.", options: [["love", "Pyaar"], ["career", "Career / padhai"], ["self", "Khud pe kaam"], ["peace", "Sukoon"], ["people", "Dost & family"]] },
+  { key: "status", q: "Abhi life mein kya scene hai?", sub: "So the advice fits your days.", options: [["student", "Student"], ["working", "Working"], ["figuring", "Figuring it out"]] },
+  { key: "life", q: "Dil ka status?", sub: "Optional. Only used to word the love months.", options: [["single", "Single"], ["situationship", "Situationship"], ["committed", "Committed"], ["complicated", "It's complicated"], ["skip", "Skip"]], optional: true },
+  { key: "lesson", q: "2026 ne sabse zyada kya sikhaya?", sub: "We'll carry it into the year.", options: [["patience", "Patience"], ["letting_go", "Letting go"], ["saying_no", "Saying no"], ["trusting_me", "Trusting myself"], ["showing_up", "Showing up"]] },
+];
+
+export function YearQuestions({ cosmicId, nick }: { cosmicId: string; nick: string }) {
+  const router = useRouter();
+  const [i, setI] = useState(0);
+  const [a, setA] = useState<Record<string, string>>({});
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
+  const q = QS[i];
+
+  async function pick(v: string) {
+    const next = { ...a, [q.key]: v };
+    setA(next);
+    if (i < QS.length - 1) { setI(i + 1); return; }
+    setBusy(true); setErr(null);
+    const answers = Object.fromEntries(Object.entries(next).filter(([, x]) => x));
+    const r = await fetch("/api/year", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ cosmic_id: cosmicId, answers }) });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) { setErr(d.error ?? "Something went wrong. Try again."); setBusy(false); return; }
+    router.push(`/2027/${d.id}`);
+  }
+
+  return (
+    <div className="yq">
+      <div className="yq-head">
+        <Caption tone="bright">{nick}&apos;s 2027 · {i + 1} / {QS.length}</Caption>
+        <div className="yq-bar" aria-hidden="true">{QS.map((_, k) => <span key={k} data-on={k <= i || undefined} />)}</div>
+      </div>
+      <div key={i} className="yq-body f-in">
+        <Title size="l" as="h1">{q.q}</Title>
+        <p className="yq-sub">{q.sub}</p>
+        <div className="yq-opts" role="group" aria-label={q.q}>
+          {q.options.map(([v, label]) => (
+            <Btn key={v} variant={a[q.key] === v ? "solid" : "line"} block glyph="→" disabled={busy} onClick={() => pick(v)}>{label}</Btn>
+          ))}
+        </div>
+        {i > 0 && !busy && <Btn variant="text" onClick={() => setI(i - 1)}>← Back</Btn>}
+        {busy && <Caption tone="bright" className="yq-wait">Reading Shani, Guru, Rahu and Ketu across 2027…</Caption>}
+        {err && <p className="hf-error" role="alert">{err}</p>}
+      </div>
+    </div>
+  );
+}

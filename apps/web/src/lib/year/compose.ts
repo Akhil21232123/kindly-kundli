@@ -21,18 +21,24 @@ export type EngineYear = {
 export type Answers = { focus: keyof typeof FOCUS_HOUSES; status?: string; life?: string; lesson?: string };
 
 const WEIGHT: Record<string, number> = { Saturn: 3, Jupiter: 3, Rahu: 2, Ketu: 1.5, Mars: 1.5, Sun: 1, Venus: 1, Mercury: 1 };
-const fill = (s: string, lead: string, area: string) => s.replaceAll("{lead}", lead).replaceAll("{area}", area);
+const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+/** Fill a template; "{Area}" = capitalised area. Also capitalises every sentence start. */
+const fill = (s: string, lead: string, area: string) =>
+  s.replaceAll("{lead}", lead).replaceAll("{Area}", cap(area)).replaceAll("{area}", area)
+    .replace(/(^|[.:!?]\s+)([a-z])/g, (_, p: string, c: string) => p + c.toUpperCase());
+/** Stable 0..n-1 from a seed string. */
+const hashIdx = (s: string, n: number) => { let h = 2166136261; for (const ch of s) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); } return (h >>> 0) % n; };
 const fmt = (iso: string) => { const [, m, d] = iso.split("-").map(Number); return `${d} ${MONTH_NAMES[m - 1].slice(0, 3)}`; };
 
-/** The graha that drives a month: biggest weighted effect, preferring the user's focus houses on ties. */
-function leadOf(m: EngineYear["months"][number], focus: number[], want: number): [string, GrahaRow] {
-  const rows = Object.entries(m.grahas);
-  rows.sort(([a, ra], [b, rb]) => {
-    const sa = WEIGHT[a] * ra.effect * want + (focus.includes(ra.house) ? 0.6 : 0);
-    const sb = WEIGHT[b] * rb.effect * want + (focus.includes(rb.house) ? 0.6 : 0);
-    return sb - sa;
-  });
-  return rows[0] as [string, GrahaRow];
+/**
+ * The graha that drives a month: biggest weighted effect in the month's direction, preferring the user's focus
+ * houses and grahas that change sign that month; avoids repeating last month's lead when another graha qualifies.
+ */
+function leadOf(m: EngineYear["months"][number], focus: number[], want: number, moved: Set<string>, prev: string | null): [string, GrahaRow] {
+  const score = ([g, r]: [string, GrahaRow]) => WEIGHT[g] * r.effect * want + (focus.includes(r.house) ? 0.6 : 0) + (moved.has(g) ? 1.2 : 0);
+  const rows = (Object.entries(m.grahas) as [string, GrahaRow][]).sort((a, b) => score(b) - score(a));
+  const alt = rows.find(([g, r]) => g !== prev && r.effect * want > 0);
+  return rows[0][0] === prev && alt ? alt : rows[0];
 }
 
 export type MonthOut = { month: number; name: string; band: string; word: string; line: string; lead: string; area: string; shani: string | null; dates: string[] };
@@ -51,11 +57,20 @@ export type YearFull = YearFree & { months: MonthOut[] };
 
 export function composeYear(y: EngineYear, a: Answers, seed: string, full: boolean): YearFree | YearFull {
   const focus = FOCUS_HOUSES[a.focus] ?? FOCUS_HOUSES.self;
-  const month = (i: number): MonthOut => {
+  const shaniFirst = new Set<number>();
+  y.months.forEach((m, i) => { if (m.shani && (i === 0 || y.months[i - 1].shani !== m.shani)) shaniFirst.add(i); });
+  const leads: (string | null)[] = [];
+  const used: Record<string, number> = {};
+  const month = (i: number, seq = false): MonthOut => {
     const m = y.months[i];
     const good = m.band === "strong" || m.band === "good";
-    const [lead, row] = leadOf(m, focus, good ? 1 : -1);
+    const moved = new Set(y.ingresses.filter((g) => Number(g.date.slice(5, 7)) === i + 1).map((g) => g.graha));
+    const [lead, row] = leadOf(m, focus, good ? 1 : -1, moved, seq && i > 0 ? leads[i - 1] : null);
+    if (seq) leads[i] = lead;
     const area = HOUSE[row.house].area;
+    const bank = MONTH_LINE[m.band];
+    const k = seq ? (used[m.band] = (used[m.band] ?? -1) + 1) : 0;
+    const line = bank[(hashIdx(seed + m.band, bank.length) + k + (seq ? 0 : i)) % bank.length];
     const dates: string[] = [];
     for (const g of y.ingresses) if (Number(g.date.slice(5, 7)) === i + 1 && g.graha !== "Mars")
       dates.push(`${fmt(g.date)}: ${GRAHA_HI[g.graha]} ${g.to} mein (${HOUSE[g.house_from_moon].short})`);
@@ -63,8 +78,8 @@ export function composeYear(y: EngineYear, a: Answers, seed: string, full: boole
       dates.push(`${fmt(r.start)}${r.end ? `–${fmt(r.end)}` : ""}: ${RETRO_LINE[r.graha]}`);
     return {
       month: i + 1, name: MONTH_NAMES[i], band: m.band, word: BAND_WORD[m.band],
-      line: fill(seeded(MONTH_LINE[m.band], seed, `m${i}`), GRAHA_HI[lead], area),
-      lead: GRAHA_HI[lead], area, shani: m.shani ? SHANI_LINE[m.shani] : null, dates,
+      line: fill(line, GRAHA_HI[lead], area),
+      lead: GRAHA_HI[lead], area, shani: m.shani && (!seq || shaniFirst.has(i)) ? SHANI_LINE[m.shani] : null, dates,
     };
   };
   const themes = (["Jupiter", "Saturn", "Rahu", "Ketu"] as const).map((g) => {
@@ -85,5 +100,5 @@ export function composeYear(y: EngineYear, a: Answers, seed: string, full: boole
     keyDates, strip: y.months.map((m) => ({ month: m.month, band: m.band })),
     moon: y.moon, approximateDasha: y.approximate_dasha,
   };
-  return full ? { ...free, months: y.months.map((_, i) => month(i)) } : free;
+  return full ? { ...free, months: y.months.map((_, i) => month(i, true)) } : free;
 }
