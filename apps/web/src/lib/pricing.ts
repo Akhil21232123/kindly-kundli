@@ -1,17 +1,37 @@
 /**
  * THE single price source (PRD 00 #1, PRD 01 AC-35). Every ₹ amount shown anywhere is read from here.
  * A test (scripts/check-prices.mjs) fails the build if a component hard-codes a ₹ amount.
+ *
+ * v4 (owner, 14 Dec): the site sells only
+ *   Match ₹49 (full report, opens for BOTH people) · Your 2027 ₹49 · bundle ₹69 (match + both people's 2027)
+ *   and, after a first purchase, the 3-match pack ₹99. Squad / Roast / Decoder are no longer sold.
  */
-export type TierId = "single" | "match" | "squad";
+
+/** Paise. Server-side truth for every amount charged (CLAUDE.md rule 3). */
+export const PRICE = {
+  match: 4900,
+  year: 4900,
+  bundle: 6900,
+  pack3: 9900,
+} as const;
+
+/**
+ * Tiers that unlock a check (orders.tier / scans.unlocked_tier). `single` and `squad` are LEGACY: old paid rows
+ * still carry them and keep their report, but they are not sold (`sold: false`).
+ */
+export type TierId = "single" | "match" | "squad" | "bundle";
 
 export const TIERS: Record<TierId, {
-  id: TierId; paise: number; name: string; people: string; blurb: string; perPerson?: string; product: string;
+  id: TierId; paise: number; name: string; people: string; blurb: string; perPerson?: string; product: string; sold: boolean;
 }> = {
-  single: { id: "single", paise: 2900, name: "Single Scan", people: "1 person", blurb: "Your own chart, fully roasted", product: "single_scan" },
-  match:  { id: "match",  paise: 4900, name: "Full Match",  people: "2 people", blurb: "Exact score · all 8 kootas · fights · red flags · survival tips · story mode · HD cards", product: "compat_scan" },
-  squad:  { id: "squad",  paise: 6900, name: "Squad",       people: "Up to 3 people", blurb: "Up to 3 people · find the glue and the chaos agent", perPerson: "₹23 each", product: "squad_small" },
+  match:  { id: "match",  paise: PRICE.match,  name: "Full Match", people: "Opens for both of you", blurb: "Exact score · Guna Marksheet (all 8 kootas) · doshas · fights · red flags · survival tips · next 12 months", product: "compat_scan", sold: true },
+  bundle: { id: "bundle", paise: PRICE.bundle, name: "Match + both 2027s", people: "Opens for both of you", blurb: "The full match, plus each person's full Your 2027", product: "match_bundle", sold: true },
+  // legacy, not sold (old rows only)
+  single: { id: "single", paise: 2900, name: "Single Scan", people: "1 person", blurb: "Your own chart, fully roasted", product: "single_scan", sold: false },
+  squad:  { id: "squad",  paise: 6900, name: "Squad", people: "Up to 3 people", blurb: "Up to 3 people", product: "squad_small", sold: false },
 };
-export const TIER_ORDER: TierId[] = ["single", "match", "squad"];
+/** What a check paywall offers, in display order. */
+export const TIER_ORDER: TierId[] = ["match", "bundle"];
 export const DEFAULT_TIER: TierId = "match";
 
 /** Show "Most picked" only when verified by real data (PRD 02 AC-23). */
@@ -23,12 +43,30 @@ export const REFUND_POLICY_ENABLED = true;
 export const rupees = (paise: number) => `₹${Math.round(paise / 100)}`;
 export const tierPrice = (t: TierId) => rupees(TIERS[t].paise);
 
-/** Products in the menu/nav, single format: Free or ₹ amount (PRD 01 §3.1). */
+/** What the bundle's parts cost bought one by one (match + two 2027s): "separately ₹147". */
+export const BUNDLE_SEPARATE_PAISE = PRICE.match + 2 * PRICE.year;
+/** Split pay: two orders on one check. Part 1 rounds up to a whole rupee, part 2 is the rest (₹25 / ₹24). */
+export const splitParts = (paise: number): [number, number] => {
+  const first = Math.ceil(paise / 200) * 100;
+  return [first, paise - first];
+};
+export const PACK3_MATCHES = 3;
+
+/** Display strings, all derived from PRICE. */
+export const PRICE_TEXT = {
+  match: rupees(PRICE.match),
+  year: rupees(PRICE.year),
+  bundle: rupees(PRICE.bundle),
+  bundleSeparate: rupees(BUNDLE_SEPARATE_PAISE),
+  pack3: rupees(PRICE.pack3),
+  pack3Each: rupees(Math.round(PRICE.pack3 / PACK3_MATCHES)),
+  split: splitParts(PRICE.match).map(rupees) as [string, string],
+};
+
+/** Products in the menu/nav, single format: Free or ₹ amount (PRD 01 §3.1). v4 keeps four. */
 export const MENU = [
-  { href: "/#check", name: "Compatibility", price: `Free · ${tierPrice("match")}` },
-  { href: "/roast", name: "Rashi Roast", price: tierPrice("single") },
-  { href: "/decode", name: "Kalesh Decoder", price: tierPrice("single") },
-  { href: "/squad", name: "Squad", price: tierPrice("squad") },
+  { href: "/", name: "Cosmic ID", price: "Free" },
+  { href: "/check", name: "Match", price: `Free · ${PRICE_TEXT.match}` },
+  { href: "/2027", name: "Your 2027", price: `Free · ${PRICE_TEXT.year}` },
   { href: "/daily", name: "Daily Kalesh", price: "Free" },
-  { href: "/orbit", name: "Last Orbit", price: "Free game" },
 ] as const;

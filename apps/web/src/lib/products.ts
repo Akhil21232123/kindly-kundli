@@ -1,20 +1,26 @@
-import { TIERS, rupees as fmtRupees } from "./pricing";
+import { PRICE, TIERS, rupees as fmtRupees } from "./pricing";
 
 /**
  * Everything we sell, server-side. Every price comes from lib/pricing.ts (the single price source).
- * `table` is the table whose row (id = target_id) gets `paid = true` on payment for legacy products.
- * Check tiers (single_scan / compat_scan / squad on a check) are unlocked via orders.tier instead (lib/checks.ts).
- * Every such table MUST have columns: id text primary key, paid boolean not null default false.
+ * `table`: the table whose row (id = target_id) gets `paid = true` on payment (row products). Such tables MUST have
+ * columns: id text primary key, paid boolean not null default false. Check tiers (compat_scan, match_bundle) unlock
+ * via orders.tier instead (lib/checks.ts); the pack grants match credits (no table).
+ * `sold: false` = legacy: old paid orders still resolve, new checkouts are refused (owner, 14 Dec).
  */
 export const PRODUCTS = {
-  single_scan:   { paise: TIERS.single.paise, label: "Single Scan", table: "scans" },
-  compat_scan:   { paise: TIERS.match.paise,  label: "Full Match report", table: "scans" },
-  roast_pack:    { paise: TIERS.single.paise, label: "Rashi Roast pack", table: "roasts" },
-  kalesh_decode: { paise: TIERS.single.paise, label: "Kalesh Decoder", table: "decodes" },
-  // One squad price: ₹69 tier for up to 3 people. 4–6 person squads are not sold (PRD 00 §6.1).
-  squad_small:   { paise: TIERS.squad.paise,  label: "Squad report (up to 3 people)", table: "squads" },
-} as const;
+  compat_scan:   { paise: PRICE.match,  label: "Full Match report", table: "scans", sold: true },
+  match_bundle:  { paise: PRICE.bundle, label: "Full Match + both people's 2027", table: "scans", sold: true },
+  // `years` is created by migration 0009 (Your 2027): years(id text pk, paid boolean ...)
+  year_full:     { paise: PRICE.year,   label: "Your 2027, full year", table: "years", sold: true },
+  match_pack3:   { paise: PRICE.pack3,  label: "3-match pack", table: null, sold: true },
+  // legacy, not sold
+  single_scan:   { paise: TIERS.single.paise, label: "Single Scan", table: "scans", sold: false },
+  roast_pack:    { paise: TIERS.single.paise, label: "Rashi Roast pack", table: "roasts", sold: false },
+  kalesh_decode: { paise: TIERS.single.paise, label: "Kalesh Decoder", table: "decodes", sold: false },
+  squad_small:   { paise: TIERS.squad.paise,  label: "Squad report (up to 3 people)", table: "squads", sold: false },
+} as const satisfies Record<string, { paise: number; label: string; table: string | null; sold: boolean }>;
 
 export type ProductId = keyof typeof PRODUCTS;
-export const isProduct = (p: string): p is ProductId => p in PRODUCTS;
+/** Known AND currently sold. Checkout and /api/price accept only these. */
+export const isProduct = (p: string): p is ProductId => p in PRODUCTS && PRODUCTS[p as ProductId].sold;
 export const rupees = fmtRupees;

@@ -30,6 +30,7 @@ export async function POST(req: Request) {
       const rows = await q<{ id: number; scan_id: string; check_id: string | null }>(`update orders set status='refunded' where razorpay_payment_id=$1 returning id, scan_id, check_id`, [pid]);
       if (rows[0]) await reverseReferralForOrder(Number(rows[0].id));
       if (rows[0]?.check_id) await relockCheck(rows[0].check_id); // refunded tier stops unlocking the report
+      if (rows[0]) await q(`update match_credits set credits = used where order_id=$1`, [rows[0].id]); // refunded pack: unspent credits go
       if (rows[0]) await track("refund", { scanId: rows[0].scan_id });
       break;
     }

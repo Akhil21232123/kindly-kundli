@@ -38,7 +38,7 @@ const Body = z.object({
   a: Person,
   b: Person,
   hide_names: z.boolean().optional().default(false),
-  consent: z.unknown(),
+  consent: z.unknown().optional(),
   ref: z.string().max(16).nullish(),
 });
 
@@ -90,7 +90,7 @@ function parse(raw: unknown) {
   };
   const a = person("a");
   const bb = person("b");
-  if (b.consent !== true) throw new FieldError("consent", "consent");
+  // v4: no 18+ checkbox; the form shows a notice line instead. `consent` is accepted and ignored.
   return { relationship: b.relationship as (typeof RELATIONSHIPS)[number], a, b: bb, hide_names: b.hide_names, ref: b.ref ?? null };
 }
 

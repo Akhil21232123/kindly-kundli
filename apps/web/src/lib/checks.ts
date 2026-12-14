@@ -1,7 +1,7 @@
 import "server-only";
-import { q } from "./db";
+import { pool, q } from "./db";
 import type { MatchV2 } from "./engine-types";
-import type { TierId } from "./pricing";
+import { splitParts, TIERS, type TierId } from "./pricing";
 import { ID_RE } from "./features/input";
 import type { FreeCopy } from "./writer/validate";
 import type { Relationship } from "./writer/fallback";
@@ -18,10 +18,14 @@ export const RELATIONSHIPS = ["partner", "crush", "ex", "bestie", "cofounder", "
 export const modeOf = (r: Relationship) => (r === "bestie" ? "friend" : r);
 export const relOf = (mode: string): Relationship => (mode === "friend" ? "bestie" : (mode as Relationship));
 
-const RANK: Record<TierId, number> = { single: 1, match: 2, squad: 3 };
+const RANK: Record<TierId, number> = { single: 1, match: 2, squad: 3, bundle: 4 };
 export const tierRank = (t: TierId | null | undefined) => (t ? RANK[t] : 0);
-/** Report content for a tier: squad includes the full match report. */
+/** Report content for a tier: match, bundle and (legacy) squad all get the full match report. */
 export const contentTier = (t: TierId): "single" | "match" => (t === "single" ? "single" : "match");
+/** SQL array in rank order (keep in step with RANK). */
+const ORDER_SQL = "array['single','match','squad','bundle']";
+/** Tiers whose unlock opens the full match report (legacy `paid` flag). */
+const FULL_SQL = "('match','squad','bundle')";
 
 export async function getCheck(id: string): Promise<CheckRow | null> {
   if (!ID_RE.test(id)) return null;
@@ -33,13 +37,13 @@ export async function getCheck(id: string): Promise<CheckRow | null> {
   return r;
 }
 
-/** Highest tier ever unlocked wins. `paid` (legacy full-report flag) only for match/squad. Returns the new tier. */
+/** Highest tier ever unlocked wins. `paid` (legacy full-report flag) for match/squad/bundle. Returns the new tier. */
 export async function unlockCheck(checkId: string, tier: TierId) {
   const rows = await q<{ unlocked_tier: TierId }>(
     `update scans set
-        unlocked_tier = case when coalesce(array_position(array['single','match','squad'], unlocked_tier), 0)
-                                 < array_position(array['single','match','squad'], $2::text) then $2 else unlocked_tier end,
-        paid = paid or $2 in ('match','squad')
+        unlocked_tier = case when coalesce(array_position(${ORDER_SQL}, unlocked_tier), 0)
+                                 < array_position(${ORDER_SQL}, $2::text) then $2 else unlocked_tier end,
+        paid = paid or $2 in ${FULL_SQL}
       where id=$1 returning unlocked_tier`,
     [checkId, tier],
   );
@@ -47,18 +51,92 @@ export async function unlockCheck(checkId: string, tier: TierId) {
 }
 
 /**
- * Refund re-lock (refund.processed webhook): the check keeps only the highest tier that still has a PAID order.
- * Idempotent (recomputed from orders, so replays and out-of-order events converge). Cached report rows are kept;
- * GET /api/check/[id]/report answers 402 again until a tier is re-bought.
+ * Paise paid towards `tier` on a check: amount + discount of every PAID order of that tier (a full order covers the
+ * list price; split parts add up). Split pay unlocks when this reaches the tier price.
+ */
+export async function coveredPaise(checkId: string, tier: TierId) {
+  const rows = await q<{ n: number }>(
+    `select coalesce(sum(amount_paise + discount_paise), 0)::int as n from orders where check_id=$1 and tier=$2 and status='paid'`,
+    [checkId, tier]);
+  return rows[0]?.n ?? 0;
+}
+
+/**
+ * Bundle hook (₹69 = full match + both people's 2027): called after a bundle order unlocks the check.
+ * Mark both people's 2027 (`years` rows) as paid if they exist. Owned by the Your 2027 work (lead fills this in);
+ * must stay idempotent (markPaid may run twice: webhook + client verify). No-op until then.
+ */
+export async function unlockBundleYears(checkId: string): Promise<void> {
+  void checkId;
+}
+
+/**
+ * Refund re-lock (refund.processed webhook): the check keeps only the highest tier whose PAID orders still cover its
+ * price (split parts summed), or `match` if a pack credit was spent on it. Idempotent (recomputed from orders, so
+ * replays and out-of-order events converge). Cached report rows are kept; GET /api/check/[id]/report answers 402
+ * again until a tier is re-bought.
  */
 export async function relockCheck(checkId: string) {
   const rows = await q<{ unlocked_tier: TierId | null }>(
-    `update scans s set
-        unlocked_tier = (select o.tier from orders o where o.check_id = s.id and o.status = 'paid' and o.tier is not null
-                          order by array_position(array['single','match','squad'], o.tier) desc limit 1),
-        paid = exists (select 1 from orders o where o.check_id = s.id and o.status = 'paid' and o.tier in ('match','squad'))
+    `with covered as (
+        select o.tier, sum(o.amount_paise + o.discount_paise) as paise from orders o
+         where o.check_id = $1 and o.status = 'paid' and o.tier is not null group by o.tier),
+      ok as (
+        select c.tier from covered c join unnest($2::text[], $3::int[]) as p(tier, price) on p.tier = c.tier where c.paise >= p.price
+        union all select 'match' from credit_redemptions where check_id = $1)
+     update scans s set
+        unlocked_tier = (select tier from ok order by array_position(${ORDER_SQL}, tier) desc limit 1),
+        paid = exists (select 1 from ok where tier in ${FULL_SQL})
       where s.id = $1 returning s.unlocked_tier`,
-    [checkId],
+    [checkId, TIER_IDS, TIER_IDS.map((t) => TIERS[t].paise)],
   );
   return rows[0]?.unlocked_tier ?? null;
+}
+const TIER_IDS = Object.keys(TIERS) as TierId[];
+
+/** Split-pay progress on a check (no score data): which parts are paid and what the next part costs. */
+export async function splitState(checkId: string): Promise<{ paid: number[]; next: 1 | 2 | null; nextPaise: number | null }> {
+  const rows = await q<{ split_part: number }>(
+    `select split_part from orders where check_id=$1 and tier='match' and status='paid' and split_part is not null`, [checkId]);
+  const paid = [...new Set(rows.map((r) => r.split_part))].sort();
+  const next = paid.length === 0 || paid.length === 2 ? null : paid.includes(1) ? 2 : 1;
+  return { paid, next, nextPaise: next ? splitParts(TIERS.match.paise)[next - 1] : null };
+}
+
+/** Unspent 3-match-pack credits for this browser. */
+export async function creditsLeft(anon: string | null): Promise<number> {
+  if (!anon) return 0;
+  const rows = await q<{ n: number }>(`select coalesce(sum(credits - used), 0)::int as n from match_credits where anon_id=$1`, [anon]);
+  return rows[0]?.n ?? 0;
+}
+
+/**
+ * Spend one pack credit to open the full match on `checkId`. Idempotent per check (a check is redeemed once; a
+ * check that is already unlocked never costs a credit). Returns the unlocked tier, or null when no credit is left.
+ */
+export async function redeemCredit(anon: string, checkId: string): Promise<{ unlocked: TierId | null; spent: boolean }> {
+  const client = await pool.connect();
+  let spent = false;
+  try {
+    await client.query("begin");
+    await client.query(`select pg_advisory_xact_lock(hashtext($1))`, [`credit:${anon}`]);
+    const s = await client.query<{ unlocked_tier: TierId | null; paid: boolean }>(`select unlocked_tier, paid from scans where id=$1 for update`, [checkId]);
+    if (!s.rows[0]) { await client.query("rollback"); return { unlocked: null, spent }; }
+    const have = s.rows[0].unlocked_tier ?? (s.rows[0].paid ? "match" : null);
+    const done = await client.query(`select 1 from credit_redemptions where check_id=$1`, [checkId]);
+    if (tierRank(have) >= tierRank("match") || done.rows.length) { await client.query("commit"); return { unlocked: have ?? "match", spent }; }
+    const c = await client.query<{ id: number }>(
+      `select id from match_credits where anon_id=$1 and used < credits order by created_at limit 1 for update`, [anon]);
+    if (!c.rows[0]) { await client.query("rollback"); return { unlocked: null, spent }; }
+    await client.query(`insert into credit_redemptions(check_id, credit_id, anon_id) values ($1,$2,$3)`, [checkId, c.rows[0].id, anon]);
+    await client.query(`update match_credits set used = used + 1 where id=$1`, [c.rows[0].id]);
+    await client.query("commit");
+    spent = true;
+  } catch (e) {
+    await client.query("rollback").catch(() => {});
+    throw e;
+  } finally {
+    client.release();
+  }
+  return { unlocked: await unlockCheck(checkId, "match"), spent };
 }

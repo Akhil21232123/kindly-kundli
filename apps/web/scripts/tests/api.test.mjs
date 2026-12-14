@@ -44,8 +44,10 @@ test("validation errors carry a field and human copy", { skip }, async () => {
   assert.equal(r.body.error, "That date doesn't exist — check the month.");
   const u18 = await api("/api/check", { method: "POST", body: JSON.stringify({ ...CHECK, a: { ...CHECK.a, dob: `${new Date().getFullYear() - 10}-01-01` } }) });
   assert.equal(u18.body.field, "a.dob");
+  // v4: no 18+ checkbox (a notice line instead); `consent` is accepted and ignored
   const c = await api("/api/check", { method: "POST", body: JSON.stringify({ ...CHECK, consent: false }) });
-  assert.equal(c.body.field, "consent");
+  assert.equal(c.status, 200);
+  assert.match(c.body.id, /^[A-Za-z0-9]{8}$/);
 });
 
 test("one order per (check, tier): rapid taps reuse it; price from pricing tiers", { skip }, async () => {
@@ -56,11 +58,17 @@ test("one order per (check, tier): rapid taps reuse it; price from pricing tiers
   assert.equal(a.body.orderId, b.body.orderId);
   assert.equal(b.body.orderId, c.body.orderId);
   assert.equal(a.body.listPrice, 4900);
-  const single = await api("/api/checkout", { method: "POST", body: JSON.stringify({ checkId: id, tier: "single" }) });
-  assert.notEqual(single.body.orderId, a.body.orderId, "different tier => different order");
-  assert.equal(single.body.listPrice, 2900);
-  const squad = await api("/api/checkout", { method: "POST", body: JSON.stringify({ checkId: id, tier: "squad" }) });
-  assert.equal(squad.body.listPrice, 6900);
+  const bundle = await api("/api/checkout", { method: "POST", body: JSON.stringify({ checkId: id, tier: "bundle" }) });
+  assert.notEqual(bundle.body.orderId, a.body.orderId, "different tier => different order");
+  assert.equal(bundle.body.listPrice, 6900);
+  for (const tier of ["single", "squad"]) {
+    const r = await api("/api/checkout", { method: "POST", body: JSON.stringify({ checkId: id, tier }) });
+    assert.equal(r.status, 400, `${tier} is not sold`);
+  }
+  for (const product of ["roast_pack", "kalesh_decode", "squad_small"]) {
+    const r = await api("/api/checkout", { method: "POST", body: JSON.stringify({ product, targetId: id }) });
+    assert.equal(r.status, 400, `${product} is not sold`);
+  }
   const tampered = await api("/api/checkout", { method: "POST", body: JSON.stringify({ checkId: id, tier: "match", amount: 100 }) });
   assert.equal(tampered.body.amount, a.body.amount, "client amount ignored");
 });
@@ -92,17 +100,13 @@ test("match: paid report is ready and every cite exists in the engine facts", { 
   assert.equal((await api(`/api/check/${id}`)).body.unlocked, "match");
 });
 
-test("single tier: own-chart report only, no score; squad tier returns inviteUrl", { skip }, async () => {
+test("bundle tier: full match report; both people can open it", { skip }, async () => {
   const id = await newCheck();
-  const s = await payAndReport(id, "single");
-  assert.equal(s.tier, "single");
-  assert.equal(s.score, null);
-  assert.ok(!JSON.stringify(s).includes("Arjun"));
-  const id2 = await newCheck();
-  const q = await payAndReport(id2, "squad");
-  assert.equal(q.tier, "squad");
-  assert.match(q.squad.inviteUrl, /\/squad\/[A-Za-z0-9]{8}\/join$/);
-  assert.equal(q.squad.members, 2);
+  const rep = await payAndReport(id, "bundle");
+  assert.equal(rep.tier, "bundle");
+  assert.equal(rep.score.kootas.length, 8);
+  const other = await fetch(`${BASE}/api/check/${id}/report`).then((r) => r.json()); // no cookie = the other person
+  assert.equal(other.status, "ready");
 });
 
 test("legacy /api/scan flow still works", { skip }, async () => {
