@@ -54,6 +54,7 @@ export function generateIdReading(row: CosmicRow): Promise<string | null> {
   if (hit) return hit;
   const p = (async () => {
     const { prompt, ids } = idPrompt(row);
+    let why = "";
     for (let attempt = 0; attempt < 2; attempt++) {
       const r = await callJSON({ mode: "free", logKind: "id", checkId: row.id, kind: "fast", prompt, schema: SCHEMA, maxTokens: 350, timeoutMs: 9000,
         retryNote: attempt ? "keep it 35-70 words, no digits, Indian names only, cite real fact ids" : undefined });
@@ -62,8 +63,11 @@ export function generateIdReading(row: CosmicRow): Promise<string | null> {
         await q(`update cosmic_ids set copy = $2 where id = $1`, [row.id, { couplet: coupletFor(row.id, row.chart.moon.nakshatra_index), reading, ai: true }]);
         return reading;
       }
+      why = r.skipped ? `skipped:${r.skipped}` : r.error ?? (r.data ? "invalid" : "empty");
       if (r.skipped || r.error?.startsWith("skipped")) break;
     }
+    await q(`update cosmic_ids set copy = coalesce(copy, '{}'::jsonb) || $2::jsonb where id = $1 and coalesce((copy->>'ai')::boolean, false) = false`,
+      [row.id, JSON.stringify({ aiError: `${why}`.slice(0, 160) })]);
     return null;
   })().finally(() => setTimeout(() => inflight.delete(row.id), 60_000));
   inflight.set(row.id, p);

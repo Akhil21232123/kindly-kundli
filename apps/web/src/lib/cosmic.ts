@@ -16,7 +16,7 @@ export type BirthIn = { birth_date: string; birth_time: string | null; place_id:
 export type CosmicInput = BirthIn & { place_name?: string };
 export type CosmicRow = {
   id: string; anon_id: string; nick: string; input: CosmicInput | Record<string, never>; chart: ChartV2;
-  copy: { couplet: [string, string]; reading?: string; ai: boolean } | null; from_id: string | null; created_at: string;
+  copy: { couplet: [string, string]; reading?: string; ai: boolean; aiError?: string } | null; from_id: string | null; created_at: string;
 };
 
 export class EngineError extends Error {
@@ -70,6 +70,8 @@ export type IdView = {
   birth?: { jd: number | null; label: string; lon: number | null };
   /** owner only: the real chart, for the kundli section (exact positions would reveal the birth moment publicly) */
   kundli?: KundliData;
+  /** owner only: why the AI reading isn't there yet (diagnostics; never shown in the UI) */
+  aiNote?: string;
 };
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
@@ -113,7 +115,7 @@ export async function idView(row: CosmicRow, viewerAnon: string | null): Promise
     couplet: row.copy?.couplet ?? bankCouplet(row), ai: !!row.copy?.ai,
     rarity, sky,
   };
-  if (owner) v.kundli = kundliOf(c);
+  if (owner) { v.kundli = kundliOf(c); if (row.copy?.aiError) v.aiNote = row.copy.aiError; }
   if (owner && "birth_date" in row.input) {
     const [y, mo, d] = row.input.birth_date.split("-").map(Number);
     const time = row.input.birth_time ?? "time unknown";

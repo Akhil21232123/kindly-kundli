@@ -13,6 +13,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
   // ?wait=1 (the landing film calls it during the rewind): give the AI reading up to 7 s to land
   const wait = new URL(_req.url).searchParams.get("wait") === "1";
   const reading = await readingWithin(row, wait ? 7000 : 0);
+  const fresh = reading ? null : await getCosmicId(id); // picks up a failure note written by the writer
   if (reading) row.copy = { ...(row.copy ?? { couplet: ["", ""] }), reading, ai: true };
-  return Response.json(await idView(row, await anonId(false)));
+  return Response.json(await idView(fresh ?? row, await anonId(false)));
 }
