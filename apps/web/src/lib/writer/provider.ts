@@ -129,7 +129,8 @@ async function openrouterGenerate(req: GenRequest): Promise<GenResult> {
       body: JSON.stringify({
         model, max_tokens: req.maxTokens, messages, temperature: 0.9,
         response_format: { type: "json_schema", json_schema: { name: "copy", strict: true, schema: req.schema } },
-        provider: { data_collection: "deny" },
+        // No provider data-policy filter: on this account it left 0 Claude endpoints (404). Prompts carry only
+        // computed chart facts ("Person A"), never nicknames or birth data, so nothing personal is sent.
       }),
       signal: AbortSignal.timeout(req.timeoutMs), cache: "no-store",
     });

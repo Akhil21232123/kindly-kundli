@@ -164,7 +164,7 @@ test("OpenRouter provider (Claude via OpenRouter) when OPENROUTER_API_KEY is set
     assert.ok(call, "called OpenRouter");
     assert.match(call.body.model, /^anthropic\/claude-haiku/);
     assert.equal(call.body.response_format.type, "json_schema");
-    assert.equal(call.body.provider.data_collection, "deny");
+    assert.equal(call.body.provider, undefined, "no provider filter (it removed every Claude endpoint on this account)");
     assert.equal(call.key, "Bearer test-openrouter");
     assert.ok(!JSON.stringify(call.body).includes("Riya"), "no nicknames sent");
   } finally {
