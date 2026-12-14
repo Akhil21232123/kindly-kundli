@@ -62,24 +62,13 @@ on toys with no maths (03).
 **Squad** becomes free to start and link-joinable for 3–6 people. Its deterministic roles ("Chaos Agent", "The Glue") are
 the group-chat card. **Cut/park:** Last Orbit game, Kalesh Quest, leaderboards, coins and streak freezes (07 §5).
 
-## 4. Art direction **[DECIDE: A or B]**
+## 4. Art direction: **Cinematic cosmic** (owner-approved 14 Dec)
 
-- **A. Jantri Press (recommended by research):** a railway-bookstall almanac that started roasting people.
-  - Colours: newsprint `#EFE6D2`, paper `#FBF7EC`, ink `#15120E`, jantri red `#C81D11`, neel blue `#1B3FA0` (stamps and
-    ballpoint), haldi `#F2B705`.
-  - Type: Rozha One headlines, Anek Latin UI, Martian Mono numbers.
-  - Layout: ruled almanac grid, two-ink offset printing, rubber stamps rotated across grid lines, a matchbox-label
-    generator per pair, the diamond kundli chart as the astrology signal.
-  - Motion signature: the stamp *thunk* (scale + ink spread + 20 ms vibration), a tear-off calendar leaf that follows your
-    finger, receipt feed, date-flip numerals.
-- **B. Platform No. 36:** the railway weighing machine that prints your fortune on a ticket.
-  - Colours: board yellow `#FFD400`, black, machine red.
-  - Split-flap boards, coin-op ticket cards.
-  - Louder and more toy-like; less directly "astrology".
-
-Both: no mascot, no AI imagery, no gradients, glows, pills or emoji. Hinglish in Roman script; Devanagari only as
-subsetted display accents; nicknames never transliterated. "Maths by Swiss Ephemeris, jokes drafted by AI from the maths"
-goes in the footer, not the headline.
+A and B (Jantri Press, Platform No. 36) were both rejected. The owner chose "Cinematic cosmic" and approved the
+prototype film: the real sky over your city rewinds to the night you were born, the camera pans to your real Moon, and
+a film title card names you. Full spec: `docs/design-v4.md`. Bodoni Moda + IBM Plex on near-black, bone primary,
+sindoor accent, square corners, film grain; no mascot, no gradients, glows, pills or emoji. The "paperwork" jokes
+survive inside it (Rashi Patra title card, Kundli Milan Rasid, the wax seal, the Guna Marksheet).
 
 ## 5. Motion and tech (all real data, tiered for a ₹10k phone)
 
@@ -121,10 +110,10 @@ translated inline.
 
 ## 9. Owner decisions
 
-1. **[DECIDE] Art direction A or B** (mock-ups provided).
-2. **[DECIDE] Solo-first funnel** (free Cosmic ID from one birth date, pair by invitation): recommended yes.
-3. **[DECIDE] Cut list:** park Last Orbit, Quest, leaderboards, coins: recommended yes.
-4. **[DECIDE] Pricing:** ₹49 match (opens for both) / ₹69 bundle; ₹99 3-pack and ₹29 decoder after first purchase;
+1. Art direction: **Cinematic cosmic** (A and B rejected; prototype approved 14 Dec).
+2. **Approved: solo-first funnel** (free Cosmic ID from one birth date, pair by invitation): recommended yes.
+3. **Approved: cut list:** park Last Orbit, Quest, leaderboards, coins: recommended yes.
+4. **Approved: pricing:** ₹49 match (opens for both) / ₹69 bundle; ₹99 3-pack and ₹29 decoder after first purchase;
    split pay.
 5. **[DECIDE] Audience 18+ only** (DPDP child-data rules from May 2027; NGL precedent): recommended yes.
 

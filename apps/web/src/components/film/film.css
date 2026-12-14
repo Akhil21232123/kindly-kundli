@@ -1,0 +1,63 @@
+/* v4 film primitives. Tokens only (src/styles/tokens.css). */
+.f-cap { font-family: var(--font-mono); font-weight: 500; font-size: 10.5px; line-height: 1.5; letter-spacing: .14em; text-transform: uppercase; color: var(--text-muted); }
+.f-cap--bright { color: var(--text-primary); }
+.f-cap--sindoor { color: var(--pink-400); }
+
+.f-title { font-family: var(--font-display); font-weight: 500; letter-spacing: -.015em; color: var(--text-primary); font-variant-numeric: lining-nums; text-wrap: balance; }
+.f-title em { font-style: italic; font-weight: 400; }
+.f-title--xl { font-size: clamp(56px, 18vw, 96px); line-height: .95; letter-spacing: -.025em; }
+.f-title--l { font-size: clamp(34px, 10vw, 56px); line-height: 1.02; }
+.f-title--m { font-size: clamp(24px, 6.4vw, 32px); line-height: 1.1; }
+.f-title--s { font-size: 20px; line-height: 1.2; letter-spacing: 0; }
+
+.f-btn { display: inline-flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 54px; padding: 0 18px;
+  font-family: var(--font-body); font-weight: 500; font-size: 16px; line-height: 1; letter-spacing: .005em; border-radius: 0;
+  transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast), border-color var(--dur-fast), transform var(--dur-instant); }
+.f-btn:active { transform: scale(.985); }
+.f-btn--solid { background: var(--cta-fill); color: var(--text-on-cta); }
+.f-btn--solid:hover { background: var(--cta-fill-hover); }
+.f-btn--line { background: transparent; color: var(--text-primary); border: 1px solid var(--border-strong); }
+.f-btn--line:hover { border-color: var(--text-primary); }
+.f-btn--text { min-height: 44px; padding: 0; justify-content: flex-start; color: var(--text-secondary); text-decoration: underline; text-decoration-color: var(--border-strong); text-underline-offset: 5px; }
+.f-btn--text:hover { color: var(--text-primary); }
+.f-btn--block { display: flex; width: 100%; }
+.f-btn:disabled { opacity: .45; cursor: not-allowed; transform: none; }
+.f-btn__glyph { font-family: var(--font-mono); font-size: 15px; }
+
+.f-panel { background: var(--surface-2); border: 1px solid var(--border-default); padding: 18px; -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+
+.f-facts { display: flex; justify-content: center; flex-wrap: wrap; row-gap: 12px; }
+.f-facts > div { padding: 0 14px; border-left: 1px solid var(--border-strong); text-align: left; }
+.f-facts > div:first-child { border-left: 0; }
+.f-facts dt { font-family: var(--font-mono); font-weight: 500; font-size: 9px; letter-spacing: .14em; color: var(--text-faint); }
+.f-facts dd { font-family: var(--font-display); font-size: 17px; color: var(--text-primary); }
+
+.f-field { display: grid; gap: 6px; }
+.f-field input, .f-field select, .f-input { width: 100%; min-height: 48px; background: transparent; border: 0; border-bottom: 1px solid var(--border-strong);
+  border-radius: 0; padding: 8px 0; font-family: var(--font-mono); font-size: 22px; letter-spacing: .05em; color: var(--text-primary); outline: none; }
+.f-field input:focus, .f-input:focus { border-bottom-color: var(--text-primary); }
+.f-field input::placeholder, .f-input::placeholder { color: var(--text-disabled); }
+.f-field__hint { font-size: 13px; color: var(--text-muted); }
+.f-field__msg { font-size: 13px; color: var(--error-400); }
+.f-field--error input { border-bottom-color: var(--error-400); }
+
+.f-seal { display: block; }
+.f-seal__wax { fill: var(--pink-500); }
+.f-seal__ring { fill: none; stroke: rgba(4,5,10,.35); stroke-width: 1.2; }
+.f-seal__arc { font-family: var(--font-mono); font-weight: 500; font-size: 7.4px; letter-spacing: .18em; fill: rgba(4,5,10,.72); }
+.f-seal__mark { font-family: var(--font-display); font-style: italic; font-size: 34px; fill: rgba(4,5,10,.78); }
+
+.f-bar { position: fixed; left: 0; right: 0; background: #000; z-index: 40; pointer-events: none; transition: height var(--dur-slow) var(--ease-film); }
+.f-note { text-align: center; color: var(--text-faint); padding: 24px 16px calc(24px + env(safe-area-inset-bottom)); }
+
+/* Scene layout: content sits on the ground (bottom) of a full-height sky. */
+.f-scene { position: relative; min-height: 100svh; isolation: isolate; overflow: hidden; }
+.f-scene__ui { position: relative; z-index: 2; min-height: 100svh; display: flex; flex-direction: column; padding: 18px 16px calc(20px + env(safe-area-inset-bottom)); max-width: 480px; margin: 0 auto; }
+
+/* Film grain for pages without the sky canvas. */
+.f-grain::after { content: ""; position: fixed; inset: -50%; pointer-events: none; z-index: 1; opacity: .06; mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"); }
+
+/* Scene entrances: opacity + 12px rise, slow. Reduced motion collapses these via globals.css. */
+@keyframes f-in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+.f-in { animation: f-in var(--dur-slow) var(--ease-film) both; }
