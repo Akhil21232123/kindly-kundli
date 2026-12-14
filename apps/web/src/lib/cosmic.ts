@@ -6,6 +6,7 @@ import "server-only";
 import { q } from "./db";
 import type { ChartV2 } from "./engine-types";
 import { shortId } from "./server";
+import { PUBLIC_AYANAMSA, publicSky } from "./sky-privacy";
 import { ERA, GANA_HI, GRAHA_HI, LORD_COUPLETS, NAK_TITLE, YONI_HI, YONI_LINE, lordOfNak, seeded } from "./copy/id-lines";
 
 const BASE = (process.env.ASTRO_SERVICE_URL?.trim() || (process.env.VERCEL ? "https://kindly-kundli-production.up.railway.app" : "http://127.0.0.1:8000"));
@@ -73,10 +74,12 @@ export async function idView(row: CosmicRow, viewerAnon: string | null): Promise
     `select count(*)::int as n, count(*) filter (where chart->'moon'->>'nakshatra' = $1)::int as same from cosmic_ids`, [m.nakshatra]);
   const t = total[0];
   const rarity = t && t.n >= 500 ? `${((t.same / t.n) * 100).toFixed(1)}% of Rashi Patras are ${m.nakshatra}` : null;
-  const sky = c.sky ? {
-    lat: c.sky.lat, lst: c.sky.lst, ayanamsa: (c as { ayanamsa?: number }).ayanamsa ?? null, bodies: c.sky.bodies,
-    planets: c.planets.map((p) => ({ planet: p.planet, rashi: p.rashi ?? p.sign, degree: p.degree, nakshatra: p.nakshatra })),
-  } : null;
+  // Owner: the exact sky. Everyone else: Moon only, coarse (lib/sky-privacy.ts) so the birth moment can't be solved.
+  const planets = c.planets.map((p) => ({ planet: p.planet, rashi: p.rashi ?? p.sign, degree: p.degree, nakshatra: p.nakshatra }));
+  const sky = c.sky ? (owner
+    ? { lat: c.sky.lat, lst: c.sky.lst, ayanamsa: (c as { ayanamsa?: number }).ayanamsa ?? null, bodies: c.sky.bodies, planets }
+    : { ...publicSky(c.sky), ayanamsa: PUBLIC_AYANAMSA, planets: planets.filter((p) => p.planet === "Moon").map((p) => ({ ...p, degree: Math.floor(p.degree) })) }
+  ) : null;
   const v: IdView = {
     id: row.id, nick: row.nick, owner,
     title: NAK_TITLE[m.nakshatra_index] ?? "", nakshatra: m.nakshatra, pada: m.pada, rashi: m.rashi,

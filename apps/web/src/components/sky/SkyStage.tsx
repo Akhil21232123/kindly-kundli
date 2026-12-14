@@ -39,14 +39,20 @@ function aim(b: SkyBody | undefined, lst: number, lat: number, w: number, h: num
   return { cam: { az: v[4], alt: below ? v[3] : Math.min(v[3], 46) - 6, fov: w > h ? 104 : 70 }, below };
 }
 
-export function SkyStage({ scene, onFrame, className, ref, dim = 0 }: {
-  scene: SkyScene; onFrame?: (i: SkyFrameInfo) => void; className?: string; ref?: Ref<SkyStageHandle>; dim?: number;
+/**
+ * `lift` (0..1): when a title card covers the middle of the screen, glide the sky up so the focus body sits above it
+ * and hide the body labels (QA v4 S5). Changing it does not restart the scene.
+ */
+export function SkyStage({ scene, onFrame, className, ref, dim = 0, lift = 0 }: {
+  scene: SkyScene; onFrame?: (i: SkyFrameInfo) => void; className?: string; ref?: Ref<SkyStageHandle>; dim?: number; lift?: number;
 }) {
   const host = useRef<HTMLDivElement>(null);
   const R = useRef<SkyRenderer | null>(null);
   const sceneRef = useRef(scene); const frameCb = useRef(onFrame); const dimRef = useRef(dim);
+  const liftRef = useRef(lift); const liftNow = useRef(lift);
   const st = useRef({ t0: 0, lst: 0, cam: null as Cam | null, kick: () => {} });
-  frameCb.current = onFrame; dimRef.current = dim;
+  frameCb.current = onFrame; dimRef.current = dim; liftRef.current = lift;
+  useEffect(() => { st.current.kick(); }, [lift]);
 
   useImperativeHandle(ref, () => ({ snapshot: () => R.current?.snapshot() ?? null, tier: () => R.current?.tier ?? "static" }), []);
 
@@ -69,9 +75,16 @@ export function SkyStage({ scene, onFrame, className, ref, dim = 0 }: {
       const t = (now - st.current.t0) / 1000;
       const out = compute(sceneRef.current, t, r, st.current);
       out.frame.dim = Math.max(out.frame.dim ?? 0, dimRef.current);
+      liftNow.current = r.tier === "static" ? liftRef.current : liftNow.current + (liftRef.current - liftNow.current) * 0.06;
+      if (liftNow.current > 0.001) {
+        const k = liftNow.current;
+        out.frame.cam = { ...out.frame.cam, cy: (out.frame.cam.cy ?? 0.36) - 0.12 * k };
+        if (k > 0.3 && out.frame.bodies) out.frame.bodies = out.frame.bodies.map((b) => ({ ...b, label: undefined, sub: undefined }));
+      }
       r.draw(out.frame);
       frameCb.current?.({ ...out.info, tier: r.tier });
       if (out.done && r.tier === "static") return;
+      if (Math.abs(liftRef.current - liftNow.current) > 0.002) { schedule(); return; }
       schedule();
     }
     function schedule() {

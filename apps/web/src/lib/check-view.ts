@@ -17,6 +17,7 @@ import type { Relationship } from "./writer/fallback";
 import type { FreeCopy } from "./writer/validate";
 
 /** Minimal chart for <SkyStage> pair scene: positions + the Moon's label facts. No birth moment. */
+import { PUBLIC_AYANAMSA, publicSky } from "./sky-privacy";
 export type SkyChart = {
   sky: { lst: number; lat: number; bodies: Record<string, [number, number]> };
   planets: { planet: string; sign: string; rashi?: string; degree: number; nakshatra: string }[];
@@ -38,20 +39,22 @@ export type FreeResult = {
   ai: boolean;
   /** Real-sky data for the pair scene; null for older checks (the page falls back to a live sky). */
   sky: { a: SkyChart; b: SkyChart; ayanamsa: number | null } | null;
+  /** The ₹69 bundle ("both 2027s") is only offered when both people have their own Cosmic ID (QA v4 S3). */
+  bundleOk: boolean;
 };
 
 function skyChart(c: ChartV2): SkyChart | null {
   if (!c.sky?.bodies) return null;
   const moon = c.planets.find((p) => p.planet === "Moon");
   return {
-    sky: { lst: c.sky.lst, lat: c.sky.lat, bodies: c.sky.bodies },
+    sky: publicSky(c.sky), // pair pages are public: Moon only, coarse (QA v4 B1)
     planets: moon ? [{ planet: "Moon", sign: moon.sign, rashi: moon.rashi, degree: Math.floor(moon.degree), nakshatra: moon.nakshatra }] : [],
   };
 }
 
 export function buildFreeResult(o: {
   id: string; relationship: Relationship; hideNames: boolean; labels: Labels; result: MatchV2;
-  copy: FreeCopy; facts: Fact[]; unlocked: TierId | null; ai: boolean;
+  copy: FreeCopy; facts: Fact[]; unlocked: TierId | null; ai: boolean; bundleOk?: boolean;
 }): FreeResult {
   const m = o.result;
   const byId = new Map(o.facts.map((f) => [f.id, f]));
@@ -81,7 +84,8 @@ export function buildFreeResult(o: {
     timeUnknown: !m.a.time_known || !m.b.time_known,
     unlocked: o.unlocked,
     ai: o.ai,
-    sky: sa && sb ? { a: sa, b: sb, ayanamsa: m.a.ayanamsa ?? null } : null,
+    sky: sa && sb ? { a: sa, b: sb, ayanamsa: PUBLIC_AYANAMSA } : null,
+    bundleOk: !!o.bundleOk,
   };
 }
 

@@ -257,7 +257,7 @@ export class SkyRenderer {
     const { fg, w, h, cam } = this, A = f.bodyAlpha ?? 1;
     for (const b of f.bodies!) {
       const v = altaz(b.ra, b.dec, f.lst, f.lat); if (v[3] < 1 && f.horizon !== false) continue;
-      const s = project(v, cam); if (!s || s[0] < 10 || s[0] > w - 10 || s[1] < 50 || s[1] > h - 50) continue;
+      const s = project(v, cam); if (!s || s[0] < 10 || s[0] > w - 10 || s[1] < (b.label ? 50 : 20) || s[1] > h - 50) continue;
       const rgb = b.tone === "brass" ? BRASS : BODY_RGB[b.key] ?? "237,233,225";
       const r = b.big ? 7.5 : 2.6;
       fg.globalAlpha = A;

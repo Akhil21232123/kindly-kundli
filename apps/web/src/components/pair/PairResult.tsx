@@ -160,7 +160,7 @@ function PairView({ r }: { r: FreeResult }) {
         )}
 
         {!unlocked ? (
-          <Paywall checkId={r.id} names={names} pay={pay} viaLink={viaLink} />
+          <Paywall checkId={r.id} names={names} pay={pay} viaLink={viaLink} bundleOk={r.bundleOk} />
         ) : report?.sheet ? (
           <>
             <Marksheet r={r} report={report} sheet={report.sheet} />

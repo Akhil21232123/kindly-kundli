@@ -1,7 +1,7 @@
 import Razorpay from "razorpay";
 import { z } from "zod";
 import { getServerUser } from "@/lib/auth-server";
-import { tierRank } from "@/lib/checks";
+import { tierRank, bundleEligible } from "@/lib/checks";
 import { pool, q } from "@/lib/db";
 import { getDiscountPaise } from "@/lib/discounts";
 import { splitParts, TIERS, type TierId } from "@/lib/pricing";
@@ -52,6 +52,7 @@ export async function POST(req: Request) {
   if (!checkId || !tier || !ID.test(checkId) || !(tier in TIERS)) return Response.json({ error: "bad request" }, { status: 400 });
   if (!TIERS[tier].sold) return notSold();
   if (d.split && tier !== "match") return Response.json({ error: "Only the match can be split." }, { status: 400 });
+  if (tier === "bundle" && !(await bundleEligible(checkId))) return Response.json({ error: "The bundle needs both of you to have your own sky. Send them your link first." }, { status: 400 });
   return checkCheckout(checkId, tier, !!d.split);
 }
 

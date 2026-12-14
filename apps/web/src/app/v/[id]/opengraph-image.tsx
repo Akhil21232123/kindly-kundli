@@ -2,6 +2,7 @@ import { ImageResponse } from "next/og";
 import { getCosmicId } from "@/lib/cosmic";
 import { ID_RE } from "@/lib/features/input";
 import { ogFonts, skySvg } from "@/lib/og/sky";
+import { publicSky } from "@/lib/sky-privacy";
 
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
@@ -10,7 +11,7 @@ export const alt = "An invite to match birth skies on AstroApocalypse";
 export default async function Image({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const row = ID_RE.test(id) ? await getCosmicId(id) : null;
-  const sky = row?.chart.sky;
+  const sky = row?.chart.sky ? publicSky(row.chart.sky) : null; // public image: Moon only, coarse (QA v4 B1)
   const bg = sky ? await skySvg({ lat: sky.lat, lst: sky.lst, w: 1200, h: 630, bodies: Object.entries(sky.bodies).map(([k, [ra, dec]]) => ({ ra, dec, tone: "brass" as const, big: k === "Moon" })) }) : null;
   const nick = row?.nick ?? "Someone";
   return new ImageResponse(

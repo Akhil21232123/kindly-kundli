@@ -38,7 +38,7 @@ async function IdPage({ params }: P) {
   return (
     <>
       <div className="f-scene">
-        <StillSky sky={v.sky} />
+        <StillSky sky={v.sky} lift={1} />
         <div className="hf-card-bg" />
         <div className="f-scene__ui">
           <div className="hf-card f-in">

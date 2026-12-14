@@ -1,7 +1,7 @@
 "use client";
 /** From your Rashi Patra: match with someone by entering their details, or by sending them your link. */
 import { useRouter } from "next/navigation";
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { Btn, Caption, Panel, Title } from "@/components/film";
 import { emptyPerson, PersonFields, personBody, personError, RelPicker, type PersonState } from "./PersonFields";
 
@@ -13,7 +13,9 @@ export function AddSomeone({ id, nick }: { id: string; nick: string }) {
   const [err, setErr] = useState<{ field?: string; msg: string } | null>(null);
   const [busy, setBusy] = useState(false);
   const [copied, setCopied] = useState(false);
-  const url = typeof location !== "undefined" ? `${location.origin}/v/${id}?r=${rel}` : `/v/${id}?r=${rel}`;
+  const [origin, setOrigin] = useState("https://astroapocalypse.com");
+  useEffect(() => setOrigin(location.origin), []);
+  const url = `${origin}/v/${id}?r=${rel}`;
   const msg = `Mera sky vs tera sky. Kundli match karte hain? ${url}`;
 
   async function submit(e: FormEvent) {

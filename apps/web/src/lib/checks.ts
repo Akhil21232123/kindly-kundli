@@ -61,6 +61,12 @@ export async function coveredPaise(checkId: string, tier: TierId) {
   return rows[0]?.n ?? 0;
 }
 
+/** The bundle promises both people's 2027, so it needs both Cosmic IDs (invite path). QA v4 S3. */
+export async function bundleEligible(checkId: string): Promise<boolean> {
+  const r = await q<{ ok: boolean }>(`select (a_cosmic_id is not null and b_cosmic_id is not null) as ok from scans where id=$1`, [checkId]);
+  return !!r[0]?.ok;
+}
+
 /**
  * Bundle hook (₹69 = full match + both people's 2027): called after a bundle order unlocks the check. Marks both
  * people's 2027 (`years` rows linked through scans.a_cosmic_id / b_cosmic_id, migration 0011) as paid. Idempotent:

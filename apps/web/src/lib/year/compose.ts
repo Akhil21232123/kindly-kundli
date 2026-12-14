@@ -88,9 +88,9 @@ export function composeYear(y: EngineYear, a: Answers, seed: string, full: boole
   });
   const shaniPhase = y.sade_sati.by_month.find(Boolean) ?? null;
   const keyDates = [
-    ...y.ingresses.filter((g) => g.graha === "Saturn" || g.graha === "Jupiter" || g.graha === "Rahu").map((g) => `${fmt(g.date)}: ${GRAHA_HI[g.graha]} enters ${g.to}`),
-    ...y.retrogrades.filter((r) => r.graha === "Mercury" && r.start.startsWith(String(y.year))).map((r) => `${fmt(r.start)}: Budh vakri`),
-  ].slice(0, 6);
+    ...y.ingresses.filter((g) => g.graha === "Saturn" || g.graha === "Jupiter" || g.graha === "Rahu").map((g) => [g.date, `${fmt(g.date)}: ${GRAHA_HI[g.graha]} enters ${g.to}`]),
+    ...y.retrogrades.filter((r) => r.graha === "Mercury" && r.start.startsWith(String(y.year))).map((r) => [r.start, `${fmt(r.start)}: Budh vakri`]),
+  ].sort((a, b) => a[0].localeCompare(b[0])).slice(0, 7).map((x) => x[1]);
   const free: YearFree = {
     year: y.year, band: y.year_band, word: BAND_WORD[y.year_band],
     headline: seeded(YEAR_LINE[y.year_band], seed, "year"), focus: FOCUS_LABEL[a.focus] ?? FOCUS_LABEL.self,

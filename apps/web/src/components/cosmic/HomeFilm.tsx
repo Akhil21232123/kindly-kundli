@@ -71,7 +71,7 @@ export function HomeFilm({ priceLine }: { priceLine: string }) {
 
   return (
     <div className="f-scene">
-      <SkyStage scene={scene} onFrame={onFrame} dim={phase === "form" ? 0.35 : phase === "card" ? 0.15 : 0} />
+      <SkyStage scene={scene} onFrame={onFrame} dim={phase === "form" ? 0.35 : phase === "card" ? 0.15 : 0} lift={phase === "card" ? 1 : 0} />
       {phase === "opening" && <SolarOpening onDone={opened} />}
       <Letterbox open={bars} size={56} />
 

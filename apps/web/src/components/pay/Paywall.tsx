@@ -36,7 +36,7 @@ async function sharePayLink(checkId: string, text: string) {
   catch { toast(url); }
 }
 
-export function Paywall({ checkId, names, pay, viaLink }: { checkId: string; names: [string, string]; pay: Pay; viaLink: boolean }) {
+export function Paywall({ checkId, names, pay, viaLink, bundleOk = false }: { checkId: string; names: [string, string]; pay: Pay; viaLink: boolean; bundleOk?: boolean }) {
   const [tier, setTier] = useState<"match" | "bundle">("match");
   const [later, setLater] = useState(false);
   const [useCredit, setUseCredit] = useState(true);
@@ -111,7 +111,7 @@ export function Paywall({ checkId, names, pay, viaLink }: { checkId: string; nam
         <div className="pw-actions">
           <fieldset className="pw-opts">
             <legend className="sr-only">Choose what to open</legend>
-            {(["match", "bundle"] as const).map((t) => (
+            {(bundleOk ? (["match", "bundle"] as const) : (["match"] as const)).map((t) => (
               <label key={t} className={`pw-opt${tier === t ? " is-on" : ""}`}>
                 <input type="radio" name={`${gid}-tier`} value={t} checked={tier === t}
                   onChange={() => { setTier(t); track("tier_select", { tier: t }, checkId); }} />

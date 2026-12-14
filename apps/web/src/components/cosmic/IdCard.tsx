@@ -15,7 +15,7 @@ export function IdCard({ v, actions, className }: { v: IdView; actions?: ReactNo
   ];
   return (
     <section className={`idc ${className ?? ""}`} aria-labelledby="idc-name">
-      <Caption tone="bright" className="idc-kicker">Rashi Patra · No. {v.id.toUpperCase()}</Caption>
+      <Caption tone="bright" className="idc-kicker">Rashi Patra · <span style={{ textTransform: "none" }}>No. {v.id}</span></Caption>
       <Title size="xl" as="h1" className="idc-name"><span id="idc-name">{v.nick}</span></Title>
       <p className="idc-born">born under <em>{v.nakshatra}</em></p>
       <Caption className="idc-title">{v.title}</Caption>

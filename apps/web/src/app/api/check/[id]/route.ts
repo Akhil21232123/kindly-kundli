@@ -1,5 +1,5 @@
 import { buildFreeResult } from "@/lib/check-view";
-import { getCheck, relOf } from "@/lib/checks";
+import { bundleEligible, getCheck, relOf } from "@/lib/checks";
 import { rateLimit } from "@/lib/server";
 import { getFreeCopy, freeContext } from "@/lib/writer";
 
@@ -15,7 +15,7 @@ export async function GET(req: Request, ctx: { params: Promise<{ id: string }> }
   const { copy, ai } = await getFreeCopy(row);
   const body = buildFreeResult({
     id: row.id, relationship: rel ?? relOf(row.mode), hideNames: row.hide_names, labels: L, result: row.result,
-    copy, facts, unlocked: row.unlocked_tier ?? (row.paid ? "match" : null), ai,
+    copy, facts, unlocked: row.unlocked_tier ?? (row.paid ? "match" : null), ai, bundleOk: await bundleEligible(row.id),
   });
   return Response.json(body, { headers: { "cache-control": "private, no-store" } });
 }
