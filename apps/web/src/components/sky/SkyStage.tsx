@@ -151,8 +151,10 @@ function compute(s: SkyScene, t: number, r: SkyRenderer, mem: { lst: number; cam
   const va = altaz(mA.ra, mA.dec, lst, s.lat), vb = altaz(mB.ra, mB.dec, lst, s.lat);
   const mid = altaz(...midRaDec(mA, mB), lst, s.lat);
   const sep = Math.acos(clamp(va[0] * vb[0] + va[1] * vb[1] + va[2] * vb[2], -1, 1)) / RAD;
-  const below = Math.min(va[3], vb[3]) < 3;
-  const cam = { az: mid[4], alt: below ? mid[3] : Math.max(mid[3] - 4, 12), fov: clamp(sep * 2.1 + 34, w > h ? 100 : 70, 150) };
+  // Far-apart Moons (e.g. Kanya × Kumbha, ~150°) can't both sit above one horizon: open the ground and widen the lens.
+  const below = Math.min(va[3], vb[3]) < 3 || sep > 100;
+  const portrait = h > w;
+  const cam = { az: mid[4], alt: below ? mid[3] : Math.max(mid[3] - 4, 12), fov: clamp(sep * (portrait ? 1.9 : 1.4) + 36, w > h ? 100 : 70, 178) };
   // label each Moon on its outer side so the two captions never collide
   const rel = (v: number[]) => ((v[4] - mid[4] + 540) % 360) - 180;
   const aLeft = rel(va) < rel(vb);

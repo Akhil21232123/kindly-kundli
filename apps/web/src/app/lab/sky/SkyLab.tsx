@@ -8,7 +8,7 @@ const A: SkyBody[] = [
   { key: "Moon", ra: 177.03, dec: 6.426, big: true, label: "Chandra", sub: "KANYA 00° · UTTARA PHALGUNI" },
   { key: "Jupiter", ra: 130.894, dec: 19.037 }, { key: "Saturn", ra: 84.021, dec: 22.376 }, { key: "Mars", ra: 297.755, dec: -21.997 },
 ];
-const B: SkyBody[] = [{ key: "Moon", ra: 214.4, dec: -12.1, big: true, tone: "brass", label: "Chandra · Them", sub: "TULA 21° · VISHAKHA" }];
+const B: SkyBody[] = [{ key: "Moon", ra: (typeof location !== "undefined" && location.search.includes("far")) ? 318.5 : 214.4, dec: (typeof location !== "undefined" && location.search.includes("far")) ? -16.2 : -12.1, big: true, tone: "brass", label: "Chandra · Them", sub: "TULA 21° · VISHAKHA" }];
 
 export function SkyLab() {
   const [kind, setKind] = useState<SkyScene["kind"]>(() => (typeof location !== "undefined" ? (new URLSearchParams(location.search).get("scene") as SkyScene["kind"]) : null) ?? "live");
