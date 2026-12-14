@@ -1,55 +1,62 @@
 import type { Metadata } from "next";
-import { Icon, type IconName } from "@/components/ds";
-import { HeroMascot } from "@/components/extras/HeroMascot";
 import SquadForm from "@/components/extras/SquadForm";
-import { Hl, Hero, IconList, LandingGrid, Page } from "@/components/extras/ui";
+import { Hl, Hero, LandingGrid, Page, Strip } from "@/components/extras/ui";
+import { SQUAD_MAX } from "@/lib/features/squad";
 import { TIERS, tierPrice } from "@/lib/pricing";
 
 export const metadata: Metadata = { title: "Squad Report | AstroApocalypse", description: "Who's the Glue, who's the Drama Starter? Your friend group's kundli, decoded." };
 
-const STEPS: { icon: IconName; title: string; body: string }[] = [
-  { icon: "plus", title: "Create the squad", body: "Name it and add your own details." },
-  { icon: "whatsapp", title: "Friends join by link", body: "Each adds only their own details." },
-  { icon: "unlock", title: "One person unlocks", body: "Everyone in the squad sees it." },
+const PAIRS = (SQUAD_MAX * (SQUAD_MAX - 1)) / 2;
+const KOOTAS: [string, number][] = [["Varna", 1], ["Vashya", 2], ["Tara", 3], ["Yoni", 4], ["Graha Maitri", 5], ["Gana", 6], ["Bhakoot", 7], ["Nadi", 8]];
+
+/** TAB. 01: the arithmetic of a squad report (real counts: members, pairs, kootas, points). */
+function Computation() {
+  return (
+    <table className="x-table">
+      <caption>TAB. 01 — What a squad of {SQUAD_MAX} gets checked on</caption>
+      <thead><tr><th>Koota</th><th className="num">Max / pair</th><th className="num">Max / squad</th></tr></thead>
+      <tbody>
+        {KOOTAS.map(([k, m]) => (
+          <tr key={k}><td>{k}</td><td className="num">{m}</td><td className="num">{m * PAIRS}</td></tr>
+        ))}
+        <tr><td><b>Ashtakoota total</b></td><td className="num"><b>36</b></td><td className="num"><b>{36 * PAIRS}</b></td></tr>
+      </tbody>
+      <tfoot><tr><td colSpan={3} className="x-micro pt-3">{PAIRS} pairs × {KOOTAS.length} kootas = {PAIRS * KOOTAS.length} checks per squad.</td></tr></tfoot>
+    </table>
+  );
+}
+
+const STEPS = [
+  { t: "Create the squad", d: "Name it and add your own details." },
+  { t: "Friends join by link", d: "Each adds only their own details." },
+  { t: "One person unlocks", d: `${tierPrice("squad")} once. Everyone in the squad sees it.` },
 ];
 
 export default function SquadPage() {
   return (
     <Page>
+      <Strip n="SQ" name={`Squad report · ${SQUAD_MAX} people · ${PAIRS} pairs`} right="IST" className="mb-8 desk:mb-12" />
       <LandingGrid
         hero={
-          <div className="flex flex-col items-center text-center desk:items-start desk:text-left">
-            <HeroMascot pose="reveal" className="mb-5 desk:mb-8" />
-            <Hero kicker={`Squad report · ${tierPrice("squad")} for ${TIERS.squad.people.toLowerCase()}`}
+          <div className="space-y-10 desk:space-y-14">
+            <Hero kicker={<>Squad report · <b>{tierPrice("squad")}</b> for {TIERS.squad.people.toLowerCase()}</>}
               title={<>Your squad&apos;s <Hl>kundli</Hl>, finally exposed.</>}
-              lede="3 friends. Find the Glue, the Drama Starter and the Chaos Agent." />
+              lede="Three friends, every pair matched on the full 36-point Ashtakoota. Find the Glue, the Drama Starter and the Chaos Agent." />
+            <Computation />
           </div>
         }
         form={<SquadForm mode="create" />}
         below={
-          <section aria-labelledby="how" className="space-y-6">
-            <h2 id="how" className="t-h3">How it works</h2>
-            <ol className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+          <section>
+            <Strip n="02" name="How it works" right={`${STEPS.length} steps`} />
+            <ol className="mt-4">
               {STEPS.map((s, i) => (
-                <li key={s.title} className="rounded-md border border-subtle bg-surface-1 p-4">
-                  <div className="flex items-center gap-3">
-                    <span className="t-data text-lime-400">{String(i + 1).padStart(2, "0")}</span>
-                    <Icon name={s.icon} size={20} className="text-lime-400" />
-                  </div>
-                  <p className="t-body-strong mt-3">{s.title}</p>
-                  <p className="t-micro mt-1 text-muted">{s.body}</p>
+                <li key={s.t} className="grid grid-cols-[56px_1fr] border-b border-rule py-4">
+                  <span className="x-find__id">S-{String(i + 1).padStart(2, "0")}</span>
+                  <span><span className="block font-semibold">{s.t}</span><span className="x-micro">{s.d}</span></span>
                 </li>
               ))}
             </ol>
-            <div className="rounded-md border border-subtle bg-surface-1 p-5">
-              <p className="t-kicker mb-3">Unlocked for the whole squad · {tierPrice("squad")}{TIERS.squad.perPerson ? ` (${TIERS.squad.perPerson})` : ""}</p>
-              <IconList tone="locked" items={[
-                { icon: "score", text: "Group score out of 100" },
-                { icon: "koota", text: "Who vibes with who, pair by pair" },
-                { icon: "bestie", text: "Roles: Glue, Drama Starter, Chaos Agent" },
-                { icon: "story", text: "Squad share card" },
-              ]} />
-            </div>
           </section>
         }
       />

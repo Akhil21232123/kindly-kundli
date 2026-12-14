@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { Button, Icon, Mascot, Skeleton } from "@/components/ds";
+import { Button } from "@/components/ds";
 import type { Chart } from "@/lib/astro";
 import { q } from "@/lib/db";
 import { ChallengeCheck } from "./ChallengeCheck";
+import "@/components/check/check.css";
 
 type Props = { params: Promise<{ id: string }> };
 
@@ -31,40 +32,45 @@ async function Challenge({ params }: Props) {
 
   if (s.expired) {
     return (
-      <div className="ck-card grid justify-items-center gap-3 text-center">
-        <Mascot pose="lost" size={120} animated={false} decorative />
-        <h1 className="t-h3">This challenge expired</h1>
-        <p className="t-micro text-secondary">Birth details auto-delete after 30 days, so this link can&apos;t be used anymore.</p>
+      <div className="ck-cover">
+        <div className="ck-headstrip"><span>Challenge № {id.toUpperCase()}</span><span>Expired</span></div>
+        <h1 className="ck-names" style={{ fontSize: "clamp(40px, 11vw, 72px)" }}>This challenge expired</h1>
+        <p className="ck-sub" style={{ margin: "8px 0 24px" }}>Birth details auto-delete after 30 days, so this link can&apos;t be used anymore.</p>
         <Button href="/#check" variant="primary">Start your own check →</Button>
       </div>
     );
   }
   return (
     <>
-      <div className="flex items-center gap-4">
-        <Mascot pose="reveal" size={96} decorative />
-        <div className="min-w-0 space-y-2">
-          <p className="t-kicker">You&apos;ve been challenged</p>
-          <h1 className="t-h2">{nick} wants to check your kundli</h1>
-        </div>
+      <div className="ck-cover">
+        <div className="ck-headstrip"><span>Challenge № {id.toUpperCase()}</span><span>Sealed until you answer</span></div>
+        <h1 className="ck-names">{nick}<span className="ck-x" aria-label="and">×</span><br />you?</h1>
+        <p className="t-body" style={{ margin: "0 0 4px", color: "var(--ink-2)", maxWidth: "52ch" }}>{nick} wants to check your kundli. Enter only your own details; theirs are already in. You&apos;ll both see how the stars match.</p>
       </div>
-      <p className="t-body text-secondary">Enter only your own details; theirs are already in. You&apos;ll both see how the stars match.</p>
-      <ul className="flex flex-wrap gap-2" aria-label={`${nick}'s chart`}>
-        <li className="ck-chip"><Icon name="sun" size={14} />{s.chart.sun_sign_western}</li>
-        <li className="ck-chip"><Icon name="moon" size={14} />{s.chart.moon.rashi} moon</li>
-      </ul>
-      <ChallengeCheck scanId={id} sharerNick={nick} />
+      <div className="ck-sec" style={{ marginTop: 24 }}>
+        <div className="ck-sech"><span>Tab. 01 — {nick}&apos;s chart</span><span>Sidereal, Lahiri</span></div>
+        <table className="ck-table">
+          <tbody>
+            <tr><td className="k">Sun · western</td><td>{s.chart.sun_sign_western}</td></tr>
+            <tr><td className="k">Moon rashi</td><td>{s.chart.moon.rashi}</td></tr>
+            <tr><td className="k">Nakshatra</td><td>{s.chart.moon.nakshatra}</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div className="ck-sec" style={{ marginTop: 28 }}>
+        <ChallengeCheck scanId={id} sharerNick={nick} />
+      </div>
     </>
   );
 }
 
 export default function Page(props: Props) {
   return (
-    <main className="mx-auto w-full max-w-[560px] space-y-5 px-5 pb-24 pt-6 desk:pt-12">
-      <Suspense fallback={<div className="space-y-4" aria-busy="true"><Skeleton height={96} radius={16} /><Skeleton height={520} radius={16} /></div>}>
+    <main className="ck-page" style={{ maxWidth: 600 }}>
+      <Suspense fallback={<div className="ck-cover" aria-busy="true"><div className="ck-headstrip"><span>Challenge № ········</span><span>Loading</span></div><span className="ck-skel" style={{ height: 56, width: "60%", marginTop: 20 }} /></div>}>
         <Challenge {...props} />
       </Suspense>
-      <p className="t-legal pt-4 text-center text-muted">For entertainment only. Not advice on health, money, relationships or marriage.</p>
+      <p className="ck-legal" style={{ textAlign: "center", marginTop: 32 }}>For entertainment only. Not advice on health, money, relationships or marriage.</p>
     </main>
   );
 }

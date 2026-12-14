@@ -1,7 +1,8 @@
 /**
- * Field shell (PRD 01 §5.5): label, control, trailing 16px status icon, helper or error.
- * Valid: green tick drawn with stroke-dashoffset (240ms spring). Error: 1.5px --error-400 border (on the control),
- * icon + 13px message, aria-invalid + aria-describedby on the control. Errors live in a polite live region.
+ * Field shell (PRD 01 §5.5, design v3 §5 "data-entry sheet"): mono caps label numbered by a CSS counter
+ * ("01 · YOUR NAME", reset per form/fieldset), control, trailing 16px status mark, helper or error.
+ * Valid: ink tick drawn with stroke-dashoffset. Error: 2px --error bottom rule (on the control), mono message with
+ * an ERR tag, aria-invalid + aria-describedby on the control. Errors live in a polite live region.
  * Server-safe.
  */
 import type { ReactNode } from "react";
@@ -54,7 +55,7 @@ export function Field({ id, label, group, helper, error, aside, counter, labelHi
       <div className="ds-field__msg" aria-live="polite">
         {(error || helper) && (
           <div className="ds-field__texts">
-            {error && <p id={errorId(id)} className="ds-field__error"><Icon name="alert" size={16} />{error}</p>}
+            {error && <p id={errorId(id)} className="ds-field__error"><span className="ds-field__errtag" aria-hidden="true">ERR</span><span>{error}</span></p>}
             {helper && <p id={helperId(id)} className="ds-field__helper">{helper}</p>}
           </div>
         )}

@@ -1,23 +1,22 @@
 "use client";
 /**
- * /check/[id]: free result → paywall → checkout → celebration → report, in place.
- * Mobile: single column (PRD 01 §3.5.4–3.5.5) + sticky bar states (§4.3). Desktop ≥ 1024: two columns, left steps
- * ①②③ and a sticky order summary at top 96px (PRD 02 §5.1–5.2), keys 1/2/3 pick a tier, header CTA (§4.2) and exit
- * intent (§4.5). Renders instantly from the client cache when arriving from the check form.
+ * /check/[id]: free result (a v3 "report cover") → paywall → checkout → unseal → report, in place.
+ * Mobile: single column (PRD 01 §3.5.4–3.5.5) + sticky bar states (§4.3). Desktop ≥ 1024: 12-column grid, the cover
+ * and § sections in cols 1–7 and a sticky order summary in cols 9–12 at top 80px (PRD 02 §5.1–5.2), keys 1/2/3 pick
+ * a tier, header CTA (§4.2) and exit intent (§4.5). Renders instantly from the client cache when arriving from the
+ * check form. Before payment no part of the score exists in the page: the score is a redaction block. On payment
+ * the blind opens and the split-flap lands on the real score (design v3 §7.5), then the report sections draw in.
  */
 import { useParams } from "next/navigation";
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
-import {
-  Button, Icon, Mascot, Skeleton, SkeletonText, StickyBar, toast, useHeaderCta, useIsDesktop, useOverlayOpen, useReducedMotion,
-  BottomSheet, type MascotHandle,
-} from "@/components/ds";
+import { BottomSheet, Button, StickyBar, toast, useHeaderCta, useIsDesktop, useOverlayOpen, useReducedMotion } from "@/components/ds";
 import { track } from "@/lib/analytics";
-import { tierPrice, type TierId } from "@/lib/pricing";
+import { tierPrice, TIERS, type TierId } from "@/lib/pricing";
 import { ExitIntent } from "./ExitIntent";
-import { article, cacheResult, cachedResult, RELS, saveLocalCheck, type FreeResult, type ReportReady } from "./lib";
+import { cacheResult, cachedResult, saveLocalCheck, type FreeResult, type ReportReady } from "./lib";
 import { DevPaySheet, OrderSummary, PayArea, PricingBlock, shortPayLabel, TierCards } from "./Pricing";
 import { ReportView } from "./Report";
-import { CrossSell, Disclaimer, LockedPreview, LockedTeasers, ResultCard, Roasts, StepTitle } from "./ResultParts";
+import { Charts, CrossSell, Disclaimer, FactsTable, Findings, HeadStrip, Names, ScorePanel, Sec, SealedRows } from "./ResultParts";
 import { SaveInline, SaveSheet, SharePanel } from "./Share";
 import { useCheckout, type Checkout } from "./useCheckout";
 import { preloadRazorpay } from "./razorpay";
@@ -27,14 +26,26 @@ const StoryMode = lazy(() => import("./StoryMode"));
 
 export function ResultSkeleton() {
   return (
-    <div className="ck-page space-y-6" aria-busy="true" aria-label="Loading your result">
-      <div className="space-y-2"><Skeleton width={120} height={12} /><Skeleton width="60%" height={32} /></div>
-      <div className="grid justify-items-center gap-4">
-        <Skeleton width={300} height={400} radius={24} />
+    <div className="ck-page" aria-busy="true" aria-label="Loading your result">
+      <div className="ck-cover">
+        <div className="ck-headstrip"><span>Check № ········ · loading</span><span>Sealed</span></div>
+        <span className="ck-skel" style={{ height: 52, width: "62%", marginTop: 20 }} />
+        <span className="ck-skel" style={{ height: 52, width: "48%", marginTop: 8 }} />
+        <div className="ck-sec"><div className="ck-sech"><span>§ 01 — Chart facts</span><span>Tab. 01</span></div>
+          {[0, 1, 2, 3, 4].map((i) => <span key={i} className="ck-skel" style={{ height: 14, marginTop: 14, width: `${90 - i * 7}%` }} />)}
+        </div>
       </div>
-      <div className="grid gap-3 desk:grid-cols-2">
-        <div className="ck-panel space-y-3"><Skeleton width="40%" height={18} /><SkeletonText lines={3} /></div>
-        <div className="ck-panel space-y-3"><Skeleton width="40%" height={18} /><SkeletonText lines={3} /></div>
+    </div>
+  );
+}
+
+function StatusPage({ title, line, children }: { title: string; line: string; children: React.ReactNode }) {
+  return (
+    <div className="ck-page">
+      <div className="ck-cover">
+        <div className="ck-headstrip"><span>{line}</span><span>Status</span></div>
+        <h1 className="ck-names" style={{ fontSize: "clamp(40px, 10vw, 72px)" }}>{title}</h1>
+        {children}
       </div>
     </div>
   );
@@ -71,21 +82,18 @@ export function CheckResult() {
   if (status === "loading" || (status === "ok" && !r)) return <ResultSkeleton />;
   if (status === "notfound") {
     return (
-      <div className="ck-page grid justify-items-center gap-4 py-12 text-center">
-        <Mascot pose="lost" size={200} animated={false} decorative />
-        <h1 className="t-h2">We can&apos;t find this check</h1>
-        <p className="t-body text-secondary">It may have been deleted, or the birth details auto-deleted after 30 days.</p>
+      <StatusPage title="We can't find this check" line="ERR 404 · Check not found">
+        <p className="ck-sub" style={{ margin: "8px 0 24px", maxWidth: "52ch" }}>It may have been deleted, or the birth details auto-deleted after 30 days.</p>
         <Button href="/#check" variant="primary">Start a new check →</Button>
-      </div>
+      </StatusPage>
     );
   }
   if (status === "error") {
     return (
-      <div className="ck-page grid justify-items-center gap-4 py-12 text-center" role="alert">
-        <Mascot pose="error" size={120} animated={false} decorative />
-        <h1 className="t-h3">The stars timed out. Your result is safe.</h1>
+      <StatusPage title="The stars timed out" line="ERR · Network">
+        <p className="ck-sub" role="alert" style={{ margin: "8px 0 24px" }}>Your result is safe. Try again.</p>
         <Button variant="primary" iconRight="refresh" onClick={() => setN((x) => x + 1)}>Retry</Button>
-      </div>
+      </StatusPage>
     );
   }
   return <ResultView key={r!.id} r={r!} />;
@@ -121,22 +129,18 @@ function ResultView({ r }: { r: FreeResult }) {
   const [unlocked, setUnlocked] = useState<TierId | null>(r.unlocked);
   const [report, setReport] = useState<ReportReady | null>(null);
   const [celebrating, setCelebrating] = useState(false);
-  const [glow, setGlow] = useState(false);
   const [story, setStory] = useState(false);
   const [shareOpen, setShareOpen] = useState(false);
-  const mascotRef = useRef<MascotHandle>(null);
   const reportRef = useRef<HTMLElement | null>(null);
   const headRef = useRef<HTMLHeadingElement>(null);
   const celebrateTimer = useRef(0);
   const names = `${r.people[0].label} × ${r.people[1].label}`;
-  const d = r.score.firstDigit;
 
   const endCelebration = useCallback(() => {
     if (!celebrateTimer.current) return;
     clearTimeout(celebrateTimer.current);
     celebrateTimer.current = 0;
     setCelebrating(false);
-    setGlow(false);
     coRef.current?.toReport();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -151,14 +155,13 @@ function ResultView({ r }: { r: FreeResult }) {
       return;
     }
     setCelebrating(true);
-    setGlow(true);
+    // the payoff: bring the sealed score into view; the blind opens as soon as the report (with the score) lands
     requestAnimationFrame(() => {
-      const el = document.getElementById("report");
-      el?.scrollIntoView({ behavior: rm ? "auto" : "smooth", block: "start" });
-      requestAnimationFrame(() => mascotRef.current?.celebrate());
+      if (t === "single") scrollToEl("#report", "start");
+      else scrollToEl("#score-panel", "center");
       document.getElementById("report-h")?.focus({ preventScroll: true });
     });
-    celebrateTimer.current = window.setTimeout(() => endCelebration(), rm ? 150 : 1600);
+    celebrateTimer.current = window.setTimeout(() => endCelebration(), rm ? 150 : 2400);
   }, [endCelebration, rm]);
 
   const co = useCheckout({ checkId: r.id, unlocked: r.unlocked, desktop: desk, names, onPaid });
@@ -170,8 +173,8 @@ function ResultView({ r }: { r: FreeResult }) {
     headRef.current?.focus({ preventScroll: true });
     const k = `aa_frv_${r.id}`;
     try { if (sessionStorage.getItem(k)) return; sessionStorage.setItem(k, "1"); } catch { /* ignore */ }
-    track("free_result_view", { score_first_digit: Number(d) }, r.id);
-  }, [r.id, d]);
+    track("free_result_view", { relationship: r.relationship, time_unknown: r.timeUnknown }, r.id);
+  }, [r.id, r.relationship, r.timeUnknown]);
 
   /* report polling (status "generating" → poll ~1s) */
   useEffect(() => {
@@ -226,18 +229,29 @@ function ResultView({ r }: { r: FreeResult }) {
 
   const exact = report?.score ? Math.round(report.score.value) : null;
   const payBusy = ["ORDER_CREATING", "RZP_OPEN", "UPI_PENDING", "PENDING_LONG", "VERIFYING", "PAID"].includes(co.state);
-  const freeLine = "The other digit is locked. The drama isn't.";
   const returnTo = `/check/${r.id}`;
-  const heading = (
-    <div className="mb-6 space-y-1">
-      <p className="t-kicker flex items-center gap-2"><Icon name={RELS[r.relationship].icon} size={14} />{RELS[r.relationship].kicker}</p>
-      <h1 ref={headRef} tabIndex={-1} className="t-h2 outline-none">{names}</h1>
-    </div>
+  const tierName = unlocked ? TIERS[unlocked].name : null;
+
+  const cover = (
+    <>
+      <div className="ck-sec ck-sec--first">
+        <ScorePanel r={r} value={exact} guna={report?.score?.guna ?? null} single={unlocked === "single"} verdict={report?.verdict} />
+      </div>
+      <Sec label="§ 01 — Chart facts" right="Tab. 01 · Sidereal, Lahiri">
+        <FactsTable r={r} />
+      </Sec>
+      <Sec label="Fig. 02 — Birth charts, North-Indian" right="Whole sign">
+        <Charts r={r} />
+      </Sec>
+      <Sec label="§ 02 — Findings" right={`F-01–F-${String(r.roasts.length).padStart(2, "0")} · free`}>
+        <Findings r={r} />
+      </Sec>
+    </>
   );
 
   const reportBlock = unlocked && (
-    <ReportView r={r} report={report} mascotRef={mascotRef} desktop={desk} glow={glow} onStory={() => setStory(true)}
-      onSkip={() => { if (celebrating) endCelebration(); }}>
+    <ReportView r={r} report={report} desktop={desk} onStory={() => setStory(true)}
+      onSkip={() => { if (celebrating) endCelebration(); }} startAt={r.roasts.length + 1}>
       {unlocked === "single" && <Upsell co={co} desktop={desk} />}
       {report?.squad && <SquadCard squad={report.squad} />}
     </ReportView>
@@ -252,78 +266,88 @@ function ResultView({ r }: { r: FreeResult }) {
       <DevPaySheet co={co} />
       {storyEl}
       <ExitIntent enabled={!unlocked && !payBusy} checkId={r.id}
-        title={<>Your score starts with {article(d)} <span className="t-mono text-lime-400">{d}</span>. It&apos;ll be here in My checks.</>}
+        title="Your score is computed and sealed. It'll be here in My checks."
         primary={`Unlock for ${tierPrice(co.tier)}`} onPrimary={() => void co.pay()}
         secondary="Save it for later" onSecondary={() => toast("Saved to My checks on this device.", { tone: "success" })} />
     </>
   );
 
+  const head = (
+    <div className="ck-cover">
+      <HeadStrip r={r} tier={tierName} />
+      <div className="ck-coverrow">
+        <Names r={r} headRef={headRef} />
+        <dl className="ck-coverspec" aria-label="How this was computed">
+          <div><dt>Engine</dt><dd>Swiss Ephemeris</dd></div>
+          <div><dt>Zodiac</dt><dd>Sidereal · Lahiri</dd></div>
+          <div><dt>Matching</dt><dd>Ashtakoota · 36 pt</dd></div>
+          <div><dt>Score</dt><dd>{exact != null ? "Unsealed" : unlocked === "single" ? "Sealed · own chart open" : "Sealed"}</dd></div>
+        </dl>
+      </div>
+    </div>
+  );
+
   if (desk) {
     return (
       <div className="ck-page">
-        {heading}
+        {head}
         <div className="ck-grid">
-          <div className="min-w-0 space-y-8">
-            <section aria-labelledby="st1" className="ck-panel">
-              <StepTitle n={1} id="st1">Your free result</StepTitle>
-              <div className="grid grid-cols-[300px_minmax(0,1fr)] items-start gap-8">
-                <ResultCard r={r} desktop line={report?.verdict || freeLine} scoreText={exact != null ? String(exact) : undefined} />
-                <div className="space-y-3"><RoastsStack r={r} /></div>
-              </div>
-            </section>
+          <div className="ck-main">
+            {cover}
             {!unlocked ? (
               <>
-                <section aria-labelledby="st2" className="ck-panel">
-                  <StepTitle n={2} id="st2">Locked preview of the full report</StepTitle>
-                  <LockedPreview r={r} />
-                </section>
-                <section aria-labelledby="st3" className="ck-panel ck-trust" data-paywall>
-                  <StepTitle n={3} id="st3">Choose your unlock</StepTitle>
-                  <p className="t-h3 mb-5" style={{ fontSize: 24 }}>
-                    Your score starts with {article(d)} <span className="t-mono text-lime-400">{d}</span>. Unlock the other digit and everything behind it.
-                  </p>
+                <Sec label="Tab. 02 — Sealed in the full report" right={`${8 + r.teasers.length} rows`}>
+                  <SealedRows r={r} />
+                </Sec>
+                <section className="ck-sec" aria-labelledby="st3" data-paywall>
+                  <div className="ck-sech"><h2 id="st3">§ 03 — Choose your unlock</h2><span>Keys 1 · 2 · 3</span></div>
+                  <p className="ck-title">Unseal the score and everything behind it.</p>
                   <TierCards co={co} idPrefix="d" firstName={r.people[0].label} />
                 </section>
+                <CrossSell />
               </>
             ) : reportBlock}
           </div>
-          <aside className="ck-aside space-y-6">
-            {!unlocked ? <OrderSummary r={r} co={co} /> : (
-              <section className="ck-panel space-y-6" aria-labelledby="ss-h">
-                <h2 id="ss-h" className="t-h4" style={{ fontSize: 20 }}>Share &amp; save</h2>
-                <SharePanel r={r} exact={exact} surface="report" />
-                <SaveInline returnTo={returnTo} />
-                <CrossSell post title="Next up" />
-              </section>
-            )}
+          <aside className="ck-aside">
+            <div className="ck-sec" style={{ marginTop: 56 }}>
+              {!unlocked ? <OrderSummary r={r} co={co} /> : (
+                <section className="ck-squad" aria-labelledby="ss-h">
+                  <div className="ck-strip"><h2 id="ss-h" style={{ font: "inherit", letterSpacing: "inherit", margin: 0 }}>Share &amp; save</h2><span>Check № {r.id.toUpperCase()}</span></div>
+                  <div className="ck-squad__body">
+                    <SharePanel r={r} exact={exact} surface="report" />
+                    <SaveInline returnTo={returnTo} />
+                  </div>
+                </section>
+              )}
+            </div>
           </aside>
         </div>
-        {!unlocked && <div className="mt-16"><CrossSell /></div>}
-        <div className="mt-10"><Disclaimer /></div>
+        {unlocked && <div className="ck-grid"><div className="ck-main"><CrossSell post title="Index — next up" /></div></div>}
+        {!unlocked && <Disclaimer />}
         {common}
       </div>
     );
   }
 
   return (
-    <div className="ck-page space-y-6">
-      {heading}
-      <ResultCard r={r} desktop={false} line={report?.verdict || freeLine} scoreText={exact != null ? String(exact) : undefined} />
-      <Roasts r={r} />
+    <div className="ck-page">
+      {head}
+      {cover}
       {!unlocked ? (
         <>
-          <LockedTeasers r={r} />
+          <Sec label="Tab. 02 — Sealed in the full report" right={`${8 + r.teasers.length} rows`}>
+            <SealedRows r={r} />
+          </Sec>
           <div data-paywall><PricingBlock r={r} co={co} desktop={false} /></div>
           <CrossSell />
         </>
       ) : (
         <>
           {reportBlock}
-          <section aria-label="Share" className="space-y-3">
-            <h2 className="t-h4">Share it before you text back</h2>
+          <Sec label="Share — before you text back" right="3 ways">
             <SharePanel r={r} exact={exact} surface="report" primary />
-          </section>
-          <CrossSell post title="Next up" />
+          </Sec>
+          <CrossSell post title="Index — next up" />
           <SaveSheet enabled={!!report && !celebrating} returnTo={returnTo} reportRef={reportRef} />
         </>
       )}
@@ -350,17 +374,16 @@ function ReportRefSetter({ target }: { target: React.RefObject<HTMLElement | nul
   return null;
 }
 
-function RoastsStack({ r }: { r: FreeResult }) {
-  return <div className="[&>div]:grid-cols-1"><Roasts r={r} /></div>;
-}
-
 function Upsell({ co, desktop }: { co: Checkout; desktop: boolean }) {
   useEffect(() => { co.setTier("match", true); }, [co]);
   return (
-    <section className="ck-panel ck-trust space-y-4" aria-labelledby="up-h">
-      <h3 id="up-h" className="t-h3">Now see how you two match</h3>
-      <p className="t-body text-secondary">Exact score, all 8 kootas, fights, red flags and survival tips, for {tierPrice("match")}.</p>
-      <PayArea co={co} desktop={desktop} />
+    <section className="ck-trust ck-sec" aria-labelledby="up-h">
+      <div className="ck-strip"><span>Secure checkout · Razorpay</span><span>Upgrade</span></div>
+      <div className="ck-trust__body" style={{ display: "grid", gap: 12 }}>
+        <h3 id="up-h" className="ck-title" style={{ margin: 0 }}>Now see how you two match</h3>
+        <p className="t-body" style={{ margin: 0, color: "var(--ink-2)" }}>Exact score, all 8 kootas, fights, red flags and survival tips, for {tierPrice("match")}.</p>
+        <PayArea co={co} desktop={desktop} />
+      </div>
     </section>
   );
 }
@@ -370,19 +393,27 @@ function SquadCard({ squad }: { squad: NonNullable<ReportReady["squad"]> }) {
   const members = squad.members ?? 0;
   const max = (squad as { max?: number }).max ?? 3;
   return (
-    <section className="ck-panel space-y-4" aria-labelledby="sq-h">
-      <div className="flex items-center justify-between gap-3">
-        <h3 id="sq-h" className="t-h3 flex items-center gap-2"><Icon name="bestie" size={22} className="text-lime-400" />Your squad</h3>
-        <span className="ck-pill ck-pill--lime t-mono">{members}/{max} joined</span>
-      </div>
-      <p className="t-body text-secondary">Send the invite. When everyone&apos;s in, we find the glue and the chaos agent.</p>
-      <div className="grid grid-cols-2 gap-2">
-        <Button variant="secondary" block iconLeft="whatsapp" href={`https://wa.me/?text=${encodeURIComponent(`Join our squad check on AstroApocalypse: ${url}`)}`} target="_blank" rel="noopener noreferrer"
-          onClick={() => track("share_click", { surface: "squad", channel: "whatsapp" })}>Invite on WhatsApp</Button>
-        <Button variant="secondary" block iconLeft="copy" onClick={async () => {
-          track("share_click", { surface: "squad", channel: "copy" });
-          try { await navigator.clipboard.writeText(url); toast("Invite link copied.", { tone: "success" }); } catch { toast(url); }
-        }}>Copy invite link</Button>
+    <section className="ck-sec ck-squad" aria-labelledby="sq-h">
+      <div className="ck-strip"><h3 id="sq-h" style={{ font: "inherit", letterSpacing: "inherit", margin: 0 }}>Your squad</h3><span>{members}/{max} joined</span></div>
+      <div className="ck-squad__body">
+        <table className="ck-table">
+          <thead><tr><th scope="col">Seat</th><th scope="col">Member</th><th scope="col" className="num">State</th></tr></thead>
+          <tbody>
+            {Array.from({ length: max }, (_, i) => (
+              <tr key={i}><td className="muted">{String(i + 1).padStart(2, "0")}</td><td>{i < members ? `Member ${i + 1}` : "—"}</td><td className="num">{i < members ? "Joined" : "Open"}</td></tr>
+            ))}
+          </tbody>
+        </table>
+        <p className="t-body" style={{ margin: 0, color: "var(--ink-2)" }}>Send the invite. When everyone&apos;s in, we find the glue and the chaos agent.</p>
+        <p className="ck-geo" style={{ wordBreak: "break-all" }}>{url}</p>
+        <div className="ck-actions two">
+          <Button variant="secondary" block iconLeft="whatsapp" href={`https://wa.me/?text=${encodeURIComponent(`Join our squad check on AstroApocalypse: ${url}`)}`} target="_blank" rel="noopener noreferrer"
+            onClick={() => track("share_click", { surface: "squad", channel: "whatsapp" })}>Invite on WhatsApp</Button>
+          <Button variant="secondary" block iconLeft="copy" onClick={async () => {
+            track("share_click", { surface: "squad", channel: "copy" });
+            try { await navigator.clipboard.writeText(url); toast("Invite link copied.", { tone: "success" }); } catch { toast(url); }
+          }}>Copy invite link</Button>
+        </div>
       </div>
     </section>
   );

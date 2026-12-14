@@ -1,22 +1,20 @@
 /**
- * Home `/` (PRD 01 S1–S6 mobile, PRD 02 D1–D10 desktop) — one route, responsive layout.
- * Mobile:  S1 hero → S2 proof strip → S3 sample card → S4 #check (CheckFlow inline) → S5 what you get → S6 FAQ.
- * Desktop: D1 split hero with #check-card (CheckFlow hero-card) → D2 proof band → D3 maths → D4 gallery →
- *          D5 compare & price → (D6 hidden: no permissioned quotes yet) → D7 objections → D8 FAQ → D9 final CTA →
- *          D10 more from AstroApocalypse. Header/footer/toaster come from the root layout.
+ * Home `/` (design v3 "Instrument" §8; behaviour from PRD 01 S0–S7 mobile and PRD 02 D0–D10 desktop).
+ * Hero (FIG. 01 eyebrow, H1, spec table; desktop: form panel #check-card over a faint live dial)
+ * → § 01 the sky right now (live ZodiacWheel + readout) → § 02 the maths → § 03 sample report
+ * → #check (mobile: CheckFlow inline) → § 04 compare & price (#pricing) → § 05 objections → § 06 FAQ (#faq)
+ * → final ink band → index of products (desktop). Exactly one CheckFlow mounts (CheckSlot).
  * The shell is static: the 7-day counter is a cached server read (5 min), so it is in the first HTML (no CLS).
  */
 import type { Metadata } from "next";
 import { CheckSlot } from "@/components/home/CheckSlot";
 import { Compare } from "@/components/home/Compare";
 import { Faq } from "@/components/home/Faq";
-import { FinalCta } from "@/components/home/FinalCta";
-import { Gallery } from "@/components/home/Gallery";
 import { Hero } from "@/components/home/Hero";
-import { ProofStrip } from "@/components/home/ProofStrip";
-import { SampleCard } from "@/components/home/SampleCard";
 import { ScrollFx } from "@/components/home/ScrollFx";
-import { MathsCards, MoreFrom, Objections, ProofBand, WhatYouGet } from "@/components/home/Sections";
+import { FinalCta, Maths, MoreFrom, Objections, SampleReport } from "@/components/home/Sections";
+import { SkyFigure } from "@/components/home/SkyFigure";
+import { Rise, RuleLabel, Sec } from "@/components/home/ui";
 import { COUNTER_FLOOR, getWeekCount } from "@/components/home/weekCount";
 import { tierPrice } from "@/lib/pricing";
 import "@/components/home/home.css";
@@ -43,35 +41,34 @@ export default async function Home() {
     : "Real Swiss Ephemeris maths. Free check, 30 seconds.";
   return (
     <main className="hm">
-      <Hero />
+      <Hero count={count} />
 
-      <div className="ds-only-mobile"><ProofStrip count={count} /></div>
-      <div className="ds-only-desktop">
-        <ProofBand count={count} />
-        <MathsCards />
-        <Gallery />
-      </div>
-      <div className="ds-only-mobile hm-wrap"><SampleCard /></div>
+      <Sec n="01" name="The sky right now" right="Lahiri" labelledBy="sky-h" className="hm-sec--sky">
+        <SkyFigure />
+      </Sec>
 
-      <section id="check" className="hm-check ds-only-mobile" aria-label="Free compatibility check">
+      <Maths />
+      <SampleReport />
+
+      <section id="check" className="hm-sec hm-check ds-only-mobile" data-sec="" aria-label="Free compatibility check">
         <div className="hm-wrap">
+          <RuleLabel name="Form — free check" right="2 people · 30 sec" />
           <CheckSlot variant="inline" />
         </div>
       </section>
 
-      <section id="pricing" className="hm-pricing" aria-label="What you get and pricing">
-        <div className="ds-only-mobile hm-wrap"><WhatYouGet /></div>
-        <div className="ds-only-desktop hm-sec hm-wrap"><Compare /></div>
-      </section>
+      <Sec id="pricing" n="04" name="Compare & price" right="One-time" labelledBy="pricing-h">
+        <Compare />
+      </Sec>
 
-      <div className="ds-only-desktop"><Objections /></div>
+      <Objections />
 
-      <section id="faq" className="hm-faq" aria-labelledby="faq-h">
-        <div className="hm-wrap">
-          <h2 id="faq-h" className="hm-h2 hm-faq__h" data-reveal="">Questions, answered</h2>
-          <div data-reveal=""><Faq /></div>
-        </div>
-      </section>
+      <Sec id="faq" n={<><span className="ds-only-mobile">05</span><span className="ds-only-desktop">06</span></>} name="Questions" right="FAQ" labelledBy="faq-h">
+        <Rise i={0} as="header" className="hm-head">
+          <h2 id="faq-h" className="hm-h2">Questions, answered.</h2>
+        </Rise>
+        <Rise i={1}><Faq /></Rise>
+      </Sec>
 
       <div className="ds-only-desktop">
         <FinalCta />

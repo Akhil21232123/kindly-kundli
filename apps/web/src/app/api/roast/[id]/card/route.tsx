@@ -1,7 +1,8 @@
-import { featureCard } from "@/lib/features/card";
-import { P } from "@/lib/palette";
+import { D, FactTable, featureCard, mono, P } from "@/lib/features/card";
 import { getRoast, roastPack } from "@/lib/features/roast";
 import { INTENSITY_LABEL } from "@/lib/features/roastCopy";
+
+const plain = (s: string) => s.replace(/^[^\p{L}\p{N}]+/u, "");
 
 // GET /api/roast/:id/card?fmt=story|square -> PNG (paid roast packs only)
 export async function GET(req: Request, ctx: { params: Promise<{ id: string }> }) {
@@ -13,17 +14,23 @@ export async function GET(req: Request, ctx: { params: Promise<{ id: string }> }
   const pack = await roastPack(r);
   const c = r.chart;
   return featureCard({
-    fmt, tag: `Rashi Roast · ${INTENSITY_LABEL[r.intensity].split(" ")[0]}`, path: `/roast?from=${id}`, cta: "Roast me back →",
+    fmt, tag: `Rashi Roast · ${INTENSITY_LABEL[r.intensity].split(" ")[0]} heat`, id, path: `/roast?from=${id}`, cta: "Roast me back. Your kundli, your turn.",
     body: (big) => (
-      <div style={{ display: "flex", flexDirection: "column", alignItems: "center" }}>
-        <div style={{ display: "flex", fontSize: big ? 44 : 34, color: P.secondary }}>{r.nick} is officially</div>
-        <div style={{ display: "flex", fontSize: big ? 88 : 64, fontWeight: 900, color: P.pink, textAlign: "center", lineHeight: 1.05, marginTop: 16, maxWidth: 940 }}>{pack.title}</div>
-        <div style={{ display: "flex", fontSize: 30, color: P.secondary, marginTop: 20 }}>
-          {c.sun_sign_western} sun · {c.moon.rashi} moon · {c.moon.nakshatra}
+      <div style={{ display: "flex", flexDirection: "column" }}>
+        <div style={mono(big ? 22 : 18, { color: P.ink3 })}>{`${r.nick} is officially`}</div>
+        <div style={{ display: "flex", fontFamily: D, fontWeight: 800, fontSize: big ? 112 : 76, lineHeight: 0.92, color: P.signalInk, marginTop: 14 }}>{pack.title}</div>
+        <div style={{ display: "flex", marginTop: big ? 44 : 24 }}>
+          <FactTable size={big ? 30 : 24} rows={[["Sun", c.sun_sign_western], ["Moon", c.moon.rashi], ["Nakshatra", c.moon.nakshatra]]} />
         </div>
-        <div style={{ display: "flex", flexDirection: "column", marginTop: big ? 60 : 28, maxWidth: 920 }}>
+        <div style={{ display: "flex", flexDirection: "column", marginTop: big ? 44 : 22 }}>
           {pack.lines.slice(0, big ? 3 : 1).map((l, i) => (
-            <div key={i} style={{ display: "flex", fontSize: big ? 40 : 36, lineHeight: 1.3, marginTop: i ? 30 : 0, textAlign: "center", justifyContent: "center" }}>{`"${l.text}"`}</div>
+            <div key={i} style={{ display: "flex", marginTop: i ? 28 : 0 }}>
+              <div style={mono(big ? 20 : 17, { color: P.signalInk, width: big ? 90 : 76, paddingTop: 8 })}>{`F-0${i + 1}`}</div>
+              <div style={{ display: "flex", flexDirection: "column", flex: 1 }}>
+                <div style={mono(big ? 17 : 15, { color: P.ink3 })}>{plain(l.label)}</div>
+                <div style={{ display: "flex", fontSize: big ? 38 : 30, lineHeight: 1.25, marginTop: 6 }}>{l.text}</div>
+              </div>
+            </div>
           ))}
         </div>
       </div>

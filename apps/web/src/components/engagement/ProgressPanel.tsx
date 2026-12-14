@@ -1,5 +1,5 @@
 import { io } from "next/cache";
-import { Card, Icon, type IconName } from "@/components/ds";
+import { Meter, Panel } from "@/components/extras/ui";
 import { MAX_COIN_PAISE } from "@/lib/discounts";
 import { ELEMENTS, RARITY_ORDER } from "@/lib/engagement/archetype";
 import { getCollection, realRarityShare } from "@/lib/engagement/archetypeStats";
@@ -7,12 +7,6 @@ import { COIN_PAISE } from "@/lib/engagement/coins";
 import { BADGES, getProgress, syncDerivedBadges } from "@/lib/engagement/progress";
 import { rupees } from "@/lib/pricing";
 import ArchetypeCard from "./ArchetypeCard";
-
-/** Badge → line icon (lib BADGES carries emoji; icons only in the UI). */
-const BADGE_ICON: Record<string, IconName> = {
-  first_kalesh: "partner", ex_slayer: "ex", squad_starter: "bestie", roast_master: "flame", streak_3: "moon", streak_7: "star",
-  streak_30: "sun", first_quest: "score", peace_pandit: "lifebuoy", main_character: "share",
-};
 
 /** Level, XP bar, Graha Streak, Karma Coins, badges and the archetype card collection. Render inside <Suspense>. */
 export default async function ProgressPanel({ anon }: { anon: string }) {
@@ -25,74 +19,58 @@ export default async function ProgressPanel({ anon }: { anon: string }) {
   const bySet = ELEMENTS.map((e) => ({ e, cards: col.cards.filter((c) => c.set === e).sort((a, b) => RARITY_ORDER.indexOf(b.rarity) - RARITY_ORDER.indexOf(a.rarity)) }));
 
   return (
-    <section className="space-y-5">
-      <Card className="space-y-5">
-        <div className="flex items-start justify-between gap-4">
-          <div>
-            <p className="t-kicker" style={{ color: "var(--text-secondary)" }}>Level <span className="t-mono-inline">{level.index + 1}</span></p>
-            <p className="t-h3 mt-1">{level.name}</p>
-          </div>
-          <div className="text-right">
-            <p className="t-mono text-2xl font-bold text-lime-400">{p.coins}</p>
-            <p className="t-micro text-muted">Karma Coins · worth {rupees(Math.floor((p.coins * COIN_PAISE) / 100) * 100)}</p>
-          </div>
+    <section className="space-y-6">
+      <Panel label={`Level ${String(level.index + 1).padStart(2, "0")}`} id={`${level.xp} XP`}>
+        <div className="flex items-end justify-between gap-4">
+          <p className="x-h2">{level.name}</p>
+          <p className="text-right"><span className="x-mono text-[32px] leading-none">{p.coins}</span><span className="x-label block">Karma coins</span></p>
         </div>
         <div>
-          <div className="h-3 overflow-hidden rounded-pill bg-surface-3" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(level.progress * 100)} aria-label="Level progress">
-            <div className="h-full rounded-pill bg-data-fill" style={{ width: `${Math.round(level.progress * 100)}%` }} />
-          </div>
-          <div className="t-micro mt-2 flex justify-between text-muted">
-            <span><span className="t-mono-inline">{level.xp}</span> XP</span>
-            <span>{level.next ? <><span className="t-mono-inline">{level.nextAt! - level.xp}</span> XP to {level.next}</> : "Max level. Absolute chaos."}</span>
-          </div>
+          <Meter value={Math.round(level.progress * 20)} n={20} scale={["0%", "50%", "100%"]} label="Level progress" />
+          <p className="x-micro mt-2">{level.next ? `${level.nextAt! - level.xp} XP to ${level.next}` : "Max level. Absolute chaos."}</p>
         </div>
-        <div className="grid grid-cols-2 gap-3">
-          <div className="rounded-sm border border-subtle bg-surface-1 p-4">
-            <p className="t-h4 flex items-center gap-2"><Icon name="flame" size={18} className="text-amber-400" /><span className="t-mono-inline">{streak.current}</span> day{streak.current === 1 ? "" : "s"}</p>
-            <p className="t-micro mt-1 text-muted">Graha Streak{streak.activeToday ? " · done today" : " · check in today"}</p>
-          </div>
-          <div className="rounded-sm border border-subtle bg-surface-1 p-4">
-            <p className="t-h4 flex items-center gap-2"><Icon name="shield" size={18} className="text-info-400" /><span className="t-mono-inline">{streak.freezeAvailable ? 1 : 0}</span></p>
-            <p className="t-micro mt-1 text-muted">{streak.freezeAvailable ? "Streak freeze ready this week" : "Freeze used this week"}</p>
-          </div>
-        </div>
-        <p className="t-micro text-muted">
-          100 coins = {rupees(100 * COIN_PAISE)} off a report (up to {rupees(MAX_COIN_PAISE)} per order).
-        </p>
-      </Card>
+        <table className="x-table">
+          <tbody>
+            <tr><th scope="row">Graha streak</th><td className="num">{streak.current} day{streak.current === 1 ? "" : "s"} · {streak.activeToday ? "done today" : "check in today"}</td></tr>
+            <tr><th scope="row">Streak freeze</th><td className="num">{streak.freezeAvailable ? "1 ready this week" : "Used this week"}</td></tr>
+            <tr><th scope="row">Coins worth</th><td className="num">{rupees(Math.floor((p.coins * COIN_PAISE) / 100) * 100)}</td></tr>
+            <tr><th scope="row">Rate</th><td className="num">100 = {rupees(100 * COIN_PAISE)} off · max {rupees(MAX_COIN_PAISE)}/order</td></tr>
+          </tbody>
+        </table>
+      </Panel>
 
-      <Card>
-        <h3 className="t-h4 mb-4">Badges <span className="t-micro font-normal text-muted"><span className="t-mono-inline">{earned.size}/{Object.keys(BADGES).length}</span></span></h3>
-        <ul className="grid grid-cols-3 gap-2 desk:grid-cols-5">
+      <table className="x-table">
+        <caption>TAB. — Badges · {earned.size}/{Object.keys(BADGES).length}</caption>
+        <thead><tr><th>Badge</th><th className="max-[430px]:hidden">How</th><th className="num">Status</th></tr></thead>
+        <tbody>
           {Object.entries(BADGES).map(([k, b]) => {
             const on = earned.has(k);
             return (
-              <li key={k} title={b.how} className={`flex min-h-24 flex-col items-center justify-start gap-1 rounded-sm border p-2 text-center ${on ? "border-lime-400/50 bg-surface-3" : "border-subtle bg-surface-1 opacity-50"}`}>
-                <Icon name={BADGE_ICON[k] ?? "star"} size={22} className={on ? "text-lime-400" : "text-muted"} />
-                <span className="text-[12px] font-bold leading-tight">{b.name}</span>
-                <span className="text-[10px] leading-tight text-muted">{b.how}</span>
-                {!on && <span className="sr-only">Not earned yet</span>}
-              </li>
+              <tr key={k}>
+                <td className={on ? "" : "x-muted"}>{b.name}</td>
+                <td className="x-muted max-[430px]:hidden">{b.how}</td>
+                <td className="num">{on ? <b>EARNED</b> : <span className="x-muted">—</span>}</td>
+              </tr>
             );
           })}
-        </ul>
-      </Card>
+        </tbody>
+      </table>
 
-      <Card className="space-y-5">
-        <h3 className="t-h4">Archetype cards <span className="t-micro font-normal text-muted"><span className="t-mono-inline">{col.cards.length}</span> collected</span></h3>
+      <section className="space-y-5">
+        <p className="x-label">Archetype cards · {col.cards.length} collected</p>
         {col.mine ? <ArchetypeCard a={col.mine} real={real} /> : (
-          <p className="t-body text-secondary">Run a compatibility check (or enter your birth details on <a className="t-link" href="/daily">Daily Kalesh</a>) to reveal your archetype.</p>
+          <p className="x-body x-2">Run a compatibility check (or enter your birth details on <a className="x-link" href="/daily">Daily Kalesh</a>) to reveal your archetype.</p>
         )}
         {bySet.map(({ e, cards }) => (
           <div key={e}>
-            <p className="t-kicker mb-2" style={{ color: "var(--text-secondary)" }}>{e} set · <span className="t-mono-inline">{cards.length}</span></p>
+            <p className="x-label mb-2">{e} set · {cards.length}</p>
             {cards.length ? (
               <div className="grid grid-cols-3 gap-2">{cards.map((c) => <ArchetypeCard key={c.key} a={c} small />)}</div>
-            ) : <div className="t-micro rounded-sm border border-dashed border-border-default p-3 text-center text-muted">Check people with a {e} Sun to collect these</div>}
+            ) : <p className="x-micro border border-dashed border-rule p-3">Check people with a {e} Sun to collect these</p>}
           </div>
         ))}
-        <p className="t-legal text-muted">Cards come from your chart and the people you check. Rarity is the theoretical chance of the chart pattern, never a made-up stat.</p>
-      </Card>
+        <p className="x-notice">Cards come from your chart and the people you check. Rarity is the theoretical chance of the chart pattern, never a made-up stat.</p>
+      </section>
     </section>
   );
 }

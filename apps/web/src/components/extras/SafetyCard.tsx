@@ -1,8 +1,9 @@
 /**
- * Calm, no jokes, no charge, no mascot. Shown instead of a decode when the context suggests risk.
+ * Calm, no jokes, no charge. Shown instead of a decode when the context suggests risk.
  * Copy is unchanged from the previous SafetyCard; helplines come from lib/features/safety.ts.
  */
-import { Button, Card, Icon } from "@/components/ds";
+import { Button } from "@/components/ds";
+import { Notice, Panel } from "./ui";
 import { HELPLINES, type CrisisKind } from "@/lib/features/safety";
 
 const COPY: Record<CrisisKind, { title: string; body: string }> = {
@@ -23,27 +24,22 @@ const COPY: Record<CrisisKind, { title: string; body: string }> = {
 export function SafetyCard({ kind, onBack }: { kind: CrisisKind; onBack?: () => void }) {
   const c = COPY[kind];
   return (
-    <Card elevation={3} role="alert" className="space-y-5" data-safety={kind}>
-      <div className="flex items-start gap-3">
-        <Icon name="lifebuoy" size={28} className="mt-1 shrink-0 text-info-400" />
-        <h2 className="t-h3">{c.title}</h2>
-      </div>
-      <p className="t-body text-secondary">{c.body}</p>
-      <ul className="space-y-3">
+    <Panel label="Support · free and confidential" id="Nothing charged" role="alert" data-safety={kind}>
+      <h2 className="x-h2">{c.title}</h2>
+      <p className="x-body x-2">{c.body}</p>
+      <div>
         {HELPLINES.map((h) => (
-          <li key={h.number}>
-            <a href={`tel:${h.number}`} className="flex min-h-16 items-center justify-between gap-4 rounded-sm border border-border-default bg-surface-3 px-4 py-3 transition-colors hover:border-info-400">
-              <span>
-                <span className="t-body-strong block">{h.name}</span>
-                <span className="t-micro text-muted">{h.note}</span>
-              </span>
-              <span className="t-mono shrink-0 text-2xl font-bold text-primary">{h.number}</span>
-            </a>
-          </li>
+          <a key={h.number} href={`tel:${h.number}`} className="x-tel">
+            <span>
+              <span className="block font-semibold">{h.name}</span>
+              <span className="x-micro">{h.note}</span>
+            </span>
+            <span className="x-tel__n">{h.number}</span>
+          </a>
         ))}
-      </ul>
-      <p className="t-micro text-muted">Nothing was charged and nothing you typed was saved.</p>
+      </div>
+      <Notice>Nothing was charged and nothing you typed was saved.</Notice>
       {onBack && <Button variant="secondary" block iconLeft="arrow-left" onClick={onBack}>Go back</Button>}
-    </Card>
+    </Panel>
   );
 }

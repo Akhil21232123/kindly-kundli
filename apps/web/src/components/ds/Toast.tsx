@@ -1,7 +1,7 @@
 "use client";
 /**
- * Toast (PRD 03 §3.4): 320 × auto, --surface-3, radius 12, 16px padding; bottom-left on desktop, above the
- * sticky bar on mobile; auto-dismiss after 4s; announced politely. Mount <Toaster/> once (layout does).
+ * Toast (design v3 §5): a mono status line, ink with paper text and a square tone marker; bottom-left on desktop,
+ * above the sticky bar on mobile; auto-dismiss after 4s; announced politely. Mount <Toaster/> once (layout does).
  *   const { show } = useToast(); show("No worries — your result is saved.");
  */
 import { useEffect, type ReactNode } from "react";
@@ -44,7 +44,7 @@ function ToastItem({ t }: { t: Item }) {
   const tone = t.tone ?? "default";
   return (
     <div className={`ds-toast ds-toast--${tone}${t.leaving ? " is-leaving" : ""}`}>
-      <Icon name={t.icon ?? ICON[tone]} size={20} className="ds-toast__icon" />
+      <span className="ds-toast__icon" aria-hidden="true" data-icon={t.icon ?? ICON[tone]} />
       <div className="ds-toast__msg">{t.message}</div>
       {t.action && (
         <button type="button" className="ds-toast__action" onClick={() => { t.action!.onClick(); dismissToast(t.id); }}>{t.action.label}</button>

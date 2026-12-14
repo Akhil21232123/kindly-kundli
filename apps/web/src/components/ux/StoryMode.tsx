@@ -2,6 +2,8 @@
 /* eslint-disable @next/next/no-img-element */
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import ShareBar from "../ShareBar";
+import { SaturnMark, SplitFlap } from "../instrument";
+import "../extras/extras.css";
 import { track } from "../track";
 
 export type StoryData = {
@@ -12,13 +14,13 @@ export type StoryData = {
 };
 
 const DUR = 5500;
-const BG = ["var(--bg-canvas)", "var(--surface-2)", "var(--surface-1)", "var(--surface-2)"];   /* flat, no gradients */
+const BG = ["var(--paper)", "var(--paper)", "var(--paper-2)", "var(--paper)"];   /* flat paper, no gradients */
 
 function Slide({ kicker, title, children, center }: { kicker: string; title?: ReactNode; children?: ReactNode; center?: boolean }) {
   return (
-    <div className={`pop flex h-full flex-col justify-center px-7 ${center ? "items-center text-center" : ""}`}>
-      <div className="text-xs font-bold uppercase tracking-[.2em] text-lime-400">{kicker}</div>
-      {title && <h2 className="mt-3 font-display text-4xl font-extrabold leading-[1.05]">{title}</h2>}
+    <div className={`x-in flex h-full flex-col justify-center px-7 ${center ? "items-center text-center" : ""}`} style={{ "--d": "0ms" } as React.CSSProperties}>
+      <div className="x-eyebrow">{kicker}</div>
+      {title && <h2 className="x-h1 x-h1--m mt-3">{title}</h2>}
       <div className="mt-5">{children}</div>
     </div>
   );
@@ -43,31 +45,34 @@ export default function StoryMode({ data }: { data: StoryData }) {
   const tips = pickSection(data.sections, ["Survival tips"]);
 
   const slides: ReactNode[] = [
-    <Slide key="intro" center kicker={`${data.modeLabel} check`} title={<>{data.a} <span className="text-lime-400">×</span> {data.b}</>}>
-      <p className="text-lg text-secondary">The stars did the maths. Tap to see how it went.</p>
-      <img src="/icon-192.png" alt="" width={120} height={120} className="floaty mx-auto mt-10 rounded-[30px]" />
+    <Slide key="intro" center kicker={`${data.modeLabel} check`} title={<>{data.a} <span className="x-sig">×</span> {data.b}</>}>
+      <p className="x-lede">The stars did the maths. Tap to see how it went.</p>
+      <SaturnMark size={96} className="mx-auto mt-10" />
     </Slide>,
     <Slide key="score" center kicker="Your score">
-      <div className="font-display text-[120px] font-extrabold leading-none"><span className="text-gradient">{data.score}</span><span className="text-3xl text-secondary">/100</span></div>
-      <p className="mt-3 text-lg">Guna Milan <b className="text-lime-400">{data.total}/36</b></p>
+      <p className="x-fig-num !text-[112px]"><SplitFlap value={String(data.score)} className="sf-plain" flips={10} label={`${data.score} out of 100`} /><small>/100</small></p>
+      <p className="x-label mt-4">Guna Milan {data.total}/36</p>
     </Slide>,
     <Slide key="kootas" kicker="The 8 kootas" title="Where you click, where you clash">
-      <ul className="space-y-2.5">
-        {data.kootas.map((k) => (
-          <li key={k.title}>
-            <div className="flex justify-between text-sm font-semibold"><span>{k.title.split(" · ")[1] ?? k.title}</span><span className="text-lime-400">{k.score}/{k.max}</span></div>
-            <div className="mt-1 h-2 overflow-hidden rounded-full bg-bone/10"><div className="h-full rounded-full bg-data-fill" style={{ width: `${(k.score / k.max) * 100}%` }} /></div>
-          </li>
-        ))}
-      </ul>
+      <table className="x-table">
+        <tbody>
+          {data.kootas.map((k) => (
+            <tr key={k.title}>
+              <td>{k.title.split(" · ")[1] ?? k.title}</td>
+              <td style={{ width: "40%" }}><span className="x-bar"><i style={{ width: `${(k.score / k.max) * 100}%` }} /></span></td>
+              <td className="num">{k.score}/{k.max}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
     </Slide>,
-    love && <Slide key="love" kicker={love.title} title={love.title === "Love" ? "The love part" : "The bond"}><p className="text-xl leading-snug">{love.body}</p></Slide>,
-    fights && <Slide key="fights" kicker="Fights" title="🥊 How you fight"><p className="text-xl leading-snug">{fights.body}</p></Slide>,
-    flags && <Slide key="flags" kicker="Red flags" title="Watch out"><p className="text-lg leading-snug">{flags.body}</p></Slide>,
-    tips && <Slide key="tips" kicker="Survival tips" title="🧃 Keep it alive"><p className="whitespace-pre-line text-lg leading-relaxed">{tips.body}</p></Slide>,
-    <Slide key="verdict" center kicker="The verdict"><p className="font-display text-4xl font-extrabold leading-tight">&ldquo;{data.verdict}&rdquo;</p></Slide>,
+    love && <Slide key="love" kicker={love.title} title={love.title === "Love" ? "The love part" : "The bond"}><p className="x-lede !text-[20px] !text-ink">{love.body}</p></Slide>,
+    fights && <Slide key="fights" kicker="Fights" title="How you fight"><p className="x-lede !text-[20px] !text-ink">{fights.body}</p></Slide>,
+    flags && <Slide key="flags" kicker="Red flags" title="Watch out"><p className="x-lede !text-ink">{flags.body}</p></Slide>,
+    tips && <Slide key="tips" kicker="Survival tips" title="Keep it alive"><p className="x-lede whitespace-pre-line !text-ink">{tips.body}</p></Slide>,
+    <Slide key="verdict" center kicker="The verdict"><p className="x-h1 x-h1--m">&ldquo;{data.verdict}&rdquo;</p></Slide>,
     <Slide key="share" kicker="Your turn" title="Post it. Then make them check theirs.">
-      <p className="mb-5 text-secondary">Your challenge link lets a friend enter just their own details.</p>
+      <p className="x-body x-2 mb-5">Your challenge link lets a friend enter just their own details.</p>
       <div onClick={(e) => e.stopPropagation()} onPointerDown={(e) => e.stopPropagation()}><ShareBar scanId={data.id} text={data.shareText} /></div>
     </Slide>,
   ].filter(Boolean);
@@ -93,25 +98,25 @@ export default function StoryMode({ data }: { data: StoryData }) {
 
   return (
     <>
-      <button ref={opener} type="button" onClick={start} className="btn-ghost w-full !border-lime-400/50 !text-base">
-        ▶ Play story mode <span className="text-xs font-semibold text-muted">· {slides.length} slides</span>
+      <button ref={opener} type="button" onClick={start} className="ds-btn ds-btn--secondary ds-btn--block">
+        <span className="ds-btn__inner"><span className="ds-btn__label">Play story mode <span className="x-mono x-muted text-[12px]">· {slides.length} slides</span></span></span>
       </button>
       {open && (
-        <div role="dialog" aria-modal="true" aria-label="Report story mode" style={{ height: "100dvh" }} className="fade-in fixed inset-x-0 top-0 z-50 bg-ink">
+        <div role="dialog" aria-modal="true" aria-label="Report story mode" style={{ height: "100dvh" }} className="fade-in fixed inset-x-0 top-0 z-50 bg-paper">
           <div className="relative mx-auto flex h-full max-w-md flex-col overflow-hidden" style={{ background: BG[i % BG.length], transition: "background .4s" }}>
             <div className="absolute inset-x-0 top-0 z-10 px-3" style={{ paddingTop: "max(10px, env(safe-area-inset-top))" }}>
               <div className="flex gap-1" aria-hidden>
                 {slides.map((_, j) => (
-                  <div key={j} className="h-1 flex-1 overflow-hidden rounded-full bg-bone/25">
-                    {j < i && <div className="h-full w-full bg-bone" />}
-                    {j === i && <div key={i} className="story-fill h-full w-full bg-bone"
+                  <div key={j} className="h-[3px] flex-1 overflow-hidden bg-paper-3">
+                    {j < i && <div className="h-full w-full bg-ink" />}
+                    {j === i && <div key={i} className="story-fill h-full w-full bg-ink"
                       style={{ animationDuration: `${DUR}ms`, animationPlayState: paused ? "paused" : "running", ...(reduce || i === last ? { transform: "none", animation: "none" } : {}) }} />}
                   </div>
                 ))}
               </div>
               <div className="mt-2 flex items-center justify-between">
-                <span className="text-xs font-bold text-secondary">AstroApocalypse · {i + 1}/{slides.length}</span>
-                <button type="button" onClick={close} aria-label="Close story mode" className="grid h-11 w-11 place-items-center rounded-full text-xl">✕</button>
+                <span className="x-label">AstroApocalypse · {String(i + 1).padStart(2, "0")}/{String(slides.length).padStart(2, "0")}</span>
+                <button type="button" onClick={close} aria-label="Close story mode" className="x-mono grid h-11 w-11 place-items-center text-xl">×</button>
               </div>
             </div>
 
@@ -124,9 +129,9 @@ export default function StoryMode({ data }: { data: StoryData }) {
                 <button type="button" aria-label="Next slide" className="absolute bottom-16 right-0 top-24 w-2/3" onClick={tap(1)} {...hold} />
               </>
             )}
-            <div className="absolute inset-x-0 bottom-0 flex items-center justify-between px-5 text-[11px] text-muted" style={{ paddingBottom: "max(14px, env(safe-area-inset-bottom))" }}>
+            <div className="x-label absolute inset-x-0 bottom-0 flex items-center justify-between border-t border-ink px-5 pt-3" style={{ paddingBottom: "max(14px, env(safe-area-inset-bottom))" }}>
               <span>For entertainment only.</span>
-              {i === last ? <button type="button" className="tap px-2 font-semibold text-secondary" onClick={() => setI(0)}>↺ Replay</button> : <span>Tap to continue →</span>}
+              {i === last ? <button type="button" className="tap px-2 !text-ink" onClick={() => setI(0)}>Replay</button> : <span>Tap to continue →</span>}
             </div>
           </div>
         </div>

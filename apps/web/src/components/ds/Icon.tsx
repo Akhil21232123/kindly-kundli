@@ -1,5 +1,5 @@
 /**
- * Custom line icon set (PRD 03 §3.4): 24px grid, 1.75 stroke, round caps + joins, currentColor. No emoji anywhere.
+ * Custom line icon set (PRD 03 §3.4, design v3 §4): 24px grid, 1.5 stroke, square caps, currentColor. No emoji anywhere.
  * Server-safe (no hooks).
  */
 import type { SVGProps } from "react";
@@ -66,11 +66,11 @@ type Props = Omit<SVGProps<SVGSVGElement>, "name"> & {
   strokeWidth?: number;
 };
 
-export function Icon({ name, size = 24, label, strokeWidth = 1.75, className, ...rest }: Props) {
+export function Icon({ name, size = 24, label, strokeWidth = 1.5, className, ...rest }: Props) {
   return (
     <svg
       width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor"
-      strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round"
+      strokeWidth={strokeWidth} strokeLinecap="square" strokeLinejoin="miter"
       className={className ? `ds-icon ${className}` : "ds-icon"}
       role={label ? "img" : undefined} aria-label={label} aria-hidden={label ? undefined : true} focusable="false"
       {...rest}

@@ -1,6 +1,4 @@
-import { ImageResponse } from "next/og";
-import QRCode from "qrcode";
-import { BG, cardImages, P, SITE, SITE_SHORT } from "@/components/engagement/cardAssets";
+import { D, featureCard, M, mono, P } from "@/lib/features/card";
 import { getRun } from "@/lib/engagement/questServer";
 import { titleFor } from "@/lib/engagement/quest";
 import { prettyDay } from "@/lib/engagement/time";
@@ -9,46 +7,22 @@ import { prettyDay } from "@/lib/engagement/time";
 export async function GET(req: Request) {
   const run = await getRun(new URL(req.url).searchParams.get("run") ?? "");
   if (!run) return new Response("not found", { status: 404 });
-  const { logo, mascot } = await cardImages();
-  const qr = await QRCode.toDataURL(`${SITE}/quest?vs=${run.id}`, { margin: 1, width: 260, color: { dark: P.canvas, light: P.bone } });
-  const W = 1080, H = 1920;
   const who = run.nickname ?? "A mystery kaleshi";
-
-  return new ImageResponse(
-    (
-      <div style={{ width: W, height: H, display: "flex", flexDirection: "column", justifyContent: "space-between", padding: 90, background: BG, color: P.bone, fontFamily: "sans-serif", border: `12px solid ${P.lime}` }}>
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", fontSize: 34 }}>
-          <div style={{ display: "flex", alignItems: "center", fontWeight: 800, letterSpacing: 1 }}>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={logo} width={84} height={84} style={{ marginRight: 18 }} alt="" />
-            ASTROAPOCALYPSE
-          </div>
-          <div style={{ display: "flex", padding: "10px 24px", borderRadius: 999, border: `3px solid ${P.bone}` }}>{run.practice ? "Practice run" : "Kalesh Quest"}</div>
+  return featureCard({
+    fmt: "story", tag: run.practice ? "Kalesh Quest · practice" : "Kalesh Quest · ranked", id: run.id, path: `/quest?vs=${run.id}`, cta: "Beat my score. 60 seconds, today's sky.",
+    body: () => (
+      <div style={{ display: "flex", flexDirection: "column" }}>
+        <div style={mono(22, { color: P.ink3 })}>{`${who} survived ${prettyDay(run.day)} with`}</div>
+        <div style={{ display: "flex", alignItems: "flex-end", marginTop: 26 }}>
+          <div style={{ display: "flex", fontFamily: M, fontWeight: 500, fontSize: 280, lineHeight: 0.8, letterSpacing: -14 }}>{String(run.score)}</div>
+          <div style={{ display: "flex", fontFamily: M, fontSize: 64, color: P.ink3, marginLeft: 14 }}>/1000</div>
         </div>
-
-        <div style={{ display: "flex", flexDirection: "column", alignItems: "center" }}>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={mascot} width={340} height={340} style={{ marginBottom: 50 }} alt="" />
-          <div style={{ display: "flex", fontSize: 44, color: P.secondary }}>{who} survived {prettyDay(run.day)} with</div>
-          <div style={{ display: "flex", alignItems: "flex-end", marginTop: 20 }}>
-            <div style={{ display: "flex", fontSize: 260, fontWeight: 900, lineHeight: 1, color: P.lime }}>{run.score}</div>
-            <div style={{ display: "flex", fontSize: 56, marginBottom: 30, color: P.secondary }}>/1000</div>
-          </div>
-          <div style={{ display: "flex", fontSize: 76, fontWeight: 900, marginTop: 40, textAlign: "center" }}>{run.title}</div>
-          <div style={{ display: "flex", fontSize: 40, color: P.secondary, marginTop: 20, maxWidth: 880, textAlign: "center" }}>{titleFor(run.score).blurb}</div>
+        <div style={{ display: "flex", marginTop: 26 }}>
+          {Array.from({ length: 20 }, (_, i) => <div key={i} style={{ display: "flex", flex: 1, height: 22, marginLeft: i ? 5 : 0, background: i < Math.round(run.score / 50) ? P.ink : P.paper3 }} />)}
         </div>
-
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-          <div style={{ display: "flex", flexDirection: "column" }}>
-            <div style={{ display: "flex", fontSize: 40, fontWeight: 800, color: P.lime }}>Beat my score →</div>
-            <div style={{ display: "flex", fontSize: 30, color: P.secondary }}>{SITE_SHORT}/quest</div>
-            <div style={{ display: "flex", fontSize: 22, color: P.muted, marginTop: 8 }}>For entertainment only</div>
-          </div>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={qr} width={220} height={220} style={{ borderRadius: 16 }} alt="" />
-        </div>
+        <div style={{ display: "flex", fontFamily: D, fontWeight: 800, fontSize: 104, lineHeight: 0.92, marginTop: 56, color: P.signalInk }}>{run.title}</div>
+        <div style={{ display: "flex", fontSize: 40, lineHeight: 1.3, marginTop: 24, maxWidth: 900 }}>{titleFor(run.score).blurb}</div>
       </div>
     ),
-    { width: W, height: H, headers: { "cache-control": "public, max-age=86400" } },
-  );
+  });
 }

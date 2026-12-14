@@ -38,18 +38,19 @@ export default function InstallPrompt({ delayMs = 6000 }: { delayMs?: number }) 
 
   if (!show || (!evt && !ios)) return null;
   return (
-    <div role="dialog" aria-label="Add AstroApocalypse to your home screen" className="pop fixed inset-x-3 z-40 mx-auto max-w-md rounded-3xl border border-bone/15 bg-surface-2/95 p-4 shadow-elev-3 backdrop-blur-xl"
+    <div role="dialog" aria-label="Add AstroApocalypse to your home screen" className="fixed inset-x-3 z-40 mx-auto max-w-md border border-[var(--ink)] bg-[var(--paper)]"
       style={{ bottom: "max(12px, env(safe-area-inset-bottom))" }}>
-      <div className="flex items-center gap-3">
-        <img src="/icon-192.png" alt="" width={48} height={48} className="rounded-2xl" />
+      <div className="t-label flex justify-between border-b border-[var(--ink)] px-4 py-2"><span>Install</span><span style={{ color: "var(--ink-3)" }}>Free</span></div>
+      <div className="flex items-center gap-3 p-4">
+        <img src="/brand/mark.svg" alt="" width={44} height={44} />
         <div className="flex-1 text-sm leading-snug">
-          <div className="font-bold">Keep Saturn on your home screen</div>
-          <div className="text-secondary">{ios ? "Tap Share, then “Add to Home Screen”. Daily Kalesh, one tap away." : "Daily Kalesh forecast and your checks, one tap away. Free."}</div>
+          <div className="font-semibold">Keep AstroApocalypse on your home screen</div>
+          <div style={{ color: "var(--ink-2)" }}>{ios ? "Tap Share, then “Add to Home Screen”. Daily Kalesh, one tap away." : "Daily Kalesh forecast and your checks, one tap away. Free."}</div>
         </div>
       </div>
-      <div className="mt-3 flex gap-2">
-        <button type="button" onClick={dismiss} className="btn-ghost flex-1 !text-sm">Not now</button>
-        {!ios && <button type="button" onClick={install} className="btn-primary min-h-12 flex-1 !py-2 !text-sm">Add to home screen</button>}
+      <div className="flex gap-2 px-4 pb-4">
+        <button type="button" onClick={dismiss} className="ds-btn ds-btn--secondary flex-1"><span className="ds-btn__inner"><span className="ds-btn__label">Not now</span></span></button>
+        {!ios && <button type="button" onClick={install} className="ds-btn ds-btn--primary ds-btn--M flex-1"><span className="ds-btn__inner"><span className="ds-btn__label">Add to home screen</span></span></button>}
       </div>
     </div>
   );

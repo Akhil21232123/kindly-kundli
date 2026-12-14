@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { Button, Icon, toast } from "@/components/ds";
+import { Button, toast } from "@/components/ds";
 import { BADGE_LABELS } from "./badgeLabels";
 
 export default function CheckinButton({ done, streak }: { done: boolean; streak: number }) {
@@ -25,13 +25,13 @@ export default function CheckinButton({ done, streak }: { done: boolean; streak:
 
   if (state.done)
     return (
-      <div className="flex min-h-14 items-center justify-center gap-2 rounded-pill border border-subtle bg-surface-1 px-4 text-center" role="status">
-        <Icon name="check" size={18} className="text-success-500" />
-        <span className="t-body-strong">{state.msg || <>Checked in today · <span className="t-mono-inline">{streak}</span>-day streak</>}</span>
+      <div className="flex min-h-14 items-center justify-between gap-3 border-y border-ink px-1 py-3" role="status">
+        <span className="x-label" style={{ color: "var(--ink)" }}>✓ Checked in today</span>
+        <span className="x-mono text-[13px]">{state.msg || `${streak}-day streak`}</span>
       </div>
     );
   return (
-    <Button variant="primary" size="L" block loading={state.busy} loadingLabel="Aligning planets" iconRight={false} iconLeft="flame" onClick={go}>
+    <Button variant="primary" size="L" block loading={state.busy} loadingLabel="Aligning planets" onClick={go}>
       Check in · +5 coins
     </Button>
   );

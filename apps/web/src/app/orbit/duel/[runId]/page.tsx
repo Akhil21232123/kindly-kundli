@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { Button, Card, Mascot, Skeleton } from "@/components/ds";
-import { Disclaimer, Hl } from "@/components/extras/ui";
+import { Button, Skeleton } from "@/components/ds";
+import { Disclaimer, Hl, Page, Panel, Strip } from "@/components/extras/ui";
 import { signName } from "@/lib/orbit/content";
 import { getPublicRun } from "@/lib/orbit/runs";
 
@@ -23,45 +23,48 @@ async function Duel({ params }: Props) {
   const { runId } = await params;
   const run = await getPublicRun(runId);
   if (!run) return (
-    <Card elevation={3} className="space-y-4 text-center">
-      <div className="flex justify-center"><Mascot pose="lost" size={120} /></div>
-      <h1 className="t-h3">This duel doesn&apos;t exist</h1>
+    <Panel label="Last Orbit · duel" id="404">
+      <h1 className="x-h2">This duel doesn&apos;t exist</h1>
       <Button href="/orbit" variant="primary" size="L" block>Play today&apos;s Doomsday</Button>
-    </Card>
+    </Panel>
   );
   if (!run.fresh) return (
-    <Card elevation={3} className="space-y-4 text-center">
-      <div className="flex justify-center"><Mascot pose="sleep" size={120} /></div>
-      <h1 className="t-h3">This duel expired</h1>
-      <p className="t-body text-secondary">Duels last 24 hours. {run.name} scored <span className="t-mono-inline">{run.score}</span>. Start your own and send it back.</p>
+    <Panel label="Last Orbit · duel" id="EXPIRED">
+      <h1 className="x-h2">This duel expired</h1>
+      <p className="x-body x-2">Duels last 24 hours. {run.name} scored <span className="x-mono">{run.score}</span>. Start your own and send it back.</p>
       <Button href="/orbit" variant="primary" size="L" block>Play Last Orbit</Button>
-    </Card>
+    </Panel>
   );
   // eslint-disable-next-line react-hooks/purity -- request-time server render (params + DB already make it dynamic)
   const left = Math.max(0, Date.parse(run.createdAt) + 86_400_000 - Date.now());
   const sign = signName(run.sign);
   return (
-    <Card elevation={3} className="space-y-5 text-center">
-      <div className="flex justify-center"><Mascot pose="wait" size={120} /></div>
-      <p className="t-kicker" style={{ color: "var(--pink-400)" }}>Compatibility duel</p>
-      <h1 className="t-h2">{run.name}{sign ? ` (${sign})` : ""} scored <Hl><span className="t-mono-inline">{run.score}</span></Hl></h1>
-      <p className="t-body text-secondary">
-        Same seed, same debris, same doom. Beat it within <span className="t-mono-inline text-primary">{Math.floor(left / 3_600_000)}h {Math.floor((left % 3_600_000) / 60_000)}m</span> and the bragging rights are yours.
-      </p>
-      {run.obit && <p className="t-body rounded-sm border border-subtle bg-surface-1 p-4 text-secondary">Their obituary: &ldquo;{run.obit.text}&rdquo;</p>}
+    <Panel label="Last Orbit · duel" id={`T−${Math.floor(left / 3_600_000)}H ${String(Math.floor((left % 3_600_000) / 60_000)).padStart(2, "0")}M`}>
+      <p className="x-eyebrow">Same seed · same debris · same doom</p>
+      <h1 className="x-h1 x-h1--m">{run.name}{sign ? ` (${sign})` : ""} scored <Hl>{run.score}</Hl></h1>
+      <table className="x-table">
+        <tbody>
+          <tr><th scope="row">Their score</th><td className="num">{run.score}</td></tr>
+          <tr><th scope="row">Time left</th><td className="num">{Math.floor(left / 3_600_000)}h {Math.floor((left % 3_600_000) / 60_000)}m</td></tr>
+          {run.obit && <tr><th scope="row">Obituary</th><td className="txt">&ldquo;{run.obit.text}&rdquo;</td></tr>}
+        </tbody>
+      </table>
       <Button href={`/orbit?duel=${run.id}`} variant="primary" size="L" block>Accept the duel</Button>
-      <p className="t-micro text-muted">Free. No signup. One-tap controls. Winning proves nothing about your kundli.</p>
-    </Card>
+      <p className="x-notice">Free. No signup. One-tap controls. Winning proves nothing about your kundli.</p>
+    </Panel>
   );
 }
 
 export default function DuelPage({ params }: Props) {
   return (
-    <main className="mx-auto w-full max-w-[560px] flex-1 px-4 pb-16 pt-6 min-[390px]:px-5 desk:pt-12">
-      <Suspense fallback={<Skeleton height={480} radius={24} />}>
-        <Duel params={params} />
-      </Suspense>
+    <Page narrow>
+      <Strip n="LO" name="Last Orbit · duel" right="24-hour window" className="mb-8" />
+      <div className="mx-auto max-w-[560px]">
+        <Suspense fallback={<Skeleton height={480} radius={0} />}>
+          <Duel params={params} />
+        </Suspense>
+      </div>
       <Disclaimer />
-    </main>
+    </Page>
   );
 }

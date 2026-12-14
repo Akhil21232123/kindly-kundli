@@ -13,6 +13,7 @@ import type { Chart } from "@/lib/astro";
 import { buildReport, MODE_LABEL } from "@/lib/copy";
 import { fullReport, getScan, hookView, type ScanRow } from "@/lib/scan";
 import { tierPrice } from "@/lib/pricing";
+import { SealedScore } from "@/components/instrument";
 
 type Props = { params: Promise<{ id: string }> };
 
@@ -87,10 +88,9 @@ function Unpaid({ scan, h }: { scan: ScanRow; h: ReturnType<typeof hookView> }) 
 
       <div className="card glow-ring p-6 text-center">
         <div className="text-xs font-bold uppercase tracking-widest text-lime-400">Compatibility score</div>
-        <div className="font-display text-[96px] font-extrabold leading-none" aria-label={`Score starts with ${h.scoreFirstDigit}, rest is locked`}>
-          <span className="text-gradient">{h.scoreFirstDigit}</span><span className="blur-lock text-gradient">{"8".repeat(h.scoreDigits - 1)}</span><span className="text-2xl text-secondary">/100</span>
-        </div>
-        <p className="mt-2 text-sm text-secondary">The stars computed it. The exact number is in your report.</p>
+        {/* no part of the score before payment (CLAUDE.md rule 2): a redaction block, never a digit */}
+        <div className="mt-3 grid justify-items-center"><SealedScore sealed /></div>
+        <p className="mt-2 text-sm text-secondary">Your score is computed and sealed. Unlock to read it, plus everything behind it.</p>
       </div>
 
       <div className="card space-y-3 p-5">

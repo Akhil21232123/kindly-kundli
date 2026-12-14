@@ -2,10 +2,10 @@
 /** Challenge link (/c/[id]): the friend enters ONLY their own details; the sharer's inputs never reach the browser. */
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
-import { Button, Card, Checkbox, Chips, Icon, Mascot, StickyBar } from "@/components/ds";
+import { Button, Chips, StickyBar } from "@/components/ds";
 import { track } from "@/lib/analytics";
 import { emptyPerson, PersonFields, personErrors, toBody, type Person, type PersonErrors } from "./PersonFields";
-import { Reassure } from "./ui";
+import { AgeNotice, Err, Panel, Reassure } from "./ui";
 import { useStickyCta } from "./useStickyCta";
 
 type Mode = "friend" | "crush" | "partner" | "ex" | "cofounder" | "roommate";
@@ -20,8 +20,6 @@ export default function ChallengeForm({ scanId, sharerNick }: { scanId: string; 
   const [mode, setMode] = useState<Mode>("friend");
   const [p, setP] = useState<Person>(emptyPerson);
   const [errs, setErrs] = useState<PersonErrors>({});
-  const [consent, setConsent] = useState(false);
-  const [consentErr, setConsentErr] = useState(false);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const formRef = useRef<HTMLDivElement>(null);
@@ -32,10 +30,9 @@ export default function ChallengeForm({ scanId, sharerNick }: { scanId: string; 
   async function submit() {
     setErr(null);
     const e = personErrors(p);
-    setErrs(e); setConsentErr(!consent);
+    setErrs(e);
     const first = (["nick", "dob", "city"] as const).find((k) => e[k]);
     if (first) { document.getElementById(`ch-${first}`)?.focus(); return; }
-    if (!consent) return;
     setBusy(true);
     const r = await fetch("/api/referral/challenge", {
       method: "POST", headers: { "content-type": "application/json" },
@@ -49,25 +46,16 @@ export default function ChallengeForm({ scanId, sharerNick }: { scanId: string; 
 
   return (
     <div ref={formRef}>
-      <Card elevation={3} className="space-y-6">
-        <div className="flex items-center gap-3">
-          <Mascot pose="listening" size={48} animated={false} decorative />
-          <div>
-            <p className="t-kicker">Your half only</p>
-            <p className="t-h4">What is {sharerNick} to you?</p>
-          </div>
-        </div>
-        <Chips<Mode> label={`What is ${sharerNick} to you?`} value={mode} onChange={setMode} options={MODES} />
+      <Panel label="FORM CH · YOUR HALF ONLY" id={`VS ${sharerNick.toUpperCase()}`}>
+        <Chips<Mode> label={`What is ${sharerNick} to you?`} value={mode} onChange={setMode} options={MODES.map(({ value, label }) => ({ value, label }))} />
         <PersonFields p={p} set={(n) => { setP(n); if (Object.keys(errs).length) setErrs(personErrors(n)); }} mode="self" idPrefix="ch" errors={errs} />
-        <Checkbox checked={consent} onChange={(v) => { setConsent(v); if (v) setConsentErr(false); }} error={consentErr ? "Tick this to continue." : undefined}>
-          I&apos;m 18+ and okay using my birth details for a just-for-fun check. {sharerNick} will not see your birth details. Auto-deleted in 30 days. <a href="/privacy" className="underline">Privacy</a>
-        </Checkbox>
         <div className="space-y-3">
           <Button ref={btnRef} variant="primary" size="L" block loading={busy} loadingLabel="Reading the stars" onClick={submit}>{cta}</Button>
-          <div aria-live="polite">{err && <p role="alert" className="t-micro flex items-center gap-2 text-error-400"><Icon name="alert" size={16} />{err}</p>}</div>
-          <Reassure items={[{ icon: "login-off", text: "No login" }, { icon: "card-off", text: "No card" }, { icon: "clock", text: "Result in 30 sec" }]} />
+          <AgeNotice verb="revealing" whose="your" />
+          <div aria-live="polite">{err && <Err>{err}</Err>}</div>
+          <Reassure items={[{ text: "No login" }, { text: "No card" }, { text: `${sharerNick} never sees your birth details` }]} />
         </div>
-      </Card>
+      </Panel>
       <StickyBar visible={sticky} label={cta} loading={busy} onClick={submit} />
     </div>
   );

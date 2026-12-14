@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense, type ReactNode } from "react";
-import { Card, Icon, Mascot, Skeleton, SkeletonText, type IconName } from "@/components/ds";
-import { CHIP_ICON } from "@/components/extras/chipIcons";
+import { Skeleton, SkeletonText } from "@/components/ds";
 import { ExtrasPaywall } from "@/components/extras/ExtrasPaywall";
 import { CopyLink, Viewed } from "@/components/extras/Share";
-import { CardTitle, Disclaimer, Kicker, LockedRows, Page, Split } from "@/components/extras/ui";
+import { Disclaimer, Eyebrow, Findings, LockedRows, Meter, Page, Panel, Split, Strip } from "@/components/extras/ui";
+import { RASHI, RASHI_SHORT } from "@/components/instrument";
+import type { KaleshResult, PlanetRef } from "@/lib/features/astro";
 import { decodeFree, decodeReport, getDecode } from "@/lib/features/decode";
 import { CHIPS } from "@/lib/features/decodeCopy";
 
@@ -15,64 +16,88 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: "Kalesh decoded | AstroApocalypse", robots: { index: false } };
 }
 
+const fmtDate = (iso: string) => new Date(iso).toLocaleDateString("en-GB", { timeZone: "Asia/Kolkata", day: "2-digit", month: "short", year: "numeric" }).toUpperCase();
+const GRAHAS = ["Sun", "Moon", "Mars", "Mercury", "Jupiter", "Venus", "Saturn", "Rahu", "Ketu"];
+
+/** TAB. 01: both charts and the sky at decode time, sign by sign. The cause clash is marked. */
+function TransitTab({ k, a, b }: { k: KaleshResult; a: string; b: string }) {
+  const hit = (who: PlanetRef["who"], planet: string) => !!k.cause && [k.cause.p1, k.cause.p2].some((p) => p.who === who && p.planet === planet);
+  const cell = (who: PlanetRef["who"], planet: string, signIndex: number | undefined, rx?: boolean) => {
+    if (signIndex == null) return <td className="x-muted">—</td>;
+    const on = hit(who, planet);
+    return (
+      <td>
+        <span style={on ? { background: "var(--ink)", color: "var(--paper)", padding: "3px 6px", marginLeft: -6 } : undefined}>
+          <span className="desk:hidden">{RASHI_SHORT[signIndex]}</span><span className="max-desk:hidden">{RASHI[signIndex]}</span>{rx ? <span className={on ? "" : "x-muted"}> R</span> : null}{on && <span aria-label="clash"> ◆</span>}
+        </span>
+      </td>
+    );
+  };
+  const from = (c: KaleshResult["a"], planet: string) => c.planets.find((p) => p.planet === planet);
+  return (
+    <table className="x-table">
+      <caption>TAB. 01 — {a} × {b} × the sky · sidereal (Lahiri)</caption>
+      <thead><tr><th>Graha</th><th>{a.slice(0, 10)}</th><th>{b.slice(0, 10)}</th><th>Sky</th></tr></thead>
+      <tbody>
+        {GRAHAS.map((g) => {
+          const rahu = k.transits.Rahu;
+          const t = k.transits[g] ?? (g === "Ketu" && rahu ? { ...rahu, sign_index: (rahu.sign_index + 6) % 12 } : undefined);
+          return (
+            <tr key={g}>
+              <th scope="row">{g}</th>
+              {cell("a", g, from(k.a, g)?.sign_index)}
+              {cell("b", g, from(k.b, g)?.sign_index)}
+              {cell("t", g, t?.sign_index, t?.retrograde && !["Rahu", "Ketu"].includes(g))}
+            </tr>
+          );
+        })}
+      </tbody>
+    </table>
+  );
+}
+
 async function DecodeView({ params }: Props) {
   const { id } = await params;
   const d = await getDecode(id);
   if (!d) notFound();
   const { cause } = decodeFree(d);
+  const chips = d.chips.map((c) => CHIPS.find((y) => y.id === c)?.label).filter(Boolean).join(" · ");
 
-  const causeCard = (
-    <Card elevation={3}>
-      <div className="flex items-start justify-between gap-4">
-        <div className="min-w-0">
-          <Kicker>Kalesh Decoder · {d.a_nick} × {d.b_nick}</Kicker>
-          <ul className="mt-3 flex flex-wrap gap-2">
-            {d.chips.map((c) => {
-              const x = CHIPS.find((y) => y.id === c);
-              return x && (
-                <li key={c} className="inline-flex min-h-9 items-center gap-2 rounded-pill border border-subtle bg-surface-3 px-3 py-1.5">
-                  <Icon name={CHIP_ICON[c]} size={16} className="text-lime-400" /><span className="t-micro">{x.label}</span>
-                </li>
-              );
-            })}
-          </ul>
-        </div>
-        <span className="-mr-2 -mt-2 shrink-0 desk:hidden"><Mascot pose={d.paid ? "confident" : "reading"} size={88} /></span>
+  const head = (
+    <header className="space-y-8">
+      <div>
+        <Eyebrow className="x-in">Kalesh cause · {d.a_nick} × {d.b_nick}</Eyebrow>
+        <h1 className="x-h1 x-h1--m x-in mt-3" style={{ "--d": "180ms" } as React.CSSProperties}>{cause.headline}</h1>
+        <p className="x-lede x-in mt-4" style={{ "--d": "260ms" } as React.CSSProperties}>{cause.body}</p>
+        {cause.bonus && <p className="x-notice mt-3">{cause.bonus}</p>}
+        <p className="x-label mt-6">Reported: <span className="x-2">{chips}</span></p>
       </div>
-      <div className="mt-6 border-t border-subtle pt-5">
-        <p className="t-kicker" style={{ color: "var(--lime-400)" }}>Kalesh cause</p>
-        <h1 className="t-h2 mt-2">{cause.headline}</h1>
-        <p className="t-body mt-3 text-secondary">{cause.body}</p>
-        {cause.bonus && <p className="t-micro mt-3 text-muted">{cause.bonus}</p>}
-      </div>
-    </Card>
+      <TransitTab k={d.result} a={d.a_nick} b={d.b_nick} />
+      <p className="x-notice">◆ = the planet pair behind the kalesh. R = retrograde. Signs are sidereal (Lahiri), sky at the time of the decode.</p>
+    </header>
   );
 
   const share = (
-    <Card>
-      <CardTitle icon="share">Send the decoder to a friend</CardTitle>
-      <p className="t-body text-secondary">They get their own free decode. Your details stay yours.</p>
-      <div className="mt-4"><CopyLink id={d.id} link="/decode" label="Share the decoder" text="This app explained our fight using actual planets" event="decode_link_copied" /></div>
-    </Card>
+    <Panel label="Send the decoder" id="LINK">
+      <p className="x-body x-2">They get their own free decode. Your details stay yours.</p>
+      <CopyLink id={d.id} link="/decode" label="Share the decoder" text="This app explained our fight using actual planets" event="decode_link_copied" />
+    </Panel>
   );
 
   return (
     <Page>
       <Viewed name="decode_viewed" id={d.id} props={{ paid: d.paid }} />
+      <Strip n="KD" name={`Decode № ${d.id} · ${d.paid ? "full decode" : "cause only"}`} right={fmtDate(d.created_at)} className="mb-8 desk:mb-12" />
       {d.paid ? (
         <Split
-          main={<>{causeCard}<Suspense fallback={<Card><SkeletonText lines={6} /></Card>}><PaidDecode id={d.id} /></Suspense></>}
-          aside={<><div className="hidden justify-center desk:flex"><Mascot pose="confident" size={160} /></div>{share}</>}
+          main={<>{head}<Suspense fallback={<SkeletonText lines={8} />}><PaidDecode id={d.id} /></Suspense></>}
+          aside={share}
         />
       ) : (
         <Split
           main={<>
-            {causeCard}
-            <Card>
-              <CardTitle icon="lock">The full decode is ready</CardTitle>
-              <LockedRows rows={["Kalesh level /10", "What they need", "What to say", "What NOT to say", "Peace offering", "Other clashes"]}
-                blurred={<>Kalesh level 7/10. Say: &ldquo;I don&apos;t want to win this.&rdquo; Don&apos;t say: &ldquo;calm down&rdquo;.</>} />
-            </Card>
+            {head}
+            <LockedRows label="The full decode · sealed" rows={["Kalesh level /10", "What they need", "What to say", "What NOT to say", "Peace offering", "Other clashes"]} />
           </>}
           aside={<>
             <ExtrasPaywall product="kalesh_decode" tier="single" targetId={d.id} payLabel="Unlock the decode"
@@ -98,45 +123,36 @@ async function PaidDecode({ id }: { id: string }) {
   const d = (await getDecode(id))!;
   const rep = await decodeReport(d);
   return (
-    <>
-      <Card>
-        <div className="flex items-end justify-between gap-4">
-          <div>
-            <Kicker>Kalesh level</Kicker>
-            <p className="t-h4 mt-1">{rep.levelLabel}</p>
-          </div>
-          <p className="t-score-xl text-lime-400">{rep.level}<span className="t-data text-muted">/10</span></p>
+    <section className="space-y-8">
+      <Strip n="02" name="Full decode" right="Unsealed" />
+      <div className="grid grid-cols-[auto_1fr] items-end gap-6">
+        <p className="x-fig-num">{rep.level}<small>/10</small></p>
+        <div className="pb-2">
+          <p className="x-label">Kalesh level</p>
+          <p className="x-h3 mt-1">{rep.levelLabel}</p>
         </div>
-        <div className="mt-4 flex gap-1.5" role="img" aria-label={`Kalesh level ${rep.level} of 10`}>
-          {Array.from({ length: 10 }, (_, i) => (
-            <span key={i} className={`h-3 flex-1 rounded-pill ${i < rep.level ? (i >= 7 ? "bg-data-low" : i >= 4 ? "bg-amber-400" : "bg-data-fill") : "bg-data-track"}`} />
-          ))}
-        </div>
-      </Card>
-      <Block icon="lifebuoy" title="What they actually need"><p className="t-body">{rep.need}</p><p className="t-micro mt-2 text-muted">{rep.needWhy}</p></Block>
-      <Block icon="story" title="What to say">
-        <ul className="space-y-2">{rep.say.map((s, i) => <li key={i} className="t-body flex gap-3"><Icon name="check" size={18} className="mt-1 shrink-0 text-success-500" />{s}</li>)}</ul>
-      </Block>
-      <Block icon="flag" title="What NOT to say">
-        <ul className="space-y-2">{rep.avoid.map((s, i) => <li key={i} className="t-body flex gap-3"><Icon name="close" size={18} className="mt-1 shrink-0 text-error-400" />{s}</li>)}</ul>
-      </Block>
-      <Block icon="star" title="Peace offering"><p className="t-body">{rep.peace}</p></Block>
-      {rep.others.length > 0 && <Block icon="moon" title="Also clashing"><p className="t-body text-secondary">{rep.others.join(" · ")}</p></Block>}
-    </>
+      </div>
+      <Meter value={rep.level} hotFrom={7} label={`Kalesh level ${rep.level} of 10`} />
+      <Findings items={[
+        { k: "What they actually need", t: <>{rep.need}<span className="x-micro mt-2 block">{rep.needWhy}</span></> },
+        { k: "What to say", t: <List items={rep.say} mark="+" /> },
+        { k: "What NOT to say", t: <List items={rep.avoid} mark="×" /> },
+        { k: "Peace offering", t: rep.peace },
+        ...(rep.others.length ? [{ k: "Also clashing", t: rep.others.join(" · ") }] : []),
+      ]} />
+    </section>
   );
 }
 
-function Block({ icon, title, children }: { icon: IconName; title: string; children: ReactNode }) {
-  return <Card><CardTitle icon={icon}>{title}</CardTitle>{children}</Card>;
+function List({ items, mark }: { items: ReactNode[]; mark: string }) {
+  return <span className="block space-y-1">{items.map((s, i) => <span key={i} className="flex gap-3"><span className="x-mono x-muted" aria-hidden="true">{mark}</span><span>{s}</span></span>)}</span>;
 }
 
 function Loading() {
   return (
     <Page>
-      <Split
-        main={<Card className="flex flex-col items-center gap-4 py-10 text-center"><Mascot pose="reading" size={120} /><p className="t-body text-secondary">Reading today&apos;s sky…</p></Card>}
-        aside={<Skeleton height={420} radius={24} />}
-      />
+      <Strip n="KD" name="Kalesh Decoder" right="Computing" className="mb-8 desk:mb-12" />
+      <Split main={<SkeletonText lines={10} />} aside={<Skeleton height={420} radius={0} />} />
     </Page>
   );
 }

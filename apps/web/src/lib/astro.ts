@@ -60,3 +60,19 @@ export const astro = {
   },
   match: (a: PersonInput, b: PersonInput) => call<MatchResult>("/match", { method: "POST", body: JSON.stringify({ a, b }) }),
 };
+
+/** Current sidereal (Lahiri) positions for the home-page sky dial. */
+export type SkyBody = { id: string; name: string; lon: number; speed: number; retrograde: boolean };
+export async function sky(): Promise<SkyBody[]> {
+  const t = await call<Record<string, { lon?: number; speed?: number; retrograde?: boolean }>>("/transits");
+  const ids: Record<string, string> = { Sun: "SU", Moon: "MO", Mars: "MA", Mercury: "ME", Jupiter: "JU", Venus: "VE", Saturn: "SA", Rahu: "RA" };
+  const out: SkyBody[] = [];
+  for (const [name, id] of Object.entries(ids)) {
+    const b = t[name];
+    if (!b || typeof b.lon !== "number") continue;
+    out.push({ id, name, lon: b.lon, speed: b.speed ?? 0, retrograde: !!b.retrograde || name === "Rahu" });
+  }
+  const ra = out.find((b) => b.id === "RA");
+  if (ra) out.push({ id: "KE", name: "Ketu", lon: (ra.lon + 180) % 360, speed: ra.speed, retrograde: true });
+  return out;
+}

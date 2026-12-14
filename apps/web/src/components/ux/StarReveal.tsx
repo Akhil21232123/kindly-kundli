@@ -1,5 +1,4 @@
 "use client";
-/* eslint-disable @next/next/no-img-element */
 import { useEffect, useState, useSyncExternalStore } from "react";
 
 export type RevealStep = { label: string; value: string };
@@ -40,28 +39,22 @@ export default function StarReveal({ id, steps }: { id: string; steps: RevealSte
 
   if (!show) return null;
   return (
-    <div role="dialog" aria-modal="true" aria-label="Reading your stars" style={{ height: "100dvh" }} className="starfield fade-in fixed inset-x-0 top-0 z-50 flex flex-col items-center justify-center overflow-hidden px-6">
-      <span className="meteor" style={{ top: "8%", left: "85%" }} />
-      <span className="meteor" style={{ top: "22%", left: "110%", animationDelay: "1.1s" }} />
-      <div className="relative mb-8 grid h-40 w-40 place-items-center">
-        <div className="orbit absolute inset-0 rounded-full border border-dashed border-lime-400/40">
-          <span className="absolute -top-1.5 left-1/2 h-3 w-3 -translate-x-1/2 rounded-full bg-pink-500 " />
+    <div role="dialog" aria-modal="true" aria-label="Reading your stars" style={{ height: "100dvh" }} className="fade-in fixed inset-x-0 top-0 z-50 flex flex-col items-center justify-center bg-paper px-6">
+      <div className="w-full max-w-sm">
+        <p className="t-label" style={{ color: "var(--ink-3)" }}>Compute log · reading your stars</p>
+        <ol className="mt-4 border-t border-[var(--ink)]" aria-live="polite">
+          {steps.slice(0, n).map((s, i) => (
+            <li key={i} className="t-data flex items-baseline justify-between gap-3 border-b border-[var(--rule)] py-2">
+              <span style={{ color: "var(--ink-3)" }}>› {s.label.toUpperCase()}</span>
+              <span className="text-right">{s.value}</span>
+            </li>
+          ))}
+        </ol>
+        <div className="mt-6 grid gap-[3px]" style={{ gridTemplateColumns: `repeat(${steps.length}, 1fr)` }} aria-hidden>
+          {steps.map((_, i) => <i key={i} className="h-2" style={{ background: i < n ? "var(--ink)" : "var(--paper-3)" }} />)}
         </div>
-        <img src="/icon-192.png" alt="" width={112} height={112} className="floaty rounded-[28px]" />
       </div>
-      <div className="font-display text-2xl font-extrabold">Reading your stars…</div>
-      <ol className="mt-5 w-full max-w-xs space-y-2" aria-live="polite">
-        {steps.slice(0, n).map((s, i) => (
-          <li key={i} className="pop flex items-baseline justify-between gap-3 rounded-2xl bg-bone/5 px-4 py-2 text-sm">
-            <span className="text-secondary">{s.label}</span>
-            <span className="text-right font-bold text-lime-400">{s.value}</span>
-          </li>
-        ))}
-      </ol>
-      <div className="mt-6 h-1.5 w-full max-w-xs overflow-hidden rounded-full bg-bone/10">
-        <div className="h-full rounded-full bg-data-fill transition-[width] duration-300" style={{ width: `${(n / steps.length) * 100}%` }} />
-      </div>
-      <button type="button" onClick={() => setDone(true)} className="tap absolute bottom-6 right-5 rounded-full px-4 text-sm text-muted underline-offset-4 hover:underline"
+      <button type="button" onClick={() => setDone(true)} className="t-label tap absolute right-5 px-4 underline underline-offset-4"
         style={{ bottom: "max(24px, env(safe-area-inset-bottom))" }}>
         Skip
       </button>

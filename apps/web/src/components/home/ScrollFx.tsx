@@ -1,12 +1,12 @@
 "use client";
 /**
  * Page-level scroll choreography (PRD 03 §4.2, PRD 02 §4.6). One component, a few IntersectionObservers:
- *  - [data-reveal]: fade up (opacity 0 → 1, translateY 24 → 0) at 15% visible, once; children with --i stagger 60ms.
- *  - [data-draw]: maths diagrams draw on at 60% visible (hover also draws them, in CSS).
+ *  - [data-sec]: section entrance (design v3 §7) at 12% visible, once: the rule draws, the mono label types, then
+ *    [data-rise] children fade up 8px and line diagrams draw (all in CSS, keyed off .is-in).
  *  - [data-primary-cta]: while one is on screen, the desktop header CTA steps aside (one gradient per viewport).
  *  - Desktop trust toast: scrolled past 60% of the page without starting the form → bottom-left toast with the
  *    counter line (or the maths line) + "Start free check"; auto-hides after 6s; once per session.
- * Reduced motion: reveals are opacity-only (CSS). Without JS nothing is hidden (the .hm-fx gate is added here).
+ * Reduced motion: no entrance motion at all (CSS). Without JS nothing is hidden (the .hm-fx gate is added here).
  */
 import { useEffect } from "react";
 import { toast } from "@/components/ds";
@@ -19,13 +19,8 @@ export function ScrollFx({ counterLine }: { counterLine: string }) {
 
     const reveal = new IntersectionObserver((es) => {
       for (const e of es) if (e.isIntersecting) { e.target.classList.add("is-in"); reveal.unobserve(e.target); }
-    }, { threshold: 0.15 });
-    document.querySelectorAll("[data-reveal]").forEach((n) => reveal.observe(n));
-
-    const draw = new IntersectionObserver((es) => {
-      for (const e of es) if (e.intersectionRatio >= 0.6) { e.target.classList.add("is-drawn"); draw.unobserve(e.target); }
-    }, { threshold: [0, 0.6] });
-    document.querySelectorAll("[data-draw]").forEach((n) => draw.observe(n));
+    }, { threshold: 0, rootMargin: "0px 0px -12% 0px" });
+    document.querySelectorAll("[data-sec], [data-rise]").forEach((n) => reveal.observe(n));
 
     const live = new Set<Element>();
     const prim = new IntersectionObserver((es) => {
@@ -70,7 +65,7 @@ export function ScrollFx({ counterLine }: { counterLine: string }) {
 
     return () => {
       document.removeEventListener("click", onLink, true);
-      reveal.disconnect(); draw.disconnect(); prim.disconnect();
+      reveal.disconnect(); prim.disconnect();
       document.removeEventListener("focusin", onFocus);
       window.removeEventListener("aa:open-check", onOpen);
       window.removeEventListener("scroll", onScroll);

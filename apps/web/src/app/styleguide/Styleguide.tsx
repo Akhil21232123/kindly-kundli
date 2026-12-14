@@ -1,118 +1,68 @@
 "use client";
-/** /styleguide — every DS component in every state, icons, mascot poses, type scale, tokens, contrast. */
+/** /styleguide — design v3 "Instrument": every DS component in every state, the brand mark, type, tokens, contrast. */
 import { useRef, useState, type ReactNode } from "react";
 import {
   Accordion, BottomSheet, Button, Card, Checkbox, Chip, Chips, CityCombobox, CORE_ICONS, DateSegments, Icon, ICON_NAMES,
-  Mascot, MascotMark, Modal, Odometer, POSE_IDS, POSE_LABEL, Segmented, ShareCard, Skeleton, SkeletonText, StickyBar,
-  TextInput, TimeInput, Toggle, Tooltip, toast, useHeaderCta, type City, type IconName, type MascotHandle, type PoseId,
+  Modal, Odometer, Segmented, ShareCard, Skeleton, SkeletonText, StickyBar, TextInput, TimeInput, Toggle, Tooltip, toast,
+  useHeaderCta, Wordmark, type City,
 } from "@/components/ds";
+import { ComputeLog, KundliChart, SaturnMark, SealedScore, SplitFlap } from "@/components/instrument";
 import { TIERS, tierPrice, type TierId } from "@/lib/pricing";
 
-// ---------- token data (hex shown as documentation; swatches paint with the CSS variables) ----------
-type Sw = { name: string; v: string; hex: string; role: string };
-const SURFACES: Sw[] = [
-  { name: "ink-950", v: "--ink-950", hex: "#060608", role: "Footer" },
-  { name: "bg-canvas", v: "--bg-canvas", hex: "#0B0B0F", role: "Page canvas" },
-  { name: "surface-1", v: "--surface-1", hex: "#111117", role: "Bands, low panels" },
-  { name: "surface-2", v: "--surface-2", hex: "#16161D", role: "Cards, sheets, modals" },
-  { name: "surface-3", v: "--surface-3", hex: "#1F1F28", role: "Inputs, chips, higher" },
-  { name: "surface-4", v: "--surface-4", hex: "#2A2A35", role: "Meter tracks" },
-  { name: "bg-paper", v: "--bg-paper", hex: "#F2F0E9", role: "Share cards, exports" },
+// ---------- tokens (hex shown as documentation; swatches paint with the CSS variables) ----------
+type Sw = { v: string; hex: string; role: string };
+const COLOURS: Sw[] = [
+  { v: "--paper", hex: "#F2EFE6", role: "Page" },
+  { v: "--paper-2", hex: "#E8E4D8", role: "Bands, stripes, input fill" },
+  { v: "--paper-3", hex: "#DCD7C8", role: "Pressed, tracks" },
+  { v: "--ink", hex: "#14130F", role: "Text, rules, panels" },
+  { v: "--ink-2", hex: "#3D3B35", role: "Secondary text" },
+  { v: "--ink-3", hex: "#5F5B52", role: "Muted labels" },
+  { v: "--signal", hex: "#FF4A1C", role: "The one accent: primary fill, planets, live dot" },
+  { v: "--signal-ink", hex: "#B02D0A", role: "Signal as text" },
+  { v: "--verify", hex: "#1F6B47", role: "Trust zone only: Pay, lock" },
+  { v: "--error", hex: "#B3261E", role: "Errors" },
 ];
-const TEXT: Sw[] = [
-  { name: "text-primary", v: "--text-primary", hex: "#F2F0E9", role: "Headlines, body (bone)" },
-  { name: "text-secondary", v: "--text-secondary", hex: "#CFCDC5", role: "Subheads" },
-  { name: "text-muted", v: "--text-muted", hex: "#A9A79F", role: "Microcopy" },
-  { name: "text-faint", v: "--text-faint", hex: "#8A8880", role: "Non-essential labels" },
-  { name: "text-disabled", v: "--text-disabled", hex: "#6E6C66", role: "Disabled (exempt)" },
-];
-const BRAND: Sw[] = [
-  { name: "lime-400", v: "--lime-400", hex: "#C6F432", role: "Primary: the one CTA, kickers, scores" },
-  { name: "lime-300", v: "--lime-300", hex: "#D4FF4A", role: "CTA hover" },
-  { name: "pink-500", v: "--pink-500", hex: "#FF4FA0", role: "Accent: roasts, highlights, active chips" },
-  { name: "amber-400", v: "--amber-400", hex: "#FFC83D", role: "Streaks, warnings" },
-  { name: "data-track", v: "--data-track", hex: "#2A2A35", role: "Bar / meter track" },
-];
-const TRUST: Sw[] = [
-  { name: "trust-900", v: "--trust-900", hex: "#0E1F18", role: "Payment surface" },
-  { name: "trust-500", v: "--trust-500", hex: "#3DDC97", role: "Pay button, Razorpay, seal" },
-  { name: "trust-300", v: "--trust-300", hex: "#86F0C0", role: "Trust text, ticks" },
-];
-const STATUS: Sw[] = [
-  { name: "success-500", v: "--success-500", hex: "#3DDC97", role: "Valid field, paid" },
-  { name: "warning-500", v: "--warning-500", hex: "#FFC83D", role: "Time unknown" },
-  { name: "error-400", v: "--error-400", hex: "#FF5A5F", role: "Errors" },
-  { name: "info-400", v: "--info-400", hex: "#7AB8FF", role: "Neutral notices" },
+const TYPE: { cls: string; name: string; spec: string; sample: ReactNode }[] = [
+  { cls: "t-hero", name: "Hero", spec: "Archivo 840 · wdth 66 · 48–116px / 0.9", sample: <>Kindly check your <span style={{ color: "var(--signal-ink)" }}>kundli</span>.</> },
+  { cls: "t-h2", name: "Section title", spec: "Archivo 800 · wdth 72 · 34 / 56px", sample: "The maths is real." },
+  { cls: "t-h3", name: "Sub-head", spec: "Archivo 760 · wdth 80 · 24 / 28px", sample: "Ashtakoota" },
+  { cls: "t-body-l", name: "Body large", spec: "IBM Plex Sans 400 · 17 / 19px", sample: "Swiss Ephemeris maths, the classical 36-point Guna Milan." },
+  { cls: "t-body", name: "Body", spec: "IBM Plex Sans 400 · 16 / 17px", sample: "Birth details auto-delete after 30 days." },
+  { cls: "t-label", name: "Label / eyebrow", spec: "IBM Plex Mono 500 · 11px · caps · 0.08em", sample: "FIG. 01 — THE SKY RIGHT NOW · 11 DEC 2026 · 18:42 IST" },
+  { cls: "t-data", name: "Data", spec: "IBM Plex Mono 400 · 13 / 15px · tabular", sample: "SA 12°49′ MEENA · 26.92°N 75.79°E" },
+  { cls: "t-price-l", name: "Price", spec: "IBM Plex Mono 500 · 32 / 56px", sample: tierPrice("match") },
 ];
 
 function lum(hex: string) {
-  const c = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((x) => (x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4));
+  const c = hex.replace("#", "").match(/../g)!.map((x) => parseInt(x, 16) / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
   return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
 }
 const ratio = (a: string, b: string) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
-const CANVAS = "#0B0B0F";
+const PAPER = "#F2EFE6";
 
-function Swatches({ title, list }: { title: string; list: Sw[] }) {
-  return (
-    <div>
-      <p className="sg-label">{title}</p>
-      <div className="sg-grid">
-        {list.map((s) => (
-          <div key={s.name} className="sg-swatch">
-            <div className="sg-swatch__chip" style={{ background: `var(${s.v})` }} />
-            <div className="sg-swatch__meta">
-              <b>{s.name}</b>
-              <code>{s.hex}</code> · {s.role}
-              <br /><code>{ratio(s.hex, CANVAS).toFixed(2)} : 1 on canvas</code>
-            </div>
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-}
-
-const TYPE: { cls: string; name: string; spec: string; sample: string }[] = [
-  { cls: "t-display-xl", name: "display-xl (H1)", spec: "32/36/40 mobile · 52→56→64 desktop · 800 · −0.02em", sample: "Kindly check your kundli before you text back." },
-  { cls: "t-h2", name: "h2", spec: "28 · 44 · 1.1 · 800", sample: "The maths is real. The jokes are ours." },
-  { cls: "t-h3", name: "h3", spec: "22 · 28 · 1.2 · 700", sample: "Your score starts with a 7" },
-  { cls: "t-h4", name: "h4", spec: "18 · 22 · 1.3 · 700 · DM Sans", sample: "Who are we checking?" },
-  { cls: "t-kicker", name: "kicker", spec: "12 · 13 · 700 · 0.12/0.14em · caps", sample: "Real astrology logic. Unreal fun." },
-  { cls: "t-body-l", name: "body-l", spec: "16 · 19 · 1.5/1.55 · 400", sample: "Swiss Ephemeris maths, the classical 36-point Guna Milan, and a roast your group chat will screenshot." },
-  { cls: "t-body", name: "body", spec: "16 · 17 · 1.55 · 400", sample: "Moon-based Guna Milan works without a birth time." },
-  { cls: "t-body-strong", name: "body-strong", spec: "16 · 17 · 600", sample: "Exact score, all 8 kootas, fights and red flags." },
-  { cls: "t-micro", name: "micro", spec: "13 · 1.45 · 500 · 0.01em", sample: "No login · No card · Result in 30 sec" },
-  { cls: "t-legal", name: "legal", spec: "12 · 1.5 · 400", sample: "For entertainment only. Not advice on health, money, relationships or marriage." },
-  { cls: "t-button-l", name: "button-l", spec: "20 · 800 · 0.005em", sample: "Check our match — free" },
-  { cls: "t-button-m", name: "button-m", spec: "16 · 700 · 0.01em", sample: "Roast them again" },
-  { cls: "t-nav", name: "nav", spec: "14 · 15 · 600", sample: "Kalesh Decoder" },
-  { cls: "t-score-xl", name: "score-xl", spec: "72 · 96 · mono 700 · −0.04em", sample: "72/100" },
-  { cls: "t-price-l", name: "price-l", spec: "32 · 56 · mono 700", sample: tierPrice("match") },
-  { cls: "t-data", name: "data", spec: "14 · 15 · mono 500", sample: "14°22′ Scorpio · 24.5 / 36 gunas" },
-];
-
-const REL = [
-  { value: "partner", label: "Partner", icon: "partner" as IconName },
-  { value: "crush", label: "Crush", icon: "crush" as IconName },
-  { value: "ex", label: "Ex", icon: "ex" as IconName },
-] as const;
-type Rel = (typeof REL)[number]["value"] | "bestie" | "cofounder" | "roommate";
-
-function Sec({ id, title, lede, children }: { id: string; title: string; lede?: string; children: ReactNode }) {
+function Sec({ id, n, title, lede, children }: { id: string; n: string; title: string; lede?: string; children: ReactNode }) {
   return (
     <section id={id} className="sg-sec" aria-labelledby={`${id}-h`}>
-      <h2 id={`${id}-h`} className="t-h2">{title}</h2>
+      <div className="sg-rl"><span>§ {n}</span><span>{title}</span><a href="#top">Top ↑</a></div>
+      <h2 id={`${id}-h`} className="sg-h2">{title}</h2>
       {lede && <p className="sg-lede">{lede}</p>}
       {children}
     </section>
   );
 }
 
+const REL = [
+  { value: "partner", label: "Partner", icon: "partner" },
+  { value: "crush", label: "Crush", icon: "crush" },
+  { value: "ex", label: "Ex", icon: "ex" },
+] as const;
+type Rel = (typeof REL)[number]["value"] | "bestie" | "cofounder" | "roommate";
+const STATES = ["default", "hover", "pressed", "focus", "loading", "disabled"] as const;
+const forced = (st: (typeof STATES)[number]) => (st === "hover" ? "sg-hover" : st === "pressed" ? "sg-active" : st === "focus" ? "sg-focus" : undefined);
+
 export default function Styleguide() {
   const ctaRef = useRef<HTMLButtonElement>(null);
-  const mascot = useRef<MascotHandle>(null);
-  const [pose, setPose] = useState<PoseId>(1);
-  const [typing, setTyping] = useState(false);
   const [name, setName] = useState("");
   const [dobSelf, setDobSelf] = useState("");
   const [dobOther, setDobOther] = useState("");
@@ -131,6 +81,7 @@ export default function Styleguide() {
   const [stickyStep, setStickyStep] = useState(0);
   const [stickyLoading, setStickyLoading] = useState(false);
   const [headerOn, setHeaderOn] = useState(true);
+  const [sealed, setSealed] = useState(true);
   useHeaderCta(headerOn ? { label: "Check our match — free", onClick: () => ctaRef.current?.focus() } : null);
 
   const tier: TierId = people === "1" ? "single" : people === "2" ? "match" : "squad";
@@ -138,204 +89,166 @@ export default function Styleguide() {
 
   return (
     <main className="sg" id="top">
-      <p className="t-kicker">Design system · PRD 03</p>
-      <h1 className="t-display-xl" style={{ margin: "8px 0 12px" }}>Astro<span className="t-lime">Apocalypse</span> styleguide</h1>
-      <p className="t-body-l" style={{ color: "var(--text-secondary)", maxWidth: "60ch", margin: 0 }}>
-        Every component, every state. Tokens from <code>styles/tokens.css</code>, prices from <code>lib/pricing.ts</code>. Only one solid lime button per viewport in real pages; this page breaks that rule on purpose to show states.
+      <div className="sg-rl"><span>Doc · Design system</span><span>v3 · Instrument</span><span>docs/design-v3.md</span></div>
+      <h1 className="t-hero sg-title">Styleguide</h1>
+      <p className="sg-lede">
+        Every component, every state. Paper and ink, one signal, square corners, rules instead of shadows, mono for every number.
+        Tokens from <code>styles/tokens.css</code>, prices from <code>lib/pricing.ts</code>. Real pages show one primary per viewport; this page shows them side by side on purpose.
       </p>
+      <nav aria-label="Sections" className="sg-toc">
+        {[["brand", "Mark"], ["buttons", "Buttons"], ["forms", "Data entry"], ["toggles", "Toggles"], ["panels", "Panels"], ["overlays", "Overlays"], ["share", "Share card"], ["sticky", "Sticky bar"], ["instrument", "Instrument"], ["icons", "Icons"], ["type", "Type"], ["tokens", "Tokens"]].map(([id, l], i) => (
+          <a key={id} href={`#${id}`}><span>{String(i + 1).padStart(2, "0")}</span>{l}</a>
+        ))}
+      </nav>
 
-      {/* ---------------- Mascot ---------------- */}
-      <Sec id="mascot" title="Chill Shani" lede="Layered SVG + tiny runtime (PRD 03 §5). Only the first instance animates: it follows your cursor (or finger / tilt), returns to the CTA after 3s, blinks, breathes, sips and watches meteors. Static SVG first, live after idle.">
-        <div className="sg-stage">
-          <div style={{ display: "grid", placeItems: "center" }}>
-            <Mascot ref={mascot} pose={pose} size={320} gazeAt={ctaRef} isTyping={typing} className="sg-hero-mascot" />
-          </div>
-          <div className="sg-col">
-            <div>
-              <p className="sg-label">Pose</p>
-              <Segmented<string> label="Mascot pose" value={String(pose)} onChange={(v) => setPose(Number(v) as PoseId)}
-                options={POSE_IDS.slice(0, 6).map((p) => ({ value: String(p), label: String(p) }))} />
-              <div style={{ height: 8 }} />
-              <Segmented<string> label="Mascot pose 7 to 12" value={String(pose)} onChange={(v) => setPose(Number(v) as PoseId)}
-                options={POSE_IDS.slice(6).map((p) => ({ value: String(p), label: String(p) }))} />
-              <p className="t-micro" style={{ color: "var(--text-muted)", marginTop: 8 }}>{POSE_LABEL[pose]}</p>
-            </div>
-            <Toggle checked={typing} onChange={setTyping} label="isTyping (switches to pose 2, listening)" />
-            <div className="sg-row">
-              <Button ref={ctaRef} size="M" onClick={() => mascot.current?.celebrate()}>Celebrate</Button>
-              <span className="t-micro" style={{ color: "var(--text-muted)" }}>The mascot&apos;s idle gaze targets this button.</span>
-            </div>
-          </div>
-        </div>
-        <div style={{ height: 24 }} />
-        <p className="sg-label">All 12 poses (static SVG fallbacks, public/mascot/pose-01…12.svg)</p>
-        <div className="sg-grid" style={{ gridTemplateColumns: "repeat(auto-fill, minmax(160px, 1fr))" }}>
-          {POSE_IDS.map((p) => (
-            <figure key={p} className="sg-pose" style={{ margin: 0 }}>
-              <Mascot pose={p} size={128} animated={false} />
-              <b>{p}. {["Hero", "Listening", "Reading", "Free reveal", "Confident", "Guardian", "Pending", "Success", "Error", "Wait", "Asleep", "404"][p - 1]}</b>
-              <span>{POSE_LABEL[p]}</span>
-            </figure>
-          ))}
-        </div>
-        <div style={{ height: 24 }} />
-        <p className="sg-label">Sizes: hero 176 · result 120 · helper 72 · inline 48 · header mark 32 / 28</p>
-        <div className="sg-row" style={{ alignItems: "flex-end" }}>
-          <Mascot pose={1} size={176} animated={false} />
-          <Mascot pose={4} size={120} animated={false} />
-          <Mascot pose={5} size={72} animated={false} />
-          <Mascot pose={2} size={48} animated={false} />
-          <MascotMark size={32} />
-          <MascotMark size={28} />
+      <Sec id="brand" n="01" title="Brand mark" lede="A line-drawn Saturn (circle + tilted ring, single-weight stroke) with one signal dot where the ring crosses in front. No mascot, no characters. <Mascot> renders nothing; <MascotMark> is this mark.">
+        <div className="sg-row sg-row--end">
+          {[96, 48, 32, 24, 16].map((s) => <figure key={s} className="sg-fig"><SaturnMark size={s} /><figcaption>{s}px</figcaption></figure>)}
+          <figure className="sg-fig sg-fig--ink"><SaturnMark size={48} tone="paper" /><figcaption>paper on ink</figcaption></figure>
+          <figure className="sg-fig"><span style={{ display: "inline-flex", alignItems: "center", gap: 10 }}><SaturnMark size={28} /><Wordmark /></span><figcaption>header lockup</figcaption></figure>
         </div>
       </Sec>
 
-      {/* ---------------- Buttons ---------------- */}
-      <Sec id="buttons" title="Buttons" lede="Primary L 60 · M 52/56 · S 40 · Pay 60 with leading padlock · Secondary 48 · Tertiary 48px hit area. Arrow sits right, security glyphs left.">
+      <Sec id="buttons" n="02" title="Buttons" lede="Primary: signal fill, ink text, mono arrow; hover draws a 2px ink bar along the bottom and nudges the arrow 4px. Pay: verify fill, paper text, lock. Secondary: 1px ink outline. Tertiary: underlined text, 48px hit area. 2px radius max.">
         <div className="sg-col">
-          {(["default", "hover", "pressed", "focus", "loading", "disabled"] as const).map((st) => (
-            <div key={st}>
+          {STATES.map((st) => (
+            <div key={st} className="sg-staterow">
               <p className="sg-label">{st}</p>
               <div className="sg-row">
                 {(["L", "M", "S"] as const).map((sz) => (
-                  <Button key={sz} size={sz} loading={st === "loading"} disabled={st === "disabled"}
-                    className={st === "hover" ? "sg-hover" : st === "pressed" ? "sg-active" : st === "focus" ? "sg-focus" : undefined}>
+                  <Button key={sz} size={sz} loading={st === "loading"} disabled={st === "disabled"} className={forced(st)}>
                     {sz === "S" ? "Check free" : "Check our match — free"}
                   </Button>
                 ))}
-                <Button variant="pay" loading={st === "loading"} disabled={st === "disabled"}
-                  className={st === "hover" ? "sg-hover" : st === "pressed" ? "sg-active" : st === "focus" ? "sg-focus" : undefined}>
-                  {`Unlock for ${tierPrice("match")} with UPI`}
-                </Button>
-                <Button variant="secondary" iconRight="refresh" loading={st === "loading"} disabled={st === "disabled"}
-                  className={st === "hover" ? "sg-hover" : st === "pressed" ? "sg-active" : st === "focus" ? "sg-focus" : undefined}>
-                  Roast them again
-                </Button>
-                <Button variant="tertiary" iconLeft="clock" disabled={st === "disabled"}
-                  className={st === "hover" || st === "pressed" ? "sg-hover" : st === "focus" ? "sg-focus" : undefined}>
-                  Add birth time
-                </Button>
+                <Button variant="pay" loading={st === "loading"} disabled={st === "disabled"} className={forced(st)}>{`Unlock for ${tierPrice("match")} with UPI`}</Button>
+                <Button variant="secondary" iconRight="arrow-right" loading={st === "loading"} disabled={st === "disabled"} className={forced(st)}>See a sample report</Button>
+                <Button variant="tertiary" iconLeft="clock" disabled={st === "disabled"} className={st === "hover" || st === "pressed" ? "sg-hover" : st === "focus" ? "sg-focus" : undefined}>Add birth time</Button>
               </div>
             </div>
           ))}
-          <div>
-            <p className="sg-label">Soft-disabled (aria-disabled: looks disabled, still points at the problem)</p>
-            <Button aria-disabled className="is-soft-disabled" onClick={() => toast("Fill in your birth city first.", { tone: "error" })}>Next — about them</Button>
+          <div className="sg-staterow">
+            <p className="sg-label">soft-disabled</p>
+            <div className="sg-row">
+              <Button ref={ctaRef} aria-disabled className="is-soft-disabled" onClick={() => toast("Fill in your birth city first.", { tone: "error" })}>Next — about them</Button>
+              <Button block className="sg-block">Block primary: label left, arrow right</Button>
+            </div>
           </div>
         </div>
       </Sec>
 
-      {/* ---------------- Form controls ---------------- */}
-      <Sec id="forms" title="Form controls" lede="Inputs 52 mobile / 48 desktop, radius 12. Validate on blur and segment completion; after an error, on each keystroke. Valid tick draws on; errors carry an icon and text.">
-        <div className="sg-grid sg-grid--wide">
-          <div className="sg-col sg-form">
-            <div>
-              <p className="sg-label">Relationship chips + More</p>
-              <Chips<Rel> label="Who are we checking?" value={rel} onChange={setRel}
-                options={[...REL]}
-                after={<Chip trailingIcon="chevron" aria-haspopup="dialog" onClick={() => setMore(true)}>More</Chip>} />
-            </div>
+      <Sec id="forms" n="03" title="Data entry" lede="A data-entry sheet: mono caps labels (numbered with .ds-numbered), paper-2 cells with a bottom rule that thickens to 2px ink on focus. Errors print in mono with an ERR tag. City options carry real coordinates.">
+        <div className="sg-grid3">
+          <form className="sg-col ds-numbered" onSubmit={(e) => e.preventDefault()} aria-label="Live form">
+            <p className="sg-label">Live (step 1)</p>
+            <Chips<Rel> label="Who are we checking?" value={rel} onChange={setRel} options={[...REL]}
+              after={<Chip trailingIcon="chevron" aria-haspopup="dialog" onClick={() => setMore(true)}>More</Chip>} />
             <TextInput label="Your name or nickname" placeholder="e.g. Riya" value={name} onChange={(e) => setName(e.target.value)}
               autoComplete="nickname" autoCapitalize="words" enterKeyHint="next" maxLength={24} valid={name.trim().length > 0} />
             <DateSegments mode="self" label="Your date of birth" value={dobSelf} onChange={setDobSelf} />
             <TimeInput value={time} onChange={setTime} />
             <CityCombobox value={city} onChange={setCity} />
-          </div>
-          <div className="sg-col sg-form">
+            {city && <p className="sg-mono">place_id {city.id} · {city.lat?.toFixed(3)}, {city.lon?.toFixed(3)}</p>}
+          </form>
+          <div className="sg-col ds-numbered">
             <p className="sg-label">States</p>
             <TextInput label="Default" placeholder="e.g. Arjun" defaultValue="" />
             <div className="sg-focus"><TextInput label="Focus" defaultValue="Arj" /></div>
             <TextInput label="Valid" defaultValue="Arjun" valid />
             <TextInput label="Error" defaultValue="" error="Add a name or nickname (1–24 characters)." />
             <TextInput label="Disabled" defaultValue="Arjun" disabled />
-            <DateSegments mode="other" label="Their date of birth (mode other: autocomplete off)" value={dobOther} onChange={setDobOther} name="partner" />
-            <DateSegments mode="self" label="Error example" value="" onChange={() => {}} error="That date doesn't exist — check the month." />
+          </div>
+          <div className="sg-col ds-numbered">
+            <p className="sg-label">Segmented inputs</p>
+            <DateSegments mode="other" label="Their date of birth" value={dobOther} onChange={setDobOther} name="partner" />
+            <DateSegments mode="self" label="Date (error)" value="" onChange={() => {}} error="That date doesn't exist — check the month." />
             <TimeInput value={time2} onChange={setTime2} label="Birth time (expanded)" />
             <CityCombobox value={null} onChange={() => {}} label="City (error)" error="Pick a city from the list so we get the coordinates right." />
           </div>
-          <div className="sg-col sg-form">
-            <p className="sg-label">Segmented · Toggle · Checkbox</p>
+        </div>
+      </Sec>
+
+      <Sec id="toggles" n="04" title="Chips, segmented, toggle, checkbox" lede="Square toggles with a 1px ink border; selected = ink fill, paper text. Rows are 48px and wholly tappable.">
+        <div className="sg-grid3">
+          <div className="sg-col">
             <Segmented<"AM" | "PM"> label="AM or PM" value="PM" onChange={() => {}} options={[{ value: "AM", label: "AM" }, { value: "PM", label: "PM" }]} />
             <Segmented<"1" | "2" | "3"> size="lg" label="How many people?" value={people} onChange={setPeople}
               options={[{ value: "1", label: "1 person" }, { value: "2", label: "2 people" }, { value: "3", label: "3 people" }]} />
+            <div className="sg-row"><Chip>Unselected</Chip><Chip className="is-on">Selected</Chip><Chip disabled>Disabled</Chip></div>
+          </div>
+          <div className="sg-col">
             <Toggle checked={hide} onChange={setHide} label="Hide names on share cards" />
             <Toggle checked={!hide} onChange={(v) => setHide(!v)} label="With a description" description="Cards read “Person A × Person B” everywhere public." />
+            <Toggle checked={false} onChange={() => {}} label="Disabled" disabled />
+          </div>
+          <div className="sg-col">
             <Checkbox checked={consent} onChange={(v) => { setConsent(v); if (v) setConsentErr(false); }} error={consentErr ? "Tick this to continue" : undefined}>
-              I&apos;m 18+ and okay using their birth details for a just-for-fun check. Auto-deleted in 30 days. <a href="/privacy" onClick={(e) => { e.preventDefault(); setSheet(true); }}>Privacy</a>
+              Okay using their birth details for a just-for-fun check. Auto-deleted in 30 days. <a href="/privacy" onClick={(e) => { e.preventDefault(); setSheet(true); }}>Privacy</a>
             </Checkbox>
-            <Button variant="secondary" onClick={() => setConsentErr(!consent)}>Validate consent</Button>
+            <Button variant="secondary" onClick={() => setConsentErr(!consent)}>Validate</Button>
           </div>
         </div>
       </Sec>
 
-      {/* ---------------- Surfaces ---------------- */}
-      <Sec id="surfaces" title="Cards, skeleton, odometer" lede="Cards: surface-2, radius 16/24, padding 20/32, elev-2, 1px border-subtle. Trust tone only in payment zones.">
-        <div className="sg-grid sg-grid--wide">
-          <Card>
-            <p className="t-kicker">Card · default</p>
-            <h3 className="t-h3" style={{ margin: "8px 0" }}>Check your match</h3>
-            <p className="t-body" style={{ color: "var(--text-secondary)", margin: 0 }}>Step 1 of 2 — You</p>
+      <Sec id="panels" n="05" title="Panels, skeleton, split-flap" lede="Card = panel: 1px ink border or a paper-2 fill, optional mono header strip (label left, id right). Trust tone (verify border) only in the payment zone. Skeletons are hatched bars. Odometer is a split-flap board.">
+        <div className="sg-grid3">
+          <Card label="Check your match" meta="Step 1/2">
+            <p className="t-body" style={{ margin: 0, color: "var(--ink-2)" }}>A panel with a header strip.</p>
           </Card>
-          <Card tone="trust">
-            <p className="t-kicker" style={{ color: "var(--trust-300)" }}>Card · trust</p>
-            <div style={{ display: "flex", alignItems: "baseline", gap: 12, margin: "8px 0" }}>
+          <Card tone="trust" label="Secure checkout · Razorpay" meta="One-time">
+            <div style={{ display: "flex", alignItems: "baseline", gap: 12 }}>
               <Odometer value={tierPrice(tier)} className="t-price-l" />
               <span className="t-body-strong">{TIERS[tier].name}</span>
             </div>
-            <p className="t-micro" style={{ color: "var(--trust-300)", margin: 0, display: "flex", gap: 8, alignItems: "center" }}>
-              <Icon name="lock" size={16} /> One-time · No auto-renew
-            </p>
-            <p className="t-micro" style={{ color: "var(--text-secondary)", margin: "8px 0 0" }}>Change people above: the price rolls (300ms).</p>
+            <p className="sg-mono" style={{ color: "var(--verify)", display: "flex", gap: 8, alignItems: "center", marginTop: 12 }}><Icon name="lock" size={16} /> One-time · No auto-renew</p>
           </Card>
-          <Card tone="low">
-            <p className="t-kicker">Skeleton · 1.2s shimmer</p>
-            <div style={{ display: "flex", gap: 16, marginTop: 12 }}>
-              <Skeleton width={72} height={72} radius={36} />
+          <Card tone="low" label="Skeleton">
+            <div style={{ display: "flex", gap: 16 }}>
+              <Skeleton width={72} height={72} />
               <div style={{ flex: 1 }}><SkeletonText lines={3} /></div>
             </div>
-            <Skeleton height={60} radius={999} style={{ marginTop: 16 }} />
+            <Skeleton height={52} style={{ marginTop: 16 }} />
           </Card>
-          <Card>
-            <p className="t-kicker">Odometer · score</p>
-            <Odometer value={people === "1" ? 31 : people === "2" ? 72 : 88} className="t-score-xl" />
-            <span className="t-data" style={{ color: "var(--text-muted)" }}> /100</span>
+          <Card label="Odometer → SplitFlap" meta="score">
+            <span style={{ fontSize: 64 }}><Odometer value={people === "1" ? 31 : people === "2" ? 72 : 88} /></span>
+            <span className="t-data" style={{ color: "var(--ink-3)" }}> /100</span>
+            <p className="sg-mono" style={{ marginTop: 12 }}>Change people above to flip it.</p>
           </Card>
         </div>
       </Sec>
 
-      {/* ---------------- Overlays ---------------- */}
-      <Sec id="overlays" title="Overlays, toast, tooltip, accordion" lede="Sheets and modals trap focus, close on Esc / scrim / swipe-down, return focus, and hide the sticky bar.">
+      <Sec id="overlays" n="06" title="Overlays, toast, tooltip, accordion" lede="Sheets and modals are square with an ink rule, trap focus, close on Esc / scrim / swipe-down and hide the sticky bar. Toasts are mono status lines. The accordion is a ruled, numbered list.">
         <div className="sg-row">
-          <Button variant="secondary" onClick={() => setSheet(true)}>Open bottom sheet</Button>
-          <Button variant="secondary" onClick={() => setModal(true)}>Open modal (exit intent)</Button>
+          <Button variant="secondary" onClick={() => setSheet(true)}>Bottom sheet</Button>
+          <Button variant="secondary" onClick={() => setModal(true)}>Modal (exit intent)</Button>
           <Button variant="secondary" onClick={() => toast("No worries — your result is saved.")}>Toast</Button>
+          <Button variant="secondary" onClick={() => toast("Saved to My checks on this device.", { tone: "success" })}>Success toast</Button>
           <Button variant="secondary" onClick={() => toast("Payment didn't go through. You weren't charged.", { tone: "error", action: { label: "Try again", onClick: () => {} } })}>Error toast</Button>
           <Tooltip content={tierPrice("single")}><a href="#overlays" className="ds-navlink">Rashi Roast (hover 400ms)</a></Tooltip>
         </div>
-        <div style={{ maxWidth: 640, marginTop: 24 }}>
+        <div className="sg-static">
+          <div className="ds-toast"><span className="ds-toast__icon" /><div className="ds-toast__msg">No worries — your result is saved.</div></div>
+          <div className="ds-toast ds-toast--error"><span className="ds-toast__icon" /><div className="ds-toast__msg">Payment didn&apos;t go through.</div><button type="button" className="ds-toast__action">Try again</button></div>
+          <span className="ds-tip-wrap"><span className="ds-tip is-on" style={{ position: "static", transform: "none" }}>{tierPrice("squad")}</span></span>
+        </div>
+        <div style={{ maxWidth: 720, marginTop: 24 }}>
           <Accordion defaultOpen="real" items={[
             { id: "real", title: "Is this real astrology?", content: "Yes. Planet positions come from the Swiss Ephemeris, sidereal with the Lahiri ayanamsa, and the 36-point Guna Milan is scored the classical way. The jokes are ours." },
             { id: "time", title: "What if I don't know the birth time?", content: "Skip it. We use moon-based Guna Milan and show how much the score could shift (usually ±2)." },
             { id: "price", title: `What do I get for ${tierPrice("single")} / ${tierPrice("match")} / ${tierPrice("squad")}?`, content: `${TIERS.single.name}: ${TIERS.single.blurb}. ${TIERS.match.name}: ${TIERS.match.blurb}. ${TIERS.squad.name}: ${TIERS.squad.blurb}.` },
-            { id: "data", title: "What happens to the birth details?", content: "They're used only to compute your chart and auto-delete in 30 days. Never sold." },
           ]} />
         </div>
       </Sec>
 
-      {/* ---------------- Share card ---------------- */}
-      <Sec id="share" title="Share card" lede="300 × 400 mobile / 280 × 380 desktop. Locked digit = blurred slot-machine glyph cycling every 90ms.">
+      <Sec id="share" n="07" title="Share card" lede="A printed slip: mono header strip with the mark, condensed names, mono score. A '?' is a locked digit and prints as a solid ink cell; unpaid cards stay sealed.">
         <div className="sg-row" style={{ gap: 32, alignItems: "flex-start" }}>
-          <ShareCard names={["Riya", "Arjun"]} signs={["Leo sun", "Scorpio moon"]} score={{ text: "7?/100", label: "First digit free" }} kicker="Partner" tilt={-3}
-            line="Two fire signs, one shared phone charger. Somebody is going to lose this argument." reveal />
-          <ShareCard names={["Riya", "Arjun"]} signs="Leo × Scorpio" score={{ text: "72/100" }} kicker="Full match"
-            line="Guna Milan says 26 / 36. Your group chat says ‘finally’." />
-          <ShareCard variant="paper" names={["Person A", "Person B"]} signs="Taurus × Aquarius" score={{ text: "31/100" }} kicker="Ex"
-            line="The stars have reviewed this situationship and filed it under ‘lessons’." />
+          <ShareCard names={["Riya", "Arjun"]} signs={["Tula moon", "Kanya moon"]} score={{ text: "??/100", label: "Sealed · unlock to read" }} kicker="Partner"
+            line="Graha Maitri says friends. Bhakoot says the group chat will hear about this." />
+          <ShareCard names={["Riya", "Arjun"]} signs="Tula × Kanya" score={{ text: "47/100" }} kicker="Full match" line="Seventeen gunas and one shared phone charger." />
+          <ShareCard variant="paper" names={["Person A", "Person B"]} signs="Vrishabha × Kumbha" score={{ text: "31/100" }} kicker="Ex" line="The stars have reviewed this situationship and filed it under ‘lessons’." />
         </div>
       </Sec>
 
-      {/* ---------------- Sticky bar + header CTA ---------------- */}
-      <Sec id="sticky" title="Sticky action bar + header CTA" lede="Mobile bar: 64px + safe area, label cross-fades (160ms), keyboard-aware, hidden while a sheet is open or the footer is ≥30% visible. Desktop: header CTA slot via useHeaderCta().">
+      <Sec id="sticky" n="08" title="Sticky action bar + header CTA" lede="Mobile bar: paper with an ink top rule, 64px + safe area, label cross-fades (160ms), keyboard-aware, hidden while a sheet is open or the footer is ≥30% visible. Desktop: the header CTA slot via useHeaderCta().">
         <div className="sg-row">
           <Toggle checked={sticky} onChange={setSticky} label="Show sticky bar (mobile widths)" />
           <Button variant="secondary" onClick={() => setStickyStep((s) => (s + 1) % STICKY.length)}>Next label</Button>
@@ -344,106 +257,77 @@ export default function Styleguide() {
         </div>
       </Sec>
 
-      {/* ---------------- Icons ---------------- */}
-      <Sec id="icons" title="Icons" lede="Custom line set: 24px grid, 1.75 stroke, round caps and joins, currentColor. The 24 required, then extras.">
-        <div className="sg-grid" style={{ gridTemplateColumns: "repeat(auto-fill, minmax(104px, 1fr))" }}>
-          {CORE_ICONS.map((n) => <div key={n} className="sg-icon"><Icon name={n} size={28} /><span>{n}</span></div>)}
+      <Sec id="instrument" n="09" title="Instrument primitives" lede="Owned by src/components/instrument (full demo at /lab). Everything they draw is real data.">
+        <div className="sg-grid3">
+          <Card label="SealedScore" meta={sealed ? "sealed" : "open"}>
+            <SealedScore sealed={sealed} value={sealed ? null : 62} size="L" />
+            <div style={{ marginTop: 16 }}><Button variant="secondary" onClick={() => setSealed(!sealed)}>{sealed ? "Unseal" : "Seal"}</Button></div>
+          </Card>
+          <Card label="SplitFlap" meta="prices">
+            <span style={{ fontSize: 40 }}><SplitFlap value={tierPrice("single")} /> <SplitFlap value={tierPrice("squad")} /></span>
+          </Card>
+          <Card label="KundliChart" meta="sample" padding="default">
+            <KundliChart lagnaSign={0} size={220} planets={[{ id: "SU", signIndex: 10 }, { id: "MO", signIndex: 6 }, { id: "MA", signIndex: 7 }, { id: "JU", signIndex: 1 }, { id: "SA", signIndex: 1 }]} />
+          </Card>
         </div>
-        <div style={{ height: 16 }} />
-        <div className="sg-grid" style={{ gridTemplateColumns: "repeat(auto-fill, minmax(104px, 1fr))" }}>
-          {ICON_NAMES.filter((n) => !CORE_ICONS.includes(n)).map((n) => <div key={n} className="sg-icon"><Icon name={n} size={28} /><span>{n}</span></div>)}
-        </div>
-        <div className="sg-row" style={{ marginTop: 16, color: "var(--lime-400)" }}>
-          {CORE_ICONS.slice(0, 12).map((n) => <Icon key={n} name={n} size={18} />)}
-          <span className="t-micro" style={{ color: "var(--text-muted)" }}>18px, lime</span>
+        <div style={{ marginTop: 24, maxWidth: 720 }}>
+          <ComputeLog lines={[
+            { k: "RESOLVE", v: "Jaipur, RJ → 26.920°N 75.788°E · IST +05:30", status: "ok" },
+            { k: "AYANAMSA", v: "Lahiri 23°52′", status: "ok" },
+            { k: "MOON", v: "Tula 20°38′ · Vishakha p1", status: "ok" },
+          ]} />
         </div>
       </Sec>
 
-      {/* ---------------- Type ---------------- */}
-      <Sec id="type" title="Type scale" lede="Bricolage Grotesque for display, DM Sans for UI, JetBrains Mono for every number the maths produces. Resize the window: values switch at 1024 / 1280 / 1440.">
+      <Sec id="icons" n="10" title="Icons" lede="24px grid, 1.5px stroke, square caps, currentColor. Never in coloured circles.">
+        <div className="sg-icons">
+          {CORE_ICONS.map((n) => <div key={n} className="sg-icon"><Icon name={n} size={24} /><span>{n}</span></div>)}
+          {ICON_NAMES.filter((n) => !CORE_ICONS.includes(n)).map((n) => <div key={n} className="sg-icon"><Icon name={n} size={24} /><span>{n}</span></div>)}
+        </div>
+      </Sec>
+
+      <Sec id="type" n="11" title="Type" lede="Archivo (variable, condensed via wdth) for display, IBM Plex Sans for body, IBM Plex Mono for every number, label and table cell. Sentence case; ₹ from a one-glyph font in every stack.">
         {TYPE.map((t) => (
           <div key={t.cls} className="sg-type">
-            <div><b className="t-body-strong">{t.name}</b><div className="sg-type__spec">.{t.cls} · {t.spec}</div></div>
-            <div className={t.cls} style={t.cls === "t-kicker" ? undefined : { color: "var(--text-primary)" }}>{t.sample}</div>
+            <div><b>{t.name}</b><div className="sg-mono">.{t.cls} · {t.spec}</div></div>
+            <div className={t.cls}>{t.sample}</div>
           </div>
         ))}
       </Sec>
 
-      {/* ---------------- Tokens ---------------- */}
-      <Sec id="tokens" title="Tokens" lede="Colour, spacing, radius, elevation and motion tokens (styles/tokens.css). Tailwind names: bg-canvas, bg-surface-2, text-muted, border-subtle, rounded-lg, shadow-elev-3, ease-sheet …">
-        <div className="sg-col" style={{ gap: 24 }}>
-          <Swatches title="Surfaces" list={SURFACES} />
-          <Swatches title="Text" list={TEXT} />
-          <Swatches title="Brand" list={BRAND} />
-          <Swatches title="Trust / payment zone" list={TRUST} />
-          <Swatches title="Status" list={STATUS} />
-          <div>
-            <p className="sg-label">CTA fill (solid lime, one per viewport) and pay fill (mint)</p>
-            <div className="sg-row">
-              {["--cta-fill", "--cta-fill-hover", "--cta-fill-active", "--pay-fill", "--pay-fill-hover"].map((v) => (
-                <div key={v} className="sg-swatch" style={{ width: 200 }}><div className="sg-swatch__chip" style={{ background: `var(${v})` }} /><div className="sg-swatch__meta"><b>{v.slice(2)}</b></div></div>
-              ))}
-            </div>
-          </div>
-          <div className="sg-grid sg-grid--wide">
-            <div>
-              <p className="sg-label">Spacing (4pt)</p>
-              {[4, 8, 12, 16, 20, 24, 32, 48, 64, 96, 128].map((s) => <div key={s} className="sg-space"><i style={{ width: s }} />{s}</div>)}
-            </div>
-            <div>
-              <p className="sg-label">Radius</p>
-              <div className="sg-row">
-                {[["xs", 8], ["sm", 12], ["md", 16], ["lg", 24], ["xl", 32], ["pill", 999]].map(([n, r]) => (
-                  <div key={n} style={{ textAlign: "center" }}>
-                    <div style={{ width: 56, height: 56, background: "var(--surface-3)", borderRadius: `var(--radius-${n})` }} />
-                    <span className="t-legal" style={{ color: "var(--text-muted)" }}>{n} {r}</span>
-                  </div>
-                ))}
-              </div>
-            </div>
-            <div>
-              <p className="sg-label">Elevation</p>
-              <div className="sg-grid" style={{ gridTemplateColumns: "repeat(3, 1fr)" }}>
-                {["elev-1", "elev-2", "elev-3", "elev-4", "elev-cta", "elev-pay"].map((e) => <div key={e} className="sg-elev" style={{ boxShadow: `var(--${e})` }}>{e}</div>)}
-              </div>
-            </div>
-          </div>
-          <table className="sg-table">
-            <thead><tr><th>Motion token</th><th>Value</th><th>Use</th></tr></thead>
-            <tbody>
-              {[["--ease-out", "cubic-bezier(0.22, 1, 0.36, 1)", "Reveals, entrances"], ["--ease-in-out", "cubic-bezier(0.65, 0, 0.35, 1)", "Loops"], ["--ease-sheet", "cubic-bezier(0.32, 0.72, 0, 1)", "Sheets, modals"], ["--ease-spring", "cubic-bezier(0.34, 1.56, 0.64, 1)", "Ticks, pills, score"], ["--dur-instant", "80ms", "Press"], ["--dur-fast", "160ms", "Hover, label cross-fade"], ["--dur-base", "240ms", "Steps, sticky bar"], ["--dur-slow", "480ms", "Section reveals"], ["--dur-sheet", "360ms", "Sheets / modals"]].map(([a, b, c]) => (
-                <tr key={a}><td><code>{a}</code></td><td><code>{b}</code></td><td>{c}</td></tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </Sec>
-
-      <Sec id="contrast" title="Contrast note">
-        <div className="sg-note">
-          <p style={{ marginTop: 0 }}><b>Primary CTA labels</b> are #0B0B0F on solid lime: <b>{ratio("#0B0B0F", "#C6F432").toFixed(2)} : 1</b> (hover {ratio("#0B0B0F", "#D4FF4A").toFixed(2)}, pressed {ratio("#0B0B0F", "#B4DF22").toFixed(2)}). Pay labels are #0B0B0F on mint: <b>{ratio("#0B0B0F", "#3DDC97").toFixed(2)} : 1</b>. AAA at every size.</p>
-          <p><b>Text on canvas:</b> primary {ratio("#F2F0E9", CANVAS).toFixed(2)}, secondary {ratio("#CFCDC5", CANVAS).toFixed(2)}, muted {ratio("#A9A79F", CANVAS).toFixed(2)} (also {ratio("#A9A79F", "#1F1F28").toFixed(2)} on surface-3), faint {ratio("#8A8880", "#1F1F28").toFixed(2)} at worst (non-essential labels only). Pink accent {ratio("#FF4FA0", CANVAS).toFixed(2)} : 1. Disabled {ratio("#6E6C66", CANVAS).toFixed(2)} is exempt and never the only cue.</p>
-          <p><b>Focus ring</b> lime #C6F432, 2px at 2px offset: {ratio("#C6F432", CANVAS).toFixed(2)} : 1 against the canvas (mint on the pay button).</p>
-          <p style={{ marginBottom: 0 }}><b>Errors</b> (#FF5A5F, {ratio("#FF5A5F", CANVAS).toFixed(2)} : 1) always pair colour with an icon and words. <code>prefers-contrast: more</code> swaps every border for the bone control border and muted text for secondary.</p>
-        </div>
+      <Sec id="tokens" n="12" title="Tokens and contrast" lede="Light theme only. Signal is rare (under ~5% of a screen). Radius 0 (2px on inputs and buttons). No elevation.">
+        <table className="sg-table">
+          <thead><tr><th scope="col">Token</th><th scope="col">Swatch</th><th scope="col">Hex</th><th scope="col">Role</th><th scope="col" className="num">On paper</th></tr></thead>
+          <tbody>
+            {COLOURS.map((c) => (
+              <tr key={c.v}>
+                <td><code>{c.v}</code></td>
+                <td><span className="sg-chip" style={{ background: `var(${c.v})` }} /></td>
+                <td><code>{c.hex}</code></td>
+                <td>{c.role}</td>
+                <td className="num">{ratio(c.hex, PAPER).toFixed(2)} : 1</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        <p className="sg-note">Primary label: ink on signal <b>{ratio("#14130F", "#FF4A1C").toFixed(2)} : 1</b>. Pay label: paper on verify <b>{ratio(PAPER, "#1F6B47").toFixed(2)} : 1</b>. Muted ink-3 on paper-2 <b>{ratio("#5F5B52", "#E8E4D8").toFixed(2)} : 1</b>, on paper-3 <b>{ratio("#5F5B52", "#DCD7C8").toFixed(2)} : 1</b>. Focus ring: 2px ink at 2px offset.</p>
       </Sec>
 
       <BottomSheet open={more} onClose={() => setMore(false)} title="More relationships">
         <ul className="ds-menu">
           {([["bestie", "Bestie"], ["cofounder", "Cofounder"], ["roommate", "Roommate"]] as const).map(([v, l]) => (
-            <li key={v}><button type="button" className="ds-menu__row" style={{ width: "100%", background: "none", border: 0, cursor: "pointer" }} onClick={() => { setRel(v); setMore(false); }}>
-              <span style={{ display: "flex", gap: 12, alignItems: "center" }}><Icon name={v} size={20} /> <span className="ds-menu__name">{l}</span></span>
-              {rel === v && <Icon name="check" size={20} />}
+            <li key={v}><button type="button" className="ds-menu__row" style={{ width: "100%", background: "none", border: 0, borderBottom: "1px solid var(--rule)", cursor: "pointer", textAlign: "left" }} onClick={() => { setRel(v); setMore(false); }}>
+              <span className="ds-menu__name">{l}</span>{rel === v ? <span aria-hidden="true">■</span> : <span />}
             </button></li>
           ))}
         </ul>
       </BottomSheet>
       <BottomSheet open={sheet} onClose={() => setSheet(false)} title="Sidereal · Lahiri" maxHeight="70svh">
-        <p className="t-body" style={{ color: "var(--text-secondary)", marginTop: 0 }}>Western astrology uses the tropical zodiac, tied to the seasons. Indian astrology uses the sidereal zodiac, tied to the stars, and the Lahiri ayanamsa is the standard correction most Indian astrologers use. Your moon sign can differ by one sign between the two systems — we use the Indian one.</p>
+        <p className="t-body" style={{ color: "var(--ink-2)", marginTop: 8 }}>Western astrology uses the tropical zodiac, tied to the seasons. Indian astrology uses the sidereal zodiac, tied to the stars; Lahiri is the standard correction. Your moon sign can differ by one sign between the two.</p>
         <Button variant="secondary" iconRight="arrow-right" onClick={() => setSheet(false)}>How we calculate</Button>
       </BottomSheet>
-      <Modal open={modal} onClose={() => setModal(false)} title="Leaving already?" aside={<Mascot pose="wait" size={160} animated={false} decorative />}>
-        <p className="t-body" style={{ color: "var(--text-secondary)", marginTop: 0 }}>Your score is one click away.</p>
+      <Modal open={modal} onClose={() => setModal(false)} title="Leaving already?">
+        <p className="t-body" style={{ color: "var(--ink-2)", marginTop: 0 }}>Your result is one click away.</p>
         <div className="sg-row">
           <Button size="M" onClick={() => setModal(false)}>Finish my check</Button>
           <Button variant="tertiary" onClick={() => setModal(false)}>Not now</Button>

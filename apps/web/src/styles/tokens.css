@@ -1,84 +1,78 @@
-/* AstroApocalypse design tokens: "Midnight lime" (owner-approved, Dec 2026). Roles follow PRD 03 §1.4, §3.1, §4.1;
-   only the values changed. Source of truth: no raw hex values in components, use these variables (or the Tailwind
-   theme names mapped in globals.css). Contrast ratios are computed by scripts/contrast.mjs. */
+/* AstroApocalypse design tokens, v3 "Instrument" (docs/design-v3.md). Light theme only: paper + ink + one signal.
+   Components use these variables (or the Tailwind theme names mapped in globals.css); no raw hex in components. */
 :root {
-  /* Ink scale (dark, only theme at launch). Flat, near-black, no purple. */
-  --ink-950: #060608; --ink-900: #0B0B0F; --ink-850: #111117; --ink-800: #16161D;
-  --ink-700: #1F1F28; --ink-600: #2A2A35;
-  --bg-canvas: var(--ink-900);
-  --surface-1: var(--ink-850);   /* bands, low panels */
-  --surface-2: var(--ink-800);   /* cards, sheets, modals (raised) */
-  --surface-3: var(--ink-700);   /* inputs, chips, hover fills (higher) */
-  --surface-4: var(--ink-600);   /* meter tracks, disabled fills */
-  --surface-header: rgba(11, 11, 15, 0.82);
-  /* Light surfaces (share cards, exports, receipts only) */
-  --bone-50: #F2F0E9; --bone-100: #E2DFD4; --bg-paper: var(--bone-50); --bg-paper-2: var(--bone-100);
+  /* ---------- v3 core ---------- */
+  --paper: #F2EFE6;      /* page */
+  --paper-2: #E8E4D8;    /* bands, table stripes, input fill */
+  --paper-3: #DCD7C8;    /* pressed / hover fill, meter track */
+  --ink: #14130F;        /* text, rules, primary structure */
+  --ink-2: #3D3B35;      /* secondary text */
+  --ink-3: #5F5B52;      /* muted labels, ≥ 4.5:1 on paper, paper-2, paper-3 */
+  --rule: rgba(20, 19, 15, 0.16);
+  --rule-strong: #14130F;
+  --signal: #FF4A1C;     /* the one accent: CTA fill, plotted planets, live dots. Ink text on it. */
+  --signal-press: #E63E12;
+  --signal-ink: #B02D0A; /* signal as text on paper / paper-2 */
+  --verify: #1F6B47;     /* trust zone only: Pay fill (paper text), lock/verified marks */
+  --verify-press: #185A3B;
+  --error: #B3261E;
+  --warn: #8A5A00;
 
-  /* Text */
-  --text-primary: #F2F0E9;     /* bone */
-  --text-secondary: #CFCDC5;
-  --text-muted: #A9A79F;       /* ≥ 4.5:1 on canvas and every surface */
-  --text-faint: #8A8880;       /* non-essential labels only, ≥ 3:1 everywhere */
-  --text-disabled: #6E6C66;
-  --text-on-cta: #0B0B0F;      /* on lime, mint, pink and paper */
-  --text-on-paper: #0B0B0F; --text-on-paper-muted: #4A4842;
+  /* ---------- roles ---------- */
+  --bg-canvas: var(--paper);
+  --surface-1: var(--paper);
+  --surface-2: var(--paper);     /* panels are paper with a 1px ink border, or paper-2 fills */
+  --surface-3: var(--paper-2);   /* inputs, chips, hover */
+  --surface-4: var(--paper-3);   /* tracks, disabled */
+  --surface-header: var(--paper);
+  --text-primary: var(--ink);
+  --text-secondary: var(--ink-2);
+  --text-muted: var(--ink-3);
+  --text-faint: var(--ink-3);
+  --text-disabled: #8C887E;
+  --text-on-cta: var(--ink);
+  --text-on-ink: var(--paper);
+  --text-on-paper: var(--ink); --text-on-paper-muted: var(--ink-3);
+  --border-subtle: var(--rule);
+  --border-default: var(--rule);
+  --border-strong: var(--ink);
+  --border-control: var(--ink);
+  --focus-ring: var(--ink);
+  --cta-fill: var(--signal); --cta-fill-hover: var(--signal); --cta-fill-active: var(--signal-press);
+  --pay-fill: var(--verify); --pay-fill-hover: var(--verify); --pay-fill-active: var(--verify-press);
+  --data-fill: var(--ink); --data-track: var(--paper-3); --data-low: var(--signal);
 
-  /* Brand */
-  --lime-300: #D4FF4A; --lime-400: #C6F432; --lime-500: #B4DF22; --lime-shadow: #4E6010;   /* primary */
-  --pink-300: #FF8CC0; --pink-400: #FF6BB0; --pink-500: #FF4FA0; --pink-600: #E8388A; --pink-700: #B3166A;   /* accent */
-  --amber-400: #FFC83D;
-
-  /* Trust / payment zone only: mint */
-  --trust-900: #0E1F18; --trust-500: #3DDC97; --trust-300: #86F0C0; --trust-shadow: #135C3D;
-
-  /* Status */
-  --success-500: #3DDC97; --warning-500: #FFC83D; --error-400: #FF5A5F; --info-400: #7AB8FF;
-
-  /* Data viz (koota bars, meters) */
-  --data-fill: var(--lime-400); --data-track: var(--ink-600); --data-low: var(--pink-500);
-
-  /* Borders & focus */
-  --border-subtle: rgba(242, 240, 233, 0.10);
-  --border-default: rgba(242, 240, 233, 0.14);
-  --border-strong: rgba(242, 240, 233, 0.18);
-  --border-control: rgba(242, 240, 233, 0.62);   /* secondary button outline (bone), ≥ 3:1 */
-  --focus-ring: #C6F432;
-
-  /* The ONE primary CTA fill (Von Restorff: one per viewport, nowhere else). Solid lime, no gradient. */
-  --cta-fill: var(--lime-400);
-  --cta-fill-hover: var(--lime-300);
-  --cta-fill-active: var(--lime-500);
-  /* Pay button (trust zone): solid mint, distinct from the lime primary */
-  --pay-fill: var(--trust-500);
-  --pay-fill-hover: #5BEBAD;
-  --pay-fill-active: #2EC584;
+  /* ---------- legacy aliases (v1/v2 names) → v3, until every component is restyled ---------- */
+  --ink-950: var(--paper-3); --ink-900: var(--paper); --ink-850: var(--paper); --ink-800: var(--paper); --ink-700: var(--paper-2); --ink-600: var(--paper-3);
+  --bone-50: var(--ink); --bone-100: var(--ink-2); --bg-paper: var(--paper); --bg-paper-2: var(--paper-2);
+  --lime-300: var(--signal); --lime-400: var(--signal); --lime-500: var(--signal-press); --lime-shadow: transparent;
+  --pink-300: var(--signal-ink); --pink-400: var(--signal-ink); --pink-500: var(--signal-ink); --pink-600: var(--signal-ink); --pink-700: var(--signal-ink);
+  --amber-400: var(--warn);
+  --trust-900: var(--paper); --trust-500: var(--verify); --trust-300: var(--verify); --trust-shadow: transparent;
+  --success-500: var(--verify); --warning-500: var(--warn); --error-400: var(--error); --info-400: var(--ink-2);
 
   /* Spacing (4pt) */
   --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px; --space-5: 20px; --space-6: 24px;
   --space-8: 32px; --space-12: 48px; --space-16: 64px; --space-24: 96px; --space-32: 128px;
 
-  /* Radius */
-  --radius-xs: 8px; --radius-sm: 12px; --radius-md: 16px; --radius-lg: 24px; --radius-xl: 32px; --radius-pill: 999px;
+  /* Radius: square. 2px only on inputs and buttons. */
+  --radius-xs: 0px; --radius-sm: 0px; --radius-md: 0px; --radius-lg: 0px; --radius-xl: 0px; --radius-pill: 0px; --radius-control: 2px;
 
-  /* Elevation: crisp offset shadows, no soft glows */
-  --elev-1: 2px 2px 0 #000;
-  --elev-2: 4px 4px 0 #000;
-  --elev-3: 0 0 0 1px var(--border-subtle), 6px 6px 0 #000;
-  --elev-4: 0 0 0 1px var(--border-default), 8px 8px 0 #000;
-  --elev-cta: 3px 3px 0 var(--lime-shadow);
-  --elev-cta-hover: 5px 5px 0 var(--lime-shadow);
-  --elev-pay: 3px 3px 0 var(--trust-shadow);
-  --elev-pay-hover: 5px 5px 0 var(--trust-shadow);
-  --ring-trust: 0 0 0 1px var(--trust-500);
+  /* Elevation: none. Separation is rules + fills. */
+  --elev-1: none; --elev-2: none; --elev-3: none; --elev-4: none;
+  --elev-cta: none; --elev-cta-hover: none; --elev-pay: none; --elev-pay-hover: none;
+  --ring-trust: 0 0 0 1px var(--verify);
 
-  /* Motion */
-  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  /* Motion: mechanical, no springs */
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
   --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
   --ease-sheet: cubic-bezier(0.32, 0.72, 0, 1);
-  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-spring: cubic-bezier(0.2, 0.8, 0.2, 1);
   --dur-instant: 80ms; --dur-fast: 160ms; --dur-base: 240ms; --dur-slow: 480ms; --dur-sheet: 360ms;
+
+  color-scheme: light;
 }
 
 @media (prefers-contrast: more) {
-  :root { --border-subtle: var(--border-control); --border-default: var(--border-control); --border-strong: var(--border-control); --text-muted: var(--text-secondary); --text-faint: var(--text-muted); }
+  :root { --rule: rgba(20, 19, 15, 0.4); --ink-3: var(--ink-2); }
 }

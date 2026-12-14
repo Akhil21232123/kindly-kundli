@@ -9,14 +9,15 @@ import { useEffect, useRef, useState } from "react";
 import { BottomSheet, Button, Icon, TextInput, toast } from "@/components/ds";
 import { authAvailable, EMAIL_MODE, getUser, sendEmailOtp, signInWithGoogle, verifyEmailOtp, whenIdle } from "./auth";
 import { track } from "@/lib/analytics";
-import { article, type FreeResult } from "./lib";
+import type { FreeResult } from "./lib";
 
 const origin = () => (typeof location !== "undefined" ? location.origin : "");
 
-export function shareText(r: FreeResult, exact: number | null) {
+/** Unpaid share text carries no part of the score (design v3 §9). */
+export function shareText(_r: FreeResult, exact: number | null) {
   return exact != null
     ? `We got ${exact}/100 on AstroApocalypse. Kindly check your kundli before you text back:`
-    : `Our kundli score starts with ${article(r.score.firstDigit)} ${r.score.firstDigit}… Kindly check yours before you text back:`;
+    : "Score sealed. Check yours before you text back:";
 }
 
 export function SharePanel({ r, exact, surface, primary, compact }: { r: FreeResult; exact: number | null; surface: string; primary?: boolean; compact?: boolean }) {
@@ -59,7 +60,7 @@ export function SharePanel({ r, exact, surface, primary, compact }: { r: FreeRes
         href={wa} target="_blank" rel="noopener noreferrer" onClick={() => track("share_click", { surface, channel: "whatsapp" }, r.id)}>
         Share to WhatsApp
       </Button>
-      <div className="grid grid-cols-2 gap-2">
+      <div className="grid gap-2" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))" }}>
         <Button variant="secondary" block iconLeft="instagram" loading={busy} loadingLabel="Making your story card" onClick={story}>Instagram story</Button>
         <Button variant="secondary" block iconLeft="copy" onClick={copy}>Copy link</Button>
       </div>
@@ -125,7 +126,7 @@ export function SaveOptions({ returnTo, onDone }: { returnTo: string; onDone?: (
               onChange={(e) => { const v = e.target.value.replace(/\D/g, "").slice(0, 6); setCode(v); if (v.length === 6) void verify(v); }} />
           </>
         ) : (
-          <p className="t-body flex items-start gap-2"><Icon name="mail" size={20} className="mt-0.5 flex-none text-lime-400" />Check your inbox — tap the link to save your checks.</p>
+          <p className="t-body flex items-start gap-2"><Icon name="mail" size={20} className="mt-0.5 flex-none" />Check your inbox — tap the link to save your checks.</p>
         )}
         <div className="flex flex-wrap gap-2">
           <Button variant="tertiary" disabled={cool > 0 || busy} onClick={send}>{cool > 0 ? `Resend in ${cool}s` : "Resend"}</Button>
@@ -195,9 +196,9 @@ export function SaveInline({ returnTo }: { returnTo: string }) {
   useEffect(() => { if (can) track("signup_prompt_view", {}); }, [can]);
   if (!can) return null;
   return (
-    <div className="space-y-3">
-      <h3 className="t-h4">Save this forever</h3>
-      <p className="t-micro text-secondary">Find it on any phone or laptop. No password.</p>
+    <div className="space-y-3" style={{ borderTop: "1px solid var(--rule)", paddingTop: 14 }}>
+      <h3 className="ck-lbl"><b>Save this forever</b></h3>
+      <p className="ck-legal" style={{ margin: "0 0 4px" }}>Find it on any phone or laptop. No password.</p>
       <SaveOptions returnTo={returnTo} />
     </div>
   );

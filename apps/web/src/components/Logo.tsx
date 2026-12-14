@@ -8,7 +8,7 @@ export default function Logo({ twinkle = false, inHeader = false }: { twinkle?: 
   return (
     <a href="/" aria-label="AstroApocalypse home"
       className={`${inHeader ? "" : "page-logo "}tap flex items-center gap-2 font-display text-lg font-extrabold tracking-tight text-primary`}>
-      <img src="/mascot/mark.svg" alt="" width={36} height={36} />
+      <img src="/brand/mark.svg" alt="" width={36} height={36} />
       <span>Astro<span className="text-lime-400">Apocalypse</span>{twinkle && <span className="twinkle text-lime-400">✦</span>}</span>
     </a>
   );

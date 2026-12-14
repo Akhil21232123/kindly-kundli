@@ -1,10 +1,9 @@
 "use client";
 /**
- * Accordion (PRD 01 §3.7, PRD 02 §3.9): one item open at a time, 56px rows mobile / 64px desktop,
- * chevron rotates 180° in 200ms, Enter/Space toggle (native buttons), ↑/↓/Home/End move between questions.
+ * Accordion (PRD 01 §3.7, PRD 02 §3.9, design v3): a ruled list numbered Q.01…, one item open at a time, 56px rows
+ * mobile / 64px desktop, the mono + turns to × in 200ms, Enter/Space toggle (native buttons), ↑/↓/Home/End move between questions.
  */
 import { useId, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
-import { Icon } from "./Icon";
 
 export type AccordionItem = { id: string; title: ReactNode; content: ReactNode };
 
@@ -35,7 +34,7 @@ export function Accordion({ items, defaultOpen = null, onToggle, className }: {
               <button ref={(n) => { refs.current[i] = n; }} id={hid} type="button" className="ds-acc__btn" aria-expanded={on} aria-controls={pid}
                 onClick={() => { const next = on ? null : it.id; setOpen(next); onToggle?.(it.id, !on); }} onKeyDown={(e) => key(e, i)}>
                 <span>{it.title}</span>
-                <Icon name="chevron" size={20} className="ds-acc__chev" />
+                <span className="ds-acc__chev" aria-hidden="true">+</span>
               </button>
             </h3>
             <div id={pid} role="region" aria-labelledby={hid} className="ds-acc__panel" inert={!on}>

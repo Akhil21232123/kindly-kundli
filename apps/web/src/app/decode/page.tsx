@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { Skeleton } from "@/components/ds";
 import DecodeForm from "@/components/extras/DecodeForm";
-import { HeroMascot } from "@/components/extras/HeroMascot";
-import { FreeVsPaid, Hl, Hero, LandingGrid, Page } from "@/components/extras/ui";
+import { TransitTable } from "@/components/extras/SkyFig";
+import { Hl, Hero, LandingGrid, Page, Strip } from "@/components/extras/ui";
 import { ownScan } from "@/lib/features/decode";
 import { tierPrice } from "@/lib/pricing";
 
@@ -12,18 +12,24 @@ export const metadata: Metadata = { title: "Kalesh Decoder | AstroApocalypse", d
 type Props = { searchParams: Promise<{ scan?: string | string[] }> };
 
 const hero = (
-  <div className="flex flex-col items-center text-center desk:items-start desk:text-left">
-    <HeroMascot pose="reading" className="mb-5 desk:mb-8" />
-    <Hero kicker={`Kalesh Decoder · full decode ${tierPrice("single")}`}
+  <div className="space-y-10 desk:space-y-14">
+    <Hero kicker={<>Kalesh Decoder · cause free · full decode <b>{tierPrice("single")}</b></>}
       title={<>Why is my person <Hl>fighting with me?</Hl></>}
       lede="Your chart, their chart and today's sky. We find the planet pair that's causing the kalesh." />
+    <TransitTable n="01" />
   </div>
 );
 
 const below = (
-  <FreeVsPaid paidLabel={`Full decode · ${tierPrice("single")}`}
-    free={[{ icon: "moon", text: "The planet pair behind the kalesh" }, { icon: "info", text: "What it means, in plain words" }, { icon: "shield", text: "Nothing you type is saved" }]}
-    paid={[{ icon: "score", text: "Kalesh level out of 10" }, { icon: "lifebuoy", text: "What they actually need" }, { icon: "story", text: "What to say, and what not to" }, { icon: "star", text: "A peace offering that fits their chart" }]} />
+  <table className="x-table">
+    <caption>TAB. 02 — Free vs full decode</caption>
+    <thead><tr><th>Item</th><th className="num">Free</th><th className="num">{tierPrice("single")}</th></tr></thead>
+    <tbody>
+      {([["The planet pair behind the kalesh", true], ["What it means, in plain words", true], ["Kalesh level out of 10", false], ["What they actually need", false], ["What to say, and what not to", false], ["A peace offering that fits their chart", false]] as const).map(([t, free]) => (
+        <tr key={t}><td className="txt">{t}</td><td className="num">{free ? "✓" : "—"}</td><td className="num">✓</td></tr>
+      ))}
+    </tbody>
+  </table>
 );
 
 async function Body({ searchParams }: Props) {
@@ -36,8 +42,10 @@ async function Body({ searchParams }: Props) {
 export default function DecodePage(props: Props) {
   return (
     <Page>
+      <Strip n="KD" name="Kalesh Decoder · two charts × today's transits" right="IST" className="mb-8 desk:mb-12" />
       <LandingGrid hero={hero} below={below}
-        form={<Suspense fallback={<Skeleton height={720} radius={24} />}><Body {...props} /></Suspense>} />
+        form={<Suspense fallback={<Skeleton height={720} radius={0} />}><Body {...props} /></Suspense>} />
+      <p className="x-notice mt-12">Nothing you type in the context line is saved. If something sounds unsafe, we show helplines instead of jokes, and nothing is charged.</p>
     </Page>
   );
 }

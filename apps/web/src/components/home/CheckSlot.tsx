@@ -18,16 +18,18 @@ export function CheckSlot({ variant }: { variant: "inline" | "hero-card" }) {
 function CardSkeleton() {
   return (
     <div className="hm-cardskel" aria-hidden="true">
-      <Skeleton width="58%" height={26} />
-      <Skeleton width="30%" height={14} style={{ marginTop: 12 }} />
+      <div className="hm-cardskel__head"><span>Check your match</span><span>Step 1/2</span></div>
       <div className="hm-cardskel__row">
-        {[0, 1, 2, 3, 4].map((i) => <Skeleton key={i} height={44} radius={999} />)}
+        {[0, 1, 2, 3, 4].map((i) => <Skeleton key={i} height={44} />)}
       </div>
-      <Skeleton height={48} radius={12} style={{ marginTop: 24 }} />
-      <Skeleton height={48} radius={12} style={{ marginTop: 16 }} />
-      <Skeleton height={48} radius={12} style={{ marginTop: 16 }} />
-      <SkeletonText lines={2} className="hm-cardskel__txt" />
-      <Skeleton height={56} radius={999} style={{ marginTop: "auto" }} />
+      <Skeleton width="34%" height={12} style={{ marginTop: 28 }} />
+      <Skeleton height={52} style={{ marginTop: 8 }} />
+      <Skeleton width="34%" height={12} style={{ marginTop: 24 }} />
+      <Skeleton height={52} style={{ marginTop: 8 }} />
+      <Skeleton width="34%" height={12} style={{ marginTop: 24 }} />
+      <Skeleton height={52} style={{ marginTop: 8 }} />
+      <SkeletonText lines={1} className="hm-cardskel__txt" />
+      <Skeleton height={52} style={{ marginTop: "auto" }} />
     </div>
   );
 }

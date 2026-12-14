@@ -28,10 +28,16 @@ export const RELS: Record<Relationship, { label: string; icon: IconName; them: s
 export const KOOTA_ORDER = ["varna", "vashya", "tara", "yoni", "graha_maitri", "gana", "bhakoot", "nadi"] as const;
 export const kootaTitle = (id: string) => KOOTA_TITLE[id] ?? id;
 
-/** "a 7" / "an 8" */
-export const article = (d: string) => (d === "8" ? "an" : "a");
-/** First digit + one locked "?" per hidden digit, e.g. "7?" (never the exact score). */
-export const scoreMask = (r: FreeResult) => r.score.firstDigit + "?".repeat(Math.max(0, r.score.digits - 1));
+/** The one sealed-score line (design v3 §9): no part of the score before payment. */
+export const SEALED_COPY = "Your score is computed and sealed. Unlock to read it, plus everything behind it.";
+
+const MONTHS = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
+/** "2026-12-11" → "11 DEC 2026" (mono strips). */
+export function stripDate(iso: string | null | undefined): string {
+  const m = iso ? /^(\d{4})-(\d{2})-(\d{2})/.exec(iso) : null;
+  if (!m) return "—";
+  return `${m[3]} ${MONTHS[Number(m[2]) - 1]} ${m[1]}`;
+}
 
 /* ---------- FreeResult cache (module scope = survives client navigations) ---------- */
 const results = new Map<string, FreeResult>();
@@ -39,11 +45,14 @@ export const cacheResult = (r: FreeResult) => { results.set(r.id, r); };
 export const cachedResult = (id: string) => results.get(id) ?? null;
 
 /* ---------- On-device "My checks" ---------- */
-export type LocalCheck = { id: string; names: [string, string]; relationship: Relationship; firstDigit: string; unlocked: TierId | null; createdAt: number };
+export type LocalCheck = { id: string; names: [string, string]; relationship: Relationship; unlocked: TierId | null; createdAt: number };
 const LS = "aa_checks";
 
 export function localChecks(): LocalCheck[] {
-  try { return JSON.parse(localStorage.getItem(LS) || "[]") as LocalCheck[]; } catch { return []; }
+  try {
+    // strip fields older versions stored (e.g. a score digit) so nothing score-related lingers on the device
+    return (JSON.parse(localStorage.getItem(LS) || "[]") as LocalCheck[]).map(({ id, names, relationship, unlocked, createdAt }) => ({ id, names, relationship, unlocked, createdAt }));
+  } catch { return []; }
 }
 function writeLocal(list: LocalCheck[]) {
   try { localStorage.setItem(LS, JSON.stringify(list.slice(0, 50))); } catch { /* private mode */ }
@@ -53,7 +62,7 @@ export function saveLocalCheck(r: FreeResult) {
   const prev = localChecks().find((c) => c.id === r.id);
   list.unshift({
     id: r.id, names: [r.people[0].label, r.people[1].label], relationship: r.relationship,
-    firstDigit: r.score.firstDigit, unlocked: r.unlocked, createdAt: prev?.createdAt ?? Date.now(),
+    unlocked: r.unlocked, createdAt: prev?.createdAt ?? Date.now(),
   });
   writeLocal(list);
 }

@@ -1,214 +1,278 @@
 /**
- * Server-rendered home sections (no client JS of their own; CTAs are small client islands).
- * D2 proof band · D3 how the maths works · S5 what you get · D7 objections · D10 more from AstroApocalypse.
+ * Server-rendered home sections (design v3 §8). Client islands: InlineCta, InView (KundliChart), SealedScore.
+ * § 02 The maths · § 03 Sample report · § 05 Objections · final ink band · index of products.
  */
 import Link from "next/link";
-import type { ReactNode } from "react";
-import { Icon } from "@/components/ds/Icon";
-import { Mascot } from "@/components/ds/Mascot";
-import { MENU, REFUND_POLICY_ENABLED, tierPrice } from "@/lib/pricing";
+import type { CSSProperties } from "react";
+import { KundliChart, SealedScore } from "@/components/instrument";
+import { MENU, REFUND_POLICY_ENABLED } from "@/lib/pricing";
 import { FEATURE_BY_HREF } from "@/components/ux/features";
-import { Counter } from "./Counter";
-import { FREE_LIST, MATCH_LIST, MATHS } from "./data";
+import { HERO_CTA, KOOTAS, SAMPLE } from "./data";
 import { InlineCta } from "./InlineCta";
-import { Seal } from "./Seal";
+import { InView } from "./InView";
+import { Rise, RuleLabel, Sec } from "./ui";
 
-/** D2 (PRD 02 §3.3): full-bleed band, 4 items, 1px rules. No ratings exist, so no rating slot. */
-export function ProofBand({ count }: { count: number | null }) {
-  const items: { key: string; icon: "score" | "sun" | "koota" | "shield" | "lock"; body: ReactNode }[] = [
-    count !== null
-      ? { key: "count", icon: "score", body: <><Counter value={count} className="hm-band__num" /><span>kundlis checked this week</span></> }
-      : { key: "eph", icon: "sun", body: <><b>Built on Swiss Ephemeris</b><span>Planet positions to the arc-second</span></> },
-    count !== null
-      ? { key: "eph", icon: "sun", body: <><b>Built on Swiss Ephemeris</b><span>Sidereal · Lahiri ayanamsa</span></> }
-      : { key: "guna", icon: "koota", body: <><b>36-point Guna Milan</b><span>All 8 kootas, scored classically</span></> },
-    { key: "data", icon: "shield", body: <><b>Birth details auto-delete in 30 days</b><span>Never sold. AI never sees names.</span></> },
-    { key: "pay", icon: "lock", body: <><b>Payments by Razorpay</b><span className="hm-band__marks"><span>UPI</span><span>Cards</span><span>One-time</span></span></> },
-  ];
+const d = (ms: number) => ({ "--d": `${ms}ms` }) as CSSProperties;
+
+/* ---------- § 02 The maths: three numbered method rows ---------- */
+export function Maths() {
+  const total = KOOTAS.reduce((s, k) => s + k.max, 0);
   return (
-    <section className="hm-band" aria-label="Why you can trust it">
-      <ul className="hm-wrap hm-band__row">
-        {items.map((it, i) => (
-          <li key={it.key} className="hm-band__item" data-reveal="" style={{ ["--i" as string]: i }}>
-            <Icon name={it.icon} size={24} className="hm-band__icon" />
-            <p>{it.body}</p>
-          </li>
-        ))}
-      </ul>
-    </section>
+    <Sec id="maths" n="02" name="The maths" right="Method" labelledBy="maths-h">
+      <Rise i={0} as="header" className="hm-head">
+        <h2 id="maths-h" className="hm-h2">The maths is real. The jokes are ours.</h2>
+        <p className="hm-lede">Every check runs the calculations a professional astrologer&apos;s software would. Then we translate the result into plain language and roast it.</p>
+      </Rise>
+      <ol className="hm-methods">
+        <Rise i={1} as="li" className="hm-method">
+          <span className="hm-method__n">01</span>
+          <div className="hm-method__txt">
+            <h3 className="hm-h3">Ephemeris</h3>
+            <p>Every planet&apos;s position at your birth minute and place comes from the Swiss Ephemeris, the engine behind professional astrology software. Then the Lahiri ayanamsa turns it sidereal, so your rashi matches what a pandit would print.</p>
+            <Link href="/how-we-calculate#ephemeris" className="hm-link">How we calculate <span aria-hidden="true">→</span></Link>
+          </div>
+          <figure className="hm-method__fig">
+            <svg viewBox="0 0 600 240" className="hm-diag" aria-hidden="true">
+              <ellipse cx="320" cy="124" rx="250" ry="92" pathLength={1} className="hm-draw" style={d(0)} />
+              <path d="M320 124 H10" pathLength={1} className="hm-draw hm-draw--dash" style={d(200)} />
+              <path d="M320 124 L476 52" pathLength={1} className="hm-draw" style={d(360)} />
+              <path d="M260 124 A60 60 0 0 1 374 98" pathLength={1} className="hm-draw hm-draw--hair" style={d(640)} />
+              <path d="M74 118 V130 M120 104 V116 M190 95 V107 M260 88 V100" pathLength={1} className="hm-draw hm-draw--hair" style={d(500)} />
+              <circle cx="320" cy="124" r="5" className="hm-dot" />
+              <circle cx="476" cy="52" r="9" className="hm-dot hm-dot--sig" />
+              <text x="12" y="112" className="hm-diag__t">0° MESHA</text>
+              <text x="306" y="86" className="hm-diag__t">λ</text>
+              <text x="492" y="44" className="hm-diag__t">GRAHA</text>
+              <text x="300" y="150" className="hm-diag__s">EARTH (OBSERVER)</text>
+              <text x="12" y="232" className="hm-diag__s">SIDEREAL ZERO = TROPICAL ZERO − AYANAMSA (LAHIRI)</text>
+            </svg>
+            <figcaption className="hm-cap"><span>FIG. 02 — Longitude, measured from 0° Mesha</span></figcaption>
+          </figure>
+        </Rise>
+
+        <Rise i={2} as="li" className="hm-method">
+          <span className="hm-method__n">02</span>
+          <div className="hm-method__txt">
+            <h3 className="hm-h3">Ashtakoota</h3>
+            <p>The classical 36-point Guna Milan compares the two Moons across eight kootas, each with a fixed maximum. We score every koota with the classical tables, the same way every time.</p>
+            <Link href="/how-we-calculate#guna-milan" className="hm-link">The eight kootas <span aria-hidden="true">→</span></Link>
+          </div>
+          <figure className="hm-method__fig">
+            <p className="hm-tabcap" id="tab-koota"><span>TAB. 02 — Ashtakoota</span><span>36 points</span></p>
+            <table className="hm-table hm-koota" aria-labelledby="tab-koota">
+              <thead><tr><th scope="col" className="hm-col-n">No.</th><th scope="col">Koota</th><th scope="col" className="hm-koota__what">Compares</th><th scope="col" className="num">Max</th></tr></thead>
+              <tbody>
+                {KOOTAS.map((k, i) => (
+                  <tr key={k.name}>
+                    <td className="hm-muted">{String(i + 1).padStart(2, "0")}</td>
+                    <th scope="row">{k.name}</th>
+                    <td className="hm-koota__what">{k.what}</td>
+                    <td className="num">
+                      <span className="hm-bar" aria-hidden="true"><i style={{ "--w": k.max / 8, ...d(200 + i * 60) } as CSSProperties} /></span>
+                      {k.max}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+              <tfoot><tr><td /><th scope="row">Total</th><td className="hm-koota__what" /><td className="num">{total}</td></tr></tfoot>
+            </table>
+          </figure>
+        </Rise>
+
+        <Rise i={3} as="li" className="hm-method">
+          <span className="hm-method__n">03</span>
+          <div className="hm-method__txt">
+            <h3 className="hm-h3">AI that only rewrites</h3>
+            <p>The language model never computes anything. It receives facts the engine already worked out (Moon in Tula, Nadi 8 of 8) and rewrites them as plain sentences and jokes. No fact in, no sentence out.</p>
+            <Link href="/how-we-calculate#ai" className="hm-link">What the AI sees <span aria-hidden="true">→</span></Link>
+          </div>
+          <figure className="hm-method__fig">
+            <svg viewBox="0 0 600 240" className="hm-diag" aria-hidden="true">
+              <rect x="1" y="92" width="150" height="64" pathLength={1} className="hm-draw" style={d(0)} />
+              <rect x="225" y="92" width="150" height="64" pathLength={1} className="hm-draw" style={d(160)} />
+              <rect x="449" y="92" width="150" height="64" pathLength={1} className="hm-draw" style={d(320)} />
+              <path d="M151 124 H217 M209 116 L217 124 L209 132" pathLength={1} className="hm-draw" style={d(260)} />
+              <path d="M375 124 H441 M433 116 L441 124 L433 132" pathLength={1} className="hm-draw" style={d(420)} />
+              <path d="M524 92 V40 H76 V84 M68 76 L76 84 L84 76" pathLength={1} className="hm-draw hm-draw--dash" style={d(560)} />
+              <path d="M288 28 L312 52 M312 28 L288 52" pathLength={1} className="hm-draw hm-draw--sig" style={d(900)} />
+              <text x="76" y="120" className="hm-diag__t" textAnchor="middle">ENGINE</text>
+              <text x="76" y="138" className="hm-diag__s" textAnchor="middle">computes</text>
+              <text x="300" y="120" className="hm-diag__t" textAnchor="middle">FACTS</text>
+              <text x="300" y="138" className="hm-diag__s" textAnchor="middle">verified</text>
+              <text x="524" y="120" className="hm-diag__t" textAnchor="middle">WRITER</text>
+              <text x="524" y="138" className="hm-diag__s" textAnchor="middle">rewrites</text>
+              <text x="300" y="196" className="hm-diag__s" textAnchor="middle">NOTHING FLOWS BACK: THE WRITER CANNOT CHANGE A NUMBER</text>
+            </svg>
+            <figcaption className="hm-cap"><span>FIG. 03 — One-way pipeline</span></figcaption>
+          </figure>
+        </Rise>
+      </ol>
+      <Rise i={4} className="hm-after">
+        <InlineCta section="maths" label="Run the maths on us" />
+      </Rise>
+    </Sec>
   );
 }
 
-/** D3 (PRD 02 §3.4): three cards with hover/60%-visible draw-on diagrams; professor mascot peeks behind card 3. */
-export function MathsCards() {
+/* ---------- § 03 Sample report cover (static, redacted, clearly SAMPLE) ---------- */
+export function SampleReport() {
+  const [a, b] = SAMPLE.people;
   return (
-    <section className="hm-sec hm-maths" aria-labelledby="maths-h">
-      <div className="hm-wrap">
-        <div className="hm-maths__head" data-reveal="">
-          <h2 id="maths-h" className="hm-h2">The maths is real. The jokes are ours.</h2>
-          <p className="hm-lede">Every check runs the same calculations a professional astrologer&apos;s software would. Then we translate it into plain language and roast it.</p>
-        </div>
-        <ul className="hm-grid hm-maths__cards">
-          {MATHS.map((m, i) => (
-            <li key={m.id} className="hm-mcard" data-reveal="" data-draw="" style={{ ["--i" as string]: i }}>
-              {i === 2 && (
-                <span className="hm-mcard__prof" aria-hidden="true"><Mascot pose="reading" size={120} animated={false} decorative /></span>
-              )}
-              <div className="hm-mcard__in">
-                <span className="hm-mcard__icon"><Icon name={m.icon} size={40} strokeWidth={1.5} /></span>
-                <h3 className="hm-h3">{m.title}</h3>
-                <p>{m.card}</p>
-                <Diagram kind={m.id} />
-                <Link href={`/how-we-calculate#${m.anchor}`} className="hm-link">How we calculate <Icon name="arrow-right" size={16} /></Link>
-              </div>
-            </li>
-          ))}
-        </ul>
-        <div className="hm-after" data-reveal="">
-          <InlineCta section="maths" label="Run the maths on us" />
-        </div>
-      </div>
-    </section>
-  );
-}
-
-function Diagram({ kind }: { kind: string }) {
-  if (kind === "ephemeris") {
-    return (
-      <svg className="hm-diag" viewBox="0 0 240 64" aria-hidden="true">
-        <ellipse cx="120" cy="32" rx="104" ry="22" pathLength={1} />
-        <circle cx="120" cy="32" r="7" className="hm-diag__sun" />
-        <circle cx="210" cy="22" r="4.5" className="hm-diag__dot" />
-        <path d="M120 32 L210 22" pathLength={1} className="hm-diag__ray" />
-      </svg>
-    );
-  }
-  if (kind === "lahiri") {
-    const ticks = Array.from({ length: 12 }, (_, i) => {
-      const a = (i * 30 - 90) * (Math.PI / 180);
-      return `M${(120 + Math.cos(a) * 20).toFixed(1)} ${(32 + Math.sin(a) * 20).toFixed(1)}L${(120 + Math.cos(a) * 28).toFixed(1)} ${(32 + Math.sin(a) * 28).toFixed(1)}`;
-    }).join("");
-    return (
-      <svg className="hm-diag" viewBox="0 0 240 64" aria-hidden="true">
-        <circle cx="120" cy="32" r="28" pathLength={1} />
-        <circle cx="120" cy="32" r="20" pathLength={1} />
-        <path d={ticks} pathLength={1} />
-        <path d="M120 32 L134 8" pathLength={1} className="hm-diag__ray" />
-      </svg>
-    );
-  }
-  const bars = [1, 2, 3, 4, 5, 6, 7, 8];
-  const got = [1, 2, 3, 2, 4, 5, 0, 8];
-  return (
-    <svg className="hm-diag" viewBox="0 0 240 64" aria-hidden="true">
-      {bars.map((max, i) => (
-        <g key={i}>
-          <path d={`M${40 + i * 22} 58V${58 - max * 6}`} pathLength={1} className="hm-diag__max" />
-          <path d={`M${40 + i * 22} 58V${58 - got[i] * 6}`} pathLength={1} className="hm-diag__bar" style={{ ["--d" as string]: `${i * 40}ms` }} />
-        </g>
-      ))}
-    </svg>
-  );
-}
-
-/** S5 (PRD 01 §3.6): Free vs Full Match, ≤ 4 items each, ghost "Start free check". Mobile only. */
-export function WhatYouGet() {
-  return (
-    <section className="hm-get" aria-labelledby="get-h">
-      <h2 id="get-h" className="hm-h2m" data-reveal="">Free first. Pay only if you want the full story.</h2>
-      <div className="hm-get__cols">
-        <div className="hm-get__col" data-reveal="" style={{ ["--i" as string]: 0 }}>
-          <p className="hm-get__h"><span className="ds-pill">Free</span></p>
-          <ul>{FREE_LIST.map((f) => <li key={f.text}><Icon name={f.icon} size={20} />{f.text}</li>)}</ul>
-        </div>
-        <div className="hm-get__col hm-get__col--paid" data-reveal="" style={{ ["--i" as string]: 1 }}>
-          <p className="hm-get__h"><span className="hm-price-s">{tierPrice("match")}</span> Full Match</p>
-          <ul>{MATCH_LIST.map((f) => <li key={f.text}><Icon name={f.icon} size={20} />{f.text}</li>)}</ul>
-        </div>
-      </div>
-      <div className="hm-get__cta"><InlineCta section="what_you_get" label="Start free check" /></div>
-    </section>
-  );
-}
-
-/** D7 (PRD 02 §3.8): four objection blocks, H3 22px, ≤ 50 words, one proof element each. */
-export function Objections() {
-  return (
-    <section className="hm-sec hm-obj" aria-labelledby="obj-h">
-      <div className="hm-wrap">
-        <h2 id="obj-h" className="hm-h2" data-reveal="">Fair questions. Straight answers.</h2>
-        <div className="hm-obj__grid">
-          <article className="hm-obj__item" data-reveal="" style={{ ["--i" as string]: 0 }}>
-            <h3 className="hm-h3s">&ldquo;Is this real astrology or random?&rdquo;</h3>
-            <p>Real. Swiss Ephemeris positions, the sidereal zodiac with Lahiri ayanamsa, and the classical 36-point Guna Milan. Same inputs, same score, every time. The jokes sit on top of the maths, never instead of it.</p>
-            <div className="hm-obj__proof">
-              <table className="hm-mini">
-                <caption className="sr-only">Example: three of the eight kootas</caption>
+    <Sec id="sample" n="03" name="Sample report" right="Not a real check" labelledBy="sample-h">
+      <div className="hm-sample">
+        <Rise i={0} className="hm-sample__copy">
+          <h2 id="sample-h" className="hm-h2">This is what lands in your chat.</h2>
+          <p className="hm-lede">Sample inputs, real maths. The free result shows the charts and the findings; the score stays sealed until you unlock it.</p>
+          <InlineCta section="sample" label="Make ours" />
+        </Rise>
+        <Rise i={1} className="hm-cover" >
+          <div className="hm-cover__head">
+            <span>Check № {SAMPLE.id} · Partner</span>
+            <span className="hm-cover__stamp">Sample</span>
+          </div>
+          <div className="hm-cover__body">
+            <p className="hm-cover__names">{a.name} <span className="hm-accent">×</span> {b.name}</p>
+            <p className="hm-cover__inputs">
+              <span>{a.name.toUpperCase()} · {a.born} · <span className="hm-nb">{a.place} · {a.geo}</span></span>
+              <span>{b.name.toUpperCase()} · {b.born} · <span className="hm-nb">{b.place} · {b.geo}</span></span>
+            </p>
+            <div className="hm-cover__grid">
+              <table className="hm-table hm-cover__tab">
+                <caption className="sr-only">Chart facts for the sample pair</caption>
+                <thead><tr><th scope="col"><span className="sr-only">Placement</span></th><th scope="col">{a.name}</th><th scope="col">{b.name}</th></tr></thead>
                 <tbody>
-                  <tr><th scope="row">Tara</th><td>3 / 3</td></tr>
-                  <tr><th scope="row">Graha Maitri</th><td>4 / 5</td></tr>
-                  <tr><th scope="row">Nadi</th><td>8 / 8</td></tr>
+                  {SAMPLE.rows.map((r) => <tr key={r.k}><th scope="row">{r.k}</th><td>{r.a}</td><td>{r.b}</td></tr>)}
                 </tbody>
               </table>
-              <Link href="/how-we-calculate" className="hm-link">How we calculate <Icon name="arrow-right" size={16} /></Link>
+              <InView className="hm-cover__chart">
+                <KundliChart lagnaSign={SAMPLE.chartA.lagnaSign} planets={[...SAMPLE.chartA.planets]} size={220} title={`${a.name.toUpperCase()} · RASHI CHART`} />
+              </InView>
             </div>
-          </article>
-          <article className="hm-obj__item" data-reveal="" style={{ ["--i" as string]: 1 }}>
-            <h3 className="hm-h3s">&ldquo;Is my data safe?&rdquo;</h3>
-            <p>Birth details are used only to compute the charts and auto-delete after 30 days. We never sell them. The AI that writes the jokes gets computed chart facts only, never names or birth details.</p>
-            <div className="hm-obj__proof">
-              <span className="hm-shield"><Icon name="shield" size={28} /></span>
-              <Link href="/privacy" className="hm-link">Read the privacy page <Icon name="arrow-right" size={16} /></Link>
+            <div className="hm-cover__score">
+              <SealedScore sealed size="L" />
+              <p className="hm-cover__note">Exact score, all 8 kootas and the full roast unlock after payment.</p>
             </div>
-          </article>
-          <article className="hm-obj__item" data-reveal="" style={{ ["--i" as string]: 2 }}>
-            <h3 className="hm-h3s">&ldquo;We don&apos;t know the birth time.&rdquo;</h3>
-            <p>Most people don&apos;t. Guna Milan runs on the Moon, so we use the Moon-based method and skip anything that needs a rising sign. If the missing time could move the score, the result tells you by how much.</p>
-            <div className="hm-obj__proof">
-              <span className="hm-chipline"><Icon name="clock" size={18} />Time unknown — score may shift <b className="t-mono">±2</b></span>
-            </div>
-          </article>
-          <article className="hm-obj__item" data-reveal="" style={{ ["--i" as string]: 3 }}>
-            <h3 className="hm-h3s">&ldquo;What if I don&apos;t like it?&rdquo;</h3>
-            <p>
-              The check is free, so you see your result before paying anything. Paying is one-time with no auto-renew.
-              {REFUND_POLICY_ENABLED && " Not happy? Email us within 24 hours for a full refund. No forms."}
+            <ol className="hm-findings" aria-label="Findings">
+              {SAMPLE.findings.map((f) => (
+                <li key={f.id}>
+                  <span className="hm-findings__id">{f.id}</span>
+                  <span className="hm-findings__k">{f.koota} <span className="hm-muted">{f.score}</span></span>
+                  <span className="hm-findings__fact">{f.fact}</span>
+                </li>
+              ))}
+              {SAMPLE.locked.map((t, i) => (
+                <li key={t} className="is-locked">
+                  <span className="hm-findings__id">L-0{i + 1}</span>
+                  <span className="hm-findings__k">{t}</span>
+                  <span className="hm-redact" style={{ "--w": `${[62, 48, 74][i]}%` } as CSSProperties}><span className="sr-only">Locked</span></span>
+                </li>
+              ))}
+            </ol>
+          </div>
+          <div className="hm-cover__foot"><span>For entertainment only</span><span>Swiss Ephemeris · Lahiri</span></div>
+        </Rise>
+      </div>
+    </Sec>
+  );
+}
+
+/* ---------- § 05 Objections as Q/A rows ---------- */
+const OBJ = [
+  {
+    q: "Is this real astrology or random?",
+    a: "Real. Swiss Ephemeris positions, the sidereal zodiac with Lahiri ayanamsa, and the classical 36-point Guna Milan. Same inputs, same score, every time. The jokes sit on top of the maths, never instead of it.",
+    proof: <>Engine · Swiss Ephemeris<br />Zodiac · Sidereal, Lahiri<br />Score · 8 kootas, 36 points</>,
+    link: { href: "/how-we-calculate", label: "How we calculate" },
+  },
+  {
+    q: "Is my data safe?",
+    a: "Birth details are used only to compute the charts and auto-delete after 30 days. We never sell them. The AI that writes the jokes gets computed chart facts only, never names or birth details.",
+    proof: <>Retention · 30 days<br />Sold · Never<br />AI sees · Facts only</>,
+    link: { href: "/privacy", label: "Privacy" },
+  },
+  {
+    q: "We don't know the birth time.",
+    a: "Most people don't. Guna Milan runs on the Moon, so we use the Moon-based method and skip anything that needs a rising sign. If the missing time could move the score, the result says by how much.",
+    proof: <>Time unknown · Score may shift ±2</>,
+    link: null,
+  },
+  {
+    q: "What if I don't like it?",
+    a: `The check is free, so you see your result before paying anything. Paying is one-time, with no auto-renew.${REFUND_POLICY_ENABLED ? " Not happy? Email us within 24 hours for a full refund. No forms." : ""}`,
+    proof: <>Payment · One-time<br />Auto-renew · None{REFUND_POLICY_ENABLED ? <><br />Refund · 24 hours</> : null}</>,
+    link: { href: "/refunds", label: "Refund policy" },
+  },
+];
+
+export function Objections() {
+  return (
+    <Sec id="objections" n="05" name="Objections" right="Q / A" labelledBy="obj-h" className="ds-only-desktop">
+      <Rise i={0} as="header" className="hm-head">
+        <h2 id="obj-h" className="hm-h2">Fair questions. Straight answers.</h2>
+      </Rise>
+      <ol className="hm-qa">
+        {OBJ.map((o, i) => (
+          <Rise key={o.q} i={i + 1} as="li" className="hm-qa__row">
+            <span className="hm-qa__n">Q.{String(i + 1).padStart(2, "0")}</span>
+            <h3 className="hm-qa__q">{o.q}</h3>
+            <p className="hm-qa__a">{o.a}</p>
+            <p className="hm-qa__proof">
+              {o.proof}
+              {o.link && <><br /><Link href={o.link.href} className="hm-link">{o.link.label} <span aria-hidden="true">→</span></Link></>}
             </p>
-            <div className="hm-obj__proof">
-              {REFUND_POLICY_ENABLED ? <Seal /> : <span className="hm-shield"><Icon name="lock" size={28} /></span>}
-              <Link href="/refunds" className="hm-link">Refund policy <Icon name="arrow-right" size={16} /></Link>
-            </div>
-          </article>
-        </div>
-        <div className="hm-after" data-reveal="">
-          <InlineCta section="objections" label="Okay, I'm convinced" />
+          </Rise>
+        ))}
+      </ol>
+      <Rise i={6} className="hm-after"><InlineCta section="objections" label="Okay, I'm convinced" /></Rise>
+    </Sec>
+  );
+}
+
+/* ---------- Final CTA band (inverted ink) ---------- */
+export function FinalCta() {
+  return (
+    <section className="hm-final" data-sec="" aria-labelledby="final-h">
+      <div className="hm-wrap">
+        <RuleLabel name="End of sheet" right="Free · 30 sec" tone="ink" />
+        <div className="hm-final__grid">
+          <Rise i={0}>
+            <h2 id="final-h" className="hm-final__h">Still typing? Check first.</h2>
+            <p className="hm-final__p">Thirty seconds, no login, no card. The message can wait.</p>
+          </Rise>
+          <Rise i={1} className="hm-final__cta">
+            <InlineCta section="final" label={HERO_CTA} variant="primary" />
+          </Rise>
         </div>
       </div>
     </section>
   );
 }
 
-/** D10 (PRD 02 §3.11): 6 compact tiles from MENU, line icons, one price-pill format. */
+/* ---------- More from AstroApocalypse: an index table ---------- */
 export function MoreFrom() {
   return (
-    <section className="hm-more" aria-labelledby="more-h">
+    <section className="hm-sec hm-more" data-sec="" aria-labelledby="more-h">
       <div className="hm-wrap">
-        <h2 id="more-h" className="hm-h3" data-reveal="">More from AstroApocalypse</h2>
-        <ul className="hm-grid hm-more__row">
-          {MENU.map((m, i) => {
-            const f = FEATURE_BY_HREF[m.href];
-            return (
-              <li key={m.href} data-reveal="" style={{ ["--i" as string]: i }}>
-                <Link href={m.href} className="hm-tile">
-                  <Icon name={f?.icon ?? "star"} size={24} className="hm-tile__icon" />
-                  <span className="hm-tile__name">{m.name}</span>
-                  <span className="hm-tile__line">{f?.blurb}</span>
-                  <span className="ds-pill hm-tile__price">{m.price}</span>
-                </Link>
-              </li>
-            );
-          })}
-        </ul>
+        <RuleLabel name="Index" right={`${MENU.length} products`} />
+        <Rise i={0} as="header" className="hm-head hm-head--row">
+          <h2 id="more-h" className="hm-h3">More from AstroApocalypse</h2>
+        </Rise>
+        <Rise i={1}>
+          <table className="hm-table hm-index">
+            <thead><tr><th scope="col" className="hm-col-n">No.</th><th scope="col">Name</th><th scope="col">What</th><th scope="col" className="num">Price</th><th scope="col"><span className="sr-only">Open</span></th></tr></thead>
+            <tbody>
+              {MENU.map((m, i) => (
+                <tr key={m.href}>
+                  <td className="hm-muted">{String(i + 1).padStart(2, "0")}</td>
+                  <th scope="row"><Link href={m.href} className="hm-index__a">{m.name}</Link></th>
+                  <td className="hm-index__what">{FEATURE_BY_HREF[m.href]?.blurb}</td>
+                  <td className="num">{m.price}</td>
+                  <td className="hm-index__go" aria-hidden="true">→</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </Rise>
       </div>
     </section>
   );

@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { Card, Mascot, Skeleton, SkeletonText } from "@/components/ds";
+import { Skeleton, SkeletonText } from "@/components/ds";
 import { ExtrasPaywall } from "@/components/extras/ExtrasPaywall";
 import { CopyLink, ShareCardActions, Viewed } from "@/components/extras/Share";
-import { CardTitle, Disclaimer, FactPills, Kicker, LockedRows, Page, Split } from "@/components/extras/ui";
+import { Disclaimer, Eyebrow, Facts, Findings, LockedRows, Page, Panel, Split, Strip } from "@/components/extras/ui";
+import { KundliChart, NAME_TO_ID, RASHI, type KundliPlanet } from "@/components/instrument";
+import type { Chart } from "@/lib/astro";
 import { fromNick, getRoast, roastFree, roastPack } from "@/lib/features/roast";
 import type { Intensity } from "@/lib/features/roastCopy";
 
@@ -16,85 +18,92 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: "Rashi Roast | AstroApocalypse", robots: { index: false } };
 }
 
+const fmtDate = (iso: string) => new Date(iso).toLocaleDateString("en-GB", { timeZone: "Asia/Kolkata", day: "2-digit", month: "short", year: "numeric" }).toUpperCase();
+
+/** The roast subject's chart (computed by the engine), as a North-Indian diamond. Lagna when the time is known, else Moon as H1. */
+function ChartFig({ c }: { c: Chart }) {
+  const planets: KundliPlanet[] = c.planets.filter((p) => NAME_TO_ID[p.planet]).map((p) => ({ id: NAME_TO_ID[p.planet], signIndex: p.sign_index, retrograde: p.retrograde && !["Rahu", "Ketu"].includes(p.planet) }));
+  const lagna = c.lagna?.sign_index ?? c.moon.sign_index;
+  return (
+    <figure className="x-fig">
+      <KundliChart lagnaSign={lagna} planets={planets} basis={c.lagna ? "LAGNA" : "CHANDRA"} size={420} className="mx-auto desk:mx-0"
+        title={c.lagna ? "FIG. 01 — RASHI CHART · WHOLE SIGN" : "FIG. 01 — CHANDRA CHART · MOON AS H1"} />
+    </figure>
+  );
+}
+
 async function RoastView({ params }: Props) {
   const { id } = await params;
   const r = await getRoast(id);
   if (!r) notFound();
   const f = roastFree(r);
   const from = await fromNick(r.from_id);
-  const facts = [
-    { icon: "sun" as const, label: "Sun", value: f.sun },
-    { icon: "moon" as const, label: "Moon", value: f.rashi },
-    { icon: "star" as const, label: "Nakshatra", value: f.nakshatra },
-    ...(f.lagna ? [{ icon: "pin" as const, label: "Lagna", value: f.lagna }] : []),
-  ];
 
-  const roastCard = (
-    <Card elevation={3} className="relative overflow-hidden">
-      <div className="flex items-start justify-between gap-4">
-        <div className="min-w-0">
-          <Kicker>Rashi Roast · {HEAT[r.intensity]} heat</Kicker>
-          <h1 className="t-h2 mt-2 break-words">{f.nick}</h1>
-        </div>
-        <span className="-mr-2 -mt-2 shrink-0 desk:hidden"><Mascot pose={r.paid ? "success" : "reveal"} size={88} /></span>
+  const head = (
+    <header className="space-y-8">
+      <div>
+        <Eyebrow className="x-in">Rashi Roast · <b>{HEAT[r.intensity]} heat</b> · {r.subject === "self" ? "self-roast" : "friend roast"}</Eyebrow>
+        <h1 className="x-h1 x-in mt-3 break-words" style={{ "--d": "180ms" } as React.CSSProperties}>{f.nick}</h1>
       </div>
-      <div className="mt-4"><FactPills items={facts} /></div>
-      <blockquote className="mt-6 border-l-2 border-lime-400 pl-4">
-        <p className="font-display text-[22px] font-extrabold leading-snug desk:text-[28px]">&ldquo;{f.line}&rdquo;</p>
-      </blockquote>
-    </Card>
+      <div className="grid grid-cols-1 gap-8 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] sm:items-start">
+        <ChartFig c={r.chart} />
+        <Facts rows={[
+          { k: "Sun", v: <>{f.sun} <span className="x-mono x-muted">· western</span></> },
+          { k: "Moon", v: <>{f.rashi} <span className="x-mono x-muted">· sidereal</span></> },
+          { k: "Nakshatra", v: <>{f.nakshatra} <span className="x-mono x-muted">· pada {r.chart.moon.pada}</span></> },
+          { k: "Lagna", v: f.lagna ?? <span className="x-muted">Needs birth time</span> },
+          { k: "Mars", v: (() => { const m = r.chart.planets.find((p) => p.planet === "Mars"); return m ? <>{RASHI[m.sign_index][0] + RASHI[m.sign_index].slice(1).toLowerCase()}{m.house ? <span className="x-mono x-muted"> · H{m.house}</span> : null}</> : "—"; })() },
+        ]} />
+      </div>
+    </header>
   );
 
-  const friendCard = (
-    <Card>
-      <CardTitle icon={from ? "flame" : "bestie"}>{from ? `Roast ${from.nick} back` : "Roast a friend"}</CardTitle>
-      <p className="t-body text-secondary">Send a link. They enter their own details and get roasted by their own kundli.</p>
-      <div className="mt-4">
-        <CopyLink id={r.id} link={`/roast?from=${r.id}`} label={from ? `Send ${from.nick} a roast-back link` : "Get the roast-a-friend link"}
-          text="My kundli just roasted me. Your turn" event={from ? "roast_back_link" : "roast_friend_link"} />
-      </div>
-    </Card>
+  const friend = (
+    <Panel label={from ? `Roast ${from.nick} back` : "Roast a friend"} id="LINK">
+      <p className="x-body x-2">Send a link. They enter their own details and get roasted by their own kundli.</p>
+      <CopyLink id={r.id} link={`/roast?from=${r.id}`} label={from ? `Send ${from.nick} a roast-back link` : "Get the roast-a-friend link"}
+        text="My kundli just roasted me. Your turn" event={from ? "roast_back_link" : "roast_friend_link"} />
+    </Panel>
   );
 
   return (
     <Page>
       <Viewed name="roast_viewed" id={r.id} props={{ paid: r.paid }} />
+      <Strip n="RR" name={`Roast № ${r.id} · ${r.paid ? "full pack" : "free line"}`} right={fmtDate(r.created_at)} className="mb-8 desk:mb-12" />
       {r.paid ? (
         <Split
-          main={<>{roastCard}<Suspense fallback={<Card><SkeletonText lines={6} /></Card>}><PaidPack id={r.id} /></Suspense></>}
+          main={<>{head}<Suspense fallback={<SkeletonText lines={8} />}><PaidPack id={r.id} /></Suspense></>}
           aside={<>
-            <div className="hidden justify-center desk:flex"><Mascot pose="success" size={160} /></div>
-            <Card>
-              <CardTitle icon="share">Post your roast</CardTitle>
+            <Panel label="Post your roast" id="1080 PX">
               <ShareCardActions id={r.id} card={`/api/roast/${r.id}/card`} link={`/roast?from=${r.id}`} primary
                 text="My kundli roasted me. Roast yours:" linkLabel="Copy roast challenge link" />
-            </Card>
-            {friendCard}
+            </Panel>
+            {friend}
           </>}
         />
       ) : (
         <Split
           main={<>
-            {roastCard}
-            <Card>
-              <CardTitle icon="lock">Your full roast pack is written</CardTitle>
-              <LockedRows rows={["Your archetype title", "Moon roast", "Nakshatra roast", "Lagna roast", "How you fight (Mars)", "Story share card"]}
-                blurred="The Overthinking Group Chat Admin. Moon roast: processes feelings by talking to everyone except you." />
-            </Card>
-            <div className="hidden desk:block">{friendCard}</div>
+            {head}
+            <section>
+              <Strip n="02" name="Findings" right="1 of 5 open" />
+              <div className="mt-6"><Findings quoteFirst items={[{ k: `${f.sun} sun · the free line`, t: <>&ldquo;{f.line}&rdquo;</> }]} /></div>
+            </section>
+            <LockedRows label="The rest of your pack · sealed" rows={["Archetype title", `Moon roast · ${f.rashi}`, `Nakshatra roast · ${f.nakshatra}`, f.lagna ? `Lagna roast · ${f.lagna}` : "Second Moon roast", "How you fight · Mars", "Story share card"]} />
+            <div className="hidden desk:block">{friend}</div>
           </>}
           aside={<>
             <ExtrasPaywall product="roast_pack" tier="single" targetId={r.id} payLabel="Unlock my roast"
               description={`Rashi Roast pack: ${f.nick}`}
               title="Unlock the full roast pack"
-              lede={`Your archetype title is already computed from ${f.nakshatra} nakshatra. One tap and it's yours.`}
+              lede={`Your archetype title is already computed from your ${f.rashi} Moon. One tap and it's yours.`}
               perks={[
                 { icon: "star", text: "Your archetype title" },
                 { icon: "moon", text: "Moon, nakshatra and lagna roasts" },
                 { icon: "flame", text: "How you fight, by Mars" },
                 { icon: "story", text: "HD Story card to post" },
               ]} />
-            <div className="desk:hidden">{friendCard}</div>
+            <div className="desk:hidden">{friend}</div>
           </>}
         />
       )}
@@ -107,38 +116,25 @@ async function PaidPack({ id }: { id: string }) {
   const r = (await getRoast(id))!;
   const pack = await roastPack(r);
   return (
-    <>
-      <Card className="text-center">
-        <Kicker>Your archetype</Kicker>
-        <p className="t-h2 mt-2 text-pink-500">{pack.title}</p>
-      </Card>
-      <Card>
-        <ol className="space-y-6">
-          {pack.lines.map((l, i) => (
-            <li key={i} className="flex gap-4">
-              <span className="t-data mt-1 w-6 shrink-0 text-lime-400">{String(i + 1).padStart(2, "0")}</span>
-              <div>
-                <p className="t-kicker">{plainLabel(l.label)}</p>
-                <p className="t-body mt-1">{l.text}</p>
-              </div>
-            </li>
-          ))}
-        </ol>
-      </Card>
-    </>
+    <section>
+      <Strip n="02" name="Findings" right={`${pack.lines.length} of ${pack.lines.length} open`} />
+      <div className="mt-6 border-t border-ink py-6">
+        <p className="x-label">Archetype</p>
+        <p className="x-h2 x-sig mt-2">{pack.title}</p>
+      </div>
+      <Findings items={pack.lines.map((l) => ({ k: plainLabel(l.label), t: l.text }))} />
+    </section>
   );
 }
 
-/** Pack labels carry an emoji prefix in lib copy; icons only in the UI (PRD 03 §2.3). */
+/** Pack labels carry an emoji prefix in lib copy; never rendered (design v3 §1). */
 const plainLabel = (s: string) => s.replace(/^[^\p{L}\p{N}]+/u, "");
 
 function Loading() {
   return (
     <Page>
-      <Split
-        main={<Card className="flex flex-col items-center gap-4 py-10 text-center"><Mascot pose="reading" size={120} /><p className="t-body text-secondary">Sharpening the roast…</p></Card>}
-        aside={<Skeleton height={420} radius={24} />}
-      />
+      <Strip n="RR" name="Rashi Roast" right="Computing" className="mb-8 desk:mb-12" />
+      <Split main={<SkeletonText lines={10} />} aside={<Skeleton height={420} radius={0} />} />
     </Page>
   );
 }

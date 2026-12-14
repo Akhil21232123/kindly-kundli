@@ -1,18 +1,18 @@
-import { Icon } from "@/components/ds/Icon";
+import Link from "next/link";
 import { FEATURES } from "./features";
 
+/** Other products as a ruled list (design v3: no icon-card grids). */
 export default function FeatureGrid({ skip }: { skip?: string }) {
   const list = FEATURES.filter((f) => f.href !== skip);
   return (
-    <ul className="grid grid-cols-2 gap-3">
+    <ul className="border-t border-[var(--ink)]">
       {list.map((f, i) => (
-        <li key={f.href} className={i === list.length - 1 && list.length % 2 ? "col-span-2" : ""}>
-          <a href={f.href} className="card flex h-full flex-col gap-1 p-4 transition hover:bg-bone/10 active:scale-[.98]">
-            <Icon name={f.icon} size={24} className="text-lime-400" />
-            <span className="font-display text-base font-extrabold leading-tight">{f.title}</span>
-            <span className="text-xs leading-snug text-muted">{f.blurb}</span>
-            <span className="mt-auto pt-2 text-[11px] font-bold uppercase tracking-wider text-lime-400">{f.tag} →</span>
-          </a>
+        <li key={f.href} className="border-b border-[var(--rule)]">
+          <Link href={f.href} className="grid min-h-14 grid-cols-[40px_1fr_auto] items-center gap-3 py-3">
+            <span className="t-label" style={{ color: "var(--ink-3)" }}>{String(i + 1).padStart(2, "0")}</span>
+            <span><span className="t-body-strong block">{f.title}</span><span className="t-micro" style={{ color: "var(--ink-3)" }}>{f.blurb}</span></span>
+            <span className="t-data whitespace-nowrap">{f.tag} →</span>
+          </Link>
         </li>
       ))}
     </ul>

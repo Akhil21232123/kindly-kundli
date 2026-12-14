@@ -1,58 +1,56 @@
 "use client";
 /**
- * Paid report, rendered in place (PRD 01 §5.6, PRD 02 §5.4, PRD 03 §4.2–4.3): score count-up from the first digit
- * (800ms), Guna x/36, 8 koota bars (lime data layer, pink when low, fill at 40% visible, 70ms stagger), sections with evidence
- * chips, ranked red flags + fixes, survival tips, verdict, "The next 12 months"; 3px pink reading-progress bar.
+ * Paid report, rendered in place and typeset like a technical report (design v3 §8, PRD 01 §5.6, PRD 02 §5.4):
+ * numbered § sections whose rules draw in as they enter, TAB. 02 Ashtakoota as a real table with thin ink bar lines
+ * and mono figures, findings numbered F-nn (continuing the free result's F-01/F-02) with mono evidence, red flags as
+ * a ranked table, "The next 12 months" as a ruled timeline, the verdict on an ink panel, a 2px reading-progress rule.
+ * Single tier: person A's own-chart deep dive with their chart. The score itself unseals in the cover's FIG. 01.
  */
-import { useEffect, useRef, useState, type ReactNode } from "react";
-import { Button, Icon, Mascot, Odometer, Skeleton, SkeletonText, type IconName, type MascotHandle } from "@/components/ds";
-import { EvidenceChips, Disclaimer } from "./ResultParts";
+import { useEffect, useRef, type ReactNode } from "react";
+import { Button } from "@/components/ds";
+import { ComputeLog } from "@/components/instrument";
+import { Charts, Disclaimer, EvidenceChips, Sec, useOnceVisible } from "./ResultParts";
 import type { FreeResult, ReportReady } from "./lib";
 
-const SECTION_ICON: Record<string, IconName> = {
-  chemistry: "crush", communication: "partner", fights: "flame", money: "score", next_12_months: "clock", red_flags: "flag",
-  doshas: "koota", survival_tips: "lifebuoy", core: "sun", power: "star", yogas: "star", era: "moon", manglik: "flame",
-};
+type Kootas = NonNullable<ReportReady["score"]>["kootas"];
 
-function useOnceVisible<T extends HTMLElement>(ratio: number) {
-  const ref = useRef<T>(null);
-  const [inView, setInView] = useState(false);
-  useEffect(() => {
-    const el = ref.current;
-    if (!el || inView) return;
-    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { setInView(true); io.disconnect(); } }, { threshold: ratio });
-    io.observe(el);
-    return () => io.disconnect();
-  }, [ratio, inView]);
-  return [ref, inView] as const;
-}
-
-function Reveal({ children, className, id }: { children: ReactNode; className?: string; id?: string }) {
-  const [ref, inView] = useOnceVisible<HTMLDivElement>(0.15);
-  return <div ref={ref} id={id} className={`ck-reveal${inView ? " is-in" : ""} ${className ?? ""}`}>{children}</div>;
-}
-
-function KootaBars({ kootas }: { kootas: NonNullable<ReportReady["score"]>["kootas"] }) {
-  const [ref, inView] = useOnceVisible<HTMLUListElement>(0.4);
+function KootaTable({ kootas, guna, max }: { kootas: Kootas; guna: number; max: number }) {
+  const [ref, inView] = useOnceVisible<HTMLTableElement>(0.3);
   return (
-    <ul ref={ref} className={`ck-bars grid gap-4 desk:grid-cols-2 desk:gap-x-8${inView ? " is-in" : ""}`}>
-      {kootas.map((k, i) => { const low = k.max > 0 && k.score / k.max < 0.34; return (
-        <li key={k.id} className="space-y-1.5">
-          <div className="flex items-baseline justify-between gap-3">
-            <span className="font-semibold">{k.title}</span>
-            <span className={`t-data ${low ? "text-pink-500" : "text-lime-400"}`}>{k.score}/{k.max}</span>
-          </div>
-          <div className={`ck-bar${low ? " is-low" : ""}`} role="meter" aria-label={k.title} aria-valuemin={0} aria-valuemax={k.max} aria-valuenow={k.score}>
-            <i style={{ ["--v" as string]: String(k.max ? k.score / k.max : 0), transitionDelay: `${i * 70}ms` }} />
-          </div>
-          <p className="t-micro text-secondary">{k.line}</p>
-        </li>
-      ); })}
-    </ul>
+    <table ref={ref} className={`ck-table ck-kootas${inView ? " is-in" : ""}`}>
+      <caption className="sr-only">Ashtakoota: the eight kootas and their scores</caption>
+      <thead>
+        <tr><th scope="col" className="idx">№</th><th scope="col">Koota</th><th scope="col">Share</th><th scope="col" className="num">Pts</th><th scope="col" className="num">Max</th></tr>
+      </thead>
+      <tbody>
+        {kootas.map((k, i) => {
+          const v = k.max ? k.score / k.max : 0;
+          const low = v < 0.34;
+          return (
+            <tr key={k.id}>
+              <td className="idx muted">{String(i + 1).padStart(2, "0")}</td>
+              <td>{k.title}<span className="line">{k.line}</span></td>
+              <td className="bar">
+                <div className="ck-kbar" role="meter" aria-label={k.title} aria-valuemin={0} aria-valuemax={k.max} aria-valuenow={k.score}>
+                  <i style={{ ["--v" as string]: String(v), transitionDelay: `${i * 70}ms` }} /><b style={{ right: 0 }} />
+                </div>
+              </td>
+              <td className={`num${low ? " low" : ""}`}>{k.score}</td>
+              <td className="num muted">{k.max}</td>
+            </tr>
+          );
+        })}
+      </tbody>
+      <tfoot>
+        <tr><td className="idx" /><td>Guna Milan total</td><td /><td className="num">{guna}</td><td className="num">{max}</td></tr>
+      </tfoot>
+    </table>
   );
 }
 
 const stripNum = (t: string) => t.replace(/^\s*\d+[.)]\s*/, "");
+const pad = (n: number) => String(n).padStart(2, "0");
+const DATE_RE = /(\d{1,2}) (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]* (\d{4})/;
 
 export function ReadingBar({ target }: { target: React.RefObject<HTMLElement | null> }) {
   const bar = useRef<HTMLDivElement>(null);
@@ -79,125 +77,138 @@ export function ReadingBar({ target }: { target: React.RefObject<HTMLElement | n
   return <div ref={bar} className="ck-readbar" aria-hidden="true"><i /></div>;
 }
 
-export function ReportView({ r, report, mascotRef, desktop, glow, onStory, onSkip, children }: {
+export function ReportView({ r, report, desktop, onStory, onSkip, startAt = 3, children }: {
   r: FreeResult;
   report: ReportReady | null;
-  mascotRef: React.Ref<MascotHandle>;
   desktop: boolean;
-  glow: boolean;
   onStory: () => void;
   onSkip: () => void;
+  /** first finding number (the free result shows F-01..F-nn) */
+  startAt?: number;
   children?: ReactNode;
 }) {
   const containerRef = useRef<HTMLElement>(null);
-  const [score, setScore] = useState<string | null>(null);
-  const value = report?.score?.value;
-  useEffect(() => {
-    if (value == null) return;
-    setScore(String(Number(r.score.firstDigit) * 10 ** Math.max(0, String(Math.round(value)).length - 1)));
-    const t = window.setTimeout(() => setScore(String(Math.round(value))), 60);
-    return () => clearTimeout(t);
-  }, [value, r.score.firstDigit]);
-
   const single = report ? report.tier === "single" : false;
   const names = single ? r.people[0].label : `${r.people[0].label} × ${r.people[1].label}`;
+  let f = startAt; // running finding number
+  let secNo = 0;
 
   return (
-    <section ref={containerRef} id="report" aria-labelledby="report-h" className="space-y-6" onClick={onSkip}>
+    <section ref={containerRef} id="report" aria-labelledby="report-h" onClick={onSkip}>
       <ReadingBar target={containerRef} />
-      <header className={`ck-panel grid justify-items-center gap-3 text-center${glow ? " ck-glow" : ""}`}>
-        <Mascot ref={mascotRef} pose="success" size={desktop ? 160 : 120} decorative />
-        <p className="t-kicker">{single ? "Single Scan · your own chart" : report?.tier === "squad" ? "Squad report" : "Full report"}</p>
-        <h2 id="report-h" tabIndex={-1} className="t-h2 outline-none">{names}</h2>
-        {!single && (
-          <div className="grid justify-items-center gap-1" aria-live="polite">
-            <p className="t-score-xl text-lime-400">
-              {score ? <Odometer value={score} duration={800} /> : <><span>{r.score.firstDigit}</span><span className="ck-slot">?</span></>}
-              <span className="t-mono text-secondary" style={{ fontSize: "0.33em" }}>/100</span>
+      <div className="ck-sec ck-rhead">
+        <div className="ck-strip">
+          <span>§ 04 — {single ? "Single Scan · own chart" : report?.tier === "squad" ? "Squad report" : "Full report"}</span>
+          <span>Report № {r.id.toUpperCase()}</span>
+        </div>
+        <div className="ck-rhead__body">
+          <h2 id="report-h" tabIndex={-1} className="ck-title" style={{ margin: 0 }}>{names}, in full.</h2>
+          {report && (
+            <p className="ck-geo">
+              {report.sections.filter((s) => s.paragraphs.length).length} sections · {report.sections.reduce((n, s) => n + s.paragraphs.length, 0)} findings
+              {report.score ? ` · Guna ${report.score.guna}/${report.score.gunaMax}` : ""}{report.ai ? " · copy: AI from computed facts" : " · copy: rules"}
             </p>
-            {report?.score && <p className="t-micro text-secondary">Guna Milan <span className="t-data text-primary">{report.score.guna}/{report.score.gunaMax}</span></p>}
-          </div>
-        )}
-        {report?.timeUnknown && <p className="ck-pill ck-pill--warn"><Icon name="clock" size={14} />Time unknown — score may shift <span className="t-mono">±2</span></p>}
-        {report && report.story.length > 0 && (
-          <Button variant="secondary" iconLeft="story" onClick={(e) => { e.stopPropagation(); onStory(); }}>Play story mode</Button>
-        )}
-      </header>
+          )}
+          {report?.timeUnknown && <p className="ck-warn">⚠ Time unknown — lagna facts skipped; score may shift ±2</p>}
+          {report && report.story.length > 0 && (
+            <div><Button variant="secondary" iconLeft="story" onClick={(e) => { e.stopPropagation(); onStory(); }}>Play story mode</Button></div>
+          )}
+        </div>
+      </div>
 
       {children}
 
       {!report ? (
-        <div className="ck-panel space-y-4" aria-busy="true" aria-label="Writing your report">
-          <div className="flex items-center gap-3"><Mascot pose="reading" size={desktop ? 96 : 72} animated={false} decorative /><p className="t-body-strong" aria-live="polite">Writing your full report…</p></div>
-          <Skeleton height={22} width="40%" /><SkeletonText lines={4} />
-          <Skeleton height={22} width="35%" /><SkeletonText lines={3} />
+        <div className="ck-sec" aria-busy="true" aria-label="Writing your full report">
+          <ComputeLog title="REPORT · TYPESETTING" lines={[
+            { k: "UNLOCK", v: "payment verified", status: "ok" },
+            { k: "FINDINGS", v: "pair facts from the engine", status: "ok" },
+            { k: "WRITER", v: "turning facts into sentences", status: "…" },
+          ]} />
         </div>
       ) : (
         <>
+          {single && (
+            <Sec label={`§ 04.${++secNo} — Your chart`} right="Fig. 05 · deep dive">
+              <Charts r={r} people={[r.people[0]]} />
+            </Sec>
+          )}
           {report.score && (
-            <Reveal className="ck-panel space-y-5">
-              <h3 className="t-h3 flex items-center gap-2"><Icon name="koota" size={22} className="text-lime-400" />All 8 kootas</h3>
-              <KootaBars kootas={report.score.kootas} />
-            </Reveal>
+            <Sec label="Tab. 02 — Ashtakoota" right="8 kootas · 36 points" id="sec-kootas">
+              <KootaTable kootas={report.score.kootas} guna={report.score.guna} max={report.score.gunaMax} />
+            </Sec>
           )}
           {report.sections.map((s) => {
             if (!s.paragraphs.length) return null;
-            const icon = SECTION_ICON[s.id] ?? "star";
-            const head = <h3 className="t-h3 flex items-center gap-2"><Icon name={icon} size={22} className="text-lime-400" />{s.title}</h3>;
+            const label = `§ 04.${++secNo} — ${s.title}`;
             if (s.id === "red_flags") {
               return (
-                <Reveal key={s.id} id={`sec-${s.id}`} className="ck-panel space-y-4">
-                  {head}
-                  <ol className="grid gap-4">
-                    {report.redFlags.map((f, i) => {
-                      const [flag, fix] = stripNum(f.text).split(/\s*Fix:\s*/);
+                <Sec key={s.id} id={`sec-${s.id}`} label={label} right={`Ranked · ${report.redFlags.length}`}>
+                  <table className="ck-table ck-rflags">
+                    <thead><tr><th scope="col">Rank</th><th scope="col">Flag · fix · evidence</th></tr></thead>
+                    <tbody>
+                      {report.redFlags.map((x, i) => {
+                        const [flag, fix] = stripNum(x.text).split(/\s*Fix:\s*/);
+                        return (
+                          <tr key={i}>
+                            <td className="rank">{pad(i + 1)}</td>
+                            <td>
+                              <p className="flag">{flag}</p>
+                              {fix && <p className="fix"><b>FIX</b>{fix}</p>}
+                              <EvidenceChips chips={x.chips} />
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </Sec>
+              );
+            }
+            if (s.id === "next_12_months") {
+              return (
+                <Sec key={s.id} id={`sec-${s.id}`} label={label} right="Vimshottari">
+                  <ol className="ck-tl">
+                    {s.paragraphs.map((p, i) => {
+                      const m = DATE_RE.exec(p.text);
                       return (
-                        <li key={i} className="flex gap-3">
-                          <span className="ck-stepno" style={{ borderColor: "var(--pink-500)", color: "var(--pink-500)" }} aria-label={`Rank ${i + 1}`}>{i + 1}</span>
-                          <div className="space-y-2">
-                            <p className="t-body-strong">{flag}</p>
-                            {fix && <p className="t-body text-secondary"><span className="font-semibold text-success-500">Fix: </span>{fix}</p>}
-                            <EvidenceChips chips={f.chips} />
-                          </div>
+                        <li key={i}>
+                          <time>{i === 0 ? "NOW" : m ? `${pad(Number(m[1]))} ${m[2].toUpperCase()} ${m[3]}` : `T+${pad(i)}`}</time>
+                          <div><p>{p.text}</p><EvidenceChips chips={p.chips} /></div>
                         </li>
                       );
                     })}
                   </ol>
-                </Reveal>
+                </Sec>
               );
             }
-            if (s.id === "survival_tips") {
-              return (
-                <Reveal key={s.id} id={`sec-${s.id}`} className="ck-panel space-y-4">
-                  {head}
-                  <ul className="grid gap-4">
-                    {s.paragraphs.map((p, i) => (
-                      <li key={i} className="flex gap-3">
-                        <Icon name="lifebuoy" size={20} className="mt-0.5 flex-none text-success-500" />
-                        <div className="space-y-2"><p className="t-body">{p.text}</p><EvidenceChips chips={p.chips} /></div>
-                      </li>
-                    ))}
-                  </ul>
-                </Reveal>
-              );
-            }
+            const first = f;
             return (
-              <Reveal key={s.id} id={`sec-${s.id}`} className="ck-panel space-y-4">
-                {head}
-                {s.paragraphs.map((p, i) => (
-                  <div key={i} className="space-y-2">
-                    <p className="t-body">{p.text}</p>
-                    <EvidenceChips chips={p.chips} />
-                  </div>
-                ))}
-              </Reveal>
+              <Sec key={s.id} id={`sec-${s.id}`} label={label} right={`F-${pad(first)}–F-${pad(first + s.paragraphs.length - 1)}`}>
+                <ol className="ck-finds">
+                  {s.paragraphs.map((p, i) => {
+                    const n = f++;
+                    const [main, why] = p.text.split(/\s*Why:\s*/);
+                    return (
+                      <li key={i} className="ck-find">
+                        <span className="ck-find__no">F-{pad(n)}</span>
+                        <div>
+                          <p className={`ck-find__txt${i > 0 ? " is-body" : ""}`}>{main}</p>
+                          {why && <p className="ck-geo" style={{ margin: "-4px 0 10px" }}>WHY · {why}</p>}
+                          <EvidenceChips chips={p.chips} />
+                        </div>
+                      </li>
+                    );
+                  })}
+                </ol>
+              </Sec>
             );
           })}
           {report.verdict && (
-            <Reveal className="ck-panel space-y-3 text-center">
-              <p className="t-kicker">Verdict</p>
-              <p className="t-h3">{report.verdict}</p>
-            </Reveal>
+            <div className="ck-sec ck-verdict">
+              <div className="ck-strip"><span>Verdict</span><span>{desktop ? "From the findings above" : "Summary"}</span></div>
+              <p>{report.verdict}</p>
+            </div>
           )}
           <Disclaimer />
         </>

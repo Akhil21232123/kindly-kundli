@@ -1,16 +1,26 @@
 /**
- * "Midnight lime" palette as literal hex for places that cannot read CSS variables: next/og image routes,
- * canvas drawing (Last Orbit), the web manifest and the viewport themeColor. Mirrors src/styles/tokens.css;
- * change both together. Components that render HTML must keep using the CSS variables / Tailwind theme names.
+ * Design v3 "Instrument" palette as literal hex, for places that cannot read CSS variables: next/og image routes,
+ * canvas drawing (Last Orbit), the web manifest and the viewport themeColor. Mirrors src/styles/tokens.css
+ * (docs/design-v3.md §2); change both together. HTML components keep using the CSS variables.
  */
+const V3 = {
+  paper: "#F2EFE6", paper2: "#E8E4D8", paper3: "#DCD7C8",
+  ink: "#14130F", ink2: "#3D3B35", ink3: "#5F5B52",
+  rule: "rgba(20, 19, 15, 0.16)", ruleStrong: "#14130F",
+  signal: "#FF4A1C", signalPress: "#E63E12", signalInk: "#B02D0A",
+  verify: "#1F6B47", error: "#B3261E",
+} as const;
+
 export const P = {
-  canvas: "#0B0B0F", ink950: "#060608", surface1: "#111117", surface2: "#16161D", surface3: "#1F1F28", surface4: "#2A2A35",
-  bone: "#F2F0E9", bone100: "#E2DFD4", secondary: "#CFCDC5", muted: "#A9A79F", faint: "#8A8880",
-  lime: "#C6F432", limeHover: "#D4FF4A", limeShadow: "#4E6010",
-  pink: "#FF4FA0", pinkDeep: "#B3166A",
-  mint: "#3DDC97", mint300: "#86F0C0", mint900: "#0E1F18",
-  amber: "#FFC83D", error: "#FF5A5F", info: "#7AB8FF",
-  border: "rgba(242, 240, 233, 0.10)", borderStrong: "rgba(242, 240, 233, 0.18)",
+  ...V3,
+  // ---- legacy names (v1/v2 callers) mapped onto v3, like the CSS aliases in tokens.css ----
+  canvas: V3.paper, ink950: V3.paper3, surface1: V3.paper, surface2: V3.paper, surface3: V3.paper2, surface4: V3.paper3,
+  bone: V3.ink, bone100: V3.ink2, secondary: V3.ink2, muted: V3.ink3, faint: V3.ink3,
+  lime: V3.signal, limeHover: V3.signal, limeShadow: V3.ink,
+  pink: V3.signalInk, pinkDeep: V3.signalInk,
+  mint: V3.verify, mint300: V3.verify, mint900: V3.paper,
+  amber: V3.ink2, info: V3.ink2,
+  border: V3.rule, borderStrong: "rgba(20, 19, 15, 0.4)",
 } as const;
 
 /** `hex` at `alpha` (0..1) as rgba(), for canvas/OG code that needs a translucent palette colour. */

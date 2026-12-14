@@ -31,9 +31,9 @@ test("check → free result (no exact score) → 402 report", { skip }, async ()
   assert.match(id, /^[A-Za-z0-9]{8}$/);
   const fr = await api(`/api/check/${id}`);
   assert.equal(fr.status, 200);
-  assert.deepEqual(Object.keys(fr.body.score).sort(), ["digits", "firstDigit"]);
-  const { score, id: _id, ...rest } = fr.body;
-  assert.equal(/\d/.test(JSON.stringify(rest)), false, "no digits outside score/id");
+  assert.deepEqual(fr.body.score, { sealed: true }, "no part of the score before payment");
+  const { id: _id, created: _c, ...rest } = fr.body;
+  assert.equal(/\d/.test(JSON.stringify(rest)), false, "no digits outside id/created");
   assert.equal((await api(`/api/check/${id}/report`)).status, 402);
 });
 

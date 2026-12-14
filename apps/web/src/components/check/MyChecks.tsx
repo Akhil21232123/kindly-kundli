@@ -5,10 +5,10 @@
  */
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { Button, Icon, Mascot, Modal, Skeleton, toast } from "@/components/ds";
+import { Button, Modal, toast } from "@/components/ds";
 import { authAvailable, getUser, signOut } from "./auth";
 import { rupees, TIERS, type TierId } from "@/lib/pricing";
-import { localChecks, removeLocalCheck, RELS, type Relationship } from "./lib";
+import { localChecks, removeLocalCheck, RELS, stripDate, type Relationship } from "./lib";
 import { SaveOptions } from "./Share";
 import "./check.css";
 
@@ -46,87 +46,97 @@ export function MyChecks({ friendPaise, rewardPaise }: { friendPaise: number; re
     setDel(null);
   }
 
+  const Strip = ({ l, r }: { l: string; r: string }) => <div className="ck-strip" style={{ padding: "10px 0" }}><span>{l}</span><span>{r}</span></div>;
   return (
-    <div className="space-y-8">
-      <section aria-labelledby="list-h" className="space-y-3">
-        <h2 id="list-h" className="sr-only">Your checks</h2>
+    <div>
+      <section aria-labelledby="list-h" className="ck-sec" style={{ marginTop: 24 }}>
+        <div className="ck-sech"><h2 id="list-h">Tab. 01 — My checks</h2><span>{rows ? `${rows.length} ${rows.length === 1 ? "entry" : "entries"}` : "loading"}</span></div>
         {rows === null ? (
-          <div className="grid gap-2" aria-busy="true">{[0, 1, 2].map((i) => <Skeleton key={i} height={76} radius={16} />)}</div>
+          <div aria-busy="true">{[0, 1, 2].map((i) => <span key={i} className="ck-skel" style={{ height: 18, marginTop: 14, width: `${92 - i * 10}%` }} />)}</div>
         ) : rows.length === 0 ? (
-          <div className="ck-panel grid justify-items-center gap-3 text-center">
-            <Mascot pose="sleep" size={96} animated={false} decorative />
-            <p className="t-h4">Nothing here yet</p>
-            <p className="t-micro text-secondary">Your checks show up here as soon as you make one. No login needed.</p>
+          <div style={{ display: "grid", gap: 14, justifyItems: "start" }}>
+            <p className="ck-geo" style={{ margin: 0 }}>№ — · no checks on this device yet</p>
+            <p className="t-body" style={{ margin: 0, color: "var(--ink-2)" }}>Your checks show up here as soon as you make one. No login needed.</p>
             <Button href="/#check" variant="primary" size="M">Check our match — free →</Button>
           </div>
         ) : (
-          <ul className="grid gap-2">
-            {rows.map((c) => {
-              const rel = RELS[c.relationship] ?? RELS.partner;
-              return (
-                <li key={c.id} className="ck-panel ck-panel--low flex items-center gap-3" style={{ padding: "12px 12px 12px 16px" }}>
-                  <Icon name={rel.icon} size={22} className="flex-none text-lime-400" />
-                  <Link href={c.href} className="min-w-0 flex-1 py-1">
-                    <span className="block truncate font-bold">{c.names[0]} × {c.names[1]}</span>
-                    <span className="t-micro mt-1 flex flex-wrap items-center gap-2 text-secondary">
-                      {rel.label}
-                      {c.unlocked
-                        ? <span className="ck-pill ck-pill--trust"><Icon name="unlock" size={12} />{TIERS[c.unlocked].name}</span>
-                        : <span className="ck-pill ck-pill--lime">Free result</span>}
-                      <span className="text-muted">{new Date(c.createdAt).toLocaleDateString("en-IN", { day: "numeric", month: "short" })}</span>
-                    </span>
-                  </Link>
-                  <button type="button" className="t-micro min-h-12 flex-none rounded-full px-3 font-semibold text-muted hover:text-error-400" aria-label={`Delete ${c.names[0]} × ${c.names[1]}`} onClick={() => setDel(c)}>
-                    Delete
-                  </button>
-                  <Icon name="chevron" size={18} className="flex-none -rotate-90 text-muted" />
-                </li>
-              );
-            })}
-          </ul>
+          <table className="ck-table ck-checks">
+            <thead>
+              <tr>
+                <th scope="col">№</th><th scope="col">Names</th><th scope="col" className="hide-sm">Relationship</th>
+                <th scope="col">Status</th><th scope="col" className="hide-sm">Date</th><th scope="col" className="num"><span className="sr-only">Actions</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map((c) => {
+                const rel = RELS[c.relationship] ?? RELS.partner;
+                return (
+                  <tr key={c.id}>
+                    <td className="no">{c.id.toUpperCase()}</td>
+                    <td className="names"><Link href={c.href}>{c.names[0]} × {c.names[1]}</Link></td>
+                    <td className="hide-sm">{rel.label}</td>
+                    <td className={`st${c.unlocked ? " paid" : ""}`}>{c.unlocked ? `■ ${TIERS[c.unlocked].name}` : "□ Sealed"}</td>
+                    <td className="hide-sm muted">{stripDate(c.createdAt)}</td>
+                    <td className="num" style={{ whiteSpace: "nowrap" }}>
+                      <button type="button" className="del" aria-label={`Delete ${c.names[0]} × ${c.names[1]}`} onClick={() => setDel(c)}>Delete</button>
+                      <span aria-hidden="true" style={{ marginLeft: 12 }}>→</span>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
         )}
       </section>
 
-      <section aria-labelledby="acct-h" className="ck-panel space-y-4">
-        <h2 id="acct-h" className="t-h4">Your account</h2>
-        {user === undefined ? <Skeleton height={48} /> : user ? (
+      <section aria-labelledby="acct-h" className="ck-sec">
+        <div className="ck-sech"><h2 id="acct-h">§ 02 — Your account</h2><span>{user ? "Signed in" : "This device"}</span></div>
+        {user === undefined ? <span className="ck-skel" style={{ height: 40 }} /> : user ? (
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <p className="t-micro text-secondary">Signed in{user.email ? <> as <b className="text-primary">{user.email}</b></> : null}. Your checks follow you to any phone.</p>
+            <p className="ck-geo" style={{ margin: 0 }}>Signed in{user.email ? <> as <b>{user.email}</b></> : null}. Your checks follow you to any phone.</p>
             <Button variant="secondary" onClick={async () => { await signOut(); setUser(null); toast("Signed out. Checks on this device stay here."); }}>Sign out</Button>
           </div>
         ) : authAvailable() ? (
-          <>
-            <p className="t-micro text-secondary">Save these checks and find them on any phone. Optional, never needed to pay.</p>
+          <div className="space-y-3" style={{ maxWidth: 420 }}>
+            <p className="ck-geo" style={{ margin: 0 }}>Save these checks and find them on any phone. Optional, never needed to pay.</p>
             <SaveOptions returnTo="/me" />
-          </>
+          </div>
         ) : (
-          <p className="t-micro text-secondary">Checks are saved on this device. Sign-in to sync them is coming soon.</p>
+          <p className="ck-geo" style={{ margin: 0 }}>Checks are saved on this device. Sign-in to sync them is coming soon.</p>
         )}
       </section>
 
-      <section aria-labelledby="wallet-h" className="grid gap-3 desk:grid-cols-2">
-        <h2 id="wallet-h" className="sr-only">Wallet and referrals</h2>
-        <div className="ck-panel space-y-1">
-          <p className="t-kicker">Wallet</p>
-          <p className="t-price-l">{me ? rupees(me.wallet.availablePaise) : "—"}</p>
-          <p className="t-micro text-secondary">{me && me.wallet.pendingPaise > 0 ? `${rupees(me.wallet.pendingPaise)} pending (24h hold)` : "Used automatically at checkout"}</p>
-        </div>
-        <div className="ck-panel space-y-1">
-          <p className="t-kicker">Referrals</p>
-          <p className="t-price-l">{me?.referral?.friendsBought ?? 0}</p>
-          <p className="t-micro text-secondary">{me?.referral ? `${me.referral.friendsJoined} joined · ${rupees(me.referral.earnedPaise)} earned` : "Friends who bought"}</p>
-        </div>
-        <div className="ck-panel space-y-3 desk:col-span-2">
-          <p className="t-h4">Challenge your friends</p>
-          <p className="t-micro text-secondary">They enter only their own details and get {rupees(friendPaise)} off their first unlock. You get {rupees(rewardPaise)} credit when they buy.</p>
-          {me?.challengePath ? <ChallengeLink path={me.challengePath} /> : <Button href="/#check" variant="secondary">Make a check first</Button>}
+      <section aria-labelledby="wallet-h" className="ck-sec">
+        <div className="ck-sech"><h2 id="wallet-h">§ 03 — Wallet and referrals</h2><span>Credits only</span></div>
+        <div className="grid gap-3 desk:grid-cols-2">
+          <div className="ck-stat">
+            <Strip l="Wallet" r="Used at checkout" />
+            <div className="ck-stat__body">
+              <p className="ck-stat__n">{me ? rupees(me.wallet.availablePaise) : "—"}</p>
+              <p className="ck-legal" style={{ margin: 0 }}>{me && me.wallet.pendingPaise > 0 ? `${rupees(me.wallet.pendingPaise)} pending (24h hold)` : "Applied automatically at checkout"}</p>
+            </div>
+          </div>
+          <div className="ck-stat">
+            <Strip l="Referrals" r="Friends who bought" />
+            <div className="ck-stat__body">
+              <p className="ck-stat__n">{me?.referral?.friendsBought ?? 0}</p>
+              <p className="ck-legal" style={{ margin: 0 }}>{me?.referral ? `${me.referral.friendsJoined} joined · ${rupees(me.referral.earnedPaise)} earned` : "Nobody yet"}</p>
+            </div>
+          </div>
+          <div className="ck-stat desk:col-span-2">
+            <Strip l="Challenge link" r="Friend gets a discount" />
+            <div className="ck-stat__body" style={{ gap: 12 }}>
+              <p className="t-body" style={{ margin: 0, color: "var(--ink-2)" }}>They enter only their own details and get {rupees(friendPaise)} off their first unlock. You get {rupees(rewardPaise)} credit when they buy.</p>
+              <div>{me?.challengePath ? <ChallengeLink path={me.challengePath} /> : <Button href="/#check" variant="secondary">Make a check first</Button>}</div>
+            </div>
+          </div>
         </div>
       </section>
 
       <Modal open={!!del} onClose={() => setDel(null)} title="Delete this check?" width={440}>
         <p className="t-body mb-6 text-secondary">{del ? `${del.names[0]} × ${del.names[1]}: ` : ""}both people&apos;s details and the report are deleted. This can&apos;t be undone.</p>
         <div className="flex flex-wrap gap-3">
-          <Button variant="secondary" loading={busy} onClick={confirmDelete} className="!border-[var(--error-400)] !text-error-400">Delete</Button>
+          <Button variant="secondary" loading={busy} onClick={confirmDelete} className="!border-[var(--error)] !text-[var(--error)]">Delete</Button>
           <Button variant="tertiary" data-autofocus onClick={() => setDel(null)}>Keep it</Button>
         </div>
       </Modal>

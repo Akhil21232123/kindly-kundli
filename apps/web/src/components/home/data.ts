@@ -87,7 +87,7 @@ export const FREE_LIST: { icon: IconName; text: string }[] = [
   { icon: "moon", text: "Sun, moon & nakshatra" },
   { icon: "flame", text: "A roast each" },
   { icon: "lock", text: "3 chart teasers" },
-  { icon: "score", text: "Score's first digit" },
+  { icon: "score", text: "Sealed score (unlock to read)" },
 ];
 export const MATCH_LIST: { icon: IconName; text: string }[] = [
   { icon: "score", text: "Exact score /100" },
@@ -108,7 +108,7 @@ export const COMPARE_ROWS: { label: string; cells: [Cell, Cell, Cell, Cell] }[] 
   { label: "People", cells: ["2", "1", "2", "Up to 3"] },
   { label: "Sun, moon, nakshatra", cells: [true, true, true, true] },
   { label: "A roast each", cells: [true, "Deep roast", true, true] },
-  { label: "Score", cells: ["First digit", false, "Exact /100", "Group map"] },
+  { label: "Score /100", cells: ["Sealed", false, "Exact", "Group map"] },
   { label: "All 8 kootas explained", cells: [false, false, true, "Pairwise"] },
   { label: "Fights, red flags, survival tips", cells: ["Teasers", "Your own patterns", true, true] },
   { label: "Roles (Glue, Drama Starter, Chaos Agent)", cells: [false, false, false, true] },
@@ -164,3 +164,60 @@ export const FAQ_MORE = [
     a: `Yes, up to 3 people for ${tierPrice("squad")} (${SQUAD_PER_PERSON}). You get the pairwise kootas plus the roles: the glue, the drama starter and the chaos agent.`,
   },
 ];
+
+/* ---------- design v3 additions ---------- */
+
+/** Hero spec table (design v3 §8). */
+export const SPEC_ROWS: { k: string; v: string }[] = [
+  { k: "Engine", v: "Swiss Ephemeris" },
+  { k: "Matching", v: "36-point Ashtakoota" },
+  { k: "Data", v: "Auto-deleted after 30 days" },
+];
+
+/** TAB. 02: the eight kootas and their classical maximum points (sum 36). Varna category labels are never shown. */
+export const KOOTAS: { name: string; what: string; max: number }[] = [
+  { name: "Varna", what: "Work temperament", max: 1 },
+  { name: "Vashya", what: "Who leads, who follows", max: 2 },
+  { name: "Tara", what: "Birth-star luck cycle", max: 3 },
+  { name: "Yoni", what: "Instinct and comfort", max: 4 },
+  { name: "Graha Maitri", what: "Friendship of the Moon lords", max: 5 },
+  { name: "Gana", what: "Temperament: deva, manushya, rakshasa", max: 6 },
+  { name: "Bhakoot", what: "Distance between the Moon signs", max: 7 },
+  { name: "Nadi", what: "The pulse; same nadi scores zero", max: 8 },
+];
+
+/**
+ * § 03 sample report. SAMPLE inputs, REAL maths: every value below was computed by services/astro
+ * (compute_chart + guna_milan, Lahiri) for these exact inputs on 11 Dec 2026. Re-run to verify:
+ *   Riya  14 Feb 2001 10:30 IST, Jaipur (26.920, 75.788)
+ *   Arjun 03 Aug 2000 18:15 IST, Pune   (18.520, 73.855)
+ * The score is deliberately shown sealed, as an unpaid result would be.
+ */
+export const SAMPLE = {
+  id: "SAMPLE-01",
+  people: [
+    { name: "Riya", born: "14 FEB 2001 · 10:30", place: "Jaipur, RJ", geo: "26.92°N 75.79°E" },
+    { name: "Arjun", born: "03 AUG 2000 · 18:15", place: "Pune, MH", geo: "18.52°N 73.86°E" },
+  ],
+  rows: [
+    { k: "Sun", a: "Kumbha 01°42′", b: "Karka 17°37′" },
+    { k: "Moon", a: "Tula 20°38′", b: "Kanya 04°32′" },
+    { k: "Nakshatra", a: "Vishakha · p1", b: "Uttara Phalguni · p3" },
+    { k: "Lagna", a: "Mesha 10°06′", b: "Makara 04°20′" },
+  ],
+  /** Riya's rashi chart (sign index per graha, lagna Mesha). */
+  chartA: {
+    lagnaSign: 0,
+    planets: [
+      { id: "SU", signIndex: 10 }, { id: "MO", signIndex: 6 }, { id: "MA", signIndex: 7 }, { id: "ME", signIndex: 9, retrograde: true },
+      { id: "JU", signIndex: 1 }, { id: "VE", signIndex: 11 }, { id: "SA", signIndex: 1 }, { id: "RA", signIndex: 2, retrograde: true }, { id: "KE", signIndex: 8 },
+    ],
+  },
+  findings: [
+    { id: "F-01", koota: "Graha Maitri", score: "5/5", fact: "Moon lords Venus and Mercury are friends" },
+    { id: "F-02", koota: "Yoni", score: "0/4", fact: "Tiger meets cow" },
+    { id: "F-03", koota: "Bhakoot", score: "0/7", fact: "Moons sit 2/12 apart" },
+    { id: "F-04", koota: "Nadi", score: "8/8", fact: "Different nadis: no nadi dosha" },
+  ],
+  locked: ["Biggest fight trigger", "Red flag ranking", "Survival tip"],
+} as const;

@@ -1,152 +1,228 @@
 "use client";
-/** Free-result pieces (PRD 01 §3.5.4, PRD 02 §5.1): share card, roasts with evidence chips, locked teasers / preview, cross-sell. */
+/**
+ * Free-result pieces as a v3 "report cover" (design v3 §8, PRD 01 §3.5.4, PRD 02 §5.1): header strip, names, the
+ * chart-facts table, a North-Indian chart per person, the sealed score, roasts as numbered findings with mono
+ * evidence, locked sections as redacted table rows, and the cross-sell index. No part of the score is ever here
+ * before payment: the SealedScore is a solid redaction block.
+ */
 import Link from "next/link";
-import type { ReactNode } from "react";
-import { Icon, Mascot, ShareCard, type IconName, type MascotHandle } from "@/components/ds";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { KundliChart, SealedScore, SIGN_INDEX, type KundliPlanet } from "@/components/instrument";
 import { tierPrice } from "@/lib/pricing";
-import { article, isDataChip, KOOTA_ORDER, kootaTitle, RELS, scoreMask, type FreeResult } from "./lib";
+import { KOOTA_ORDER, kootaTitle, RELS, SEALED_COPY, stripDate, type FreeResult } from "./lib";
 
-export function EvidenceChips({ chips, className }: { chips: string[]; className?: string }) {
-  if (!chips.length) return null;
-  return (
-    <ul className={`flex flex-wrap gap-1.5 ${className ?? ""}`} aria-label="Chart evidence">
-      {chips.map((c, i) => <li key={i} className={`ck-chip${isDataChip(c) ? " ck-chip--data" : ""}`}>{c}</li>)}
-    </ul>
-  );
+/* ---------- section with a rule that draws in, then the label types, then the body fades up (§7) ---------- */
+export function useOnceVisible<T extends HTMLElement>(ratio: number) {
+  const ref = useRef<T>(null);
+  const [inView, setInView] = useState(false);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || inView) return;
+    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { setInView(true); io.disconnect(); } }, { threshold: ratio });
+    io.observe(el);
+    return () => io.disconnect();
+  }, [ratio, inView]);
+  return [ref, inView] as const;
 }
 
-export function StepTitle({ n, children, id }: { n: number; children: ReactNode; id?: string }) {
-  return (
-    <h2 id={id} className="t-h4 mb-4 flex items-center gap-3">
-      <span className="ck-stepno" aria-hidden="true">{n}</span>{children}
-    </h2>
-  );
-}
-
-const signsOf = (r: FreeResult) => r.people.map((p) => `${p.sun} · ${p.moonRashi} moon`);
-
-/** Share card with the locked score (first digit + slot glyph) or, once paid, the exact score. */
-export function ResultCard({ r, scoreText, line, mascotRef, desktop }: {
-  r: FreeResult; scoreText?: string; line: string; mascotRef?: React.Ref<MascotHandle>; desktop: boolean;
+export function Sec({ label, right, children, id, className, as = "h2", labelId }: {
+  label: ReactNode; right?: ReactNode; children: ReactNode; id?: string; className?: string; as?: "h2" | "h3"; labelId?: string;
 }) {
-  const locked = !scoreText;
+  const [ref, inView] = useOnceVisible<HTMLElement>(0.12);
+  const H = as;
   return (
-    <div className="grid justify-items-center gap-4">
-      {locked && (
-        <div className="flex w-full items-center gap-3">
-          <Mascot ref={mascotRef} pose="reveal" size={desktop ? 96 : 72} animated={false} decorative />
-          <p className="t-body-strong text-secondary">Ooh. Your score starts with {article(r.score.firstDigit)} <span className="t-mono text-lime-400">{r.score.firstDigit}</span>.</p>
-        </div>
-      )}
-      <ShareCard names={r.people.map((p) => p.label)} signs={signsOf(r)} kicker={RELS[r.relationship].kicker}
-        score={{ text: `${scoreText ?? scoreMask(r)}/100` }} line={line} reveal={locked} />
-      {r.timeUnknown && (
-        <p className="ck-pill ck-pill--warn"><Icon name="clock" size={14} />Time unknown — score may shift <span className="t-mono">±2</span></p>
-      )}
-    </div>
-  );
-}
-
-export function Roasts({ r }: { r: FreeResult }) {
-  return (
-    <div className="grid gap-3 desk:grid-cols-2">
-      {r.roasts.map((x) => {
-        const p = r.people.find((pp) => pp.key === x.key)!;
-        return (
-          <article key={x.key} className="ck-panel ck-panel--low space-y-3" style={{ padding: 20 }}>
-            <header className="flex items-center gap-2">
-              <Icon name="flame" size={18} className="text-pink-500" />
-              <h3 className="t-h4 truncate" style={{ fontSize: 18 }}>{p.label}</h3>
-            </header>
-            <ul className="flex flex-wrap gap-1.5 text-secondary" aria-label={`${p.label}'s chart`}>
-              <li className="ck-chip"><Icon name="sun" size={14} />{p.sun}</li>
-              <li className="ck-chip"><Icon name="moon" size={14} />{p.moonRashi} moon</li>
-              <li className="ck-chip"><Icon name="star" size={14} />{p.nakshatra}</li>
-              {p.lagna && <li className="ck-chip">{p.lagna} lagna</li>}
-            </ul>
-            <p className="t-body-strong" style={{ fontSize: 17 }}>{x.text}</p>
-            <EvidenceChips chips={x.chips} />
-          </article>
-        );
-      })}
-    </div>
-  );
-}
-
-const TEASER_ICON: Record<string, IconName> = { fight_trigger: "flame", red_flag_ranking: "flag", survival_tip: "lifebuoy" };
-
-/** Three locked rows: titles readable, bodies blurred placeholders (no real text leaks). */
-export function LockedTeasers({ r }: { r: FreeResult }) {
-  return (
-    <ul className="grid gap-2" aria-label="Locked in the full report">
-      {r.teasers.map((t, i) => (
-        <li key={t.id} className="ck-locked">
-          <Icon name={TEASER_ICON[t.id] ?? "lock"} size={20} className="text-lime-400" />
-          <div className="min-w-0 flex-1 space-y-2">
-            <p className="t-body-strong">{t.title}</p>
-            <div className="ck-blurlines" aria-hidden="true"><i style={{ width: `${88 - i * 9}%` }} /><i style={{ width: `${62 + i * 7}%` }} /></div>
-          </div>
-          <Icon name="lock" size={18} className="text-muted" aria-label="Locked" />
-        </li>
-      ))}
-    </ul>
-  );
-}
-
-/** Desktop step ②: all 8 koota names with blurred bars + readable teaser headings (PRD 02 §5.1). */
-export function LockedPreview({ r }: { r: FreeResult }) {
-  const widths = [55, 70, 35, 80, 45, 62, 30, 74];
-  return (
-    <div className="space-y-6">
-      <div>
-        <p className="t-micro mb-3 flex items-center gap-2 text-secondary"><Icon name="koota" size={16} className="text-lime-400" />All 8 kootas, scored classically</p>
-        <ul className="grid grid-cols-2 gap-x-6 gap-y-3">
-          {KOOTA_ORDER.map((k, i) => (
-            <li key={k} className="space-y-1.5">
-              <div className="flex items-center justify-between gap-2">
-                <span className="t-micro truncate">{kootaTitle(k)}</span>
-                <Icon name="lock" size={14} className="text-muted" />
-              </div>
-              <div className="ck-blurbar" aria-hidden="true"><i style={{ width: `${widths[i]}%` }} /></div>
-            </li>
-          ))}
-        </ul>
-      </div>
-      <LockedTeasers r={r} />
-    </div>
-  );
-}
-
-type X = { href: string; title: string; line: string; price: string; icon: IconName };
-export function CrossSell({ post, title }: { post?: boolean; title?: string }) {
-  const items: X[] = post
-    ? [
-        { href: "/roast", title: "Roast just yourself", line: "Your own chart, fully roasted", price: tierPrice("single"), icon: "flame" },
-        { href: "/squad", title: "Check the whole squad", line: "Find the glue and the chaos agent", price: tierPrice("squad"), icon: "bestie" },
-      ]
-    : [
-        { href: "/roast", title: "Roast yourself", line: "Your own chart, fully roasted", price: tierPrice("single"), icon: "flame" },
-        { href: "/squad", title: "Bring the squad", line: "Up to 3 people", price: tierPrice("squad"), icon: "bestie" },
-        { href: "/daily", title: "Daily Kalesh", line: "Today's fight forecast", price: "Free", icon: "sun" },
-      ];
-  return (
-    <section aria-label={title ?? "More from AstroApocalypse"} className="space-y-3">
-      <h2 className="t-micro font-bold uppercase tracking-[0.12em] text-muted">{title ?? "More from AstroApocalypse"}</h2>
-      <div className="ck-xsell">
-        {items.map((x) => (
-          <Link key={x.href} href={x.href} className="ck-xcard">
-            <span className="flex items-center justify-between gap-2">
-              <span className="flex items-center gap-2 font-bold"><Icon name={x.icon} size={18} className="text-lime-400" />{x.title}</span>
-              <span className="ck-pricepill">{x.price}</span>
-            </span>
-            <span className="t-micro text-secondary">{x.line}</span>
-          </Link>
-        ))}
-      </div>
+    <section ref={ref} id={id} aria-labelledby={labelId} className={`ck-sec ck-drawn${inView ? " is-in" : ""} ${className ?? ""}`}>
+      <div className="ck-sech"><H id={labelId}>{label}</H>{right ? <span>{right}</span> : null}</div>
+      <div className="ck-secbody">{children}</div>
     </section>
   );
 }
 
+export function EvidenceChips({ chips, className }: { chips: string[]; className?: string }) {
+  if (!chips.length) return null;
+  return (
+    <ul className={`ck-ev ${className ?? ""}`} aria-label="Chart evidence">
+      {chips.map((c, i) => <li key={i} className="ck-chip">{c}</li>)}
+    </ul>
+  );
+}
+
+/* ---------- cover ---------- */
+export function HeadStrip({ r, tier }: { r: FreeResult; tier?: string | null }) {
+  return (
+    <div className="ck-headstrip">
+      <span>Check № {r.id.toUpperCase()} · {RELS[r.relationship].label} · {stripDate(r.created)}</span>
+      <span>{tier ? `Unsealed · ${tier}` : "Free result · Sealed"}</span>
+    </div>
+  );
+}
+
+export function Names({ r, headRef }: { r: FreeResult; headRef?: React.Ref<HTMLHeadingElement> }) {
+  return (
+    <h1 ref={headRef} tabIndex={-1} className="ck-names">
+      <span className="ck-n1">{r.people[0].label}</span><span className="ck-x" aria-label="and">×</span><span className="ck-n2">{r.people[1].label}</span>
+    </h1>
+  );
+}
+
+const cap = (x: string | null | undefined) => (x ? x.charAt(0).toUpperCase() + x.slice(1) : "—");
+
+/** TAB. 01: the two charts' key facts side by side (names only, no degrees). */
+export function FactsTable({ r }: { r: FreeResult }) {
+  const [a, b] = r.people;
+  const rows: [string, string, string][] = [
+    ["Sun · sidereal", cap(a.sunRashi), cap(b.sunRashi)],
+    ["Sun · western", a.sun, b.sun],
+    ["Moon rashi", a.moonRashi, b.moonRashi],
+    ["Nakshatra", a.nakshatra, b.nakshatra],
+    ["Lagna", a.timeKnown ? cap(a.lagnaRashi) : "—", b.timeKnown ? cap(b.lagnaRashi) : "—"],
+    ["Birth time", a.timeKnown ? "Known" : "Not given", b.timeKnown ? "Known" : "Not given"],
+  ];
+  return (
+    <table className="ck-table ck-facts">
+      <caption className="sr-only">Chart facts for {a.label} and {b.label}</caption>
+      <thead><tr><th scope="col"><span className="sr-only">Fact</span></th><th scope="col">A · {a.label}</th><th scope="col">B · {b.label}</th></tr></thead>
+      <tbody>
+        {rows.map(([k, x, y]) => (
+          <tr key={k}><td className="k">{k}</td><td className={x === "—" || x === "Not given" ? "muted" : ""}>{x}</td><td className={y === "—" || y === "Not given" ? "muted" : ""}>{y}</td></tr>
+        ))}
+      </tbody>
+    </table>
+  );
+}
+
+type Person = FreeResult["people"][number];
+export function chartFor(p: Person): { lagnaSign: number; basis: "LAGNA" | "CHANDRA"; planets: KundliPlanet[] } | null {
+  if (!p.planets?.length) return null;
+  const lag = p.timeKnown && p.lagnaRashi ? SIGN_INDEX[p.lagnaRashi] : SIGN_INDEX[p.moonRashi];
+  if (lag == null) return null;
+  const planets = p.planets.filter((x) => SIGN_INDEX[x.rashi] != null).map((x) => ({ id: x.id, signIndex: SIGN_INDEX[x.rashi], retrograde: x.retro && x.id !== "RA" && x.id !== "KE" }));
+  return { lagnaSign: lag, basis: p.timeKnown && p.lagnaRashi ? "LAGNA" : "CHANDRA", planets };
+}
+
+/** FIG. 02: a North-Indian chart per person (lagna when the birth time is known, else the Moon sign as house 1). */
+export function Charts({ r, people }: { r: FreeResult; people?: Person[] }) {
+  const list = people ?? r.people;
+  const charts = list.map((p) => ({ p, c: chartFor(p) })).filter((x) => x.c);
+  const [ref, inView] = useOnceVisible<HTMLDivElement>(0.25);
+  if (!charts.length) return null;
+  return (
+    <div ref={ref} className="ck-charts" style={list.length === 1 ? { gridTemplateColumns: "minmax(0, 360px)" } : undefined}>
+      {charts.map(({ p, c }) => (
+        <div key={p.key}>
+          <p className="ck-chartname"><span>{p.key.toUpperCase()} · {p.label}</span><span>{c!.basis === "LAGNA" ? "Lagna" : "Chandra"}</span></p>
+          {inView ? <KundliChart lagnaSign={c!.lagnaSign} planets={c!.planets} basis={c!.basis} size={360}
+            title={c!.basis === "LAGNA" ? "Rashi chart · whole sign" : "Moon as house 1"} /> : <div style={{ aspectRatio: "1 / 1.12" }} />}
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/** FIG. 01: the score. Sealed = solid redaction block (no digits at all). After payment the blind opens. */
+export function ScorePanel({ r, value, guna, single, verdict }: { r: FreeResult; value: number | null; guna?: number | null; single?: boolean; verdict?: string | null }) {
+  const open = value != null;
+  return (
+    <div className="ck-score" id="score-panel">
+      <div className="ck-strip"><span>Fig. 01 — Compatibility index</span><span>Guna Milan · 36-pt</span></div>
+      <div className="ck-score__body">
+        <SealedScore sealed={!open} value={value} />
+        <div>
+          {open ? (
+            <>
+              <p className="ck-score__copy">{verdict?.split(/(?<=[.!?])\s/)[0] || "Unsealed."}</p>
+              <p className="ck-score__meta">{guna != null ? <>Guna Milan <b>{guna}/36</b> → <b>{Math.round(value!)}/100</b> · </> : null}<b>TAB. 02</b> below has every koota.</p>
+            </>
+          ) : (
+            <>
+              <p className="ck-score__copy">{single ? "Your own chart is unlocked. The match score stays sealed until you unlock Match." : SEALED_COPY}</p>
+              <p className="ck-score__meta">Computed {stripDate(r.created)} · Lahiri · 8 kootas</p>
+            </>
+          )}
+          {r.timeUnknown && <p className="ck-warn" style={{ marginTop: 10 }}>⚠ Birth time missing for one of you: lagna facts skipped, score may shift ±2</p>}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/** Roasts as numbered findings: F-01 · RIYA · MOON IN SIMHA. */
+export function Findings({ r }: { r: FreeResult }) {
+  return (
+    <ol className="ck-finds">
+      {r.roasts.map((x, i) => {
+        const p = r.people.find((pp) => pp.key === x.key)!;
+        return (
+          <li key={x.key} className="ck-find">
+            <span className="ck-find__no">F-{String(i + 1).padStart(2, "0")}</span>
+            <div>
+              <p className="ck-find__who">{p.key.toUpperCase()} · {p.label} · Moon in {p.moonRashi}</p>
+              <p className="ck-find__txt">{x.text}</p>
+              <EvidenceChips chips={x.chips} />
+            </div>
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
+
+const RED_W = [62, 78, 44, 70, 55, 84, 48, 66, 74, 52, 80];
+/** TAB. 02: what the full report holds, as redacted rows (titles readable, contents never sent). */
+export function SealedRows({ r, kootas = true }: { r: FreeResult; kootas?: boolean }) {
+  const rows = [
+    ...(kootas ? KOOTA_ORDER.map((k) => ({ id: k, title: kootaTitle(k), kind: "Koota" })) : []),
+    ...r.teasers.map((t) => ({ id: t.id, title: t.title, kind: "Section" })),
+  ];
+  return (
+    <table className="ck-table ck-sealtab" aria-label="Sealed in the full report">
+      <thead><tr><th scope="col">№</th><th scope="col">Item</th><th scope="col" style={{ width: "34%" }}>Content</th><th scope="col" className="num">State</th></tr></thead>
+      <tbody>
+        {rows.map((x, i) => (
+          <tr key={x.id}>
+            <td className="muted">{String(i + 1).padStart(2, "0")}</td>
+            <td>{x.title}</td>
+            <td aria-label="Redacted"><span className="ck-red" style={{ width: `${RED_W[i % RED_W.length]}%` }} /></td>
+            <td className="lock">■ Sealed</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  );
+}
+
+type X = { href: string; title: string; line: string; price: string };
+export function CrossSell({ post, title }: { post?: boolean; title?: string }) {
+  const items: X[] = post
+    ? [
+        { href: "/roast", title: "Rashi Roast", line: "Your own chart, fully roasted", price: tierPrice("single") },
+        { href: "/squad", title: "Squad check", line: "Find the glue and the chaos agent", price: tierPrice("squad") },
+        { href: "/daily", title: "Daily Kalesh", line: "Today's fight forecast", price: "Free" },
+      ]
+    : [
+        { href: "/roast", title: "Rashi Roast", line: "Your own chart, fully roasted", price: tierPrice("single") },
+        { href: "/squad", title: "Squad check", line: "Up to 3 people", price: tierPrice("squad") },
+        { href: "/daily", title: "Daily Kalesh", line: "Today's fight forecast", price: "Free" },
+      ];
+  return (
+    <Sec label={title ?? "Index — more instruments"} right={`${items.length} entries`}>
+      <table className="ck-table ck-index">
+        <thead><tr><th scope="col">№</th><th scope="col">Instrument</th><th scope="col" className="num">Price</th><th scope="col"><span className="sr-only">Open</span></th></tr></thead>
+        <tbody>
+          {items.map((x, i) => (
+            <tr key={x.href} onClick={(e) => { if (!(e.target as HTMLElement).closest("a")) (e.currentTarget.querySelector("a") as HTMLAnchorElement | null)?.click(); }}>
+              <td className="muted">{String(i + 1).padStart(2, "0")}</td>
+              <td className="name"><Link href={x.href} className="ck-link" style={{ textDecoration: "none" }}>{x.title}</Link><span className="muted" style={{ display: "block", fontSize: 11 }}>{x.line}</span></td>
+              <td className="num">{x.price}</td>
+              <td className="arrow" aria-hidden="true">→</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </Sec>
+  );
+}
+
 export function Disclaimer() {
-  return <p className="t-legal text-center text-muted">For entertainment only. Not advice on health, money, relationships or marriage.</p>;
+  return <p className="ck-legal" style={{ textAlign: "center", marginTop: 32 }}>For entertainment only. Not advice on health, money, relationships or marriage.</p>;
 }

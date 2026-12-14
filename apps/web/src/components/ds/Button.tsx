@@ -1,9 +1,10 @@
 "use client";
 /**
- * Button (PRD 03 §1.2, §3.2, §4.3). Solid lime is ONLY for variant "primary" (one per viewport); "pay" is solid mint (trust zone).
- * Sizes (primary): L 60px · M 52px mobile / 56px desktop · S 40px. Secondary 48px · tertiary 48px hit area.
- * States: default / hover (2px offset lift, arrow +4px) / pressed (drops onto its shadow, 80ms) / focus-visible (2px lime ring + 2px
- * canvas gap) / loading (label hidden, width locked, aria-busy) / disabled (only when truly impossible).
+ * Button (design v3 §5). "primary" = --signal fill + ink text + mono arrow (one per viewport); "pay" = --verify fill,
+ * paper text, lock glyph (trust zone only). Sizes (primary): L 56px mobile / 52px desktop · M 52px · S 40px.
+ * Secondary: 1px ink outline, 48px. Tertiary: ink text, 1px underline at 3px, 48px hit area.
+ * States: hover (2px ink bar draws left→right inside the bottom edge, arrow +4px, 200ms) / pressed (fill darkens) /
+ * focus-visible (2px ink ring) / loading (label hidden, width locked, scan line, aria-busy) / disabled.
  * `aria-disabled` gives the disabled LOOK while staying clickable (incomplete forms point to the problem).
  */
 import Link from "next/link";
@@ -63,7 +64,8 @@ export function Button(props: ButtonProps) {
       <span className="ds-btn__inner">
         {left && <Icon name={left} size={variant === "pay" ? 18 : iconSize} className="ds-btn__icon ds-btn__icon--left" />}
         <span className="ds-btn__label">{stripArrow(children)}</span>
-        {right && <Icon name={right} size={iconSize} className="ds-btn__icon ds-btn__icon--right" />}
+        {right === "arrow-right" ? <span className="ds-btn__arrow" aria-hidden="true">→</span>
+          : right && <Icon name={right} size={iconSize} className="ds-btn__icon ds-btn__icon--right" />}
       </span>
       {loading && <span className="ds-spinner" aria-hidden="true" />}
       {loading && <span className="sr-only">{loadingLabel}</span>}

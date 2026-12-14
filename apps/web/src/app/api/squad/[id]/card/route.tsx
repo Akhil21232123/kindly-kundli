@@ -1,5 +1,4 @@
-import { featureCard } from "@/lib/features/card";
-import { P } from "@/lib/palette";
+import { D, FactTable, featureCard, M, mono, P } from "@/lib/features/card";
 import { ARCHETYPE, getMembers, getSquad, paidResult, ROLE } from "@/lib/features/squad";
 
 // GET /api/squad/:id/card?fmt=story|square -> PNG (paid squads only)
@@ -14,21 +13,18 @@ export async function GET(req: Request, ctx: { params: Promise<{ id: string }> }
   const members = (await getMembers(id)).slice(0, res.n);
   const arch = ARCHETYPE[res.dominant_element];
   return featureCard({
-    fmt, tag: "Squad report", path: "/squad", cta: "Check your squad →",
+    fmt, tag: "Squad report", id, path: "/squad", cta: "Check your squad. Find your Drama Starter.",
     body: (big) => (
-      <div style={{ display: "flex", flexDirection: "column", alignItems: "center" }}>
-        <div style={{ display: "flex", fontSize: big ? 56 : 44, fontWeight: 800, textAlign: "center" }}>{s.name}</div>
-        <div style={{ display: "flex", fontSize: big ? 40 : 32, color: P.pink, fontWeight: 800, marginTop: 12 }}>{arch.name}</div>
+      <div style={{ display: "flex", flexDirection: "column" }}>
+        <div style={{ display: "flex", fontFamily: D, fontWeight: 800, fontSize: big ? 120 : 80, lineHeight: 0.9 }}>{s.name}</div>
+        <div style={mono(big ? 22 : 18, { color: P.signalInk, marginTop: 16 })}>{arch.name}</div>
         <div style={{ display: "flex", alignItems: "flex-end", marginTop: big ? 40 : 16 }}>
-          <div style={{ display: "flex", fontSize: big ? 240 : 170, fontWeight: 900, lineHeight: 1, color: P.lime }}>{String(res.group_score_100)}</div>
-          <div style={{ display: "flex", fontSize: 60, marginBottom: 24, color: P.secondary }}>/100</div>
+          <div style={{ display: "flex", fontFamily: M, fontWeight: 500, fontSize: big ? 260 : 150, lineHeight: 0.8, letterSpacing: -12 }}>{String(res.group_score_100)}</div>
+          <div style={{ display: "flex", fontFamily: M, fontSize: big ? 64 : 46, color: P.ink3, marginLeft: 14 }}>/100</div>
         </div>
-        <div style={{ display: "flex", flexDirection: big ? "column" : "row", flexWrap: "wrap", justifyContent: "center", marginTop: big ? 50 : 20, maxWidth: 940 }}>
-          {members.map((m, i) => (
-            <div key={i} style={{ display: "flex", fontSize: big ? 38 : 28, margin: big ? "10px 0" : "6px 14px", justifyContent: "center" }}>
-              {`${m.nick} · ${ROLE[res.roles[i]].label}`}
-            </div>
-          ))}
+        <div style={mono(big ? 18 : 15, { color: P.ink3, marginTop: 16 })}>{`Group score · avg Guna Milan ${res.group_total_36}/36`}</div>
+        <div style={{ display: "flex", marginTop: big ? 44 : 20 }}>
+          <FactTable size={big ? 30 : 24} rows={members.map((m, i) => [m.nick.slice(0, 14), ROLE[res.roles[i]].label])} />
         </div>
       </div>
     ),

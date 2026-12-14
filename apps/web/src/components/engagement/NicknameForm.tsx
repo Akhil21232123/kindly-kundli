@@ -2,7 +2,8 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { Button, Card, TextInput } from "@/components/ds";
+import { Button, TextInput } from "@/components/ds";
+import { Panel } from "@/components/extras/ui";
 
 export default function NicknameForm() {
   const router = useRouter();
@@ -19,16 +20,13 @@ export default function NicknameForm() {
     router.refresh();
   }
   return (
-    <Card className="space-y-4">
-      <div>
-        <h2 className="t-h4">Pick a leaderboard nickname</h2>
-        <p className="t-micro mt-1 text-muted">A handle, not your real name. You can set it once.</p>
-      </div>
+    <Panel label="Leaderboard nickname" id="SET ONCE">
+      <p className="x-body x-2">A handle, not your real name. You can set it once.</p>
       <form className="flex items-start gap-3" onSubmit={(e) => { e.preventDefault(); save(); }}>
         <TextInput id="lb-nick" label="Nickname" labelHidden fieldClassName="flex-1" maxLength={16} placeholder="e.g. shani_ka_shishya"
           autoComplete="off" value={nick} error={err ?? undefined} onChange={(e) => setNick(e.target.value)} />
         <Button type="submit" variant="secondary" loading={busy} loadingLabel="Saving">Save</Button>
       </form>
-    </Card>
+    </Panel>
   );
 }

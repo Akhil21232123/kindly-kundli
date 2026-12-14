@@ -5,7 +5,7 @@
  * overlay/Razorpay is open, or when the parent says no (payment in progress, paid). Never discounts.
  */
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { Button, Mascot, Modal, useFinePointer, useIsDesktop } from "@/components/ds";
+import { Button, Modal, useFinePointer, useIsDesktop } from "@/components/ds";
 import { overlayStore } from "@/components/ds/overlay";
 import { track } from "@/lib/analytics";
 
@@ -53,7 +53,8 @@ export function ExitIntent({ enabled, title, primary, onPrimary, secondary, onSe
 
   const close = () => setOpen(false);
   return (
-    <Modal open={open} onClose={close} aside={<Mascot pose="wait" size={160} animated={false} decorative />}>
+    <Modal open={open} onClose={close}>
+      <p className="ck-lbl" style={{ margin: "0 40px 10px 0" }}><b>Before you go</b> · saved on this device</p>
       <p className="t-h3" style={{ margin: "0 40px 20px 0" }}>{title}</p>
       <div className="flex flex-wrap items-center gap-3">
         <Button variant="primary" size="M" data-autofocus onClick={() => { track("exit_modal_cta", { action: "primary" }, checkId); close(); onPrimary(); }}>{primary}</Button>

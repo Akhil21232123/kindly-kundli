@@ -1,4 +1,5 @@
 "use client";
+import "@/components/extras/extras.css";
 
 import { useEffect, useState } from "react";
 import { signName } from "@/lib/orbit/content";
@@ -23,14 +24,14 @@ export default function Boards() {
   }, [tab]);
 
   return (
-    <div className="space-y-4">
-      <div className="grid grid-cols-4 gap-1 rounded-full border border-subtle bg-surface-1 p-1 text-[13px] font-bold" role="tablist">
+    <div className="space-y-6">
+      <div className="grid grid-cols-4 border border-ink" role="tablist">
         {TABS.map(([id, label]) => (
           <button key={id} role="tab" aria-selected={tab === id} type="button" onClick={() => setTab(id)}
-            className={`tap rounded-full border-[1.5px] px-1 ${tab === id ? "border-lime-400 bg-surface-3 text-primary" : "border-transparent text-secondary"}`}>{label}</button>
+            className={`x-label tap px-1 ${tab === id ? "bg-ink !text-paper" : "!text-ink hover:bg-paper-2"}`}>{label}</button>
         ))}
       </div>
-      {loading || !data ? <div className="py-16 text-center text-muted">Counting the survivors...</div> : data.board === "zodiac" ? (
+      {loading || !data ? <p className="x-mono py-16 text-center text-[13px]">› COUNTING THE SURVIVORS <span className="cl-blink" aria-hidden>■</span></p> : data.board === "zodiac" ? (
         <Zodiac d={data as ZodiacRes} />
       ) : (
         <Table d={data as BoardRes} tab={tab} />
@@ -39,40 +40,38 @@ export default function Boards() {
   );
 }
 
-function RowView({ r }: { r: Row }) {
+function Rows({ rows }: { rows: Row[] }) {
   return (
-    <li className={`flex items-center gap-3 rounded-2xl px-3 py-2 ${r.me ? "bg-surface-3 ring-1 ring-lime-400/60" : ""}`}>
-      <span className={`t-data w-8 text-right font-bold ${r.rank <= 3 ? "text-lime-400" : "text-muted"}`}>{r.rank}</span>
-      <a href={`/orbit/r/${r.runId}`} className="min-h-12 flex-1 truncate py-3 font-semibold">{r.name}{r.me ? " (you)" : ""}{signName(r.sign) ? <span className="t-micro ml-2 font-normal text-muted">{signName(r.sign)}</span> : null}</a>
-      <span className="t-data text-lg font-bold">{r.score}</span>
-    </li>
+    <>
+      {rows.map((r) => (
+        <tr key={r.rank} className={r.me ? "is-me" : ""}>
+          <td className={r.rank <= 3 ? "" : "x-muted"} style={{ width: 56 }}>{r.rank <= 3 ? <b>{String(r.rank).padStart(2, "0")}</b> : String(r.rank).padStart(2, "0")}</td>
+          <td className="truncate"><a href={`/orbit/r/${r.runId}`} className="hover:underline">{r.name}{r.me ? " (you)" : ""}</a>{signName(r.sign) ? <span className="x-muted"> · {signName(r.sign)}</span> : null}</td>
+          <td className="num"><b>{r.score}</b></td>
+        </tr>
+      ))}
+    </>
   );
 }
 
 function Table({ d, tab }: { d: BoardRes; tab: string }) {
   return (
-    <div className="space-y-3">
-      <div className="flex items-baseline justify-between">
-        <h2 className="font-display text-xl font-extrabold">{d.title}</h2>
-        <span className="text-[11px] text-muted">{d.resets} · ties: earlier run wins</span>
-      </div>
-      {d.rows.length === 0 ? (
-        <div className="card p-6 text-center text-sm text-secondary">
-          {tab === "friends" ? "No friends yet. Send a duel link from the death screen: anyone who plays it joins this board." : "Nobody on the board yet. The throne is literally empty."}
-        </div>
-      ) : (
-        <ol className="card space-y-0.5 p-2">{d.rows.map((r) => <RowView key={r.rank} r={r} />)}</ol>
-      )}
-      {d.neighbours.length > 0 && (
-        <>
-          <div className="text-center text-xs text-faint">· · ·</div>
-          <ol className="card space-y-0.5 p-2">{d.neighbours.map((r) => <RowView key={r.rank} r={r} />)}</ol>
-        </>
-      )}
-      {d.me && d.gap && <p className="text-center text-sm font-semibold text-lime-400">{d.gap}</p>}
+    <div className="space-y-4">
+      <table className="x-table">
+        <caption>TAB. — {d.title} · {d.resets} · ties: earlier run wins</caption>
+        <thead><tr><th>Rank</th><th>Player</th><th className="num">Score</th></tr></thead>
+        <tbody>
+          {d.rows.length === 0 ? (
+            <tr><td colSpan={3} className="txt x-muted">{tab === "friends" ? "No friends yet. Send a duel link from the death screen: anyone who plays it joins this board." : "Nobody on the board yet. The top row is free."}</td></tr>
+          ) : <Rows rows={d.rows} />}
+          {d.neighbours.length > 0 && <tr><td colSpan={3} className="x-muted text-center">· · ·</td></tr>}
+          {d.neighbours.length > 0 && <Rows rows={d.neighbours} />}
+        </tbody>
+      </table>
+      {d.me && d.gap && <p className="x-label !text-ink">{d.gap}</p>}
       {!d.visible && (
-        <p className="card p-3 text-center text-sm text-secondary">
-          {d.myBest != null ? `Your best here is ${d.myBest}. ` : ""}Set a display name in the <a href="/orbit/codex" className="underline">Codex</a> to appear on public boards.
+        <p className="x-notice">
+          {d.myBest != null ? `Your best here is ${d.myBest}. ` : ""}Set a display name in the <a href="/orbit/codex">Codex</a> to appear on public boards.
         </p>
       )}
     </div>
@@ -82,25 +81,23 @@ function Table({ d, tab }: { d: BoardRes; tab: string }) {
 function Zodiac({ d }: { d: ZodiacRes }) {
   const max = Math.max(1, ...d.signs.map((s) => s.avg));
   return (
-    <div className="space-y-3">
-      <div>
-        <h2 className="font-display text-xl font-extrabold">{d.title}</h2>
-        <p className="text-[11px] text-muted">{d.resets}. Small signs can win. Your sign is cosmetic: it never changes difficulty.</p>
-      </div>
-      <ol className="card space-y-1 p-3">
-        {d.signs.map((s) => (
-          <li key={s.sign} className="flex items-center gap-2 text-sm">
-            <span className="w-6 text-right font-bold text-muted">{s.rank}</span>
-            <span className="w-28 truncate">{s.name}</span>
-            <span className="relative h-3 flex-1 overflow-hidden rounded-full bg-bone/10">
-              <span className="absolute inset-y-0 left-0 rounded-full bg-data-fill" style={{ width: `${(s.avg / max) * 100}%` }} />
-            </span>
-            <span className="t-data w-12 text-right font-bold">{s.avg || "-"}</span>
-            <span className="w-8 text-right text-[10px] text-faint">{s.players}p</span>
-          </li>
-        ))}
-      </ol>
-      <p className="text-center text-[11px] text-muted">For entertainment only. <a href="/daily" className="underline">See your sign&apos;s daily forecast →</a></p>
+    <div className="space-y-4">
+      <table className="x-table">
+        <caption>TAB. — {d.title} · {d.resets}</caption>
+        <thead><tr><th>Rank</th><th>Sign</th><th className="max-[430px]:hidden">Avg</th><th className="num">Score</th><th className="num">Players</th></tr></thead>
+        <tbody>
+          {d.signs.map((s) => (
+            <tr key={s.sign}>
+              <td className="x-muted" style={{ width: 56 }}>{String(s.rank).padStart(2, "0")}</td>
+              <td>{s.name}</td>
+              <td className="max-[430px]:hidden" style={{ width: "35%" }}><span className="x-bar"><i style={{ width: `${(s.avg / max) * 100}%` }} /></span></td>
+              <td className="num"><b>{s.avg || "—"}</b></td>
+              <td className="num x-muted">{s.players}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <p className="x-notice">Small signs can win. Your sign is cosmetic: it never changes difficulty. <a href="/daily">See your sign&apos;s daily forecast →</a></p>
     </div>
   );
 }

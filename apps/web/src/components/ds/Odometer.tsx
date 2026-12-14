@@ -1,38 +1,18 @@
 "use client";
 /**
- * Odometer (PRD 03 §4.3): mono digits that roll vertically (300ms default) when the value changes.
- * Non-digits (₹, /, %) stay static. Reduced motion: the new value appears with a 150ms fade.
- * Screen readers get the plain value.
+ * Odometer (API kept from PRD 03 §4.3) now renders the departure-board <SplitFlap/> (design v3 §7.3): changed
+ * characters flip through intermediate glyphs before settling. `duration` scales the flip count (300ms ≈ 5 flips).
+ * Reduced motion: the new value appears at once (handled by SplitFlap). Screen readers get the plain value.
  */
 import type { CSSProperties } from "react";
-import { useReducedMotion } from "./hooks";
-
-const DIGITS = "0123456789".split("");
+import { SplitFlap } from "@/components/instrument/SplitFlap";
 
 export function Odometer({ value, duration = 300, className, style }: { value: number | string; duration?: number; className?: string; style?: CSSProperties }) {
-  const rm = useReducedMotion();
   const text = String(value);
-  const chars = text.split("");
+  const flips = Math.max(3, Math.min(12, Math.round(duration / 60)));
   return (
     <span className={`ds-odo${className ? ` ${className}` : ""}`} style={style}>
-      <span className="sr-only">{text}</span>
-      {rm ? (
-        <span key={text} className="ds-odo__fade" aria-hidden="true">{text}</span>
-      ) : (
-        <span className="ds-odo__row" aria-hidden="true">
-          {chars.map((c, i) => {
-            const k = chars.length - i; // key from the right so units stay units
-            if (!/\d/.test(c)) return <span key={`s${k}`} className="ds-odo__sym">{c}</span>;
-            return (
-              <span key={`d${k}`} className="ds-odo__col">
-                <span className="ds-odo__strip" style={{ transform: `translateY(${-Number(c) * 10}%)`, transitionDuration: `${duration}ms` }}>
-                  {DIGITS.map((d) => <span key={d}>{d}</span>)}
-                </span>
-              </span>
-            );
-          })}
-        </span>
-      )}
+      <SplitFlap value={text} flips={flips} label={text} />
     </span>
   );
 }

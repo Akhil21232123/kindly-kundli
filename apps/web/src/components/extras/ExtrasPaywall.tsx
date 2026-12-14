@@ -1,16 +1,19 @@
 "use client";
 /**
- * Paywall for the extra products (Rashi Roast pack, Kalesh Decoder, Squad report). Payment zone = trust palette
- * (PRD 03 §1.3): mint trust surface, guardian mascot (pose 6), DS "pay" button, then the trust lines. Uses the shared
+ * Paywall for the extra products (Rashi Roast pack, Kalesh Decoder, Squad report). Trust zone (design v3 §5):
+ * 1px --verify border, mono "SECURE CHECKOUT · RAZORPAY" header, a ruled price table, the DS "pay" button,
+ * then the trust lines as a ruled list and the refund seal (rubber-stamp line art). Uses the shared
  * checkout API: POST /api/checkout {product, targetId}; the price is ALWAYS computed server-side (pricing.ts via
  * lib/products.ts). The figure shown here is only a label: list price from pricing.ts, or the server quote.
  */
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { Button, Card, Icon, Mascot, StickyBar, toast, type IconName, type MascotHandle } from "@/components/ds";
+import { Button, StickyBar, toast, type IconName } from "@/components/ds";
+import { SplitFlap } from "@/components/instrument";
 import { track } from "@/lib/analytics";
 import { REFUND_POLICY_ENABLED, rupees, TIERS, type TierId } from "@/lib/pricing";
 import { useStickyCta } from "./useStickyCta";
+import { Err } from "./ui";
 
 declare global {
   interface Window { Razorpay?: new (o: object) => { open: () => void; on: (e: string, cb: (r: unknown) => void) => void } }
@@ -53,7 +56,6 @@ export function ExtrasPaywall({ product, tier, targetId, title, lede, perks, pay
   const [mockOrder, setMockOrder] = useState<string | null>(null);
   const zoneRef = useRef<HTMLDivElement>(null);
   const btnRef = useRef<HTMLButtonElement>(null);
-  const mascot = useRef<MascotHandle>(null);
   const sticky = useStickyCta(zoneRef, btnRef);
 
   const pay = quote?.payPaise ?? list;
@@ -70,7 +72,6 @@ export function ExtrasPaywall({ product, tier, targetId, title, lede, perks, pay
 
   function unlocked() {
     track("payment_success", { product, tier, amount: pay }, targetId);
-    mascot.current?.celebrate();
     toast("Payment received. Unlocking now.", { tone: "trust" });
     window.setTimeout(() => router.refresh(), 900);
   }
@@ -111,83 +112,82 @@ export function ExtrasPaywall({ product, tier, targetId, title, lede, perks, pay
   }
 
   return (
-    <div ref={zoneRef} id="unlock">
-      <Card tone="trust" elevation={3} className="scroll-mt-24">
-        <div className="flex items-start gap-4">
-          <Mascot ref={mascot} pose="guardian" size={64} animated={false} className="shrink-0" />
-          <div className="min-w-0">
-            <p className="t-kicker" style={{ color: "var(--trust-300)" }}>One-time unlock</p>
-            <h2 className="t-h3 mt-1">{title}</h2>
+    <div ref={zoneRef} id="unlock" className="scroll-mt-24">
+      <section className="x-panel x-panel--verify" aria-labelledby="unlock-title">
+        <div className="x-panel__head"><span>Secure checkout · Razorpay</span><span>One-time</span></div>
+        <div className="x-panel__body">
+          <h2 id="unlock-title" className="x-h3">{title}</h2>
+          {lede && <p className="x-body x-2">{lede}</p>}
+
+          <table className="x-table">
+            <thead><tr><th>№</th><th>Included</th></tr></thead>
+            <tbody>
+              {perks.slice(0, 4).map((p, i) => (
+                <tr key={i}><td className="x-muted" style={{ width: 40 }}>{String(i + 1).padStart(2, "0")}</td><td className="txt">{p.text}</td></tr>
+              ))}
+            </tbody>
+          </table>
+
+          <div className="flex items-end justify-between gap-3 border-t border-ink pt-4">
+            <div className="min-w-0">
+              <p className="x-label">{TIERS[tier].name} · {TIERS[tier].people}</p>
+              {quote && <p className="x-micro mt-1" style={{ color: "var(--verify)" }}>{quote.reason ?? "Discount applied"}</p>}
+            </div>
+            <p className="flex items-baseline gap-2">
+              {quote && <s className="x-mono x-muted">{rupees(list)}</s>}
+              <span className="t-price-l"><SplitFlap value={price} className="sf-plain" label={price} /></span>
+            </p>
           </div>
+
+          <Button ref={btnRef} variant="pay" size="L" block loading={busy} loadingLabel="Opening UPI" onClick={start}
+            aria-label={`${payLabel} for ${price} one-time with UPI`}>
+            <span className="whitespace-nowrap">Unlock for {price}<span className="max-[419px]:hidden"> with UPI</span></span>
+          </Button>
+
+          {mockOrder && (
+            <button type="button" onClick={simulate} disabled={busy}
+              className="x-label min-h-12 w-full border border-dashed px-4" style={{ borderColor: "var(--verify)", color: "var(--verify)", borderRadius: 2 }}>
+              Dev mode · simulate a successful UPI payment
+            </button>
+          )}
+          <div aria-live="polite">{err && <Err>{err}</Err>}</div>
+
+          <TrustLines />
         </div>
-        {lede && <p className="t-body mt-3 text-secondary">{lede}</p>}
-
-        <ul className="mt-5 space-y-3">
-          {perks.slice(0, 4).map((p, i) => (
-            <li key={i} className="flex items-start gap-3">
-              <Icon name={p.icon} size={20} className="mt-0.5 shrink-0 text-trust-300" />
-              <span className="t-body">{p.text}</span>
-            </li>
-          ))}
-        </ul>
-
-        <div className="mt-6 flex items-end justify-between gap-3 border-t pt-5" style={{ borderColor: "color-mix(in srgb, var(--trust-500) 30%, transparent)" }}>
-          <div>
-            <p className="t-micro text-secondary">{TIERS[tier].name} · {TIERS[tier].people}</p>
-            {quote && <p className="t-micro mt-1" style={{ color: "var(--trust-300)" }}>{quote.reason ?? "Discount applied"}</p>}
-          </div>
-          <p className="flex items-baseline gap-2">
-            {quote && <s className="t-data text-muted">{rupees(list)}</s>}
-            <span className="t-price-l">{price}</span>
-          </p>
-        </div>
-
-        <Button ref={btnRef} variant="pay" size="L" block className="mt-5" loading={busy} loadingLabel="Opening UPI" onClick={start}
-          aria-label={`${payLabel} for ${price} one-time with UPI`}>
-          <span className="whitespace-nowrap">Unlock for {price}<span className="max-[419px]:hidden"> with UPI</span></span>
-        </Button>
-
-        {mockOrder && (
-          <button type="button" onClick={simulate} disabled={busy}
-            className="t-micro mt-3 min-h-12 w-full rounded-pill border border-dashed px-4 font-semibold"
-            style={{ borderColor: "var(--trust-500)", color: "var(--trust-300)" }}>
-            Dev mode: simulate a successful UPI payment
-          </button>
-        )}
-        <div aria-live="polite">
-          {err && <p role="alert" className="t-micro mt-3 flex items-start gap-2 text-error-400"><Icon name="alert" size={16} className="mt-0.5 shrink-0" />{err}</p>}
-        </div>
-
-        <TrustLines className="mt-5" />
-      </Card>
+      </section>
       <StickyBar visible={sticky && !mockOrder} variant="pay" label={`Unlock for ${price}`} loading={busy} onClick={() => btnRef.current?.scrollIntoView({ behavior: "smooth", block: "center" })} />
     </div>
   );
 }
 
-/** The three trust lines under Pay (PRD 01 §3.5.5). Refund line only while the policy is adopted. */
+/** The trust lines under Pay (PRD 01 §3.5.5) as a ruled list; refund seal only while the policy is adopted. */
 export function TrustLines({ className = "" }: { className?: string }) {
   return (
-    <ul className={`space-y-2.5 ${className}`}>
-      <li className="t-micro flex items-center gap-2" style={{ color: "var(--trust-300)" }}>
-        <Icon name="lock" size={16} className="shrink-0" /> One-time · No auto-renew
-      </li>
-      <li className="t-micro flex flex-wrap items-center gap-2 text-secondary">
-        <PayMark>Razorpay</PayMark><PayMark>UPI</PayMark>
-        <span>We never see your UPI PIN</span>
-      </li>
-      {REFUND_POLICY_ENABLED && (
-        <li className="t-micro flex items-center gap-2" style={{ color: "var(--trust-300)" }}>
-          <Icon name="shield" size={16} className="shrink-0" /> Not happy? Full refund within 24 hours.
-        </li>
-      )}
-    </ul>
+    <div className={`flex items-start justify-between gap-4 ${className}`}>
+      <ul className="min-w-0 flex-1 border-t border-[var(--verify)]">
+        {["One-time · no auto-renew", "Razorpay · UPI · we never see your UPI PIN", ...(REFUND_POLICY_ENABLED ? ["Not happy? Full refund within 24 hours"] : [])].map((t) => (
+          <li key={t} className="x-micro border-b border-rule py-2" style={{ color: "var(--ink-2)" }}>
+            <span style={{ color: "var(--verify)" }} aria-hidden="true">✓ </span>{t}
+          </li>
+        ))}
+      </ul>
+      {REFUND_POLICY_ENABLED && <RefundSeal />}
+    </div>
   );
 }
 
-function PayMark({ children }: { children: ReactNode }) {
+/** Circular rubber stamp, --verify line art, no fill. */
+function RefundSeal() {
   return (
-    <span className="inline-flex h-6 items-center rounded-xs border px-2 text-[11px] font-bold tracking-wide text-primary"
-      style={{ borderColor: "color-mix(in srgb, var(--trust-500) 45%, transparent)" }}>{children}</span>
+    <svg className="x-stamp" width="84" height="84" viewBox="0 0 100 100" role="img" aria-label="24-hour refund">
+      <defs><path id="seal-arc" d="M50 50m-36 0a36 36 0 1 1 72 0a36 36 0 1 1 -72 0" /></defs>
+      <circle cx="50" cy="50" r="47" fill="none" stroke="currentColor" strokeWidth="2" />
+      <circle cx="50" cy="50" r="27" fill="none" stroke="currentColor" strokeWidth="1.2" />
+      <text fill="currentColor" style={{ font: "500 9.5px var(--font-mono)", letterSpacing: "0.1em" }}>
+        <textPath href="#seal-arc" startOffset="0">FULL REFUND · WITHIN 24 HOURS · </textPath>
+      </text>
+      <text x="50" y="48" textAnchor="middle" fill="currentColor" style={{ font: "500 17px var(--font-mono)" }}>24H</text>
+      <text x="50" y="61" textAnchor="middle" fill="currentColor" style={{ font: "500 7.5px var(--font-mono)", letterSpacing: "0.12em" }}>REFUND</text>
+    </svg>
   );
 }

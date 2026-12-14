@@ -5,25 +5,45 @@
  * Empty focus → 8 popular Indian cities (instant, no fetch). 2+ characters → matches from /cities.json
  * (lazy, ~110 KB gzip, cached) incl. old names (Bangalore, Bombay, Calcutta, Madras, Gurgaon …). 48px rows.
  * Must pick from the list: typing without picking shows "Pick a city from the list so we get the coordinates right."
- * ids are GeoNames ids == the engine's place_id.
+ * ids are GeoNames ids == the engine's place_id. Rows carry lat/lon (3 dp); options read `Jaipur, RJ · 26.92°N 75.79°E`
+ * (design v3 §5) and the picked City includes the coords (for the compute log).
  */
 import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type ReactNode, type Ref } from "react";
 import { describedBy, Field, StatusIcon } from "./Field";
-import { Icon } from "./Icon";
 
-export type City = { id: number; label: string };
-type Row = [number, string, string];
+export type City = { id: number; label: string; lat?: number; lon?: number };
+type Row = [number, string, string, number?, number?];
 
 export const CITY_ERROR = "Pick a city from the list so we get the coordinates right.";
 export const CITY_HINT = "Can't find it? Pick the nearest big city — it changes the score by less than 1 point in most cases.";
 
 /** The 8 most-picked cities (same ids/labels as /cities.json rows 0–7), so the empty state needs no fetch. */
 export const POPULAR_CITIES: City[] = [
-  { id: 1275339, label: "Mumbai, Maharashtra" }, { id: 1273294, label: "Delhi, India" },
-  { id: 1277333, label: "Bengaluru, Karnataka" }, { id: 1269843, label: "Hyderabad, Telangana" },
-  { id: 1264527, label: "Chennai, Tamil Nadu" }, { id: 1275004, label: "Kolkata, West Bengal" },
-  { id: 1259229, label: "Pune, Maharashtra" }, { id: 1279233, label: "Ahmedabad, Gujarat" },
+  { id: 1275339, label: "Mumbai, Maharashtra", lat: 19.073, lon: 72.883 },
+  { id: 1273294, label: "Delhi, India", lat: 28.652, lon: 77.231 },
+  { id: 1277333, label: "Bengaluru, Karnataka", lat: 12.972, lon: 77.594 },
+  { id: 1269843, label: "Hyderabad, Telangana", lat: 17.384, lon: 78.456 },
+  { id: 1264527, label: "Chennai, Tamil Nadu", lat: 13.088, lon: 80.278 },
+  { id: 1275004, label: "Kolkata, West Bengal", lat: 22.563, lon: 88.363 },
+  { id: 1259229, label: "Pune, Maharashtra", lat: 18.52, lon: 73.855 },
+  { id: 1279233, label: "Ahmedabad, Gujarat", lat: 23.026, lon: 72.587 },
 ];
+
+/** Indian state / UT short codes for the option rows ("Jaipur, RJ"). Other regions show as written. */
+const STATE_CODE: Record<string, string> = {
+  "Andaman and Nicobar": "AN", "Andhra Pradesh": "AP", "Arunachal Pradesh": "AR", Assam: "AS", Bihar: "BR", Chandigarh: "CH",
+  Chhattisgarh: "CG", "Dadra and Nagar Haveli and Daman and Diu": "DH", Delhi: "DL", Goa: "GA", Gujarat: "GJ", Haryana: "HR",
+  "Himachal Pradesh": "HP", "Jammu and Kashmir": "JK", Jharkhand: "JH", Karnataka: "KA", Kerala: "KL", Ladakh: "LA",
+  Lakshadweep: "LD", "Madhya Pradesh": "MP", Maharashtra: "MH", Manipur: "MN", Meghalaya: "ML", Mizoram: "MZ", Nagaland: "NL",
+  Odisha: "OD", Puducherry: "PY", Punjab: "PB", Rajasthan: "RJ", Sikkim: "SK", "Tamil Nadu": "TN", Telangana: "TG",
+  Tripura: "TR", "Uttar Pradesh": "UP", Uttarakhand: "UK", "West Bengal": "WB", India: "IN",
+};
+const shortRegion = (r: string) => STATE_CODE[r] ?? r;
+/** "26.92°N 75.79°E" */
+export function formatCoords(lat?: number, lon?: number): string {
+  if (lat == null || lon == null) return "";
+  return `${Math.abs(lat).toFixed(2)}°${lat >= 0 ? "N" : "S"} ${Math.abs(lon).toFixed(2)}°${lon >= 0 ? "E" : "W"}`;
+}
 
 let rowsPromise: Promise<Row[]> | null = null;
 export function loadCities(): Promise<Row[]> {
@@ -47,7 +67,7 @@ export function searchCities(rows: Row[], q: string, limit = 8): City[] {
     if (!` ${key}`.includes(` ${query}`)) continue;
     const name = fold(label.split(",")[0]);
     const tier = name === query ? 0 : name.startsWith(query) ? 1 : 2;
-    hits.push({ c: { id, label }, k: (i < 60 ? 0 : 10) + tier + i / 1e6 });
+    hits.push({ c: { id, label, lat: rows[i][3], lon: rows[i][4] }, k: (i < 60 ? 0 : 10) + tier + i / 1e6 });
     if (hits.length > 400) break;
   }
   return hits.sort((a, b) => a.k - b.k).slice(0, limit).map((h) => h.c);
@@ -156,17 +176,18 @@ export function CityCombobox({ value, onChange, label = "Birth city", id: idProp
         />
         <StatusIcon valid={!!value && !shown} invalid={!!shown} />
         <div className={`ds-combo__pop${expanded ? " is-open" : ""}`} hidden={!expanded}>
-          {!typed && <p className="ds-combo__head" aria-hidden="true">Popular cities</p>}
+          <p className="ds-combo__head" aria-hidden="true"><span>{typed ? "Matches" : "Popular cities"}</span><span>Lat · Lon</span></p>
           <ul ref={listRef} id={listId} role="listbox" tabIndex={-1} aria-label={typed ? "Matching cities" : "Popular cities"} className="ds-combo__list">
             {results.map((c, i) => {
               const [city, ...rest] = c.label.split(", ");
+              const region = rest.join(", ");
+              const geo = formatCoords(c.lat, c.lon);
               return (
-                <li key={c.id} id={`${id}-opt-${i}`} role="option" aria-selected={i === active}
+                <li key={c.id} id={`${id}-opt-${i}`} role="option" aria-selected={i === active} aria-label={geo ? `${c.label}, ${geo}` : c.label}
                   className={`ds-combo__opt${i === active ? " is-active" : ""}`}
                   onMouseDown={(e) => e.preventDefault()} onClick={() => pick(c)} onMouseMove={() => active !== i && setActive(i)}>
-                  <Icon name="pin" size={18} className="ds-combo__pin" />
-                  <span className="ds-combo__city">{city}</span>
-                  {rest.length > 0 && <span className="ds-combo__region">, {rest.join(", ")}</span>}
+                  <span className="ds-combo__name">{city}{region && <span className="ds-combo__region">, {shortRegion(region)}</span>}</span>
+                  {geo && <span className="ds-combo__geo">{geo}</span>}
                 </li>
               );
             })}

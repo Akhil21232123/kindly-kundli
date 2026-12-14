@@ -159,5 +159,6 @@ def current_transits(at: datetime | None = None) -> dict:
     for name, body in PLANETS.items():
         lon, speed = _sidereal(jd, body)
         out[name] = {"sign": SIGNS[int(lon // 30)], "sign_index": int(lon // 30),
-                     "retrograde": speed < 0 and name not in ("Sun", "Moon", "Rahu")}
+                     "retrograde": speed < 0 and name not in ("Sun", "Moon", "Rahu"),
+                     "lon": round(lon, 4), "speed": round(speed, 5)}
     return out

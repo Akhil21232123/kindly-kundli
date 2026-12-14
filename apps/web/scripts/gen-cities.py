@@ -1,7 +1,8 @@
 """Generate apps/web/public/cities.json for the CityCombobox (PRD 01 §3.5.2).
 
 Source: geonamescache (same dataset + geonameid ids as services/astro/app/geo.py, so ids == engine place_id).
-Output: compact JSON array of [id, label, searchKey], ordered by rank:
+Output: compact JSON array of [id, label, searchKey, lat, lon] (coords to 3 dp, shown in the combobox and the
+compute log), ordered by rank:
   8 popular Indian cities first, then all India (pop >= 15k) by population, then world cities (pop >= 300k).
 searchKey = space-separated lowercase ASCII names (official + short ASCII alternates + known renames).
 Run: python3 scripts/gen-cities.py
@@ -80,7 +81,7 @@ def main() -> None:
         for a in ALIASES.get(name, []):
             if a not in names:
                 names.append(a)
-        return [c["geonameid"], label, " ".join(names)]
+        return [c["geonameid"], label, " ".join(names), round(float(c["latitude"]), 3), round(float(c["longitude"]), 3)]
 
     pop_ids = []
     for p in POPULAR:

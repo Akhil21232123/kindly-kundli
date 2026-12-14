@@ -1,0 +1,96 @@
+/* Instrument primitives (design v3 §7). Tokens come from src/styles/tokens.css (--ink, --paper, --signal, --rule…). */
+
+/* ---------- ZodiacWheel ---------- */
+.iw { margin: 0; position: relative; }
+.iw-svg { display: block; width: 100%; height: auto; overflow: visible; font-family: var(--font-mono); }
+.iw-rule { fill: none; stroke: var(--ink); stroke-width: 1.6; }
+.iw-hair { fill: none; stroke: var(--rule); stroke-width: 1.2; }
+.iw-tick { stroke: var(--ink); stroke-width: 1.1; }
+.iw-mark { fill: var(--signal); opacity: 0.16; }
+.iw-sign { fill: var(--ink); font-size: 19px; font-weight: 500; letter-spacing: 0.12em; }
+.iw-sign.is-mark { fill: var(--signal-ink); }
+.iw-nak { fill: var(--ink-3); font-size: 12px; }
+.iw-center { fill: var(--ink); }
+.iw-planet { fill: var(--paper); stroke: var(--ink); stroke-width: 2; transition: r 160ms var(--ease-out); }
+.iw-planet.is-lum { fill: var(--signal); stroke: var(--ink); }
+.iw-pid { fill: var(--ink); font-size: 15px; font-weight: 500; pointer-events: none; }
+.iw-body { cursor: default; outline: none; }
+.iw-body:focus-visible .iw-planet { stroke-width: 4; }
+.iw-leader { stroke: var(--ink); stroke-width: 1; stroke-dasharray: 3 4; opacity: 0.55; }
+.iw-leader.is-on, .iw-body.is-on .iw-leader { opacity: 1; stroke-dasharray: none; }
+.iw-tag { fill: var(--ink); }
+.iw-tagtext { fill: var(--paper); font-size: 20px; font-weight: 500; letter-spacing: 0.04em; }
+.iw-cap { display: flex; justify-content: space-between; gap: 12px; margin-top: 10px; font: 500 11px/1.3 var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-3); }
+
+/* draw-in: elements with pathLength=1 */
+.iw-draw { stroke-dasharray: 1; stroke-dashoffset: 1; }
+.iw.is-drawn .iw-draw { animation: iw-draw 900ms var(--ease-out) forwards; }
+@keyframes iw-draw { to { stroke-dashoffset: 0; } }
+.iw-sector { opacity: 0; transition: opacity 360ms var(--ease-out); }
+.iw.is-drawn .iw-sector { opacity: 1; }
+
+.iw-table { width: 100%; border-collapse: collapse; font: 400 13px/1.2 var(--font-mono); color: var(--ink); font-variant-numeric: tabular-nums; }
+.iw-table th { text-align: left; font-weight: 500; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-3); padding: 0 8px 8px 0; border-bottom: 1px solid var(--ink); }
+.iw-table td { padding: 7px 8px 7px 0; border-bottom: 1px solid var(--rule); white-space: nowrap; }
+.iw-table .num { text-align: right; }
+.iw-muted { color: var(--ink-3); }
+
+/* ---------- KundliChart ---------- */
+.kc { margin: 0; }
+.kc svg { display: block; width: 100%; height: auto; overflow: visible; font-family: var(--font-mono); }
+.kc-line { fill: none; stroke: var(--ink); stroke-width: 1.6; }
+.kc-draw { stroke-dasharray: 1; stroke-dashoffset: 1; }
+.kc.is-drawn .kc-draw { animation: iw-draw 700ms var(--ease-out) forwards; }
+.kc-num { fill: var(--ink-3); font-size: 13px; }
+.kc-asc { fill: var(--signal-ink); font-size: 11px; letter-spacing: 0.1em; }
+.kc-p { fill: var(--ink); font-size: 17px; font-weight: 500; }
+.kc-fade { opacity: 0; transition: opacity 300ms var(--ease-out); }
+.kc-drop { opacity: 0; transform: translateY(-10px); transition: opacity 260ms var(--ease-out), transform 260ms var(--ease-out); }
+.kc.is-drawn .kc-fade, .kc.is-drawn .kc-drop { opacity: 1; transform: none; }
+.kc-cap { display: flex; justify-content: space-between; gap: 8px; margin-top: 10px; font: 500 11px/1.3 var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-3); }
+
+/* ---------- SplitFlap ---------- */
+.sf { display: inline-flex; gap: 0.06em; font-family: var(--font-mono), var(--nf-rupee); font-variant-numeric: tabular-nums; line-height: 1; }
+.sf-cell { position: relative; display: inline-block; min-width: 0.66em; padding: 0.08em 0.04em; text-align: center; background: var(--ink); color: var(--paper); }
+.sf-cell::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 1px; background: var(--paper); opacity: 0.35; }
+.sf-cell.is-sym, .sf-cell.is-blank { background: transparent; color: inherit; min-width: 0.4em; }
+.sf-cell.is-sym::after, .sf-cell.is-blank::after { display: none; }
+.sf.sf-plain .sf-cell { background: transparent; color: inherit; }
+.sf.sf-plain .sf-cell::after { background: currentColor; opacity: 0.18; }
+
+/* ---------- ComputeLog ---------- */
+.cl { border: 1px solid var(--ink); background: var(--paper); font: 400 13px/1.55 var(--font-mono); color: var(--ink); }
+.cl-head { display: flex; justify-content: space-between; padding: 8px 12px; border-bottom: 1px solid var(--ink); font-size: 11px; font-weight: 500; letter-spacing: 0.08em; }
+.cl-blink { animation: cl-blink 1s steps(2, start) infinite; color: var(--signal); }
+@keyframes cl-blink { to { visibility: hidden; } }
+.cl-body { list-style: none; margin: 0; padding: 10px 12px; min-height: 9.5em; }
+.cl-line { display: flex; gap: 8px; align-items: baseline; white-space: nowrap; overflow: hidden; }
+.cl-k { font-weight: 500; min-width: 10.5ch; }
+.cl-v { overflow: hidden; text-overflow: ellipsis; }
+.cl-dots { flex: 1; min-width: 12px; border-bottom: 1px dotted var(--ink-3); transform: translateY(-4px); }
+.cl-s { min-width: 2.5ch; text-align: right; font-weight: 500; }
+.cl-s.is-err { color: var(--error); }
+.cl-wait { display: inline-block; animation: cl-wait 900ms steps(4) infinite; width: 3ch; overflow: hidden; vertical-align: bottom; }
+@keyframes cl-wait { from { width: 0; } to { width: 4ch; } }
+
+/* ---------- SealedScore ---------- */
+.ss { display: inline-grid; grid-template-columns: max-content max-content; width: max-content; justify-self: start; align-items: end; column-gap: 8px; row-gap: 8px; }
+.ss-win { position: relative; display: inline-block; min-width: 2.2ch; font: 500 var(--ss-size, 88px)/1 var(--font-mono); color: var(--ink); perspective: 600px; }
+.ss-XL { --ss-size: clamp(72px, 12vw, 128px); }
+.ss-L { --ss-size: 56px; }
+.ss-val { display: inline-block; min-width: 2ch; min-height: 1em; }
+.ss-val .sf-cell { background: transparent; color: var(--ink); padding: 0; min-width: 0.6em; }
+.ss-val .sf-cell::after { display: none; }
+.ss-blind { position: absolute; inset: -0.04em -0.06em; display: grid; grid-template-rows: repeat(7, 1fr); row-gap: 2px; }
+.ss-blind i { display: block; background: var(--ink); transform-origin: 50% 50%; transition: transform 700ms var(--ease-in-out), opacity 700ms var(--ease-in-out); }
+.ss.is-open .ss-blind i { transform: rotateX(90deg); opacity: 0; }
+.ss-max { font: 400 calc(var(--ss-size) * 0.34)/1 var(--font-mono); color: var(--ink-3); padding-bottom: 0.1em; }
+.ss-label { grid-column: 1 / -1; font: 500 11px/1 var(--font-mono); letter-spacing: 0.1em; color: var(--ink-3); }
+.ss:not(.is-open) .ss-label::before { content: "■ "; color: var(--signal); }
+
+@media (prefers-reduced-motion: reduce) {
+  .iw-draw, .kc-draw { stroke-dashoffset: 0 !important; animation: none !important; }
+  .iw-sector, .kc-fade, .kc-drop { opacity: 1 !important; transform: none !important; transition: none !important; }
+  .ss-blind i { transition: none !important; }
+  .cl-blink, .cl-wait { animation: none !important; }
+}

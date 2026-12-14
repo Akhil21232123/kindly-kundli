@@ -28,11 +28,11 @@ export function Checkbox({ checked, onChange, children, error, id: idProp, name,
         <input ref={ref} id={id} name={name} type="checkbox" className="ds-check__input" checked={checked} disabled={disabled}
           aria-invalid={error ? true : undefined} aria-describedby={error ? `${id}-error` : undefined}
           onChange={(e) => onChange(e.target.checked)} />
-        <span className="ds-check__box" aria-hidden="true"><Icon name="check" size={16} strokeWidth={2.5} /></span>
+        <span className="ds-check__box" aria-hidden="true"><Icon name="check" size={16} strokeWidth={2} /></span>
         <span className="ds-row__label ds-check__label">{children}</span>
       </label>
       <div aria-live="polite">
-        {error && <p id={`${id}-error`} className="ds-field__error"><Icon name="alert" size={16} />{error}</p>}
+        {error && <p id={`${id}-error`} className="ds-field__error"><span className="ds-field__errtag" aria-hidden="true">ERR</span><span>{error}</span></p>}
       </div>
     </div>
   );

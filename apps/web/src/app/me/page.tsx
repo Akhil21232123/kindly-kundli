@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { MyChecks } from "@/components/check/MyChecks";
+import "@/components/check/check.css";
 import ProgressPanel from "@/components/engagement/ProgressPanel";
 import { FRIEND_DISCOUNT_PAISE, REFERRER_REWARD_PAISE } from "@/lib/referral";
 import { anonId } from "@/lib/server";
@@ -14,14 +15,14 @@ async function Progress() {
 
 export default function Page() {
   return (
-    <main className="mx-auto w-full max-w-[720px] space-y-6 px-5 pb-24 pt-6 desk:pt-12">
-      <div className="space-y-1">
-        <p className="t-kicker">Saved on this device</p>
-        <h1 className="t-h2">My checks</h1>
+    <main className="ck-page" style={{ maxWidth: 960 }}>
+      <div className="ck-cover">
+        <div className="ck-headstrip"><span>Index · My checks</span><span>Saved on this device</span></div>
+        <h1 className="ck-names">My checks</h1>
       </div>
       <MyChecks friendPaise={FRIEND_DISCOUNT_PAISE} rewardPaise={REFERRER_REWARD_PAISE} />
-      <Suspense fallback={null}><Progress /></Suspense>
-      <p className="t-legal pt-4 text-center text-muted">Credits only, no cash value. For entertainment only.</p>
+      <div className="ck-sec"><Suspense fallback={null}><Progress /></Suspense></div>
+      <p className="ck-legal" style={{ textAlign: "center", marginTop: 32 }}>Credits only, no cash value. For entertainment only.</p>
     </main>
   );
 }

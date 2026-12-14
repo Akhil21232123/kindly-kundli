@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
 import { io } from "next/cache";
 import { Suspense } from "react";
-import { Card, Icon, Skeleton } from "@/components/ds";
+import { Skeleton } from "@/components/ds";
 import QuestGame from "@/components/engagement/QuestGame";
-import { Disclaimer, Hero, IconList, Page } from "@/components/extras/ui";
-import { titleFor } from "@/lib/engagement/quest";
+import { Disclaimer, Hero, Page, RowLinks, Strip } from "@/components/extras/ui";
+import { STEPS, START_SCORE, titleFor } from "@/lib/engagement/quest";
 import { getRun, todaysScoredRun } from "@/lib/engagement/questServer";
 import { getProfile } from "@/lib/engagement/server";
+import { todayIST, prettyDay } from "@/lib/engagement/time";
 import { anonId } from "@/lib/server";
 
 type Props = { searchParams: Promise<{ vs?: string }> };
@@ -38,33 +39,50 @@ async function Quest({ searchParams }: Props) {
   );
 }
 
+async function Day() {
+  await io();
+  return <>{prettyDay(todayIST())}</>;
+}
+
+/** TAB. 01: the rules, as numbers. */
+function Rules() {
+  const rows: [string, string][] = [
+    ["Scenes", String(STEPS)],
+    ["Start score", String(START_SCORE)],
+    ["Score range", "0 – 1000"],
+    ["Ranked runs", "1 / day"],
+    ["Practice runs", "Unlimited"],
+    ["Odds tilt", "Your Moon element"],
+    ["Scene set", "Today's transits, 06:00 IST"],
+  ];
+  return (
+    <table className="x-table">
+      <caption>TAB. 01 — Rules of play</caption>
+      <tbody>{rows.map(([k, v]) => <tr key={k}><th scope="row">{k}</th><td className="num">{v}</td></tr>)}</tbody>
+    </table>
+  );
+}
+
 export default function QuestPage(props: Props) {
   return (
     <Page>
-      <div className="grid grid-cols-1 gap-8 desk:grid-cols-12 desk:gap-10">
-        <div className="space-y-6 desk:col-span-5">
-          <Hero kicker="Daily mini-game" title="Kalesh Quest" lede="One day, six choices, today's real transits. Survive with your peace intact." />
-          <Card tone="low" className="hidden desk:block">
-            <IconList items={[
-              { icon: "moon", text: "Scenes change with today's sky" },
-              { icon: "star", text: "Your Moon element tilts the odds" },
-              { icon: "score", text: "One ranked run a day, practice unlimited" },
-              { icon: "share", text: "Send a beat-my-score link" },
-            ]} />
-          </Card>
-          <nav className="flex gap-3" aria-label="Daily">
-            <a href="/daily" className="t-micro inline-flex min-h-12 items-center gap-2 rounded-pill border border-border-default px-4 font-semibold hover:border-lime-400"><Icon name="moon" size={16} />Daily forecast</a>
-            <a href="/leaderboard" className="t-micro inline-flex min-h-12 items-center gap-2 rounded-pill border border-border-default px-4 font-semibold hover:border-lime-400"><Icon name="score" size={16} />Leaderboard</a>
-          </nav>
+      <Strip n="KQ" name={<>Kalesh Quest · <Suspense fallback="today"><Day /></Suspense></>} right="Daily mini-game" className="mb-8 desk:mb-12" />
+      <div className="x-grid">
+        <div className="x-c5 min-w-0 space-y-10">
+          <Hero kicker={<>Daily mini-game · <b>free</b></>} title="Kalesh Quest" lede="One day, six choices, today's real transits. Survive with your peace intact." />
+          <Rules />
+          <RowLinks items={[
+            { href: "/daily", n: "D-01", t: "Daily Kalesh forecast", d: "Your Moon vs today's sky" },
+            { href: "/leaderboard", n: "D-02", t: "Weekly leaderboard", d: "Sum of ranked runs" },
+          ]} />
         </div>
-        <div className="desk:col-span-6 desk:col-start-7">
-          <Suspense fallback={<Skeleton height={480} radius={24} />}>
+        <div className="min-w-0 desk:col-span-6 desk:col-start-7">
+          <Suspense fallback={<Skeleton height={480} radius={0} />}>
             <Quest {...props} />
           </Suspense>
         </div>
       </div>
-      <Disclaimer className="mt-12" />
-      <p className="t-legal mt-1 text-center text-muted">One ranked run per day, practice unlimited. Ranks are points, never spend.</p>
+      <Disclaimer extra="Ranks are points, never spend" />
     </Page>
   );
 }

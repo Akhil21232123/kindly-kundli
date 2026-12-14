@@ -12,7 +12,7 @@ The PRD is the source of truth for scope (`docs/PRD.pdf`, written under the work
 
 ## Non-negotiable rules
 1. The LLM never computes astrology. It only rewrites copy from computed facts (`lib/llm.ts`).
-2. Never send the exact score to the browser before payment (`hookView` exposes only the first digit).
+2. Never send any part of the score before payment (no digit, no digit count: `FreeResult.score` is `{ sealed: true }`).
 3. Price is set server-side (`PRICE_PAISE`). Never trust amounts from the client.
 4. Payment unlock must be idempotent (`markPaid`) and verified by HMAC (client verify + webhook).
 5. No fake urgency, fake counters or fake reviews (India's 2023 dark-pattern guidelines). Social proof = real DB counts only.

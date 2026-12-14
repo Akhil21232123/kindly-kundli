@@ -1,7 +1,7 @@
 "use client";
 /**
  * Mobile sticky action bar (PRD 01 §4.2/§4.3, AC-24..29).
- * Fixed bottom, 64px + safe-area, --surface-header + 12px blur, 1px top border; 52px primary button with 16px insets.
+ * Fixed bottom, 64px + safe-area, paper with a 1px ink top rule; 52px primary button with 16px insets.
  * Slides 240ms --ease-out; label cross-fades 160ms and is announced (aria-live polite); never changes height.
  * Sits above the on-screen keyboard (visualViewport). Hidden while any BottomSheet/Modal is open and while the
  * site footer is ≥ 30% visible. `disabled` = disabled LOOK but still clickable (point at the first invalid field);
@@ -20,7 +20,7 @@ export type StickyBarProps = {
   /** Extra description announced with the button (e.g. "Fill in your birth city"). */
   helper?: string;
   desktop?: boolean;
-  /** "pay" (solid mint) when the bar starts or resumes a payment; "primary" (solid lime) otherwise. */
+  /** "pay" (--verify) when the bar starts or resumes a payment; "primary" (--signal) otherwise. */
   variant?: "primary" | "pay";
 };
 
@@ -76,7 +76,7 @@ export function StickyBar({ visible, label, onClick, loading, disabled, helper, 
           {labels.prev && <span key={`p${labels.n}`} className="ds-xfade__out" aria-hidden="true">{labels.prev.replace(/\s*→\s*$/, "")}</span>}
           <span key={`c${labels.n}`} className="ds-xfade__in">{labels.cur.replace(/\s*→\s*$/, "")}</span>
         </span>
-        {!loading && /→\s*$/.test(labels.cur) && <svg className="ds-btn__icon ds-btn__icon--right" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4.5 12h15 M13.5 6l6 6-6 6" /></svg>}
+        {!loading && /→\s*$/.test(labels.cur) && <span className="ds-btn__arrow" aria-hidden="true">→</span>}
       </Button>
       {helper && <span id="ds-sticky-helper" className="sr-only">{helper}</span>}
     </div>

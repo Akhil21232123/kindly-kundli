@@ -1,14 +1,12 @@
 "use client";
 /**
- * Share card (PRD 03 §3.4, PRD 01 §3.4 / §3.5.4): on screen 300 × 400 (mobile) / 280 × 380 (≥ 1024).
- * variant "canvas" (flat midnight) or "paper" (bone, for exports/receipts). Score in mono; a "?" in score.text is a
- * locked digit rendered as a blurred slot-machine glyph cycling 0–9 every 90ms (static under reduced motion).
- * `reveal` lands the first digit with a spring (scale .6 → 1, 320ms). `tilt` rotates the card (deg).
+ * Share card (PRD 01 §3.4 / §3.5.4, design v3): a printed slip, 300 × 400 (mobile) / 280 × 380 (≥ 1024).
+ * variant "canvas" (paper, ink border) or "paper" (paper-2). Mono header strip with the Saturn mark; score in mono;
+ * a "?" in score.text is a locked digit rendered as a solid ink redaction cell. `reveal` fades the first digit in. `tilt` rotates the card (deg).
  * Names truncate at 14 characters with an ellipsis.
  */
-import { useEffect, useState, type CSSProperties } from "react";
-import { useReducedMotion } from "./hooks";
-import { MascotMark } from "./Mascot";
+import type { CSSProperties } from "react";
+import { SaturnMark } from "@/components/instrument/SaturnMark";
 
 export type ShareCardProps = {
   names: string[] | string;
@@ -26,15 +24,9 @@ export type ShareCardProps = {
 
 const trunc = (s: string) => (s.length > 14 ? `${s.slice(0, 13).trimEnd()}…` : s);
 
+/** A locked digit: a solid ink redaction cell (design v3 §9: no digits before payment). */
 function SlotDigit() {
-  const rm = useReducedMotion();
-  const [d, setD] = useState(7);
-  useEffect(() => {
-    if (rm) return;
-    const t = window.setInterval(() => setD((x) => (x + 3) % 10), 90);
-    return () => clearInterval(t);
-  }, [rm]);
-  return <span className="ds-share__slot" aria-hidden="true">{rm ? "?" : d}</span>;
+  return <span className="ds-share__slot" aria-hidden="true" />;
 }
 
 export function ShareCard({ names, signs, score, line, variant = "canvas", tilt = 0, kicker, reveal, className, style }: ShareCardProps) {
@@ -46,8 +38,8 @@ export function ShareCard({ names, signs, score, line, variant = "canvas", tilt 
   return (
     <figure className={`ds-share ds-share--${variant}${list.join("").length > 16 ? " ds-share--long" : ""}${className ? ` ${className}` : ""}`} style={{ ...(tilt ? { rotate: `${tilt}deg` } : {}), ...style }}>
       <div className="ds-share__top">
-        <MascotMark size={24} />
-        <span className="ds-share__brand">Astro<b>Apocalypse</b></span>
+        <SaturnMark size={20} />
+        <span className="ds-share__brand">AstroApocalypse</span>
         {kicker && <span className="ds-share__kicker">{kicker}</span>}
       </div>
       <figcaption className="ds-share__names">

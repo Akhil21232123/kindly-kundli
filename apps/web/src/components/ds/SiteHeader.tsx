@@ -1,10 +1,10 @@
 "use client";
 /**
- * Site header (PRD 01 §3.1 / AC-1..4, PRD 02 §3.1 / §4.2, PRD 03 §3.3).
- * Mobile (< 1024): 56 → 48px after 120px scroll; mascot mark 28 + wordmark (display 18/800, "Apocalypse" lime);
- *   "My checks" (48px hit) + menu button (48×48) opening a bottom-sheet menu from MENU, 56px rows with prices.
- * Desktop (≥ 1024): 72 → 60px after 80px scroll; mark 32 + wordmark 20/800; inline nav (15/600, 24px apart,
- *   underline grows from centre, price tooltip after 400ms); "My checks"; header CTA slot from useHeaderCta().
+ * Site header (PRD 01 §3.1 / AC-1..4, PRD 02 §3.1 / §4.2, design v3 §5).
+ * 56px paper bar with a 1px ink bottom rule (48px after scrolling 120px mobile / 80px desktop). Left: the Saturn
+ * line mark + ASTROAPOCALYPSE (Archivo wdth 75 / 800 caps). Mobile: "My checks" (mono caps, 48px hit) + menu button
+ * opening a bottom-sheet menu from MENU (56px numbered rows with mono prices). Desktop (≥ 1024): inline mono-caps nav
+ * (underline draws left→right, price tooltip after 400ms), "My checks", header CTA slot from useHeaderCta().
  * The outer box keeps its height so shrinking never shifts content (CLS 0).
  */
 import Link from "next/link";
