@@ -116,6 +116,7 @@ export function HomeFilm({ priceLine }: { priceLine: string }) {
             <IdCard v={view} actions={<>
               <BtnLink href={`/2027/new?c=${view.id}`} block glyph="→">See your 2027</BtnLink>
               <BtnLink href={`/id/${view.id}/add`} variant="line" block glyph="+">Match with someone</BtnLink>
+              <a className="f-btn f-btn--text" href={`/id/${view.id}#kd-t`}><span>Open my full kundli</span></a>
               <ShareButton id={view.id} nick={view.nick} />
             </>} />
           </div>

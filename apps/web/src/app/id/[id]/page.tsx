@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import { connection } from "next/server";
 import { BtnLink, EntertainmentNote } from "@/components/film";
 import { IdCard } from "@/components/cosmic/IdCard";
+import { KundliSection } from "@/components/kundli/Kundli";
 import { ShareButton } from "@/components/cosmic/HomeFilm";
 import { StillSky } from "@/components/cosmic/StillSky";
 import { getCosmicId, idView } from "@/lib/cosmic";
@@ -48,6 +49,7 @@ async function IdPage({ params }: P) {
             <IdCard v={v} actions={v.owner ? <>
               <BtnLink href={`/2027/new?c=${v.id}`} block glyph="→">See your 2027</BtnLink>
               <BtnLink href={`/id/${v.id}/add`} variant="line" block glyph="+">Match with someone</BtnLink>
+              <a className="f-btn f-btn--text" href="#kd-t"><span>See my full kundli ↓</span></a>
               <ShareButton id={v.id} nick={v.nick} />
             </> : <>
               <BtnLink href={`/v/${v.id}`} block glyph="→">Match your sky with {v.nick}</BtnLink>
@@ -56,6 +58,7 @@ async function IdPage({ params }: P) {
           </div>
         </div>
       </div>
+      {v.kundli && <KundliSection k={v.kundli} />}
       <EntertainmentNote />
     </>
   );

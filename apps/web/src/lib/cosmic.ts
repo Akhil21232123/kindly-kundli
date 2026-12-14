@@ -47,6 +47,14 @@ export async function getCosmicId(id: string): Promise<CosmicRow | null> {
 }
 
 export type SkyView = { lat: number; lst: number; ayanamsa: number | null; bodies: Record<string, [number, number]>; planets: { planet: string; rashi: string; degree: number; nakshatra: string }[] };
+export type KundliData = {
+  timeKnown: boolean; lagnaSign: number | null; moonSign: number;
+  planets: { planet: string; rashi: string; signIndex: number; degree: number; nakshatra: string; pada: number; house: number | null; dignity: string; retrograde: boolean; combust: boolean }[];
+  yogas: { name: string; strength: string | null; rule: string; evidence: string[] }[];
+  manglik: { flag: boolean; effective: boolean; cancellations: string[] } | null;
+  mahadashas: { lord: string; start: string; end: string }[];
+  current: { maha: string; antar: string; end: string } | null;
+};
 export type IdView = {
   id: string; nick: string; owner: boolean;
   title: string; nakshatra: string; nakDeva: string; pada: number; rashi: string; uncertain: boolean;
@@ -60,6 +68,8 @@ export type IdView = {
   sky: SkyView | null;
   /** owner only */
   birth?: { jd: number | null; label: string; lon: number | null };
+  /** owner only: the real chart, for the kundli section (exact positions would reveal the birth moment publicly) */
+  kundli?: KundliData;
 };
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
@@ -103,6 +113,7 @@ export async function idView(row: CosmicRow, viewerAnon: string | null): Promise
     couplet: row.copy?.couplet ?? bankCouplet(row), ai: !!row.copy?.ai,
     rarity, sky,
   };
+  if (owner) v.kundli = kundliOf(c);
   if (owner && "birth_date" in row.input) {
     const [y, mo, d] = row.input.birth_date.split("-").map(Number);
     const time = row.input.birth_time ?? "time unknown";
@@ -117,3 +128,19 @@ export async function idView(row: CosmicRow, viewerAnon: string | null): Promise
 
 /** The engine chart for the year page / pair, by ID (server only). */
 export const chartOf = (row: CosmicRow) => row.chart;
+
+export function kundliOf(c: ChartV2): KundliData {
+  const x = c as ChartV2 & { yogas?: { name: string; present: boolean; strength?: string | null; rule: string; evidence?: string[] }[];
+    manglik?: { flag: boolean; effective?: boolean; cancellations?: { evidence: string }[] };
+    dasha?: { mahadashas?: { lord: string; start: string; end: string }[]; current?: { maha: string; antar: string; end: string } } };
+  return {
+    timeKnown: c.time_known, lagnaSign: c.lagna?.sign_index ?? null, moonSign: c.moon.sign_index,
+    planets: c.planets.map((p) => ({ planet: p.planet, rashi: p.rashi ?? p.sign, signIndex: p.sign_index, degree: p.degree, nakshatra: p.nakshatra,
+      pada: (p as { pada?: number }).pada ?? 0, house: p.house ?? null, dignity: (p as { dignity?: string }).dignity ?? "",
+      retrograde: !!p.retrograde, combust: !!(p as { combust?: boolean }).combust })),
+    yogas: (x.yogas ?? []).filter((y) => y.present).map((y) => ({ name: y.name, strength: y.strength ?? null, rule: y.rule, evidence: y.evidence ?? [] })),
+    manglik: x.manglik ? { flag: x.manglik.flag, effective: x.manglik.effective ?? x.manglik.flag, cancellations: (x.manglik.cancellations ?? []).map((k) => String((k as { evidence: unknown }).evidence)) } : null,
+    mahadashas: (x.dasha?.mahadashas ?? []).map((m) => ({ lord: m.lord, start: m.start, end: m.end })),
+    current: x.dasha?.current ? { maha: x.dasha.current.maha, antar: x.dasha.current.antar, end: x.dasha.current.end } : null,
+  };
+}
