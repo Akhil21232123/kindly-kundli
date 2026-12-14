@@ -97,7 +97,7 @@ async function anthropicGenerate(req: GenRequest): Promise<GenResult> {
 /**
  * Claude through OpenRouter. Model ids change, so the first call reads OpenRouter's public model list (in the
  * background, cached per instance) and picks the newest Claude Haiku (free copy) / Sonnet (paid report) unless
- * OPENROUTER_MODEL_FREE / OPENROUTER_MODEL_REPORT pin one. data_collection "deny" keeps prompts out of training.
+ * OPENROUTER_MODEL_FREE / OPENROUTER_MODEL_REPORT pin one. Org keys with guardrails fall back to the best model the key allows.
  */
 let orModels: Promise<string[] | null> | null = null;
 let orList: string[] | null = null;
@@ -115,12 +115,66 @@ function orPick(kind: ModelKind): string {
   const cands = orList.filter((id) => id.startsWith("anthropic/") && id.includes(family) && !/:|beta|thinking/.test(id)).sort((a, b) => ver(b) - ver(a));
   return cands[0] ?? pinned;
 }
+/*
+ * Keys issued by an organisation (e.g. a university) often carry guardrails: only some providers/models are allowed
+ * ("0 endpoints … match your guardrail restrictions and data policy"). When the preferred Claude model is refused we
+ * ask OpenRouter which models THIS key may use (/v1/models/user, falling back to the public list) and switch to the
+ * best allowed one, remembered per instance. Models that reject structured output get plain JSON prompting instead.
+ */
+let orUser: Promise<string[] | null> | null = null;
+function orAllowed(): Promise<string[] | null> {
+  const auth = { authorization: `Bearer ${process.env.OPENROUTER_API_KEY?.trim() ?? ""}` };
+  const list = (path: string) => fetch(`${orBase()}${path}`, { headers: auth, signal: AbortSignal.timeout(5000), cache: "no-store" })
+    .then((r) => (r.ok ? r.json() : null)).then((j: { data?: { id?: string }[] } | null) => j?.data?.map((m) => m.id ?? "").filter(Boolean) ?? null).catch(() => null);
+  orUser ??= list("/v1/models/user").then((l) => l ?? list("/v1/models")).then((l) => { if (!l) setTimeout(() => { orUser = null; }, 60_000); return l; });
+  return orUser;
+}
+const OR_PREF: Record<ModelKind, RegExp[]> = {
+  fast: [/^anthropic\/claude[^/]*haiku/, /^anthropic\/claude/, /^google\/gemini[^/]*flash/, /^openai\/gpt[^/]*mini/, /^openai\/gpt/, /^google\/gemini/, /^x-ai\/grok/, /^deepseek\//, /^qwen\//, /^meta-llama\/llama[^/]*(70b|405b|maverick)/, /^mistralai\//],
+  report: [/^anthropic\/claude[^/]*sonnet/, /^anthropic\/claude[^/]*opus/, /^anthropic\/claude/, /^openai\/gpt-5(?!.*(mini|nano))/, /^google\/gemini[^/]*pro/, /^openai\/gpt/, /^google\/gemini/, /^x-ai\/grok/, /^deepseek\//, /^qwen\//, /^meta-llama\//, /^mistralai\//],
+};
+const orChosen: Partial<Record<ModelKind, string>> = {};
+const orDenied = new Set<string>();
+const orNoSchema = new Set<string>();
+const orVer = (id: string) => Number((id.match(/(\d+(?:\.\d+)?)/g) ?? ["0"]).at(-1));
+async function orAlternative(kind: ModelKind): Promise<string | null> {
+  const all = await orAllowed();
+  if (!all) return null;
+  const ok = all.filter((id) => !orDenied.has(id) && !/:free$|embed|audio|image|tts|guard|moderat|whisper|search|vision-only|instruct-tiny/i.test(id));
+  for (const re of OR_PREF[kind]) {
+    const c = ok.filter((id) => re.test(id)).sort((x, y) => orVer(y) - orVer(x));
+    if (c.length) return c[0];
+  }
+  return ok[0] ?? null;
+}
+export const openrouterChoice = () => ({ ...orChosen, denied: [...orDenied] });
+
 async function openrouterGenerate(req: GenRequest): Promise<GenResult> {
-  const model = orPick(req.kind);
+  let model = orChosen[req.kind] ?? orPick(req.kind);
+  let r = await orCall(req, model, !orNoSchema.has(model));
+  for (let hop = 0; hop < 4 && !r.data; hop++) {
+    const msg = r.error ?? "";
+    if (/^400\b/.test(msg) && /response_format|json_schema|structured|schema/i.test(msg) && !orNoSchema.has(model)) {
+      orNoSchema.add(model);                       // this model can't do structured output: plain JSON prompting
+      r = await orCall(req, model, false);
+      continue;
+    }
+    if (!/^(40[0-9]|41[0-9])\b/.test(msg) || /^429/.test(msg)) break;   // only refusals / unknown models switch models
+    orDenied.add(model);
+    const alt = await orAlternative(req.kind);
+    if (!alt || alt === model) break;
+    model = alt; orChosen[req.kind] = alt;
+    r = await orCall(req, model, !orNoSchema.has(model));
+  }
+  return r;
+}
+
+async function orCall(req: GenRequest, model: string, structured: boolean): Promise<GenResult> {
   const t0 = Date.now();
   const turns = userTurns(req);
+  const jsonHint = structured ? "" : `\nReply with ONE JSON object only (no prose, no code fences) matching this JSON schema:\n${JSON.stringify(req.schema)}`;
   const messages = [
-    { role: "system", content: STYLE },
+    { role: "system", content: STYLE + jsonHint },
     ...(turns.length === 1 ? [{ role: "user", content: turns[0] }]
       : [{ role: "user", content: turns[0] }, { role: "assistant", content: "(rejected answer omitted)" }, { role: "user", content: turns[1] }]),
   ];
@@ -133,11 +187,10 @@ async function openrouterGenerate(req: GenRequest): Promise<GenResult> {
         "HTTP-Referer": process.env.NEXT_PUBLIC_SITE_URL?.trim() || "https://astroapocalypse.com",
         "X-Title": "AstroApocalypse",
       },
+      // No provider data-policy filter of our own: prompts carry only computed chart facts ("Person A").
       body: JSON.stringify({
         model, max_tokens: req.maxTokens, messages, temperature: 0.9,
-        response_format: { type: "json_schema", json_schema: { name: "copy", strict: true, schema: req.schema } },
-        // No provider data-policy filter: on this account it left 0 Claude endpoints (404). Prompts carry only
-        // computed chart facts ("Person A"), never nicknames or birth data, so nothing personal is sent.
+        ...(structured ? { response_format: { type: "json_schema", json_schema: { name: "copy", strict: true, schema: req.schema } } } : {}),
       }),
       signal: AbortSignal.timeout(req.timeoutMs), cache: "no-store",
     });
@@ -166,8 +219,6 @@ async function openrouterGenerate(req: GenRequest): Promise<GenResult> {
   }
 }
 
-// ------------------------------------------------------------------ Gemini (REST, no SDK)
-/** Gemini responseSchema is an OpenAPI subset: upper-case types, no additionalProperties. */
 export function toGeminiSchema(s: unknown): unknown {
   if (Array.isArray(s)) return s.map(toGeminiSchema);
   if (!s || typeof s !== "object") return s;

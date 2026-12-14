@@ -171,3 +171,18 @@ test("OpenRouter provider (Claude via OpenRouter) when OPENROUTER_API_KEY is set
     delete process.env.OPENROUTER_API_KEY;
   }
 });
+
+test("OpenRouter org key with guardrails: Claude refused → switches to a model the key may use", { skip }, async () => {
+  process.env.OPENROUTER_API_KEY = "test-uni-key";
+  try {
+    mock.queue.push("guardrail");
+    const before = mock.log.length;
+    const copy = await W.generateFreeCopy(row(uid()));
+    assert.ok(copy, "AI copy accepted from the allowed model");
+    const calls = mock.log.slice(before).filter((l) => l.provider === "openrouter");
+    assert.match(calls[0].body.model, /^anthropic\//, "tried Claude first");
+    assert.equal(calls.at(-1).body.model, "google/gemini-9-flash", "then the best allowed fast model (Flash ranks above GPT mini; never an embedding model)");
+  } finally {
+    delete process.env.OPENROUTER_API_KEY;
+  }
+});

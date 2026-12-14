@@ -46,6 +46,11 @@ export async function startMock(port = 0) {
       res.writeHead(200, { "content-type": "application/json" });
       return res.end(JSON.stringify({ models: ["gemini-2.5-flash", "gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemini-3.6-flash"].map((m) => ({ name: `models/${m}`, supportedGenerationMethods: ["generateContent"] })) }));
     }
+    if (req.method === "GET" && req.url.startsWith("/v1/models/user")) {
+      // models THIS key may use (an org key with guardrails: no Anthropic)
+      res.writeHead(200, { "content-type": "application/json" });
+      return res.end(JSON.stringify({ data: ["openai/gpt-x-mini", "google/gemini-9-flash", "openai/text-embedding-x"].map((id) => ({ id })) }));
+    }
     if (req.method === "GET" && req.url.startsWith("/v1/models")) {
       res.writeHead(200, { "content-type": "application/json" });
       return res.end(JSON.stringify({ data: ["anthropic/claude-haiku-5.5", "anthropic/claude-sonnet-5.5", "openai/gpt-x"].map((id) => ({ id })) }));
@@ -59,11 +64,15 @@ export async function startMock(port = 0) {
       const prompt = gemini ? p.contents.map((c) => c.parts.map((x) => x.text).join("")).join("\n")
         : p.messages.filter((m) => m.role !== "system").map((m) => m.content).join("\n");
       const system = gemini ? p.systemInstruction?.parts?.[0]?.text ?? "" : or ? p.messages.find((m) => m.role === "system")?.content ?? "" : p.system ?? "";
-      const schema = gemini ? p.generationConfig.responseSchema : or ? p.response_format.json_schema.schema : p.output_config.format.schema;
+      const hinted = () => { const sys = p.messages.find((m) => m.role === "system")?.content ?? ""; const i = sys.indexOf("matching this JSON schema:\n"); return i >= 0 ? JSON.parse(sys.slice(i + 28)) : null; };
+      const schema = gemini ? p.generationConfig.responseSchema : or ? (p.response_format?.json_schema?.schema ?? hinted()) : p.output_config.format.schema;
       const scenario = queue.shift() ?? "ok";
       log.push({ provider: gemini ? "gemini" : or ? "openrouter" : "anthropic", url: req.url, scenario, prompt, system, key: req.headers["x-goog-api-key"] ?? req.headers["x-api-key"] ?? req.headers["authorization"], schemaType: lower(schema.type), body: p });
       const send = (status, obj) => setTimeout(() => { res.writeHead(status, { "content-type": "application/json" }); res.end(JSON.stringify(obj)); }, scenario === "slow" ? 3000 : 20);
       if (or && (scenario === "429" || scenario === "500")) return send(Number(scenario), { error: { code: Number(scenario), message: "x" } });
+      if (or && scenario === "guardrail" && String(p.model).startsWith("anthropic/")) { queue.unshift("guardrail"); return send(404, { error: { code: 404, message: "0 endpoints out of 5 requested are available matching your guardrail restrictions and data policy." } }); }
+      if (or && scenario === "guardrail") queue.length = 0;
+      if (or && scenario === "noschema" && p.response_format) { queue.unshift("noschema"); return send(400, { error: { code: 400, message: "response_format json_schema is not supported by this model" } }); }
       if (scenario === "429") return send(429, gemini ? { error: { code: 429, status: "RESOURCE_EXHAUSTED", message: "quota" } } : { type: "error", error: { type: "rate_limit_error", message: "rate" } });
       if (scenario === "500") return send(500, gemini ? { error: { code: 500, status: "INTERNAL" } } : { type: "error", error: { type: "api_error", message: "x" } });
       const text = scenario === "malformed" ? '{"roasts": [ {"key": "a", "text": "unterminated' : JSON.stringify(answer(schema, prompt, scenario));
