@@ -139,11 +139,24 @@ def match_v2(req: MatchReq):
                                                    "manglik", "overlays")}}
 
 
+class YearReq(BaseModel):
+    person: Person
+    year: int = Field(ge=1950, le=2100)
+
+
+@app.post("/v2/year", dependencies=[Depends(auth)])
+def year_v2(req: YearReq):
+    """Year ahead from the natal Moon: gochar with vedha, Sade Sati / Dhaiya, ingresses, retrogrades, dashas."""
+    c = _v2(req.person)
+    return {"chart": c, "year": year_ahead(c, req.year)}
+
+
 @app.get("/transits", dependencies=[Depends(auth)])
 def transits():
     return current_transits()
 
 from .engage import make_router as _engage_router  # noqa: E402
+from .year import year_ahead  # noqa: E402
 app.include_router(_engage_router(auth))
 
 
