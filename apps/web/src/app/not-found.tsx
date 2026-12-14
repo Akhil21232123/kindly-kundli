@@ -1,0 +1,21 @@
+import Link from "next/link";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = { title: "Lost in space", robots: { index: false } };
+
+/** 404: the same film look, no sky renderer (keeps a wrong link cheap). */
+export default function NotFound() {
+  return (
+    <section className="mx-auto flex w-full max-w-[560px] flex-1 flex-col justify-center gap-5 px-6 py-24">
+      <p className="f-deva">शून्य</p>
+      <h1 className="f-title f-title--l">This page drifted <em>out of orbit</em>.</h1>
+      <p className="f-cap" style={{ fontSize: 16 }}>
+        The link may be old or mistyped. Your own skies are always under My skies.
+      </p>
+      <div className="mt-4 flex flex-col gap-3">
+        <Link href="/" className="f-btn f-btn--solid">Rewind my sky <span aria-hidden>→</span></Link>
+        <Link href="/2027" className="f-btn">See my 2027 <span aria-hidden>→</span></Link>
+      </div>
+    </section>
+  );
+}

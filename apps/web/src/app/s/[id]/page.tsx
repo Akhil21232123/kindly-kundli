@@ -20,7 +20,7 @@ type Props = { params: Promise<{ id: string }> };
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params;
   return {
-    title: "Our kundli result | AstroApocalypse",
+    title: "Our kundli result",
     openGraph: { images: [{ url: `/api/card/${id}?fmt=square`, width: 1080, height: 1080 }] },
     robots: { index: false },
   };

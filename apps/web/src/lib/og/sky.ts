@@ -47,8 +47,8 @@ export async function skySvg(o: { lat: number; lst: number; bodies: OgBody[]; w:
   return "data:image/svg+xml;base64," + Buffer.from(svg).toString("base64");
 }
 
-let fonts: Promise<{ name: string; data: Buffer; weight: 400 | 500; style: "normal" | "italic" }[]> | null = null;
-export const ogFonts = () => (fonts ??= Promise.all([
-  ["Bodoni", "bodoni-500.woff", 500, "normal"], ["Bodoni", "bodoni-400i.woff", 400, "italic"],
-  ["PlexMono", "plexmono-500.woff", 500, "normal"], ["PlexSans", "plexsans-400.woff", 400, "normal"],
-].map(async ([name, f, weight, style]) => ({ name: name as string, data: await readFile(join(process.cwd(), "src", "fonts", "og", f as string)), weight: weight as 400 | 500, style: style as "normal" | "italic" }))));
+let fonts: Promise<{ name: string; data: Buffer; weight: 400 | 700; style: "normal" }[]> | null = null;
+/** Geist only: Satori has no Indic shaping (matras and conjuncts come out scrambled), so share images stay in English. */
+export const ogFonts = () => (fonts ??= Promise.all(([
+  ["Geist", "geist-400.woff", 400], ["Geist", "geist-700.woff", 700]
+] as const).map(async ([name, f, weight]) => ({ name, data: await readFile(join(process.cwd(), "src", "fonts", "og", f)), weight, style: "normal" as const }))));

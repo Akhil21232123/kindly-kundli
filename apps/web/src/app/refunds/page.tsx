@@ -4,7 +4,7 @@ import { Prose, Sec } from "@/components/home/Prose";
 import { Mail, RefundPolicy } from "@/components/home/legal";
 
 export const metadata: Metadata = {
-  title: "Refunds | AstroApocalypse",
+  title: "Refunds",
   description: "Not happy? Email us within 24 hours of buying for a full refund. No forms.",
   alternates: { canonical: "https://astroapocalypse.com/refunds" },
 };

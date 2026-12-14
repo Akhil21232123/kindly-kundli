@@ -15,7 +15,7 @@ type Props = { params: Promise<{ id: string }> };
 const ROLE_ICON: Record<SquadRole, IconName> = { glue: "bestie", drama_starter: "flame", peacemaker: "lifebuoy", planner: "clock", chaos_agent: "refresh" };
 
 export async function generateMetadata(): Promise<Metadata> {
-  return { title: "Squad report | AstroApocalypse", robots: { index: false } };
+  return { title: "Squad report", robots: { index: false } };
 }
 
 function MemberList({ members, me, n }: { members: Member[]; me: string | null; n: number }) {

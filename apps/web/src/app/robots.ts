@@ -1,0 +1,15 @@
+import type { MetadataRoute } from "next";
+import { SITE_URL } from "@/lib/site/url";
+
+/** Previews are never indexed. Production: public pages only; personal results, APIs and parked features stay out. */
+export default function robots(): MetadataRoute.Robots {
+  if (process.env.VERCEL_ENV && process.env.VERCEL_ENV !== "production") return { rules: { userAgent: "*", disallow: "/" } };
+  return {
+    rules: {
+      userAgent: "*",
+      allow: "/",
+      disallow: ["/api/", "/id/", "/v/", "/c/", "/s/", "/check/", "/2027/new", "/me", "/auth/", "/lab", "/styleguide", "/orbit", "/quest", "/leaderboard", "/roast", "/decode", "/squad"],
+    },
+    sitemap: `${SITE_URL}/sitemap.xml`,
+  };
+}

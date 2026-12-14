@@ -5,7 +5,7 @@ import SquadForm from "@/components/extras/SquadForm";
 import { Hl, Hero, IconList, LandingGrid, Page } from "@/components/extras/ui";
 import { TIERS, tierPrice } from "@/lib/pricing";
 
-export const metadata: Metadata = { title: "Squad Report | AstroApocalypse", description: "Who's the Glue, who's the Drama Starter? Your friend group's kundli, decoded." };
+export const metadata: Metadata = { title: "Squad Report", description: "Who's the Glue, who's the Drama Starter? Your friend group's kundli, decoded." };
 
 const STEPS: { icon: IconName; title: string; body: string }[] = [
   { icon: "plus", title: "Create the squad", body: "Name it and add your own details." },

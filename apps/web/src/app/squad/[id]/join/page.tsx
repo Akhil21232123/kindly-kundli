@@ -11,7 +11,7 @@ import { anonId } from "@/lib/server";
 type Props = { params: Promise<{ id: string }> };
 
 export async function generateMetadata(): Promise<Metadata> {
-  return { title: "Join the squad | AstroApocalypse", robots: { index: false } };
+  return { title: "Join the squad", robots: { index: false } };
 }
 
 async function JoinView({ params }: Props) {

@@ -9,7 +9,7 @@ import { getProfile } from "@/lib/engagement/server";
 import { addDays, prettyDay, weekStartIST } from "@/lib/engagement/time";
 import { anonId } from "@/lib/server";
 
-export const metadata: Metadata = { title: "Weekly Kalesh Quest leaderboard | AstroApocalypse" };
+export const metadata: Metadata = { title: "Weekly Kalesh Quest leaderboard" };
 
 const MEDAL = ["var(--lime-400)", "var(--text-secondary)", "var(--amber-400)"];
 const fmt = (n: number) => n.toLocaleString("en-IN");

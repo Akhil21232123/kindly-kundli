@@ -1,3 +1,4 @@
+import { SITE_URL } from "@/lib/site/url";
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
@@ -27,13 +28,13 @@ const deva = localFont({
   variable: "--nf-deva", display: "swap", preload: false, adjustFontFallback: false,
 });
 
-const SITE = process.env.NEXT_PUBLIC_SITE_URL || (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "https://astroapocalypse.com");
 
 export const metadata: Metadata = {
-  metadataBase: new URL(SITE),
+  metadataBase: new URL(SITE_URL),
   title: { default: "AstroApocalypse · your sky, rewound", template: "%s · AstroApocalypse" },
   description: `Your real birth-night sky, your 2027 by Gochar and Dasha, and a kundli match that roasts you both. Indian astrology, done properly. Free to start; full match ${tierPrice("match")}.`,
-  openGraph: { title: "AstroApocalypse", description: "Your sky, rewound to the night you were born.", type: "website" },
+  openGraph: { title: "AstroApocalypse", description: "Your sky, rewound to the night you were born.", type: "website", siteName: "AstroApocalypse", locale: "en_IN" },
+  twitter: { card: "summary_large_image" },
   appleWebApp: { capable: true, title: "AstroApocalypse", statusBarStyle: "black-translucent" },
 };
 export const viewport: Viewport = { themeColor: P.canvas, width: "device-width", initialScale: 1, viewportFit: "cover" };

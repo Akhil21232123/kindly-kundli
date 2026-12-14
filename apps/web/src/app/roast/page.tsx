@@ -7,7 +7,7 @@ import { FreeVsPaid, Hl, Hero, LandingGrid, Page } from "@/components/extras/ui"
 import { fromNick } from "@/lib/features/roast";
 import { tierPrice } from "@/lib/pricing";
 
-export const metadata: Metadata = { title: "Rashi Roast | AstroApocalypse", description: "Get roasted by your own kundli. Sun, moon, nakshatra and lagna, all computed, all judging you." };
+export const metadata: Metadata = { title: "Rashi Roast", description: "Get roasted by your own kundli. Sun, moon, nakshatra and lagna, all computed, all judging you." };
 
 type Props = { searchParams: Promise<{ from?: string | string[] }> };
 

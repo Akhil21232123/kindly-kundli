@@ -17,7 +17,7 @@ import { anonId } from "@/lib/server";
 type Props = { searchParams: Promise<{ rashi?: string }> };
 
 export const metadata: Metadata = {
-  title: "Daily Kalesh Forecast | AstroApocalypse",
+  title: "Daily Kalesh Forecast",
   description: "Free daily forecast from real sidereal transits and your Moon rashi. Kalesh meter, lucky chai, who to avoid.",
 };
 

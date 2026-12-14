@@ -19,17 +19,18 @@ export default async function Image({ params }: { params: Promise<{ id: string }
     <div style={{ width: "100%", height: "100%", display: "flex", position: "relative", background: "#04050A", color: "#EDE9E1" }}>
       {bg && <img src={bg} width={1200} height={630} style={{ position: "absolute", inset: 0 }} alt="" />}
       <div style={{ position: "absolute", left: 0, top: 0, bottom: 0, width: 760, display: "flex", background: "linear-gradient(90deg, rgba(4,5,10,.92) 55%, rgba(4,5,10,0))" }} />
-      <div style={{ position: "relative", display: "flex", flexDirection: "column", justifyContent: "center", padding: "0 64px", width: 760, gap: 10 }}>
-        <div style={{ display: "flex", fontFamily: "PlexMono", fontSize: 18, letterSpacing: 5, color: "#C9C5BC" }}>RASHI PATRA · ASTROAPOCALYPSE</div>
-        <div style={{ display: "flex", fontFamily: "Bodoni", fontWeight: 500, fontSize: 112, lineHeight: 1, letterSpacing: -2 }}>{row?.nick ?? "Your sky"}</div>
-        <div style={{ display: "flex", fontFamily: "Bodoni", fontWeight: 400, fontStyle: "italic", fontSize: 40, color: "#C9C5BC" }}>{m ? `born under ${m.nakshatra}` : "rewound to the night you were born"}</div>
-        {m && <div style={{ display: "flex", fontFamily: "PlexMono", fontSize: 20, letterSpacing: 3, color: "#9D998F", marginTop: 6 }}>{(NAK_TITLE[m.nakshatra_index] ?? "").toUpperCase()}</div>}
-        {m && <div style={{ display: "flex", gap: 34, marginTop: 26, fontFamily: "Bodoni", fontWeight: 500, fontSize: 34 }}>
-          <div style={{ display: "flex", flexDirection: "column" }}><span style={{ fontFamily: "PlexMono", fontSize: 15, letterSpacing: 3, color: "#7B786F" }}>CHANDRA</span>{m.rashi}</div>
-          {m.yoni && <div style={{ display: "flex", flexDirection: "column" }}><span style={{ fontFamily: "PlexMono", fontSize: 15, letterSpacing: 3, color: "#7B786F" }}>YONI</span>{YONI_HI[m.yoni] ?? m.yoni}</div>}
-          {m.gana && <div style={{ display: "flex", flexDirection: "column" }}><span style={{ fontFamily: "PlexMono", fontSize: 15, letterSpacing: 3, color: "#7B786F" }}>GANA</span>{m.gana}</div>}
+      <div style={{ position: "relative", display: "flex", flexDirection: "column", justifyContent: "center", padding: "0 64px", width: 760, gap: 8, fontFamily: "Geist" }}>
+        <div style={{ display: "flex", fontSize: 24, fontWeight: 700, color: "#EDE9E1" }}>Astro<span style={{ color: "#D8B56A" }}>Apocalypse</span></div>
+        <div style={{ display: "flex", fontSize: 24, color: "#D8B56A", marginTop: 26 }}>Rashi patra · birth-night sky</div>
+        <div style={{ display: "flex", fontWeight: 700, fontSize: 96, lineHeight: 1.02, letterSpacing: -3 }}>{row?.nick ?? "Your sky"}</div>
+        <div style={{ display: "flex", fontSize: 36, color: "#C9C5BC" }}>{m ? `born under ${m.nakshatra}` : "rewound to the night you were born"}</div>
+        {m && NAK_TITLE[m.nakshatra_index] && <div style={{ display: "flex", fontSize: 24, color: "#9D998F" }}>{NAK_TITLE[m.nakshatra_index]}</div>}
+        {m && <div style={{ display: "flex", gap: 40, marginTop: 24, fontWeight: 700, fontSize: 32 }}>
+          <div style={{ display: "flex", flexDirection: "column" }}><span style={{ fontWeight: 400, fontSize: 18, color: "#7B786F" }}>Moon sign</span>{m.rashi}</div>
+          {m.yoni && <div style={{ display: "flex", flexDirection: "column" }}><span style={{ fontWeight: 400, fontSize: 18, color: "#7B786F" }}>Animal</span>{YONI_HI[m.yoni] ?? m.yoni}</div>}
+          {m.gana && <div style={{ display: "flex", flexDirection: "column" }}><span style={{ fontWeight: 400, fontSize: 18, color: "#7B786F" }}>Gana</span>{m.gana}</div>}
         </div>}
-        <div style={{ display: "flex", fontFamily: "PlexSans", fontSize: 24, color: "#EDE9E1", marginTop: 30 }}>Rewind your own sky · free</div>
+        <div style={{ display: "flex", fontSize: 24, color: "#D8B56A", marginTop: 28 }}>Rewind your own sky, free →</div>
       </div>
     </div>,
     { ...size, fonts: await ogFonts() },

@@ -12,7 +12,7 @@ import { CHIPS } from "@/lib/features/decodeCopy";
 type Props = { params: Promise<{ id: string }> };
 
 export async function generateMetadata(): Promise<Metadata> {
-  return { title: "Kalesh decoded | AstroApocalypse", robots: { index: false } };
+  return { title: "Kalesh decoded", robots: { index: false } };
 }
 
 async function DecodeView({ params }: Props) {

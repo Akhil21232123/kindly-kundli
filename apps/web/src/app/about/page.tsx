@@ -4,7 +4,7 @@ import { Prose, Sec } from "@/components/home/Prose";
 import { Mail } from "@/components/home/legal";
 
 export const metadata: Metadata = {
-  title: "About | AstroApocalypse",
+  title: "About",
   description: "AstroApocalypse: real Vedic astrology maths, unreal fun. Made in India.",
   alternates: { canonical: "https://astroapocalypse.com/about" },
 };

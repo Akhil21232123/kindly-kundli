@@ -14,7 +14,7 @@ type Props = { searchParams: Promise<{ vs?: string }> };
 export async function generateMetadata({ searchParams }: Props): Promise<Metadata> {
   const { vs } = await searchParams;
   return {
-    title: "Kalesh Quest | AstroApocalypse",
+    title: "Kalesh Quest",
     description: "A 60-second choose-your-path day under today's real planetary transits. Beat your friend's score.",
     openGraph: vs ? { images: [{ url: `/api/quest/card?run=${encodeURIComponent(vs)}`, width: 1080, height: 1920 }] } : undefined,
   };

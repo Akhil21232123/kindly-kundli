@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Button } from "@/components/ds";
 import Boards from "@/components/orbit/Boards";
 
-export const metadata: Metadata = { title: "Last Orbit leaderboards | AstroApocalypse", description: "Daily Doomsday, All-Time, Zodiac Wars and Friends boards." };
+export const metadata: Metadata = { title: "Last Orbit leaderboards", description: "Daily Doomsday, All-Time, Zodiac Wars and Friends boards." };
 
 export default function BoardsPage() {
   return (

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Button } from "@/components/ds";
 import Codex from "@/components/orbit/Codex";
 
-export const metadata: Metadata = { title: "Last Orbit codex & locker | AstroApocalypse", description: "Obituaries discovered, titles and cosmetics earned." };
+export const metadata: Metadata = { title: "Last Orbit codex & locker", description: "Obituaries discovered, titles and cosmetics earned." };
 
 export default function CodexPage() {
   return (

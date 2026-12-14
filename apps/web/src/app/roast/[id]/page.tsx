@@ -13,7 +13,7 @@ type Props = { params: Promise<{ id: string }> };
 const HEAT: Record<Intensity, string> = { mild: "Mild", medium: "Medium", spicy: "Spicy" };
 
 export async function generateMetadata(): Promise<Metadata> {
-  return { title: "Rashi Roast | AstroApocalypse", robots: { index: false } };
+  return { title: "Rashi Roast", robots: { index: false } };
 }
 
 async function RoastView({ params }: Props) {

@@ -3,7 +3,7 @@ import { Prose, Sec } from "@/components/home/Prose";
 import { Mail } from "@/components/home/legal";
 
 export const metadata: Metadata = {
-  title: "Privacy | AstroApocalypse",
+  title: "Privacy",
   description: "Privacy in plain words: birth details auto-delete after 30 days, AI never sees names or birth details, we never sell your data.",
   alternates: { canonical: "https://astroapocalypse.com/privacy" },
 };

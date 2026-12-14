@@ -9,7 +9,7 @@ import { ChallengeCheck } from "./ChallengeCheck";
 type Props = { params: Promise<{ id: string }> };
 
 export const metadata: Metadata = {
-  title: "You've been challenged | AstroApocalypse",
+  title: "You've been challenged",
   description: "Kindly check your kundli before you text back.",
   robots: { index: false },
 };

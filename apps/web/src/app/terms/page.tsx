@@ -4,7 +4,7 @@ import { Prose, Sec } from "@/components/home/Prose";
 import { Mail, PriceList, RefundPolicy } from "@/components/home/legal";
 
 export const metadata: Metadata = {
-  title: "Terms | AstroApocalypse",
+  title: "Terms",
   description: "The rules for using AstroApocalypse, including what you pay for and the 24-hour refund policy.",
   alternates: { canonical: "https://astroapocalypse.com/terms" },
 };

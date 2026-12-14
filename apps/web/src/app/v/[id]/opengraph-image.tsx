@@ -18,10 +18,10 @@ export default async function Image({ params }: { params: Promise<{ id: string }
     <div style={{ width: "100%", height: "100%", display: "flex", position: "relative", background: "#04050A", color: "#EDE9E1" }}>
       {bg && <img src={bg} width={1200} height={630} style={{ position: "absolute", inset: 0 }} alt="" />}
       <div style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: 380, display: "flex", background: "linear-gradient(180deg, rgba(4,5,10,0), rgba(4,5,10,.94) 45%)" }} />
-      <div style={{ position: "absolute", left: 64, right: 64, bottom: 56, display: "flex", flexDirection: "column", gap: 10 }}>
-        <div style={{ display: "flex", fontFamily: "PlexMono", fontSize: 18, letterSpacing: 5, color: "#D8B56A" }}>INVITE · KUNDLI MILAN</div>
-        <div style={{ display: "flex", fontFamily: "Bodoni", fontWeight: 500, fontSize: 78, lineHeight: 1.02, letterSpacing: -1 }}>{`${nick} wants to match skies with you.`}</div>
-        <div style={{ display: "flex", fontFamily: "PlexSans", fontSize: 26, color: "#C9C5BC", marginTop: 8 }}>36-point Guna Milan · both your real birth skies · free to start</div>
+      <div style={{ position: "absolute", left: 64, right: 64, bottom: 56, display: "flex", flexDirection: "column", gap: 10, fontFamily: "Geist" }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 16, fontSize: 24, color: "#D8B56A" }}><span>Kundli milan</span><span style={{ color: "#9D998F" }}>· an invite</span></div>
+        <div style={{ display: "flex", fontWeight: 700, fontSize: 74, lineHeight: 1.04, letterSpacing: -2 }}>{`${nick} wants to match skies with you.`}</div>
+        <div style={{ display: "flex", fontSize: 26, color: "#C9C5BC", marginTop: 8 }}>36-point Guna Milan from both your real birth skies · free to start</div>
       </div>
     </div>,
     { ...size, fonts: await ogFonts() },

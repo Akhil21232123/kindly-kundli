@@ -5,11 +5,11 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: "AstroApocalypse",
     short_name: "AstroApocalypse",
-    description: "Check your situationship's kundli.",
+    description: "The real sky, rewound to the night you were born. Your nakshatra, your 2027, kundli milan.",
     start_url: "/",
     display: "standalone",
     background_color: P.canvas,
     theme_color: P.canvas,
-    icons: [{ src: "/icon-192.png", sizes: "192x192", type: "image/png" }, { src: "/icon-512.png", sizes: "512x512", type: "image/png" }],
+    icons: [{ src: "/icon-192.png", sizes: "192x192", type: "image/png" }, { src: "/icon-512.png", sizes: "512x512", type: "image/png", purpose: "any" }, { src: "/icon-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" }],
   };
 }

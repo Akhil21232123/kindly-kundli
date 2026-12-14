@@ -7,7 +7,7 @@ import { FreeVsPaid, Hl, Hero, LandingGrid, Page } from "@/components/extras/ui"
 import { ownScan } from "@/lib/features/decode";
 import { tierPrice } from "@/lib/pricing";
 
-export const metadata: Metadata = { title: "Kalesh Decoder | AstroApocalypse", description: "Why is my person fighting with me? Both charts + today's planets, decoded." };
+export const metadata: Metadata = { title: "Kalesh Decoder", description: "Why is my person fighting with me? Both charts + today's planets, decoded." };
 
 type Props = { searchParams: Promise<{ scan?: string | string[] }> };
 

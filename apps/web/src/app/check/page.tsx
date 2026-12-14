@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Caption, EntertainmentNote, Title } from "@/components/film";
 import { CheckFlow } from "@/components/check/CheckFlow";
 
-export const metadata: Metadata = { title: "Match two skies | AstroApocalypse", robots: { index: false } };
+export const metadata: Metadata = { title: "Kundli milan: match two skies", description: "36-point Guna Milan from both your real birth skies. Free to start." };
 
 /** Standalone check form (links from My checks / the menu). Film style over a grained dark ground. */
 export default function Page() {
