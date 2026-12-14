@@ -81,3 +81,5 @@
 .ff-links a { min-height: 32px; display: inline-flex; align-items: center; }
 /* pages without a full-bleed sky start below the floating header */
 #main > :first-child:not(.f-scene) { margin-top: calc(52px + env(safe-area-inset-top)); }
+/* Legacy ds screens (Daily etc.): square the old pills and cards so they read as film too. */
+a.rounded-full, button.rounded-full, .rounded-md, .rounded-lg, .rounded-xl, .rounded-2xl, .ds-btn, .ds-card { border-radius: 2px !important; }

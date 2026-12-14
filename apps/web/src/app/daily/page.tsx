@@ -1,12 +1,11 @@
 import type { Metadata } from "next";
 import { io } from "next/cache";
 import { Suspense } from "react";
-import { Accordion, Button, Card, Icon, Mascot, Skeleton, SkeletonText } from "@/components/ds";
+import { Accordion, Button, Card, Icon, Skeleton, SkeletonText } from "@/components/ds";
 import CheckinButton from "@/components/engagement/CheckinButton";
 import KaleshMeter from "@/components/engagement/KaleshMeter";
 import RashiSetup from "@/components/engagement/RashiSetup";
 import ShareCardButton from "@/components/engagement/ShareCardButton";
-import { HeroMascot } from "@/components/extras/HeroMascot";
 import { CardTitle, Disclaimer, Hero, Kicker, Page, Split } from "@/components/extras/ui";
 import { RASHIS } from "@/lib/engagement/archetype";
 import { forecast } from "@/lib/engagement/forecast";
@@ -36,7 +35,6 @@ async function Daily({ searchParams }: Props) {
     return (
       <div className="grid grid-cols-1 gap-8 desk:grid-cols-12 desk:gap-10">
         <div className="flex flex-col items-center text-center desk:col-span-6 desk:items-start desk:text-left">
-          <HeroMascot pose="listening" className="mb-5 desk:mb-8" />
           <Hero kicker={`${prettyDay(day)} · Daily Kalesh Forecast`} title="Your free daily kalesh forecast"
             lede="Real sidereal transits against your Moon rashi. Kalesh meter, lucky chai and who to avoid, every morning." />
         </div>
@@ -51,8 +49,8 @@ async function Daily({ searchParams }: Props) {
 
   const facts = [
     { icon: "sun" as const, k: "Lucky chai", v: f.chai },
-    { icon: "flag" as const, k: "Avoid", v: <>{f.avoid.rashi} moons <span className="text-muted">({f.avoid.sign})</span></> },
-    { icon: "bestie" as const, k: "Vibe with", v: <>{f.vibe.rashi} <span className="text-muted">({f.vibe.sign})</span></> },
+    { icon: "flag" as const, k: "Avoid", v: <>{f.avoid.rashi} moons</> },
+    { icon: "bestie" as const, k: "Vibe with", v: <>{f.vibe.rashi}</> },
   ];
 
   return (
@@ -63,10 +61,9 @@ async function Daily({ searchParams }: Props) {
             <Kicker>{prettyDay(day)} · Daily Kalesh Forecast</Kicker>
             <h1 className="t-display-xl mt-2">{f.rashi} Moon</h1>
             <p className="t-body-l mt-2 text-secondary">
-              {f.sign} (sidereal) · Moon today in {f.moonTransit.rashi}{f.moonTransit.nakshatra ? `, ${f.moonTransit.nakshatra}` : ""}
+              Chandra today in {f.moonTransit.rashi}{f.moonTransit.nakshatra ? `, ${f.moonTransit.nakshatra}` : ""}
             </p>
           </div>
-          <span className="shrink-0 desk:hidden"><Mascot pose={f.kalesh >= 50 ? "wait" : "hero"} size={80} /></span>
         </header>
         <Card elevation={3} className="space-y-6">
           <KaleshMeter value={f.kalesh} label={f.meter.label} />
@@ -101,7 +98,6 @@ async function Daily({ searchParams }: Props) {
         {isMine && <Accordion items={[{ id: "wrong", title: "Wrong Moon sign?", content: <RashiSetup compact /> }]} />}
       </>}
       aside={<>
-        <div className="hidden justify-center desk:flex"><Mascot pose={f.kalesh >= 50 ? "wait" : "hero"} size={160} /></div>
         <Card className="space-y-4">
           {isMine ? (
             <>
