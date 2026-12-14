@@ -5,17 +5,19 @@ import { STYLE } from "./prompts";
 /**
  * Provider-agnostic structured-output call. Selected by env:
  *   ANTHROPIC_API_KEY set → Claude (ANTHROPIC_MODEL_FREE / ANTHROPIC_MODEL_REPORT)
+ *   else OPENROUTER_API_KEY set → Claude via OpenRouter (OPENROUTER_MODEL_FREE / OPENROUTER_MODEL_REPORT)
  *   else GEMINI_API_KEY set → Gemini REST v1beta generateContent (GEMINI_MODEL_FAST / GEMINI_MODEL_REPORT)
  *   else → null (the rule-based writer runs).
  * WRITER_MOCK_URL points either provider at a local mock server (tests). Keys are never logged.
  * Prompts never contain nicknames (always "Person A"/"Person B"); names are substituted back server-side.
  */
-export type ProviderId = "anthropic" | "gemini";
+export type ProviderId = "anthropic" | "openrouter" | "gemini";
 export type ModelKind = "fast" | "report";
 
 export function activeProvider(): ProviderId | null {
   if (process.env.WRITER_AI === "off") return null;
   if (process.env.ANTHROPIC_API_KEY?.trim()) return "anthropic";
+  if (process.env.OPENROUTER_API_KEY?.trim()) return "openrouter";
   if (process.env.GEMINI_API_KEY?.trim()) return "gemini";
   return null;
 }
@@ -23,6 +25,7 @@ export function activeProvider(): ProviderId | null {
 export function modelFor(kind: ModelKind, p = activeProvider()): string {
   const env = (k: string) => process.env[k]?.trim() || undefined;
   if (p === "gemini") return (kind === "fast" ? env("GEMINI_MODEL_FAST") : env("GEMINI_MODEL_REPORT")) ?? "gemini-2.5-flash";
+  if (p === "openrouter") return (kind === "fast" ? env("OPENROUTER_MODEL_FREE") : env("OPENROUTER_MODEL_REPORT")) ?? (kind === "fast" ? "anthropic/claude-haiku-5.5" : "anthropic/claude-sonnet-5.5");
   return kind === "fast"
     ? env("ANTHROPIC_MODEL_FREE") ?? env("ANTHROPIC_MODEL") ?? "claude-haiku-5-5"
     : env("ANTHROPIC_MODEL_REPORT") ?? "claude-sonnet-5-5";
@@ -39,7 +42,7 @@ const mockUrl = () => process.env.WRITER_MOCK_URL?.trim() || undefined;
 export async function generate(req: GenRequest): Promise<GenResult> {
   const p = activeProvider();
   if (!p) throw new Error("no AI provider configured");
-  return p === "anthropic" ? anthropicGenerate(req) : geminiGenerate(req);
+  return p === "anthropic" ? anthropicGenerate(req) : p === "openrouter" ? openrouterGenerate(req) : geminiGenerate(req);
 }
 
 const userTurns = (req: GenRequest) =>
@@ -80,6 +83,78 @@ async function anthropicGenerate(req: GenRequest): Promise<GenResult> {
       error: `${status ?? "network"}: ${(e instanceof Error ? e.message : "error").slice(0, 120)}`,
       rateLimited: status === 429, retryable: status === 429 || status === 529 || (status ?? 500) >= 500,
     };
+  }
+}
+
+// ------------------------------------------------------------------ OpenRouter (OpenAI-compatible REST, no SDK)
+/**
+ * Claude through OpenRouter. Model ids change, so the first call reads OpenRouter's public model list (in the
+ * background, cached per instance) and picks the newest Claude Haiku (free copy) / Sonnet (paid report) unless
+ * OPENROUTER_MODEL_FREE / OPENROUTER_MODEL_REPORT pin one. data_collection "deny" keeps prompts out of training.
+ */
+let orModels: Promise<string[] | null> | null = null;
+let orList: string[] | null = null;
+const orBase = () => (mockUrl() ?? process.env.OPENROUTER_BASE_URL?.trim() ?? "https://openrouter.ai/api").replace(/\/$/, "");
+function orPick(kind: ModelKind): string {
+  const pinned = modelFor(kind, "openrouter");
+  const envPinned = kind === "fast" ? process.env.OPENROUTER_MODEL_FREE?.trim() : process.env.OPENROUTER_MODEL_REPORT?.trim();
+  orModels ??= fetch(`${orBase()}/v1/models`, { signal: AbortSignal.timeout(3000), cache: "no-store" })
+    .then((r) => (r.ok ? r.json() : null))
+    .then((j: { data?: { id?: string }[] } | null) => { orList = j?.data?.map((m) => m.id ?? "").filter(Boolean) ?? null; if (!orList) setTimeout(() => { orModels = null; }, 60_000); return orList; })
+    .catch(() => { setTimeout(() => { orModels = null; }, 60_000); return null; });
+  if (envPinned || !orList || orList.includes(pinned)) return pinned;
+  const family = kind === "fast" ? "haiku" : "sonnet";
+  const ver = (id: string) => Number((id.match(/(\d+(?:\.\d+)?)/g) ?? ["0"]).at(-1));
+  const cands = orList.filter((id) => id.startsWith("anthropic/") && id.includes(family) && !/:|beta|thinking/.test(id)).sort((a, b) => ver(b) - ver(a));
+  return cands[0] ?? pinned;
+}
+async function openrouterGenerate(req: GenRequest): Promise<GenResult> {
+  const model = orPick(req.kind);
+  const t0 = Date.now();
+  const turns = userTurns(req);
+  const messages = [
+    { role: "system", content: STYLE },
+    ...(turns.length === 1 ? [{ role: "user", content: turns[0] }]
+      : [{ role: "user", content: turns[0] }, { role: "assistant", content: "(rejected answer omitted)" }, { role: "user", content: turns[1] }]),
+  ];
+  try {
+    const res = await fetch(`${orBase()}/v1/chat/completions`, {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+        authorization: `Bearer ${process.env.OPENROUTER_API_KEY!.trim()}`,
+        "HTTP-Referer": process.env.NEXT_PUBLIC_SITE_URL?.trim() || "https://astroapocalypse.com",
+        "X-Title": "AstroApocalypse",
+      },
+      body: JSON.stringify({
+        model, max_tokens: req.maxTokens, messages, temperature: 0.9,
+        response_format: { type: "json_schema", json_schema: { name: "copy", strict: true, schema: req.schema } },
+        provider: { data_collection: "deny" },
+      }),
+      signal: AbortSignal.timeout(req.timeoutMs), cache: "no-store",
+    });
+    const j = (await res.json().catch(() => ({}))) as {
+      choices?: { message?: { content?: string }; finish_reason?: string }[];
+      usage?: { prompt_tokens?: number; completion_tokens?: number }; error?: { message?: string; code?: number };
+      model?: string;
+    };
+    if (!res.ok || j.error) {
+      const status = res.ok ? (j.error?.code ?? 500) : res.status;
+      return {
+        provider: "openrouter", model, data: null, tokensIn: 0, tokensOut: 0, ms: Date.now() - t0,
+        error: `${status} ${(j.error?.message ?? "").slice(0, 120)}`.trim(),
+        rateLimited: status === 429, retryable: status === 429 || status >= 500,
+      };
+    }
+    const c = j.choices?.[0];
+    const truncated = c?.finish_reason === "length";
+    const data = truncated ? null : parseJsonText(c?.message?.content ?? "");
+    return {
+      provider: "openrouter", model: j.model ?? model, data, tokensIn: j.usage?.prompt_tokens ?? 0, tokensOut: j.usage?.completion_tokens ?? 0,
+      ms: Date.now() - t0, error: truncated ? "max_tokens" : data ? undefined : "bad_json",
+    };
+  } catch (e) {
+    return { provider: "openrouter", model, data: null, tokensIn: 0, tokensOut: 0, ms: Date.now() - t0, error: `network: ${(e instanceof Error ? e.message : "error").slice(0, 80)}`, retryable: true };
   }
 }
 

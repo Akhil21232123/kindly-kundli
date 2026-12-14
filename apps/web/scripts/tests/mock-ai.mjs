@@ -46,22 +46,30 @@ export async function startMock(port = 0) {
       res.writeHead(200, { "content-type": "application/json" });
       return res.end(JSON.stringify({ models: ["gemini-2.5-flash", "gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemini-3.6-flash"].map((m) => ({ name: `models/${m}`, supportedGenerationMethods: ["generateContent"] })) }));
     }
+    if (req.method === "GET" && req.url.startsWith("/v1/models")) {
+      res.writeHead(200, { "content-type": "application/json" });
+      return res.end(JSON.stringify({ data: ["anthropic/claude-haiku-5.5", "anthropic/claude-sonnet-5.5", "openai/gpt-x"].map((id) => ({ id })) }));
+    }
     let body = "";
     req.on("data", (c) => (body += c));
     req.on("end", () => {
       const p = JSON.parse(body || "{}");
       const gemini = req.url.includes(":generateContent");
-      const prompt = gemini ? p.contents.map((c) => c.parts.map((x) => x.text).join("")).join("\n") : p.messages.map((m) => m.content).join("\n");
-      const system = gemini ? p.systemInstruction?.parts?.[0]?.text ?? "" : p.system ?? "";
-      const schema = gemini ? p.generationConfig.responseSchema : p.output_config.format.schema;
+      const or = req.url.startsWith("/v1/chat/completions");
+      const prompt = gemini ? p.contents.map((c) => c.parts.map((x) => x.text).join("")).join("\n")
+        : p.messages.filter((m) => m.role !== "system").map((m) => m.content).join("\n");
+      const system = gemini ? p.systemInstruction?.parts?.[0]?.text ?? "" : or ? p.messages.find((m) => m.role === "system")?.content ?? "" : p.system ?? "";
+      const schema = gemini ? p.generationConfig.responseSchema : or ? p.response_format.json_schema.schema : p.output_config.format.schema;
       const scenario = queue.shift() ?? "ok";
-      log.push({ provider: gemini ? "gemini" : "anthropic", url: req.url, scenario, prompt, system, key: req.headers["x-goog-api-key"] ?? req.headers["x-api-key"], schemaType: lower(schema.type), body: p });
+      log.push({ provider: gemini ? "gemini" : or ? "openrouter" : "anthropic", url: req.url, scenario, prompt, system, key: req.headers["x-goog-api-key"] ?? req.headers["x-api-key"] ?? req.headers["authorization"], schemaType: lower(schema.type), body: p });
       const send = (status, obj) => setTimeout(() => { res.writeHead(status, { "content-type": "application/json" }); res.end(JSON.stringify(obj)); }, scenario === "slow" ? 3000 : 20);
+      if (or && (scenario === "429" || scenario === "500")) return send(Number(scenario), { error: { code: Number(scenario), message: "x" } });
       if (scenario === "429") return send(429, gemini ? { error: { code: 429, status: "RESOURCE_EXHAUSTED", message: "quota" } } : { type: "error", error: { type: "rate_limit_error", message: "rate" } });
       if (scenario === "500") return send(500, gemini ? { error: { code: 500, status: "INTERNAL" } } : { type: "error", error: { type: "api_error", message: "x" } });
       const text = scenario === "malformed" ? '{"roasts": [ {"key": "a", "text": "unterminated' : JSON.stringify(answer(schema, prompt, scenario));
       const usage = { in: Math.round((prompt.length + system.length) / 4), out: Math.round(text.length / 4) };
-      if (gemini) send(200, { candidates: [{ content: { role: "model", parts: [{ text }] }, finishReason: "STOP" }], usageMetadata: { promptTokenCount: usage.in, candidatesTokenCount: usage.out } });
+      if (or) send(200, { id: "gen_mock", model: p.model, choices: [{ message: { role: "assistant", content: text }, finish_reason: "stop" }], usage: { prompt_tokens: usage.in, completion_tokens: usage.out } });
+      else if (gemini) send(200, { candidates: [{ content: { role: "model", parts: [{ text }] }, finishReason: "STOP" }], usageMetadata: { promptTokenCount: usage.in, candidatesTokenCount: usage.out } });
       else send(200, { id: "msg_mock", type: "message", role: "assistant", model: p.model, stop_reason: "end_turn", content: [{ type: "text", text }], usage: { input_tokens: usage.in, output_tokens: usage.out } });
     });
   });

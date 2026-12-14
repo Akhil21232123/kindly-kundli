@@ -17,7 +17,9 @@ const PRICE: Record<string, [number, number]> = {
 };
 const USD_INR = Number(process.env.USD_INR ?? 86);
 export function costInr(model: string, tin: number, tout: number) {
-  const [i, o] = PRICE[model] ?? (model.startsWith("gemini") ? PRICE["gemini-2.5-flash"] : PRICE["claude-sonnet-5-5"]);
+  const bare = model.replace(/^anthropic\//, "").replace(/\./g, "-");
+  const [i, o] = PRICE[model] ?? PRICE[bare]
+    ?? (model.includes("gemini") ? PRICE["gemini-2.5-flash"] : /haiku/.test(model) ? PRICE["claude-haiku-5-5"] : PRICE["claude-sonnet-5-5"]);
   return ((tin * i + tout * o) / 1e6) * USD_INR;
 }
 /** Budgets from the brief: ≤ ₹0.15 per free check, ≤ ₹2 per paid report (list prices). */
@@ -25,10 +27,13 @@ export const BUDGET_INR = { free: 0.15, report: 2 };
 
 // ------------------------------------------------------------- limits
 const num = (k: string, d: number) => { const v = Number(process.env[k]); return Number.isFinite(v) && v > 0 ? v : d; };
+// Defaults fit Gemini's free tier (≈10 RPM / 250 RPD). Paid providers (Claude direct or via OpenRouter) get
+// generous defaults; override any of them with AI_RPM / AI_DAILY_REQUESTS / AI_PAID_RESERVE.
+const freeTier = () => activeProvider() === "gemini";
 export const LIMITS = {
-  rpm: () => num("AI_RPM", 8),
-  daily: () => num("AI_DAILY_REQUESTS", 230),
-  paidReserve: () => num("AI_PAID_RESERVE", 100),
+  rpm: () => num("AI_RPM", freeTier() ? 8 : 600),
+  daily: () => num("AI_DAILY_REQUESTS", freeTier() ? 230 : 200_000),
+  paidReserve: () => num("AI_PAID_RESERVE", freeTier() ? 100 : 2_000),
 };
 
 /** In-process token bucket (AI_RPM per minute). Multi-instance deployments also have the DB daily cap. */

@@ -154,3 +154,20 @@ test("free: Gemini 5xx overload falls through to the next available model, same 
   assert.match(mock.log[0].url, /gemini-2\.5-flash:generateContent$/);
   assert.doesNotMatch(mock.log[1].url, /gemini-2\.5-flash:generateContent$/, "second try uses a different model");
 });
+
+test("OpenRouter provider (Claude via OpenRouter) when OPENROUTER_API_KEY is set: JSON schema, no names, no training", { skip }, async () => {
+  process.env.OPENROUTER_API_KEY = "test-openrouter";
+  try {
+    const copy = await W.generateFreeCopy(row(uid()));
+    assert.ok(copy, "AI copy accepted");
+    const call = mock.log.find((l) => l.provider === "openrouter");
+    assert.ok(call, "called OpenRouter");
+    assert.match(call.body.model, /^anthropic\/claude-haiku/);
+    assert.equal(call.body.response_format.type, "json_schema");
+    assert.equal(call.body.provider.data_collection, "deny");
+    assert.equal(call.key, "Bearer test-openrouter");
+    assert.ok(!JSON.stringify(call.body).includes("Riya"), "no nicknames sent");
+  } finally {
+    delete process.env.OPENROUTER_API_KEY;
+  }
+});
