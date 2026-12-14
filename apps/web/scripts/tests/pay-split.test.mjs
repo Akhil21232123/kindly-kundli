@@ -7,10 +7,12 @@ const BASE = process.env.TEST_BASE_URL ?? "http://localhost:3000";
 const up = await fetch(BASE + "/api/stats/week", { signal: AbortSignal.timeout(20000) }).then((r) => r.ok, () => false);
 const skip = up ? false : `dev server not reachable at ${BASE}`;
 
+// each test browser gets its own client IP so the per-IP rate limits don't couple test files run in parallel
 function client() {
   let cookie = "";
+  const ip = `10.9.${Math.floor(Math.random() * 250)}.${Math.floor(Math.random() * 250)}`;
   return async (path, init = {}) => {
-    const r = await fetch(BASE + path, { ...init, headers: { "content-type": "application/json", cookie, ...(init.headers ?? {}) } });
+    const r = await fetch(BASE + path, { ...init, headers: { "content-type": "application/json", "x-forwarded-for": ip, cookie, ...(init.headers ?? {}) } });
     const set = r.headers.get("set-cookie");
     if (set) cookie = set.split(";")[0];
     const text = await r.text();
