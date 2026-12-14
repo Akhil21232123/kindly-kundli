@@ -1,0 +1,64 @@
+"use client";
+/** From your Rashi Patra: match with someone by entering their details, or by sending them your link. */
+import { useRouter } from "next/navigation";
+import { useState, type FormEvent } from "react";
+import { Btn, Caption, Panel, Title } from "@/components/film";
+import { emptyPerson, PersonFields, personBody, personError, RelPicker, type PersonState } from "./PersonFields";
+
+export function AddSomeone({ id, nick }: { id: string; nick: string }) {
+  const router = useRouter();
+  const [rel, setRel] = useState("crush");
+  const [mode, setMode] = useState<"link" | "details">("link");
+  const [p, setP] = useState<PersonState>(emptyPerson);
+  const [err, setErr] = useState<{ field?: string; msg: string } | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [copied, setCopied] = useState(false);
+  const url = typeof location !== "undefined" ? `${location.origin}/v/${id}?r=${rel}` : `/v/${id}?r=${rel}`;
+  const msg = `Mera sky vs tera sky. Kundli match karte hain? ${url}`;
+
+  async function submit(e: FormEvent) {
+    e.preventDefault();
+    const pe = personError(p, "them"); if (pe) return setErr(pe);
+    setBusy(true); setErr(null);
+    const r = await fetch("/api/pair", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ from: id, relationship: rel, b: personBody(p) }) });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) { setErr({ msg: d.error ?? "Something went wrong. Try again." }); setBusy(false); return; }
+    router.push(`/check/${d.id}`);
+  }
+  async function share() {
+    fetch("/api/event", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ name: "invite_created", props: { rel }, scanId: id }) }).catch(() => {});
+    try {
+      if (navigator.share) { await navigator.share({ text: msg }); return; }
+      await navigator.clipboard.writeText(msg); setCopied(true); setTimeout(() => setCopied(false), 1800);
+    } catch {}
+  }
+
+  return (
+    <div className="add f-grain">
+      <div>
+        <Caption tone="bright">{nick}&apos;s sky · match</Caption>
+        <Title size="l">Who are we <em>checking?</em></Title>
+      </div>
+      <RelPicker value={rel} onChange={setRel} />
+      <div className="add-tabs">
+        <button type="button" aria-pressed={mode === "link"} onClick={() => setMode("link")}>Send them a link</button>
+        <button type="button" aria-pressed={mode === "details"} onClick={() => setMode("details")}>I know their details</button>
+      </div>
+      {mode === "link" ? (
+        <Panel className="hf-form">
+          <p>They open it, rewind their own sky (free), and you both see the match. Their birth details stay private from you, and yours from them.</p>
+          <p className="add-link">{url}</p>
+          <Btn block glyph="↗" onClick={share}>{copied ? "Copied" : "Share the link"}</Btn>
+          <a className="f-btn f-btn--line f-btn--block" href={`https://wa.me/?text=${encodeURIComponent(msg)}`} target="_blank" rel="noopener noreferrer"><span>Send on WhatsApp</span><span className="f-btn__glyph" aria-hidden="true">→</span></a>
+        </Panel>
+      ) : (
+        <Panel as="form" className="hf-form" onSubmit={submit} noValidate>
+          <PersonFields p={p} set={setP} who="them" err={err} idPrefix="them" />
+          {err && !err.field && <p className="hf-error" role="alert">{err.msg}</p>}
+          <Btn type="submit" block glyph="→" busy={busy}>Match our skies</Btn>
+          <Caption className="hf-notice">Only add someone who&apos;d be fine with it · Nicknames only · Auto-delete in 30 days</Caption>
+        </Panel>
+      )}
+    </div>
+  );
+}

@@ -2,6 +2,7 @@ import "server-only";
 import { q } from "../db";
 import { engine, type CosmicRow } from "../cosmic";
 import { shortId } from "../server";
+import { bundleCovers } from "../pair";
 import { composeYear, type Answers, type EngineYear, type YearFree, type YearFull } from "./compose";
 
 export const YEAR = 2027;
@@ -15,9 +16,10 @@ export async function upsertYear(c: CosmicRow, answers: Answers, anon: string): 
   }
   if (!("birth_date" in c.input)) throw new Error("inputs purged");
   const { year } = await engine<{ year: EngineYear }>("/v2/year", { person: { birth_date: c.input.birth_date, birth_time: c.input.birth_time, place_id: c.input.place_id }, year: YEAR }, 8000);
+  const paid = await bundleCovers(c.id);
   return (await q<YearRow>(
-    `insert into years(id, cosmic_id, anon_id, year, answers, data) values ($1,$2,$3,$4,$5,$6) returning *`,
-    [shortId(8), c.id, anon, YEAR, answers, year]))[0];
+    `insert into years(id, cosmic_id, anon_id, year, answers, data, paid) values ($1,$2,$3,$4,$5,$6,$7) returning *`,
+    [shortId(8), c.id, anon, YEAR, answers, year, paid]))[0];
 }
 
 export async function getYear(id: string): Promise<YearRow | null> {
