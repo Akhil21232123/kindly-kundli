@@ -5,7 +5,7 @@ import { Prose, Sec } from "@/components/home/Prose";
 export const metadata: Metadata = {
   title: "How we calculate",
   description: "Drik Ganita planet positions, sidereal Lahiri ayanamsa, whole-sign houses and the classical 36-point Ashtakoota Guna Milan. The maths behind every AstroApocalypse check.",
-  alternates: { canonical: "https://astroapocalypse.com/how-we-calculate" },
+  alternates: { canonical: "/how-we-calculate" },
 };
 
 const KOOTAS: [string, number, string][] = [

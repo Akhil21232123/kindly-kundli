@@ -16,8 +16,8 @@ const DESCRIPTION = `Your real birth-night sky, your nakshatra, your 2027 by Goc
 export const metadata: Metadata = {
   title: { absolute: "AstroApocalypse · your sky, rewound to the night you were born" },
   description: DESCRIPTION,
-  alternates: { canonical: "https://astroapocalypse.com/" },
-  openGraph: { type: "website", url: "https://astroapocalypse.com/", siteName: "AstroApocalypse", title: "Your sky, rewound to the night you were born.", description: DESCRIPTION },
+  alternates: { canonical: "/" },
+  openGraph: { type: "website", url: "/", siteName: "AstroApocalypse", title: "Your sky, rewound to the night you were born.", description: DESCRIPTION },
   twitter: { card: "summary_large_image", title: "Your sky, rewound to the night you were born.", description: DESCRIPTION },
 };
 

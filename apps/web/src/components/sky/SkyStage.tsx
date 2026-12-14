@@ -86,6 +86,7 @@ export function SkyStage({ scene, onFrame, className, ref, dim = 0, lift = 0 }: 
         const k = liftNow.current;
         out.frame.cam = { ...out.frame.cam, cy: (out.frame.cam.cy ?? 0.36) - 0.12 * k };
         if (k > 0.3 && out.frame.bodies) out.frame.bodies = out.frame.bodies.map((b) => ({ ...b, label: undefined, sub: undefined }));
+        if (k > 0.3) out.frame.rashiLabels = false; // zodiac names would show through the title card
       }
       r.draw(out.frame);
       frameCb.current?.({ ...out.info, tier: r.tier });

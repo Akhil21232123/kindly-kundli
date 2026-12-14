@@ -21,7 +21,7 @@ const Body = z.object({
 const ID = /^[A-Za-z0-9]{6,16}$/;
 const TIER_OF_PRODUCT: Partial<Record<ProductId, TierId>> = { compat_scan: "match", match_bundle: "bundle" };
 const keyId = () => process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID ?? process.env.RAZORPAY_KEY_ID ?? "";
-const notReady = () => Response.json({ error: "UPI payments open in a few hours. Everything free works right now!" }, { status: 503 });
+const notReady = () => Response.json({ error: "UPI payments are opening soon. Everything free works right now." }, { status: 503 });
 const paymentsReady = () => mockPayments() || !!(process.env.RAZORPAY_KEY_ID && process.env.RAZORPAY_KEY_SECRET);
 const notSold = () => Response.json({ error: "That isn't sold any more." }, { status: 400 });
 

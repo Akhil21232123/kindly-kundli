@@ -6,7 +6,7 @@ import { Mail, RefundPolicy } from "@/components/home/legal";
 export const metadata: Metadata = {
   title: "Refunds",
   description: "Not happy? Email us within 24 hours of buying for a full refund. No forms.",
-  alternates: { canonical: "https://astroapocalypse.com/refunds" },
+  alternates: { canonical: "/refunds" },
 };
 
 export default function Refunds() {

@@ -28,6 +28,7 @@ export type SkyFrame = {
   bodies?: SkyBody[]; bodyAlpha?: number;
   trails?: boolean;       // add this frame's motion to the trail layer
   trailFade?: number;     // fade the trail layer by this much (0..1) this frame
+  rashiLabels?: boolean;  // zodiac names along the ecliptic (default true)
   horizon?: boolean;      // rooftop silhouette + city glow (default true). false = transparent Earth: below-horizon sky drawn too
   dim?: number;           // 0..1 darkening over everything (for titles on top)
 };
@@ -209,12 +210,12 @@ export class SkyRenderer {
     sky.beginPath(); let on = false;
     for (const e of pts) { const s = P(e[0], e[1]); if (!s) { on = false; continue; } on ? sky.lineTo(s[0], s[1]) : sky.moveTo(s[0], s[1]); on = true; }
     sky.stroke(); sky.setLineDash([]);
-    sky.font = `500 8.5px ${this.fonts.mono}`; sky.textAlign = "center";
+    sky.font = `500 9px ${this.fonts.body}`; sky.textAlign = "center";
     for (const e of pts) {
       const deg = e[2] % 30, v = altaz(e[0], e[1], f.lst, f.lat);
       if (v[3] < 0 && f.horizon !== false) continue;
       const s = project(v, this.cam); if (!s) continue;
-      if (deg === 16 && this.keepOut.every((k) => Math.hypot(k[0] - s[0], k[1] - s[1]) > 140)) { sky.fillStyle = `rgba(237,233,225,${0.6 * a})`; sky.fillText(RASHI[Math.floor(e[2] / 30)].toUpperCase(), s[0], s[1] - 8); }
+      if (deg === 16 && f.rashiLabels !== false && this.keepOut.every((k) => Math.hypot(k[0] - s[0], k[1] - s[1]) > 140)) { sky.fillStyle = `rgba(237,233,225,${0.6 * a})`; sky.fillText(RASHI[Math.floor(e[2] / 30)].toUpperCase(), s[0], s[1] - 8); }
       else if (deg === 0) {
         sky.strokeStyle = `rgba(237,233,225,${0.5 * a})`;
         sky.beginPath(); sky.moveTo(s[0], s[1] - 5); sky.lineTo(s[0], s[1] + 5); sky.stroke();
