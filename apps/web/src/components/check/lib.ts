@@ -5,7 +5,7 @@
  * Nicknames only: birth details never go to localStorage.
  */
 import type { IconName } from "@/components/ds";
-import type { FreeResult } from "@/lib/check-view";
+import type { FreeResult, Marksheet } from "@/lib/check-view";
 import type { TierId } from "@/lib/pricing";
 import type { Report } from "@/lib/writer/report";
 import { KOOTA_TITLE } from "@/lib/writer/facts";
@@ -13,7 +13,7 @@ import { KOOTA_TITLE } from "@/lib/writer/facts";
 export type { FreeResult };
 export type Relationship = FreeResult["relationship"];
 export type SquadInfo = { inviteUrl: string; members: number; max: number };
-export type ReportReady = Report & { status: "ready"; squad?: SquadInfo };
+export type ReportReady = Report & { status: "ready"; squad?: SquadInfo; sheet: Marksheet | null };
 
 export const RELS: Record<Relationship, { label: string; icon: IconName; them: string; kicker: string }> = {
   partner: { label: "Partner", icon: "partner", them: "Your partner", kicker: "Partner check" },
@@ -28,10 +28,6 @@ export const RELS: Record<Relationship, { label: string; icon: IconName; them: s
 export const KOOTA_ORDER = ["varna", "vashya", "tara", "yoni", "graha_maitri", "gana", "bhakoot", "nadi"] as const;
 export const kootaTitle = (id: string) => KOOTA_TITLE[id] ?? id;
 
-/** "a 7" / "an 8" */
-export const article = (d: string) => (d === "8" ? "an" : "a");
-/** First digit + one locked "?" per hidden digit, e.g. "7?" (never the exact score). */
-export const scoreMask = (r: FreeResult) => r.score.firstDigit + "?".repeat(Math.max(0, r.score.digits - 1));
 
 /* ---------- FreeResult cache (module scope = survives client navigations) ---------- */
 const results = new Map<string, FreeResult>();
@@ -39,7 +35,7 @@ export const cacheResult = (r: FreeResult) => { results.set(r.id, r); };
 export const cachedResult = (id: string) => results.get(id) ?? null;
 
 /* ---------- On-device "My checks" ---------- */
-export type LocalCheck = { id: string; names: [string, string]; relationship: Relationship; firstDigit: string; unlocked: TierId | null; createdAt: number };
+export type LocalCheck = { id: string; names: [string, string]; relationship: Relationship; unlocked: TierId | null; createdAt: number };
 const LS = "aa_checks";
 
 export function localChecks(): LocalCheck[] {
@@ -53,7 +49,7 @@ export function saveLocalCheck(r: FreeResult) {
   const prev = localChecks().find((c) => c.id === r.id);
   list.unshift({
     id: r.id, names: [r.people[0].label, r.people[1].label], relationship: r.relationship,
-    firstDigit: r.score.firstDigit, unlocked: r.unlocked, createdAt: prev?.createdAt ?? Date.now(),
+    unlocked: r.unlocked, createdAt: prev?.createdAt ?? Date.now(),
   });
   writeLocal(list);
 }

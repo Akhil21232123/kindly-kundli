@@ -15,7 +15,7 @@ export async function getScan(id: string) {
   return rows[0] ?? null;
 }
 
-/** Everything the FREE hook shows. Note: no exact score — only the first digit. */
+/** Everything the FREE hook shows. No score data at all before payment (CLAUDE.md rule 2): not even a first digit. */
 export function hookView(s: ScanRow) {
   const m = s.result;
   const person = (c: typeof m.a, nick: string, k: string) => ({
@@ -27,11 +27,9 @@ export function hookView(s: ScanRow) {
     roast: oneLiner(c, s.id + k),
     moonRoast: MOON_ROAST[c.moon.rashi],
   });
-  const score = m.guna_milan.score_100;
   return {
     id: s.id, mode: s.mode, paid: s.paid,
     a: person(m.a, s.a_nick, "a"), b: person(m.b, s.b_nick, "b"),
-    scoreFirstDigit: String(score).slice(0, 1), scoreDigits: String(score).length,
     teaser: teaser(m, s.id),
     anyTimeMissing: !m.a.time_known || !m.b.time_known,
   };

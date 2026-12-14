@@ -62,12 +62,12 @@ export async function coveredPaise(checkId: string, tier: TierId) {
 }
 
 /**
- * Bundle hook (₹69 = full match + both people's 2027): called after a bundle order unlocks the check.
- * Mark both people's 2027 (`years` rows) as paid if they exist. Owned by the Your 2027 work (lead fills this in);
- * must stay idempotent (markPaid may run twice: webhook + client verify). No-op until then.
+ * Bundle hook (₹69 = full match + both people's 2027): called after a bundle order unlocks the check. Marks both
+ * people's 2027 (`years` rows linked through scans.a_cosmic_id / b_cosmic_id, migration 0011) as paid. Idempotent:
+ * markPaid may run twice (webhook + client verify).
  */
 export async function unlockBundleYears(checkId: string): Promise<void> {
-  void checkId;
+  await q(`update years set paid = true where year = 2027 and paid = false and cosmic_id in (select unnest(array[a_cosmic_id, b_cosmic_id]) from scans where id = $1)`, [checkId]);
 }
 
 /**

@@ -1,11 +1,15 @@
+import { buildMarksheet } from "@/lib/check-view";
 import { getCheck, tierRank } from "@/lib/checks";
 import { q } from "@/lib/db";
 import { SQUAD_MAX, squadInviteUrl } from "@/lib/features/squad";
 import { background, rateLimit, track } from "@/lib/server";
 import { getReport } from "@/lib/writer";
+import { labelsFor } from "@/lib/writer/facts";
 
 // GET /api/check/[id]/report → 402 unless unlocked; else {status:"ready", ...Report} or {status:"generating"} (poll ~1s).
-// Single tier → person A's own-chart report (score: null). Match → full report. Squad → match report + squad.inviteUrl.
+// Single tier (legacy) → person A's own-chart report (score: null). Match/bundle → full report + `sheet` (the Guna
+// Marksheet: kootas with remarks, Mangal Dosh, Nadi/Bhakoot, next-12-months timeline). Legacy squad → + squad.inviteUrl.
+// Anyone with the link gets it once the check is unlocked: the match opens for both people.
 export async function GET(req: Request, ctx: { params: Promise<{ id: string }> }) {
   const { id } = await ctx.params;
   const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "local";
@@ -34,5 +38,6 @@ export async function GET(req: Request, ctx: { params: Promise<{ id: string }> }
     const n = await q<{ n: number }>(`select count(*)::int as n from squad_members where squad_id=$1`, [row.squad_id]);
     squad = { inviteUrl: squadInviteUrl(row.squad_id), members: n[0]?.n ?? 0, max: SQUAD_MAX };
   }
-  return Response.json({ status: "ready", ...st.report, tier, ...(squad ? { squad } : {}) }, { headers });
+  const sheet = st.report.score ? buildMarksheet({ id: row.id, result: row.result, labels: labelsFor(row) }) : null;
+  return Response.json({ status: "ready", ...st.report, tier, sheet, ...(squad ? { squad } : {}) }, { headers });
 }

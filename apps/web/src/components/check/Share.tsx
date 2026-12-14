@@ -9,14 +9,14 @@ import { useEffect, useRef, useState } from "react";
 import { BottomSheet, Button, Icon, TextInput, toast } from "@/components/ds";
 import { authAvailable, EMAIL_MODE, getUser, sendEmailOtp, signInWithGoogle, verifyEmailOtp, whenIdle } from "./auth";
 import { track } from "@/lib/analytics";
-import { article, type FreeResult } from "./lib";
+import type { FreeResult } from "./lib";
 
 const origin = () => (typeof location !== "undefined" ? location.origin : "");
 
 export function shareText(r: FreeResult, exact: number | null) {
   return exact != null
     ? `We got ${exact}/100 on AstroApocalypse. Kindly check your kundli before you text back:`
-    : `Our kundli score starts with ${article(r.score.firstDigit)} ${r.score.firstDigit}… Kindly check yours before you text back:`;
+    : `${r.receipt.pairType}. Our score is sealed. Kindly check yours before you text back:`;
 }
 
 export function SharePanel({ r, exact, surface, primary, compact }: { r: FreeResult; exact: number | null; surface: string; primary?: boolean; compact?: boolean }) {

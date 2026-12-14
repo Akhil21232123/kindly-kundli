@@ -7,7 +7,7 @@
  */
 import { track } from "@/lib/analytics";
 import { clearSavedFlow, flowStore, setFlow, type FieldKey } from "./flowStore";
-import { cacheResult, saveLocalCheck, scoreMask, type FreeResult } from "./lib";
+import { cacheResult, saveLocalCheck, type FreeResult } from "./lib";
 
 type Router = { push: (href: string) => void; prefetch: (href: string) => void };
 
@@ -46,7 +46,6 @@ export async function submitCheck(router: Router) {
     a: { nick: s0.a.nick.trim(), dob: s0.a.dob, time: s0.a.time, place_id: s0.a.city?.id },
     b: { nick: s0.b.nick.trim(), dob: s0.b.dob, time: s0.b.time, place_id: s0.b.city?.id },
     hide_names: s0.hideNames,
-    consent: s0.consent === true,
     ...(ref && /^[A-Za-z0-9]{6,16}$/.test(ref) ? { ref } : {}),
   };
 
@@ -78,7 +77,7 @@ export async function submitCheck(router: Router) {
     clearSavedFlow();
     setFlow({
       phase: "done", resultId: id,
-      resultSummary: fr ? { names: [fr.people[0].label, fr.people[1].label], firstDigit: fr.score.firstDigit, mask: scoreMask(fr) } : null,
+      resultSummary: fr ? { names: [fr.people[0].label, fr.people[1].label] } : null,
     });
     router.push(`/check/${id}`);
   } catch (e) {

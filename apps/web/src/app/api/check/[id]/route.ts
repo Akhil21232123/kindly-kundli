@@ -3,7 +3,8 @@ import { getCheck, relOf } from "@/lib/checks";
 import { rateLimit } from "@/lib/server";
 import { getFreeCopy, freeContext } from "@/lib/writer";
 
-// GET /api/check/[id] → FreeResult. Never includes the exact score, kootas or pair findings (only the first digit).
+// GET /api/check/[id] → FreeResult (the Kundli Milan Rasid). No score data of any kind: no total, no digit, no digit
+// count, no koota marks, no pair findings (CLAUDE.md rule 2).
 export async function GET(req: Request, ctx: { params: Promise<{ id: string }> }) {
   const { id } = await ctx.params;
   const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "local";

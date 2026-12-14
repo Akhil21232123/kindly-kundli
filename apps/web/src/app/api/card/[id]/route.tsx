@@ -25,7 +25,7 @@ async function paidVerdict(scan: NonNullable<Awaited<ReturnType<typeof getScan>>
   return st.status === "ready" && st.report.verdict ? st.report.verdict : PENDING_VERDICT;
 }
 
-// GET /api/card/:id?fmt=story|square  -> PNG share card (9:16 or 1:1). Unpaid: first digit + "?" only.
+// GET /api/card/:id?fmt=story|square  -> PNG share card (9:16 or 1:1). Unpaid: the score is sealed ("?"), no digit.
 export async function GET(req: Request, ctx: { params: Promise<{ id: string }> }) {
   const { id } = await ctx.params;
   const fmt = new URL(req.url).searchParams.get("fmt") === "square" ? "square" : "story";
@@ -37,8 +37,8 @@ export async function GET(req: Request, ctx: { params: Promise<{ id: string }> }
   const link = `${SITE}/c/${id}`;
   const qr = await QRCode.toDataURL(link, { margin: 1, width: 260, color: { dark: T.canvas, light: P.bone } });
   const names = scan.hide_names ? ["Person A", "Person B"] : [scan.a_nick, scan.b_nick];
-  const verdict = scan.paid ? await paidVerdict(scan) : "The other digit is locked. The drama isn't.";
-  const score = scan.paid ? String(Math.round(scan.result.guna_milan.score_100)) : `${hook.scoreFirstDigit}?`;
+  const verdict = scan.paid ? await paidVerdict(scan) : "Score sealed. The drama isn't.";
+  const score = scan.paid ? String(Math.round(scan.result.guna_milan.score_100)) : "?"; // sealed: no digit before payment
   const [mark, mascot] = await Promise.all([svg("mark.svg"), svg(scan.paid ? "pose-08.svg" : "pose-01.svg")]);
   const W = 1080, H = fmt === "story" ? 1920 : 1080;
   const big = fmt === "story";

@@ -1,8 +1,8 @@
 /** Analytics prop sanitiser for /api/event (PRD 01 §1.4: no names or birth details are ever sent). Pure. */
 // PRD 01 §1.4 + PRD 02 §1.2 enums, validated when present.
 const ENUMS: Record<string, string[]> = {
-  tier: ["single", "match", "squad"],
-  default_tier: ["single", "match", "squad"],
+  tier: ["single", "match", "squad", "bundle"],
+  default_tier: ["single", "match", "squad", "bundle"],
   bar_state: ["check", "next", "reveal", "unlock"],
   device_class: ["mobile", "desktop"],
   method: ["google", "email", "phone", "upi", "card", "netbanking", "wallet"],

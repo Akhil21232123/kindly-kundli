@@ -12,6 +12,7 @@ import StoryMode from "@/components/ux/StoryMode";
 import type { Chart } from "@/lib/astro";
 import { buildReport, MODE_LABEL } from "@/lib/copy";
 import { fullReport, getScan, hookView, type ScanRow } from "@/lib/scan";
+import { Seal } from "@/components/film";
 import { tierPrice } from "@/lib/pricing";
 
 type Props = { params: Promise<{ id: string }> };
@@ -87,9 +88,7 @@ function Unpaid({ scan, h }: { scan: ScanRow; h: ReturnType<typeof hookView> }) 
 
       <div className="card glow-ring p-6 text-center">
         <div className="text-xs font-bold uppercase tracking-widest text-lime-400">Compatibility score</div>
-        <div className="font-display text-[96px] font-extrabold leading-none" aria-label={`Score starts with ${h.scoreFirstDigit}, rest is locked`}>
-          <span className="text-gradient">{h.scoreFirstDigit}</span><span className="blur-lock text-gradient">{"8".repeat(h.scoreDigits - 1)}</span><span className="text-2xl text-secondary">/100</span>
-        </div>
+        <div className="mt-3 flex justify-center"><Seal /></div>
         <p className="mt-2 text-sm text-secondary">The stars computed it. The exact number is in your report.</p>
       </div>
 

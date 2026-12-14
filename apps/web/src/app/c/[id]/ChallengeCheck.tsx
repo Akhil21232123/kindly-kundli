@@ -2,7 +2,7 @@
 /** Challenge form (same logic as before: POST /api/referral/challenge with only the friend's half), new design system. */
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { Button, Checkbox, Chips, CityCombobox, DateSegments, Icon, TextInput, TimeInput, pointAt, type City } from "@/components/ds";
+import { Button, Chips, CityCombobox, DateSegments, Icon, TextInput, TimeInput, pointAt, type City } from "@/components/ds";
 import { track } from "@/lib/analytics";
 import "@/components/check/check.css";
 
@@ -23,7 +23,6 @@ export function ChallengeCheck({ scanId, sharerNick }: { scanId: string; sharerN
   const [dob, setDob] = useState("");
   const [time, setTime] = useState<string | null>(null);
   const [city, setCity] = useState<City | null>(null);
-  const [consent, setConsent] = useState(false);
   const [tried, setTried] = useState(false);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
@@ -31,7 +30,7 @@ export function ChallengeCheck({ scanId, sharerNick }: { scanId: string; sharerN
   async function submit() {
     setErr(null);
     setTried(true);
-    const bad = !nick.trim() ? "nick" : !dob ? "dob" : !city ? "city" : !consent ? "consent" : null;
+    const bad = !nick.trim() ? "nick" : !dob ? "dob" : !city ? "city" : null;
     if (bad) { requestAnimationFrame(() => pointAt(document.querySelector<HTMLElement>(`[data-f="${bad}"]`))); return; }
     setBusy(true);
     const r = await fetch("/api/referral/challenge", {
@@ -61,12 +60,7 @@ export function ChallengeCheck({ scanId, sharerNick }: { scanId: string; sharerN
         </div>
         <div data-f="city"><CityCombobox value={city} onChange={setCity} label="Your birth city" error={tried && !city ? "Pick a city from the list so we get the coordinates right." : undefined} /></div>
       </div>
-      <div data-f="consent" className={`ck-consent${tried && !consent ? " is-invalid" : ""}`}>
-        <Checkbox checked={consent} onChange={setConsent} error={tried && !consent ? "Tick this to continue" : undefined}>
-          I&apos;m 18+ and okay using my birth details for a just-for-fun check. {sharerNick} won&apos;t see them. Auto-deleted in 30 days.{" "}
-          <a href="/privacy" className="font-semibold t-link" onClick={(e) => e.stopPropagation()}>Privacy</a>
-        </Checkbox>
-      </div>
+      <p className="t-micro text-center text-muted">Made for 18+. Nicknames only. {sharerNick} won&apos;t see your birth details; they auto-delete in 30 days. <a href="/privacy" className="t-link">Privacy</a></p>
       {err && <p className="t-micro flex items-center gap-2 text-error-400" role="alert"><Icon name="alert" size={16} />{err}</p>}
       <Button variant="primary" block loading={busy} loadingLabel="Reading the stars…" onClick={submit}>Accept the challenge — free</Button>
       <p className="ck-reassure">

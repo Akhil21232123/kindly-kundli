@@ -137,3 +137,25 @@
 
 /* desktop hero card: date and time each get a full row (lead review); date segments stay ≥ 64px wide */
 @media (min-width: 1024px) { .ck-card--hero .ds-segs--date { max-width: 100%; } }
+
+/* v4 film-style check form (CheckFlow). Tokens only; square corners, hairlines. */
+.cf { display: grid; gap: 20px; text-align: left; }
+.cf-step { display: grid; gap: 18px; }
+.cf-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 44px; }
+.cf-head [data-step-heading] { outline: none; }
+.cf-fields { display: grid; gap: 18px; }
+.cf-rel { border: 0; padding: 0; margin: 0; display: grid; gap: 8px; }
+.cf-rel__row { display: flex; flex-wrap: wrap; gap: 6px; }
+.cf-chip { position: relative; display: inline-flex; align-items: center; min-height: 40px; padding: 0 14px; border: 1px solid var(--border-default);
+  font-size: 14px; color: var(--text-secondary); cursor: pointer; }
+.cf-chip input { position: absolute; opacity: 0; inset: 0; cursor: pointer; }
+.cf-chip.is-on { border-color: var(--text-primary); color: var(--text-primary); }
+.cf-chip:has(input:focus-visible) { outline: 2px solid var(--text-primary); outline-offset: 2px; }
+.cf-hide { display: flex; gap: 10px; align-items: center; font-size: 14px; color: var(--text-muted); }
+.cf-hide input { width: 16px; height: 16px; accent-color: var(--bone-50); }
+.cf-foot { display: grid; gap: 10px; }
+.cf-notice { font-family: var(--font-mono); font-size: 10.5px; letter-spacing: .06em; color: var(--text-muted); text-align: center; }
+.cf-notice a { text-decoration: underline; text-underline-offset: 3px; }
+.cf-state { display: grid; gap: 14px; justify-items: center; text-align: center; padding: 8px 0; }
+.cf-state em { font-style: italic; font-weight: 400; color: var(--text-secondary); }
+.cf-err { color: var(--pink-300); }

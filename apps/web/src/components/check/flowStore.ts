@@ -33,7 +33,7 @@ export type FlowState = {
   /** submit attempted on this step: show "required" errors */
   tried: { 1: boolean; 2: boolean };
   resultId: string | null;
-  resultSummary: { names: [string, string]; firstDigit: string; mask: string } | null;
+  resultSummary: { names: [string, string] } | null;
 };
 
 const emptyPerson = (): Person => ({ nick: "", dob: "", time: null, city: null });

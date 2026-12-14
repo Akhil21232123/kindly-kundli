@@ -26,14 +26,14 @@ const CHECK = {
 };
 const newCheck = async (over = {}) => (await api("/api/check", { method: "POST", body: JSON.stringify({ ...CHECK, ...over }) })).body.id;
 
-test("check → free result (no exact score) → 402 report", { skip }, async () => {
+test("check → free result (score sealed) → 402 report", { skip }, async () => {
   const id = await newCheck();
   assert.match(id, /^[A-Za-z0-9]{8}$/);
   const fr = await api(`/api/check/${id}`);
   assert.equal(fr.status, 200);
-  assert.deepEqual(Object.keys(fr.body.score).sort(), ["digits", "firstDigit"]);
-  const { score, id: _id, ...rest } = fr.body;
-  assert.equal(/\d/.test(JSON.stringify(rest)), false, "no digits outside score/id");
+  assert.equal("score" in fr.body, false, "score fully sealed: no first digit, no digit count");
+  const { sky: _sky, id: _id, ...rest } = fr.body;
+  assert.equal(/\d/.test(JSON.stringify(rest)), false, "no digits outside id/sky");
   assert.equal((await api(`/api/check/${id}/report`)).status, 402);
 });
 

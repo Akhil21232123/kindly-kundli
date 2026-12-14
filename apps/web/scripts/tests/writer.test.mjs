@@ -114,19 +114,16 @@ test("rule-based match report: each finding used at most once in the body; verdi
   }
 });
 
-test("FreeResult never contains the score beyond its first digit", () => {
+test("FreeResult carries no score data at all (sealed: no digit, no digit count)", () => {
   for (const m of FIX) for (const L of LABELS) {
     const facts = factPool(m, L, "free");
     const copy = fallbackFree(m, facts, L, "seed" + m.guna_milan.total, "partner");
-    const fr = buildFreeResult({ id: "abcd1234", relationship: "partner", hideNames: L.a === "Person A", labels: L, result: m, copy, facts, unlocked: null, ai: false });
-    const s = String(m.guna_milan.score_100);
-    assert.equal(fr.score.firstDigit, s[0]);
-    assert.equal(fr.score.digits, s.length);
-    const { score, ...rest } = fr;
+    const fr = buildFreeResult({ id: "abcdefgh", relationship: "partner", hideNames: L.a === "Person A", labels: L, result: m, copy, facts, unlocked: null, ai: false });
+    assert.equal("score" in fr, false);
+    const { sky, ...rest } = fr;
     const json = JSON.stringify(rest);
-    assert.equal(/\d/.test(json.replace(/"id":"[^"]*"/, "")), false, `no digits anywhere outside score (score ${s}): ${json.match(/.{20}\d.{20}/)?.[0]}`);
-    for (const k of ["score_100", "total", "kootas", "findings", "guna", "value"]) assert.equal(json.includes(`"${k}"`), false, k);
-    assert.deepEqual(Object.keys(score).sort(), ["digits", "firstDigit"]);
+    assert.equal(/\d/.test(json), false, `no digits anywhere outside sky: ${json.match(/.{20}\d.{20}/)?.[0]}`);
+    for (const k of ["score", "score_100", "total", "kootas", "findings", "guna", "value", "firstDigit", "digits"]) assert.equal(json.includes(`"${k}"`), false, k);
   }
 });
 
@@ -147,8 +144,9 @@ test("fuzz: 40 random engine pairs → fallback free + reports validate, no scor
     const copy = fallbackFree(m, ff, L, "f" + i, ["partner", "crush", "ex", "bestie", "cofounder", "roommate"][i % 6]);
     assert.ok(validateFreeCopy(copy, ff, L).ok, JSON.stringify(validateFreeCopy(copy, ff, L)));
     const fr = buildFreeResult({ id: "abcdefgh", relationship: "partner", hideNames: false, labels: L, result: m, copy, facts: ff, unlocked: null, ai: false });
-    const { score, ...rest } = fr;
+    const { sky, ...rest } = fr; // sky = real-sky positions for the pair scene (no score data)
     assert.equal(/\d/.test(JSON.stringify(rest)), false);
+    assert.equal("score" in fr, false);
     const mf = factPool(m, L, "match");
     const ids = new Set(mf.map((f) => f.id));
     fallbackMatch(m, mf, L, "m" + i, "partner").forEach((p, k) => {

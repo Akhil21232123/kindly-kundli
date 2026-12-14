@@ -1,20 +1,20 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { CheckResult, ResultSkeleton } from "@/components/check/CheckResult";
+import { PairResult, PairSkeleton } from "@/components/pair/PairResult";
 
 // Static metadata keeps the shell instant (Cache Components). Share previews use /c/[id], which has the card OG image.
 export const metadata: Metadata = {
-  title: "Our kundli result | AstroApocalypse",
-  description: "Kindly check your kundli before you text back.",
+  title: "Kundli Milan Rasid | AstroApocalypse",
+  description: "Two birth skies, one receipt. The love calculator with real maths.",
   robots: { index: false },
 };
 
-/** Static shell = server-rendered skeleton (PRD 01 AC-57); the client view reads the id and renders from cache or API. */
+/** Static shell (dark scene); the client view reads the id and renders from cache or the API. */
 export default function Page() {
   return (
     <main id="check-result" className="flex-1">
-      <Suspense fallback={<ResultSkeleton />}>
-        <CheckResult />
+      <Suspense fallback={<PairSkeleton />}>
+        <PairResult />
       </Suspense>
     </main>
   );
