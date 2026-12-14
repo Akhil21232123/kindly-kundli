@@ -19,11 +19,6 @@
 .hf-notice { color: var(--text-faint); text-align: center; }
 .hf-error { color: var(--error-400); font-size: 14px; }
 
-.hf-below { position: relative; z-index: 2; max-width: 560px; margin: 0 auto; padding: 64px 20px 32px; display: grid; gap: 40px; }
-.hf-step { display: grid; gap: 6px; border-top: 1px solid var(--border-default); padding-top: 16px; }
-.hf-step p { color: var(--text-secondary); }
-.hf-price { display: grid; grid-template-columns: 1fr auto; gap: 8px 16px; border-top: 1px solid var(--border-default); padding-top: 16px; }
-.hf-price dd { font-family: var(--font-mono); text-align: right; }
 .rel { display: flex; flex-wrap: wrap; gap: 8px; }
 .rel-o { min-height: 44px; padding: 0 14px; border: 1px solid var(--border-strong); font-size: 15px; color: var(--text-secondary); }
 .rel-o[aria-checked="true"] { background: var(--cta-fill); color: var(--text-on-cta); border-color: var(--cta-fill); }

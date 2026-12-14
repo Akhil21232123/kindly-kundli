@@ -11,6 +11,7 @@ import dynamic from "next/dynamic";
 import type { IdView } from "@/lib/cosmic";
 import { IdCard } from "./IdCard";
 import { rewindPlace, viewBodies } from "./sky-view";
+import { OPEN_FORM_EVENT } from "@/components/home/events";
 
 // The form (date + city pickers) loads only when someone taps "Rewind": keeps the landing's first load light.
 const BirthForm = dynamic(() => import("./BirthForm").then((m) => m.BirthForm), { ssr: false, loading: () => <div style={{ marginTop: "auto", minHeight: 420 }} /> });
@@ -37,6 +38,17 @@ export function HomeFilm({ priceLine }: { priceLine: string }) {
     setNow(new Date());
     try { if (sessionStorage.getItem("aa:opened")) setPhase("live"); } catch {}
     fetch("/api/geo").then((r) => r.json()).then((g) => { if (g?.lat != null) setGeo({ city: g.city, lat: g.lat, lon: g.lon, real: true }); }).catch(() => {});
+  }, []);
+
+  // "Rewind my sky" buttons below the fold: back to the top, straight into the form
+  useEffect(() => {
+    const open = () => {
+      window.scrollTo({ top: 0, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+      try { sessionStorage.setItem("aa:opened", "1"); } catch {}
+      setPhase((p) => (p === "opening" || p === "live" ? "form" : p));
+    };
+    window.addEventListener(OPEN_FORM_EVENT, open);
+    return () => window.removeEventListener(OPEN_FORM_EVENT, open);
   }, []);
 
   const film = phase === "rewind" || phase === "card";
@@ -106,6 +118,7 @@ export function HomeFilm({ priceLine }: { priceLine: string }) {
             <Caption>{geo.lat.toFixed(2)}° N · {geo.lon.toFixed(2)}° E · real stars, real planets</Caption>
             <Btn block glyph="↺" onClick={() => setPhase("form")}>Rewind to the night you were born</Btn>
             <Caption className="hf-notice">{priceLine}</Caption>
+            <a href="#services" className="hf-scroll">What else it does <span aria-hidden>↓</span></a>
           </div>
         ) : phase === "form" ? (
           <BirthForm geo={geo} onBack={() => setPhase("live")} onDone={(v) => { flags.current = { arrived: false, card: false }; setArrived(false); setView(v); setSkyView(v);

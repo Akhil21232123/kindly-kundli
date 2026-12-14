@@ -1,0 +1,97 @@
+/* Home below the fold (v4): service deck, proof points, closing call. Mobile first. */
+.hb { position: relative; z-index: 2; background: linear-gradient(180deg, rgba(4,5,10,0), var(--bg-canvas) 120px); padding: 72px 0 24px; }
+.hb-wrap { max-width: 1040px; margin: 0 auto; padding: 0 20px; }
+.hb-head { display: grid; gap: 8px; max-width: 560px; }
+.hb-head .f-title { font-size: clamp(30px, 8.4vw, 44px); line-height: 1.05; }
+.hb-sub { color: var(--text-secondary); font-size: 16px; line-height: 1.5; }
+
+/* --- deck --- */
+.sd { margin-top: 28px; }
+.sd-rail { display: flex; gap: 14px; overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-x: contain;
+  padding: 18px max(20px, calc((100vw - 340px) / 2)) 22px; scrollbar-width: none; perspective: 1100px; -webkit-overflow-scrolling: touch; }
+.sd-rail::-webkit-scrollbar { display: none; }
+@media (min-width: 900px) { .sd-rail { padding-inline: max(20px, calc((100vw - 1000px) / 2)); } }
+
+.sd-card { --p: 0; --a: 0; --tone: var(--amber-400); flex: 0 0 min(82vw, 340px); scroll-snap-align: center; scroll-snap-stop: always;
+  display: flex; flex-direction: column; gap: 6px; padding: 18px 20px 20px; border-radius: 22px; position: relative; overflow: hidden;
+  background: radial-gradient(120% 70% at 50% 0%, color-mix(in srgb, var(--tone) 16%, transparent), transparent 62%), var(--surface-1);
+  border: 1px solid color-mix(in srgb, var(--tone) 22%, var(--border-subtle));
+  transform: rotateY(calc(var(--p) * -9deg)) scale(calc(1 - var(--a) * .07));
+  opacity: calc(1 - var(--a) * .45); transition: border-color .4s var(--ease-out); will-change: transform; }
+.sd-card[data-on] { border-color: color-mix(in srgb, var(--tone) 45%, var(--border-default)); }
+.sd-card--match { --tone: #E8957A; }
+.sd-card--year { --tone: #A9B8D6; }
+.sd-card--daily { --tone: #9CC5A4; }
+@media (prefers-reduced-motion: reduce) { .sd-card { transform: none; opacity: 1; } }
+
+.sd-visual { height: 136px; display: flex; justify-content: center; align-items: center; margin: 0 0 6px; }
+.sd-art { height: 136px; width: auto; aspect-ratio: 200 / 140; overflow: visible; }
+.sd-deva { font-family: var(--nf-deva), var(--font-display); color: var(--tone); font-size: 20px; line-height: 1.2; }
+.sd-name { font-family: var(--font-display); font-weight: 700; font-size: 28px; letter-spacing: -.03em; line-height: 1.05; color: var(--text-primary); }
+.sd-line { color: var(--text-secondary); font-size: 15px; line-height: 1.45; }
+.sd-points { list-style: none; padding: 0; margin: 6px 0 0; display: grid; gap: 7px; font-size: 14px; color: var(--text-primary); }
+.sd-points li { display: flex; gap: 10px; align-items: baseline; }
+.sd-points li::before { content: ""; flex: none; width: 6px; height: 6px; border-radius: 50%; background: var(--tone); transform: translateY(-2px); }
+.sd-foot { margin-top: auto; padding-top: 22px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.sd-price { font-size: 13px; color: var(--text-muted); }
+.sd-cta { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; border-radius: 999px; font-weight: 600; font-size: 15px;
+  background: var(--tone); color: var(--text-on-cta); border: 0; cursor: pointer; white-space: nowrap; }
+.sd-cta:active { transform: scale(.97); }
+
+/* nav */
+.sd-nav { display: flex; align-items: center; justify-content: center; gap: 14px; margin-top: 2px; }
+.sd-arrow { width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--border-default); background: transparent; color: var(--text-primary); font-size: 16px; cursor: pointer; display: none; }
+@media (hover: hover) and (pointer: fine) { .sd-arrow { display: inline-grid; place-items: center; } .sd-arrow:hover { border-color: var(--border-control); } }
+.sd-dots { display: flex; gap: 8px; }
+.sd-dot { width: 26px; height: 22px; padding: 0; border: 0; background: transparent; cursor: pointer; display: grid; place-items: center; }
+.sd-dot::before { content: ""; grid-area: 1/1; width: 26px; height: 4px; border-radius: 2px; background: var(--border-default); }
+.sd-dot__fill { grid-area: 1/1; width: 26px; height: 4px; border-radius: 2px; background: var(--text-primary); transform-origin: left; transform: scaleX(0); }
+.sd-dot[aria-selected="true"] .sd-dot__fill { transform: scaleX(1); }
+.sd-dot__fill[data-run] { animation: sd-fill 4.2s linear both; }
+@keyframes sd-fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+
+/* card art: animations only run on the centred card while the deck is on screen */
+.sd-art * { animation-play-state: paused; }
+.sd[data-visible] .sd-card[data-on] .sd-art * { animation-play-state: running; }
+@media (prefers-reduced-motion: reduce) { .sd-art * { animation: none !important; } }
+.sd-ring { fill: none; stroke: color-mix(in srgb, var(--tone) 40%, transparent); stroke-dasharray: 2 5; }
+.sd-star { fill: var(--text-primary); }
+.sd-moon { fill: var(--tone); filter: drop-shadow(0 0 14px color-mix(in srgb, var(--tone) 55%, transparent)); }
+.sd-orbit { transform-origin: 100px 70px; animation: sd-spin 18s linear infinite; }
+@keyframes sd-spin { to { transform: rotate(360deg); } }
+
+.sd-bone { fill: var(--text-primary); } .sd-brass { fill: var(--amber-400); }
+.sd-a { transform-origin: 100px 70px; animation: sd-orbit-a 5s var(--ease-in-out) infinite; }
+.sd-b { transform-origin: 100px 70px; animation: sd-orbit-b 5s var(--ease-in-out) infinite; }
+@keyframes sd-orbit-a { 0%,100% { transform: rotate(0deg); } 50% { transform: rotate(150deg); } }
+@keyframes sd-orbit-b { 0%,100% { transform: rotate(0deg); } 50% { transform: rotate(-150deg); } }
+.sd-seal { font: 700 36px var(--font-display); fill: var(--tone); animation: sd-pulse 2.5s ease-in-out infinite; }
+.sd-of { font: 500 13px var(--font-body); fill: var(--text-muted); }
+@keyframes sd-pulse { 50% { opacity: .45; } }
+
+.sd-month { stroke: var(--border-strong); stroke-width: 5; stroke-linecap: round; animation: sd-month 3s ease-in-out infinite; }
+@keyframes sd-month { 0%, 100% { stroke: var(--border-strong); } 12% { stroke: var(--tone); } 40% { stroke: var(--border-strong); } }
+.sd-yr { font: 700 26px var(--font-display); fill: var(--text-primary); letter-spacing: -.03em; }
+
+.sd-track, .sd-fill { fill: none; stroke-width: 10; stroke-linecap: round; }
+.sd-track { stroke: var(--border-default); }
+.sd-fill { stroke: var(--tone); stroke-dasharray: 100; animation: sd-meter 4s var(--ease-in-out) infinite; }
+@keyframes sd-meter { 0%, 100% { stroke-dashoffset: 72; } 50% { stroke-dashoffset: 18; } }
+.sd-needle { transform-origin: 100px 104px; animation: sd-needle 4s var(--ease-in-out) infinite; }
+.sd-needle line { stroke: var(--text-primary); stroke-width: 3; stroke-linecap: round; } .sd-needle circle { fill: var(--text-primary); }
+@keyframes sd-needle { 0%, 100% { transform: rotate(-40deg); } 50% { transform: rotate(52deg); } }
+
+/* --- proof + close --- */
+.hb-proof { margin-top: 64px; display: grid; gap: 12px; }
+@media (min-width: 760px) { .hb-proof { grid-template-columns: repeat(3, 1fr); } }
+.hb-pt { display: grid; grid-template-columns: 40px 1fr; gap: 4px 14px; align-items: start; padding: 16px; border-radius: 18px; background: var(--surface-1); border: 1px solid var(--border-subtle); }
+.hb-pt svg { grid-row: span 2; width: 40px; height: 40px; color: var(--amber-400); }
+.hb-pt b { font-weight: 600; font-size: 16px; color: var(--text-primary); }
+.hb-pt span { font-size: 14px; color: var(--text-muted); line-height: 1.45; }
+.hb-close { margin: 72px auto 8px; max-width: 520px; text-align: center; display: grid; gap: 16px; justify-items: center; }
+.hb-close .f-title { font-size: clamp(30px, 8vw, 42px); line-height: 1.06; }
+.hb-fine { font-size: 13px; color: var(--text-faint); text-align: center; margin-top: 4px; }
+.hf-scroll { display: inline-flex; align-items: center; gap: 8px; justify-self: center; font-size: 14px; color: var(--text-secondary); padding: 6px 10px; }
+.hf-scroll span { display: inline-block; animation: hf-bob 1.8s ease-in-out infinite; }
+@keyframes hf-bob { 50% { transform: translateY(4px); } }
+@media (prefers-reduced-motion: reduce) { .hf-scroll span { animation: none; } }
