@@ -1,7 +1,7 @@
 "use client";
 /** Dev-only harness for <SkyStage> scenes (not linked anywhere; noindex). ?scene=live|rewind|still|pair */
 import { useMemo, useRef, useState } from "react";
-import { SkyStage, type SkyScene, type SkyBody, dateFromJd } from "@/components/sky";
+import { SkyStage, SolarOpening, type SkyScene, type SkyBody, dateFromJd } from "@/components/sky";
 
 const JAIPUR = { lat: 26.9124, lon: 75.7873 };
 const A: SkyBody[] = [
@@ -13,6 +13,7 @@ const B: SkyBody[] = [{ key: "Moon", ra: 214.4, dec: -12.1, big: true, tone: "br
 export function SkyLab() {
   const [kind, setKind] = useState<SkyScene["kind"]>(() => (typeof location !== "undefined" ? (new URLSearchParams(location.search).get("scene") as SkyScene["kind"]) : null) ?? "live");
   const yr = useRef<HTMLDivElement>(null);
+  const [solar, setSolar] = useState(() => typeof location !== "undefined" && new URLSearchParams(location.search).get("solar") === "1");
   const scene = useMemo<SkyScene>(() => {
     if (kind === "rewind") return { kind, place: JAIPUR, birthJd: 2452744.215277778, bodies: A };
     if (kind === "still") return { kind, lat: 26.9, lst: 175.747, bodies: A };
@@ -22,6 +23,7 @@ export function SkyLab() {
   return (
     <main style={{ position: "fixed", inset: 0, zIndex: 90 }}>
       <SkyStage scene={scene} onFrame={(i) => { if (yr.current) yr.current.textContent = `${i.phase} · ${dateFromJd(i.jd).getUTCFullYear()} · ${i.tier}${i.belowHorizon ? " · below" : ""}`; }} />
+      {solar && <SolarOpening onDone={() => setSolar(false)} />}
       <div ref={yr} className="t-data" style={{ position: "absolute", top: 12, left: 12 }} />
       <div style={{ position: "absolute", bottom: 16, left: 12, display: "flex", gap: 8 }}>
         {(["live", "rewind", "still", "pair"] as const).map((k) => <button key={k} className="btn-ghost" onClick={() => setKind(k)}>{k}</button>)}
