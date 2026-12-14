@@ -3,6 +3,8 @@
 Gamified, funny-but-correct astrology web app for Indian Gen Z. ₹49 per full compatibility report.
 The PRD is the source of truth for scope (`docs/PRD.pdf`, written under the working name "Kindly Kundli").
 
+v4 design ("Cinematic cosmic", the real sky rewound to your birth night): `docs/design-v4.md` is the build contract.
+
 ## Layout
 - `services/astro`: Python FastAPI + pyswisseph. ALL astrology maths lives here. Stateless. `pytest` must pass.
 - `apps/web`: Next.js 16 (App Router, cacheComponents on), Tailwind v4, Postgres via `pg`. Read
@@ -12,7 +14,7 @@ The PRD is the source of truth for scope (`docs/PRD.pdf`, written under the work
 
 ## Non-negotiable rules
 1. The LLM never computes astrology. It only rewrites copy from computed facts (`lib/llm.ts`).
-2. Never send the exact score to the browser before payment (`hookView` exposes only the first digit).
+2. Never send any part of the score to the browser before payment: no digit, no digit count, no blur (owner, 11 Dec).
 3. Price is set server-side (`PRICE_PAISE`). Never trust amounts from the client.
 4. Payment unlock must be idempotent (`markPaid`) and verified by HMAC (client verify + webhook).
 5. No fake urgency, fake counters or fake reviews (India's 2023 dark-pattern guidelines). Social proof = real DB counts only.
@@ -30,9 +32,5 @@ cd apps/web && cp .env.example .env.local && pnpm i && pnpm dev   # MOCK_PAYMENT
 ```
 Tests: `cd services/astro && pytest -q` · Types: `cd apps/web && npx tsc --noEmit` · Build: `pnpm build`
 
-## Next up (PRD v1.1, in this order)
-1. Referral credits (₹10 off / ₹10 credit, caps + holds per PRD 5.11)
-2. Rashi Roast pack (₹29) + roast-a-friend link loop
-3. Kalesh Decoder (₹29) using `/transits`, with abuse/self-harm detection → helplines, no jokes
-4. Daily Kalesh forecast + Graha Streak + Karma Coins
-5. Validate Guna Milan against a reference tool for 50 profiles (PRD 5.1 acceptance) and record them in `tests/fixtures`
+## Next up
+v4 relaunch per `docs/design-v4.md` and `docs/research/PLAN.md` (branch `v4-cinematic`).
