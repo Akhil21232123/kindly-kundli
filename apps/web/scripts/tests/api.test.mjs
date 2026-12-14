@@ -25,6 +25,12 @@ const CHECK = {
   hide_names: false, consent: true,
 };
 const newCheck = async (over = {}) => (await api("/api/check", { method: "POST", body: JSON.stringify({ ...CHECK, ...over }) })).body.id;
+/** v4 invite path: both people have a Cosmic ID, so the ₹69 bundle (both 2027s) is on offer (QA v4 S3). */
+const newPairCheck = async () => {
+  const a = (await api("/api/id", { method: "POST", body: JSON.stringify({ nick: "Riya", birth_date: "1999-05-14", birth_time: "08:30", place_id: 1273294 }) })).body.id;
+  const r = await api("/api/pair/invite", { method: "POST", body: JSON.stringify({ to: a, relationship: "partner", me: { nick: "Arjun", birth_date: "2000-11-02", birth_time: null, place_id: 1275339 } }) });
+  return r.body.checkId;
+};
 
 test("check → free result (score sealed) → 402 report", { skip }, async () => {
   const id = await newCheck();
@@ -51,7 +57,7 @@ test("validation errors carry a field and human copy", { skip }, async () => {
 });
 
 test("one order per (check, tier): rapid taps reuse it; price from pricing tiers", { skip }, async () => {
-  const id = await newCheck();
+  const id = await newPairCheck();
   const tap = () => api("/api/checkout", { method: "POST", body: JSON.stringify({ checkId: id, tier: "match" }) });
   const [a, b, c] = await Promise.all([tap(), tap(), tap()]);
   assert.equal(a.status, 200, JSON.stringify(a.body));
@@ -101,7 +107,7 @@ test("match: paid report is ready and every cite exists in the engine facts", { 
 });
 
 test("bundle tier: full match report; both people can open it", { skip }, async () => {
-  const id = await newCheck();
+  const id = await newPairCheck();
   const rep = await payAndReport(id, "bundle");
   assert.equal(rep.tier, "bundle");
   assert.equal(rep.score.kootas.length, 8);
@@ -114,6 +120,13 @@ test("legacy /api/scan flow still works", { skip }, async () => {
   assert.equal(r.status, 200);
   const page = await fetch(`${BASE}/s/${r.body.id}`);
   assert.equal(page.status, 200);
+});
+
+test("bundle needs both skies: refused on an 'add their details' check", { skip }, async () => {
+  const id = await newCheck();
+  const r = await api("/api/checkout", { method: "POST", body: JSON.stringify({ checkId: id, tier: "bundle" }) });
+  assert.equal(r.status, 400);
+  assert.equal((await api(`/api/check/${id}`)).body.bundleOk, false);
 });
 
 test("stats/week is cached and numeric", { skip }, async () => {

@@ -30,7 +30,9 @@ const mockPay = (api, orderId) => post(api, "/api/checkout/mock", { orderId });
 
 test("split pay: ₹25 + ₹24 on one check from two browsers; unlocks only when both land; idempotent", { skip }, async () => {
   const riya = client(), arjun = client();
-  const id = (await post(riya, "/api/check", CHECK)).body.id;
+  // invite path so both people have a sky (the bundle is only offered then) and the mid-split bundle guard is what answers
+  const aId = (await post(riya, "/api/id", { nick: "Riya", birth_date: "1999-05-14", birth_time: "08:30", place_id: 1273294 })).body.id;
+  const id = (await post(riya, "/api/pair/invite", { to: aId, relationship: "partner", me: { nick: "Arjun", birth_date: "2000-11-02", birth_time: null, place_id: 1275339 } })).body.checkId;
   const p1 = await post(riya, "/api/checkout", { checkId: id, tier: "match", split: true });
   assert.equal(p1.status, 200, JSON.stringify(p1.body));
   assert.equal(p1.body.split, 1);
