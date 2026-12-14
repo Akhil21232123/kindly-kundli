@@ -1,7 +1,7 @@
 /** Shared legal copy. Prices from lib/pricing.ts; contact from NEXT_PUBLIC_GRIEVANCE_EMAIL (fallback hello@…). */
 import { Icon } from "@/components/ds/Icon";
 import { GRIEVANCE_EMAIL } from "@/components/ds/SiteFooter";
-import { REFUND_POLICY_ENABLED, TIER_ORDER, TIERS, tierPrice } from "@/lib/pricing";
+import { PRICE_TEXT, REFUND_POLICY_ENABLED } from "@/lib/pricing";
 
 export const CONTACT = GRIEVANCE_EMAIL;
 export const Mail = () => <a href={`mailto:${CONTACT}`}>{CONTACT}</a>;
@@ -9,9 +9,12 @@ export const Mail = () => <a href={`mailto:${CONTACT}`}>{CONTACT}</a>;
 export function PriceList() {
   return (
     <ul>
-      {TIER_ORDER.map((t) => (
-        <li key={t}><b>{TIERS[t].name} — {tierPrice(t)}</b> ({TIERS[t].people}): {TIERS[t].blurb}.</li>
-      ))}
+      <li><b>Your sky (Rashi Patra) — Free</b>: your birth-night sky, Chandra, nakshatra, yoni, gana and running dasha.</li>
+      <li><b>Your 2027, preview — Free</b>: the year&apos;s theme, best and toughest month, Shani check, dasha periods, key dates.</li>
+      <li><b>Your 2027, full year — {PRICE_TEXT.year}</b> (1 person): all twelve months.</li>
+      <li><b>Full match — {PRICE_TEXT.match}</b> (opens for both people): exact Guna Milan score, all 8 kootas, doshas, fights, red flags, survival tips, the next 12 months. Can be split {PRICE_TEXT.split[0]} / {PRICE_TEXT.split[1]}.</li>
+      <li><b>Full match + both 2027s — {PRICE_TEXT.bundle}</b> (separately {PRICE_TEXT.bundleSeparate}).</li>
+      <li><b>3-match pack — {PRICE_TEXT.pack3}</b>, offered after a first purchase.</li>
     </ul>
   );
 }

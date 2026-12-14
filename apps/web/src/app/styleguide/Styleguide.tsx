@@ -78,7 +78,7 @@ const TYPE: { cls: string; name: string; spec: string; sample: string }[] = [
   { cls: "t-h3", name: "h3", spec: "22 · 28 · 1.2 · 700", sample: "Your score starts with a 7" },
   { cls: "t-h4", name: "h4", spec: "18 · 22 · 1.3 · 700 · DM Sans", sample: "Who are we checking?" },
   { cls: "t-kicker", name: "kicker", spec: "12 · 13 · 700 · 0.12/0.14em · caps", sample: "Real astrology logic. Unreal fun." },
-  { cls: "t-body-l", name: "body-l", spec: "16 · 19 · 1.5/1.55 · 400", sample: "Swiss Ephemeris maths, the classical 36-point Guna Milan, and a roast your group chat will screenshot." },
+  { cls: "t-body-l", name: "body-l", spec: "16 · 19 · 1.5/1.55 · 400", sample: "Drik Ganita maths, the classical 36-point Guna Milan, and a roast your group chat will screenshot." },
   { cls: "t-body", name: "body", spec: "16 · 17 · 1.55 · 400", sample: "Moon-based Guna Milan works without a birth time." },
   { cls: "t-body-strong", name: "body-strong", spec: "16 · 17 · 600", sample: "Exact score, all 8 kootas, fights and red flags." },
   { cls: "t-micro", name: "micro", spec: "13 · 1.45 · 500 · 0.01em", sample: "No login · No card · Result in 30 sec" },
@@ -314,7 +314,7 @@ export default function Styleguide() {
         </div>
         <div style={{ maxWidth: 640, marginTop: 24 }}>
           <Accordion defaultOpen="real" items={[
-            { id: "real", title: "Is this real astrology?", content: "Yes. Planet positions come from the Swiss Ephemeris, sidereal with the Lahiri ayanamsa, and the 36-point Guna Milan is scored the classical way. The jokes are ours." },
+            { id: "real", title: "Is this real astrology?", content: "Yes. Planet positions are computed the Drik Ganita way, sidereal with the Lahiri ayanamsa, and the 36-point Guna Milan is scored the classical way. The jokes are ours." },
             { id: "time", title: "What if I don't know the birth time?", content: "Skip it. We use moon-based Guna Milan and show how much the score could shift (usually ±2)." },
             { id: "price", title: `What do I get for ${tierPrice("single")} / ${tierPrice("match")} / ${tierPrice("squad")}?`, content: `${TIERS.single.name}: ${TIERS.single.blurb}. ${TIERS.match.name}: ${TIERS.match.blurb}. ${TIERS.squad.name}: ${TIERS.squad.blurb}.` },
             { id: "data", title: "What happens to the birth details?", content: "They're used only to compute your chart and auto-delete in 30 days. Never sold." },
