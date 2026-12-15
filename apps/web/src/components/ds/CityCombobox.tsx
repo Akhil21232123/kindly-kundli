@@ -98,7 +98,7 @@ export function CityCombobox({ value, onChange, label = "Birth city", id: idProp
   const loading = typed && ((!rows && !failed) || (!!q3 && remote?.q !== q3 && local.length === 0));
 
   function ensureData() {
-    if (rows) return;
+    if (rows || failed) return;
     loadCities().then(setRows, () => setFailed(true));
   }
   function pick(c: City) {

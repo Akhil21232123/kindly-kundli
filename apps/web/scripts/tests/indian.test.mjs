@@ -26,3 +26,11 @@ test("names people typed are never changed; degree fields go in coarse mode", ()
   assert.equal(out.planets[0].degree, undefined);
   assert.equal(out.planets[0].sign, "Simha");
 });
+
+test("coarse mode shrinks dates inside label fields too (paid timeline), but keeps names", () => {
+  const out = indianDeep({ timeline: [{ date: "2027-08-10", label: "10 Aug 2027", text: "Tara enters Rahu–Shani" }], a: { label: "Tara" } }, true, ["Tara"]);
+  assert.equal(out.timeline[0].date, "2027");
+  assert.equal(out.timeline[0].label, "2027");
+  assert.equal(out.a.label, "Tara");
+  assert.equal(indianText("from Aug 2027", true), "from 2027");
+});

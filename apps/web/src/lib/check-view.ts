@@ -127,8 +127,8 @@ export function timeline(m: MatchV2, L: Labels, today: string): Marksheet["timel
         out.push({
           date: ad.start, label: fmtDate(ad.start), who, approximate: !!d.approximate,
           text: newMaha
-            ? `${L[who]} starts a new era: ${HI[md.maha] ?? md.maha} (${md.maha}) mahadasha`
-            : `${L[who]} enters ${HI[md.maha] ?? md.maha}–${HI[ad.lord] ?? ad.lord} (${md.maha}–${ad.lord})`,
+            ? `${L[who]} starts a new era: ${HI[md.maha] ?? md.maha} mahadasha`
+            : `${L[who]} enters ${HI[md.maha] ?? md.maha}–${HI[ad.lord] ?? ad.lord}`,
         });
       }
     }

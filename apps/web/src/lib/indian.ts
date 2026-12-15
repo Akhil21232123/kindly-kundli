@@ -17,6 +17,7 @@ const MONTHS = "Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec|January|February
 const DEG_RE = /\s*\d{1,2}(\.\d+)?°(\s*\d{1,2}')?/g;
 const ISO_RE = /\b(\d{4})-\d{2}-\d{2}\b/g;
 const DMY_RE = new RegExp(`\\b\\d{1,2}\\s+(${MONTHS})\\s+(\\d{4})\\b`, "g");
+const MY_RE = new RegExp(`\\b(${MONTHS})\\s+(\\d{4})\\b`, "g");   // "Aug 2027": month precision still pins the birth to minutes
 const SKIP = /nick|^name$|label|names|^a$|^b$|href|url|id$/i;
 // machine keys the client looks things up by (PLANET_TOPIC[p.planet], tones, tiers…): values stay as they are
 const KEYS = /^(planet|graha|lord|key|kind|type|tone|status|tier|mode|band|topic|scope|confidence|provider|model|product)$/i;
@@ -30,14 +31,18 @@ export function indianText(s: string, coarse = false, protect: string[] = []): s
   // a name that is also a sign ("Leo") is still the sign right after "in"
   names.forEach((n, i) => { t = t.replace(new RegExp(`(?<!\\bin )${n.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`, "g"), `\u0000${i}\u0000`); });
   t = t.replace(SIGN_RE, (m) => SIGN[m]).replace(/\s*\(Western\)/g, "").replace(GRAHA_RE, (m) => GRAHA[m]);
-  if (coarse) t = t.replace(DEG_RE, "").replace(ISO_RE, "$1").replace(DMY_RE, "$2").replace(/ {2,}/g, " ");
+  if (coarse) t = t.replace(DEG_RE, "").replace(ISO_RE, "$1").replace(DMY_RE, "$2").replace(MY_RE, "$2").replace(/ {2,}/g, " ");
   names.forEach((n, i) => { t = t.split(`\u0000${i}\u0000`).join(n); });
   return t;
 }
 
 /** Deep copy with every string value filtered (name-like keys and numbers left alone; with coarse, `degree` numbers go). */
 export function indianDeep<T>(v: T, coarse = false, protect: string[] = [], key = ""): T {
-  if (typeof v === "string") return (SKIP.test(key) || KEYS.test(key) ? v : indianText(v, coarse, protect)) as T;
+  if (typeof v === "string") {
+    // name-like fields keep their words, but in coarse mode a date in them still shrinks to the year (timeline labels)
+    if (SKIP.test(key) || KEYS.test(key)) return (coarse ? v.replace(ISO_RE, "$1").replace(DMY_RE, "$2").replace(MY_RE, "$2") : v) as T;
+    return indianText(v, coarse, protect) as T;
+  }
   if (Array.isArray(v)) return v.map((x) => indianDeep(x, coarse, protect, key)) as T;
   if (v && typeof v === "object") {
     const out: Record<string, unknown> = {};

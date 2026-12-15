@@ -91,7 +91,7 @@ export function PlanetOrbit({ services }: { services: OrbitService[] }) {
       proj.forEach((p, i) => {
         const el = labels.current[i]; if (!el) return;
         el.style.transform = `translate3d(${p.x.toFixed(1)}px, ${(p.y + p.r * (PLANETS[i].ring ? 1.25 : 1) + 10).toFixed(1)}px, 0) translateX(-50%)`;
-        el.style.opacity = String(p.front < -0.45 ? 0 : (0.35 + 0.65 * p.focus) * Math.min(1, (p.front + 0.45) * 3)); // hidden behind Surya
+        el.style.opacity = String(p.front < -0.45 ? 0 : (0.6 + 0.4 * p.focus) * Math.min(1, (p.front + 0.45) * 3)); // hidden behind Surya
         el.style.zIndex = String(Math.round(100 - p.depth * 10));
       });
       if (s.visible && document.visibilityState === "visible") raf = requestAnimationFrame(frame);
@@ -177,7 +177,7 @@ export function PlanetOrbit({ services }: { services: OrbitService[] }) {
       if (e.key === "ArrowRight") { e.preventDefault(); step(1); }
       if (e.key === "ArrowLeft") { e.preventDefault(); step(-1); }
     }}>
-      <div className="po-stage" ref={wrap} tabIndex={0} role="group" aria-roledescription="carousel" aria-label="What AstroApocalypse does: use the arrow keys to turn the orbit">
+      <div className="po-stage" ref={wrap} tabIndex={0} onFocus={() => { st.current.touched = true; }} role="group" aria-roledescription="carousel" aria-label="What AstroApocalypse does: use the arrow keys to turn the orbit">
         <canvas ref={canvas} className="po-canvas" aria-hidden />
         {services.map((s, i) => (
           <span key={s.key} ref={(el) => { labels.current[i] = el; }} className="po-label" data-on={i === active || undefined} aria-hidden>
@@ -187,7 +187,7 @@ export function PlanetOrbit({ services }: { services: OrbitService[] }) {
         <p className="po-hint" aria-hidden>Swipe to turn the sky · tap a planet</p>
       </div>
 
-      <div className="po-panels" aria-live="polite">
+      <div className="po-panels" onFocus={() => { st.current.touched = true; }}>
         {services.map((s, i) => (
           <article key={s.key} className={`po-panel po-panel--${s.key}`} data-on={i === active || undefined} data-side={i === active ? undefined : ((i - active + 4) % 4) <= 2 ? "next" : "prev"} aria-hidden={i !== active} inert={i !== active}>
             <p className="po-deva" lang="hi">{s.deva}</p>

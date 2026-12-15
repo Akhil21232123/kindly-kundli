@@ -5,6 +5,7 @@
 .po-stage:focus-visible { box-shadow: inset 0 0 0 2px var(--amber-400); border-radius: 24px; }
 .po-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .po-label { position: absolute; left: 0; top: 0; white-space: nowrap; pointer-events: none; font-size: 12px; color: var(--text-secondary);
+  text-shadow: 0 0 6px #04050A, 0 0 2px #04050A;   /* readable over the dotted orbit line */
   will-change: transform, opacity; transition: color .3s; }
 .po-label span { font-family: var(--nf-deva), var(--font-display); color: inherit; }
 .po-label[data-on] { color: var(--text-primary); font-weight: 600; font-size: 13px; }

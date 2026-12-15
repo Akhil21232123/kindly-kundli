@@ -9,7 +9,7 @@ import { anonId } from "@/lib/server";
 
 export const metadata: Metadata = { title: "Match with someone", robots: { index: false } };
 type P = { params: Promise<{ id: string }> };
-export default function Page({ params }: P) { return <Suspense fallback={null}><Add params={params} /></Suspense>; }
+export default function Page({ params }: P) { return <main className="contents"><Suspense fallback={null}><Add params={params} /></Suspense></main>; }
 
 async function Add({ params }: P) {
   await connection();
