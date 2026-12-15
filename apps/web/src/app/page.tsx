@@ -7,7 +7,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { HomeFilm } from "@/components/cosmic/HomeFilm";
 import { Title } from "@/components/film";
-import { ServiceDeck, type Service } from "@/components/home/ServiceDeck";
+import { PlanetOrbit, type OrbitService } from "@/components/home/orbit/PlanetOrbit";
 import { OpenFormButton } from "@/components/home/OpenFormButton";
 import { PRICE, rupees } from "@/lib/pricing";
 
@@ -21,14 +21,14 @@ export const metadata: Metadata = {
   twitter: { card: "summary_large_image", title: "Your sky, rewound to the night you were born.", description: DESCRIPTION },
 };
 
-const SERVICES: Service[] = [
-  { key: "id", deva: "आपका नक्षत्र", name: "Your sky", line: "The real sky over your birth city, the minute you were born.",
+const SERVICES: OrbitService[] = [
+  { key: "id", graha: "Chandra", grahaDeva: "चंद्र", deva: "आपका नक्षत्र", name: "Your sky", line: "The real sky over your birth city, the minute you were born.",
     points: ["Moon sign, nakshatra, animal and gana", "Your full North Indian kundli", "A sky card made for sharing"], price: "Free", cta: "Rewind my sky", href: null },
-  { key: "match", deva: "कुंडली मिलान", name: "Kundli milan", line: "Both your Moons on one sky. Proper Guna Milan, roasted.",
+  { key: "match", graha: "Shukra", grahaDeva: "शुक्र", deva: "कुंडली मिलान", name: "Kundli milan", line: "Both your Moons on one sky. Proper Guna Milan, roasted.",
     points: ["36-point Ashtakoota score", "Mangal Dosh, Nadi and Bhakoot checked", "Send a link, they add their own details"], price: `Free start · ${rupees(PRICE.match)} opens for both`, cta: "Match", href: "/check" },
-  { key: "year", deva: "आपका 2027", name: "Your 2027", line: "Month by month, from where Shani, Guru and Rahu sit for your Moon.",
+  { key: "year", graha: "Shani", grahaDeva: "शनि", deva: "आपका 2027", name: "Your 2027", line: "Month by month, from where Shani, Guru and Rahu sit for your Moon.",
     points: ["Your best and toughest months", "Sade Sati or Dhaiya, if it's yours", "Your dasha periods in the year"], price: `Free preview · ${rupees(PRICE.year)} all year`, cta: "See 2027", href: "/2027" },
-  { key: "daily", deva: "रोज़ का कलेश", name: "Daily Kalesh", line: "Today's planets over your Moon, as one drama meter.",
+  { key: "daily", graha: "Mangal", grahaDeva: "मंगल", deva: "रोज़ का कलेश", name: "Daily Kalesh", line: "Today's planets over your Moon, as one drama meter.",
     points: ["A 20-second read each morning", "Who to avoid, who to vibe with", "A card to send the group chat"], price: "Free, every day", cta: "Today", href: "/daily" },
 ];
 
@@ -42,10 +42,10 @@ export default function Home() {
         <div className="hb-wrap">
           <header className="hb-head">
             <Title size="m" as="h2">Four things your sky <em>already knows.</em></Title>
-            <p className="hb-sub">Swipe through. Every one starts free, with real Drik Ganita maths underneath.</p>
+            <p className="hb-sub">Four grahas, four readings. Swipe to turn the sky; every one starts free, with real Drik Ganita maths underneath.</p>
           </header>
         </div>
-        <ServiceDeck services={SERVICES} />
+        <PlanetOrbit services={SERVICES} />
         <div className="hb-wrap">
           <p className="hb-fine">One-time payments. No subscription, no auto-debit. For entertainment only.</p>
           <div className="hb-proof">
