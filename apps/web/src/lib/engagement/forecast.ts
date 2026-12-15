@@ -7,9 +7,13 @@
  *  - Mars in 1/4/7/8/12 = heated; Rahu/Ketu in 1/7 = confusing.
  *  - Jupiter in 2/5/7/9/11 = protective (Guru bala).
  *  - Retrograde Mercury/Venus/Mars add chaos to texts, romance and tempers.
+ *  - Tara Bala (when the birth nakshatra is known): today's Moon nakshatra counted from the janma nakshatra;
+ *    Vipat (3), Pratyari (5) and Naidhana (7) are tense, Sampat/Kshema/Sadhaka/Mitra/Parama Mitra supportive.
+ *  - Avoid = the Moon sign having Chandrashtama today; Vibe with = the Moon sign for whom today's Moon is 11th (labha).
+ * The score itself has no randomness; only the playful one-liner and chai pick are seeded per day.
  */
 import { rng } from "../copy";
-import { RASHIS, SIGNS } from "./archetype";
+import { NAKSHATRAS, RASHIS, SIGNS } from "./archetype";
 
 export type TransitPlanet = { sign: string; rashi: string; sign_index: number; retrograde: boolean; nakshatra?: string };
 export type Transits = { date: string; planets: Record<string, TransitPlanet> };
@@ -43,12 +47,22 @@ const LINES: Record<string, string[]> = {
   jupiter: ["Guru has your back today. Ask for the thing.", "Guru bala is on: good day to apologise first and look mature doing it."],
   moon_good: ["Chandra is friendly today. Say yes to the plan.", "Good Chandra day: your vibe is contagious. Use it for good."],
   calm: ["The sky is quiet for you. Suspicious. Enjoy it anyway."],
+  tara_bad: ["Your tara is off today. Fewer hot takes, more water.", "Tara Bala says: today is for doing, not for debating."],
+  tara_good: ["Your tara is friendly today. Ask for the thing.", "Good tara day: the universe is weirdly on your side. Don't waste it on reels."],
 };
 
 const house = (from: number, to: number) => ((to - from + 12) % 12) + 1;
 
-export function kaleshFactors(moon: number, t: Transits): Factor[] {
+const TARA = ["Janma", "Sampat", "Vipat", "Kshema", "Pratyari", "Sadhaka", "Naidhana", "Mitra", "Parama Mitra"];
+const TARA_W = [6, -6, 10, -6, 10, -6, 14, -6, -8];
+
+export function kaleshFactors(moon: number, t: Transits, janmaNak: number | null = null): Factor[] {
   const p = t.planets, f: Factor[] = [];
+  const tn = p.Moon.nakshatra ? NAKSHATRAS.indexOf(p.Moon.nakshatra) : -1;
+  if (janmaNak != null && janmaNak >= 0 && tn >= 0) {
+    const k = ((tn - janmaNak + 27) % 27) % 9;
+    f.push({ key: TARA_W[k] > 0 ? "tara_bad" : "tara_good", weight: TARA_W[k], label: `Tara Bala: ${TARA[k]} tara (Chandra in ${p.Moon.nakshatra}, ${k + 1} from your janma nakshatra)` });
+  }
   const hm = house(moon, p.Moon.sign_index), hs = house(moon, p.Saturn.sign_index), hma = house(moon, p.Mars.sign_index);
   const hj = house(moon, p.Jupiter.sign_index), hr = house(moon, p.Rahu.sign_index), hk = house(moon, p.Ketu.sign_index);
   if (hm === 8) f.push({ key: "chandrashtama", weight: 25, label: "Chandrashtama: transit Chandra is 8th from your Chandra" });
@@ -70,20 +84,19 @@ export function ord(n: number) {
   return n + (n === 1 ? "st" : n === 2 ? "nd" : n === 3 ? "rd" : "th");
 }
 
-export function forecast(moon: number, day: string, t: Transits) {
+export function forecast(moon: number, day: string, t: Transits, janmaNak: number | null = null) {
   const r = rng(`${RASHIS[moon]}:${day}:forecast`);
-  const factors = kaleshFactors(moon, t);
-  const jitter = Math.round(r() * 12) - 6;
-  const kalesh = Math.max(3, Math.min(97, 30 + factors.reduce((s, x) => s + x.weight, 0) + jitter));
+  const factors = kaleshFactors(moon, t, janmaNak);
+  const kalesh = Math.max(3, Math.min(97, 30 + factors.reduce((s, x) => s + x.weight, 0)));
   const meter = METER.find((m) => kalesh < m.max)!;
   const top = [...factors].sort((a, b) => Math.abs(b.weight) - Math.abs(a.weight))[0];
   const pool = LINES[top?.key ?? "calm"];
   const oneLiner = pool[Math.floor(r() * pool.length)];
-  // Avoid: the shadashtaka (6th / 8th) moon signs from yours, the classic 6-8 friction pair.
-  const avoidIdx = (moon + (r() < 0.5 ? 5 : 7)) % 12;
-  // Vibe with: the sign the Moon is transiting if it's friendly to you, else a trine (5th/9th).
+  // Avoid: people whose Moon sign is in Chandrashtama today (today's Moon is 8th from theirs): touchy all day.
+  // Vibe with: people for whom today's Moon is 11th (labha bhava): generous and easy today.
   const tm = t.planets.Moon.sign_index;
-  const vibeIdx = [1, 3, 6, 7, 10, 11].includes(house(moon, tm)) && tm !== avoidIdx ? tm : (moon + (r() < 0.5 ? 4 : 8)) % 12;
+  const avoidIdx = (tm - 7 + 12) % 12;
+  const vibeIdx = (tm - 10 + 12) % 12;
   return {
     day, rashi: RASHIS[moon], sign: SIGNS[moon], kalesh, meter, oneLiner,
     chai: CHAI[Math.floor(r() * CHAI.length)],

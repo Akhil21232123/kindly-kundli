@@ -51,7 +51,7 @@ async function Daily({ searchParams }: Props) {
   }
 
   const [t, streak] = await Promise.all([getTransits(day), anon ? getStreak(anon) : null]);
-  const f = forecast(moon, day, t);
+  const f = forecast(moon, day, t, mine === moon ? profile?.nakshatra_index ?? null : null);
   const isMine = mine === moon;
   const c = tone(f.kalesh);
 
@@ -70,8 +70,8 @@ async function Daily({ searchParams }: Props) {
         <p className="dk-quote">&ldquo;{f.oneLiner}&rdquo;</p>
         <dl className="dk-facts">
           <div><dt>Lucky chai</dt><dd>{f.chai}</dd></div>
-          <div><dt>Avoid</dt><dd>{f.avoid.rashi} Moons</dd></div>
-          <div><dt>Vibe with</dt><dd>{f.vibe.rashi}</dd></div>
+          <div><dt>Avoid</dt><dd>{f.avoid.rashi} Moons<small>their Chandrashtama today</small></dd></div>
+          <div><dt>Vibe with</dt><dd>{f.vibe.rashi} Moons<small>Chandra in their 11th</small></dd></div>
         </dl>
       </section>
 

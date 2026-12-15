@@ -43,3 +43,4 @@
 .rs-pick:disabled { opacity: .6; }
 .rs-pick__deva { font-family: var(--nf-deva), var(--font-display); font-size: 20px; line-height: 1.1; color: var(--amber-400); }
 .rs-pick__name { font-size: 13px; font-weight: 500; }
+.dk-facts dd small { display: block; font-size: 11px; font-weight: 400; color: var(--text-muted); margin-top: 2px; }
