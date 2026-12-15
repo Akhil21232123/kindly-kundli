@@ -49,8 +49,19 @@ export function detectTier(): Tier {
   if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return "static";
   const nav = navigator as Navigator & { connection?: { saveData?: boolean }; deviceMemory?: number };
   if (nav.connection?.saveData) return "static";
-  if ((nav.deviceMemory ?? 8) <= 4 || (nav.hardwareConcurrency ?? 8) <= 4) return "lite";
+  // only genuinely weak devices get "lite" (most 4 GB Android phones handle the full sky fine)
+  if ((nav.deviceMemory ?? 8) <= 2 || (nav.hardwareConcurrency ?? 8) <= 4) return "lite";
   return "full";
+}
+
+/**
+ * Canvas pixel density: the screen's real density (sharp text and stars on 2-3x phones), within a pixel budget so
+ * a big desktop monitor doesn't render 15 megapixels per frame. A still sky is drawn once, so it gets the most.
+ */
+export function canvasDpr(w: number, h: number, tier: Tier): number {
+  const want = Math.min(window.devicePixelRatio || 1, tier === "static" ? 3 : tier === "full" ? 2.5 : 1.75);
+  const budget = tier === "static" ? 14e6 : tier === "full" ? 6.5e6 : 3.5e6;     // device pixels per frame
+  return Math.max(1, Math.min(want, Math.sqrt(budget / Math.max(1, w * h))));
 }
 
 const BODY_RGB: Record<string, string> = {
@@ -98,8 +109,8 @@ export class SkyRenderer {
 
   resize() {
     const r = this.el.getBoundingClientRect();
-    const dpr = Math.min(window.devicePixelRatio || 1, this.tier === "full" ? 1.5 : 1);
     const w = Math.max(1, Math.round(r.width)), h = Math.max(1, Math.round(r.height));
+    const dpr = canvasDpr(w, h, this.tier);
     if (w === this.w && h === this.h && dpr === this.dpr) return;
     this.w = w; this.h = h; this.dpr = dpr;
     for (const c of this.cv) { c.width = Math.round(w * dpr); c.height = Math.round(h * dpr); }

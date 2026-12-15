@@ -4,6 +4,7 @@
  * Shani, Guru and Mangal carry their live sidereal rashi as seen from Prithvi; the month ticks in mono. After the
  * sweep it keeps drifting very slowly. One still frame on reduced motion / Save-Data.
  */
+import { canvasDpr } from "@/components/sky/SkyRenderer";
 import { useEffect, useRef } from "react";
 import { clamp, easeInOut, win } from "@/components/sky/sky-math";
 import { SOLAR_HINDI, SOLAR_ORDER, helio, orbitDays, siderealFromEarth } from "@/components/sky/solar";
@@ -25,7 +26,7 @@ export function YearOrrery({ highlight }: { highlight?: number }) {
     const disp = (p: number[]) => { const r = Math.hypot(p[0], p[1]) || 1e-9, k = Math.pow(r, 0.42) / r; return [p[0] * k, p[1] * k]; };
     const orbits = SOLAR_ORDER.map((n) => { const P = orbitDays(n), o: number[][] = []; for (let k = 0; k <= 160; k++) o.push(disp(helio(n, JD0 + (k / 160) * P))); return o; });
     let w = 0, h = 0, raf = 0, dead = false;
-    const resize = () => { const r = c.getBoundingClientRect(), d = Math.min(devicePixelRatio || 1, 2); w = r.width; h = r.height; c.width = w * d; c.height = h * d; ctx.setTransform(d, 0, 0, d, 0, 0); };
+    const resize = () => { const r = c.getBoundingClientRect(), d = canvasDpr(r.width, r.height, "full"); w = r.width; h = r.height; c.width = w * d; c.height = h * d; ctx.setTransform(d, 0, 0, d, 0, 0); };
     resize();
     const ro = new ResizeObserver(() => { resize(); if (tier === "static") draw(SWEEP); }); ro.observe(c);
     const trails: Record<string, number[][]> = {};

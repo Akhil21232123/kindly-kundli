@@ -7,7 +7,7 @@
 import { useEffect, useRef, useState } from "react";
 import { clamp, easeInOut, jdFromDate, win } from "./sky-math";
 import { SOLAR_HINDI, SOLAR_ORDER, helio, orbitDays, siderealFromEarth } from "./solar";
-import { detectTier } from "./SkyRenderer";
+import { canvasDpr, detectTier } from "./SkyRenderer";
 
 export const SOLAR_TOTAL = 6.8;
 const SIZE: Record<string, number> = { Mercury: 0.028, Venus: 0.042, Earth: 0.046, Mars: 0.034, Jupiter: 0.095, Saturn: 0.082 };
@@ -58,7 +58,7 @@ export function SolarOpening({ onDone, className }: { onDone: () => void; classN
 
     let w = 0, h = 0, dpr = 1, raf = 0, dead = false;
     const resize = () => {
-      const r = c.getBoundingClientRect(); dpr = Math.min(devicePixelRatio || 1, tier === "full" ? 1.5 : 1);
+      const r = c.getBoundingClientRect(); dpr = canvasDpr(r.width, r.height, tier);
       w = Math.max(1, r.width); h = Math.max(1, r.height);
       c.width = Math.round(w * dpr); c.height = Math.round(h * dpr); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     };
