@@ -89,7 +89,7 @@ export class SkyRenderer {
     [this.sky, this.trail, this.fg] = this.cv.map((c) => c.getContext("2d", { alpha: c !== this.cv[0] })!);
     const cs = getComputedStyle(document.documentElement);
     this.fonts = {
-      display: cs.getPropertyValue("--nf-display").trim() || "serif",
+      display: cs.getPropertyValue("--nf-body").trim() || "sans-serif",
       body: cs.getPropertyValue("--nf-body").trim() || "sans-serif",
       mono: cs.getPropertyValue("--nf-mono").trim() || "monospace",
     };

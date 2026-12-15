@@ -75,7 +75,7 @@
   --color-focus: var(--focus-ring);
 
   /* type: next/font/local sets --nf-* on <html> (layout.tsx) */
-  --font-display: var(--nf-display), "Arial", system-ui, sans-serif;
+  --font-display: var(--nf-body), "Arial", system-ui, sans-serif;
   --font-sans: var(--nf-body), "Arial", system-ui, sans-serif;
   --font-body: var(--nf-body), "Arial", system-ui, sans-serif;
   --font-mono: var(--nf-mono), var(--nf-body), ui-monospace, monospace;
@@ -110,7 +110,7 @@
 
 /* Families as plain custom properties for hand-written CSS (var(--font-display) etc.). */
 :root {
-  --font-display: var(--nf-display), "Arial", system-ui, sans-serif;
+  --font-display: var(--nf-body), "Arial", system-ui, sans-serif;
   --font-body: var(--nf-body), "Arial", system-ui, sans-serif;
   --font-mono: var(--nf-mono), var(--nf-body), ui-monospace, monospace;
   --header-h: 56px;

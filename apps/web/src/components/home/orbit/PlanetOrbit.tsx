@@ -62,7 +62,7 @@ export function PlanetOrbit({ services }: { services: OrbitService[] }) {
     if (!r) { setGl("none"); return; }
     setGl("ok");
     const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    let dpr = Math.min(window.devicePixelRatio || 1, 2), raf = 0, last = performance.now(), slow = 0, frames = 0;
+    let dpr = Math.min(window.devicePixelRatio || 1, matchMedia("(pointer: coarse)").matches ? 1.5 : 2), raf = 0, last = performance.now(), slow = 0, frames = 0;
     const s = st.current;
     const size = () => { const b = box.getBoundingClientRect(); r.resize(b.width, b.height, dpr); };
     size();

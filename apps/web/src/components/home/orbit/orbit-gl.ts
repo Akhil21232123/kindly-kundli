@@ -69,12 +69,16 @@ vec3 rotZ(vec3 v, float a) { float c = cos(a), s = sin(a); return vec3(c * v.x -
 void main() {
   vec2 p = vUv; float r2 = dot(p, p);
   if (uKind == 9) {                       // Surya: granulated disc + animated corona (corona is additive: alpha 0)
-    float r = sqrt(r2), core = smoothstep(1.02, 0.95, r), ang = atan(p.y, p.x);
-    float gran = fbm(vec3(p * 5.0, uTime * 0.25));
-    vec3 disc = mix(vec3(1.0, 0.62, 0.26), vec3(1.0, 0.96, 0.84), smoothstep(1.0, 0.1, r)) * (0.86 + 0.28 * gran);
-    float rays = fbm(vec3(cos(ang) * 2.2, sin(ang) * 2.2, uTime * 0.12 + r * 0.6));
-    float glow = exp(-max(r - 1.0, 0.0) * 1.7) * (0.5 + 0.75 * rays) * uSunGlow;
-    vec3 c = disc * core + (1.0 - core) * glow * vec3(1.0, 0.58, 0.24);
+    float r = sqrt(r2), core = smoothstep(1.02, 0.95, r);
+    vec3 c;
+    if (r < 1.02) {                       // granulated disc (noise only where the disc is)
+      float gran = fbm(vec3(p * 5.0, uTime * 0.25));
+      c = mix(vec3(1.0, 0.62, 0.26), vec3(1.0, 0.96, 0.84), smoothstep(1.0, 0.1, r)) * (0.86 + 0.28 * gran) * core;
+    } else {                              // corona (noise only outside it)
+      float ang = atan(p.y, p.x);
+      float rays = fbm(vec3(cos(ang) * 2.2, sin(ang) * 2.2, uTime * 0.12 + r * 0.6));
+      c = exp(-(r - 1.0) * 1.7) * (0.5 + 0.75 * rays) * uSunGlow * vec3(1.0, 0.58, 0.24);
+    }
     gl_FragColor = vec4(c * uDim, core * uDim);
     return;
   }

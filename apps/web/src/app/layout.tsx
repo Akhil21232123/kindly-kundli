@@ -12,17 +12,14 @@ import { P } from "@/lib/palette";
 
 // v4.1 type (owner pick, 14 Dec: "A · Clean modern"): Geist for everything, Geist Mono for small data,
 // Tiro Devanagari for the gold Devanagari accents (nakshatra, rashi). Latin Geist includes ₹.
-const display = localFont({
-  src: [{ path: "../fonts/geist-500.woff2", weight: "500" }, { path: "../fonts/geist-600.woff2", weight: "600" }, { path: "../fonts/geist-700.woff2", weight: "700" }],
-  variable: "--nf-display", display: "swap", adjustFontFallback: "Arial",
-});
+// One Geist family for headings and body (they were two families over the same files: double preloads).
 const body = localFont({
-  src: [{ path: "../fonts/geist-400.woff2", weight: "400" }, { path: "../fonts/geist-500.woff2", weight: "500" }, { path: "../fonts/geist-600.woff2", weight: "600" }],
+  src: [{ path: "../fonts/geist-400.woff2", weight: "400" }, { path: "../fonts/geist-500.woff2", weight: "500" }, { path: "../fonts/geist-600.woff2", weight: "600" }, { path: "../fonts/geist-700.woff2", weight: "700" }],
   variable: "--nf-body", display: "swap", adjustFontFallback: "Arial",
 });
 const mono = localFont({
   src: [{ path: "../fonts/geistmono-400.woff2", weight: "400" }, { path: "../fonts/geistmono-500.woff2", weight: "500" }],
-  variable: "--nf-mono", display: "swap", adjustFontFallback: false,
+  variable: "--nf-mono", display: "swap", preload: false, adjustFontFallback: false,
 });
 const deva = localFont({
   src: [{ path: "../fonts/tiro-deva.woff2", weight: "400" }],
@@ -42,7 +39,7 @@ export const viewport: Viewport = { themeColor: P.canvas, width: "device-width",
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" data-scroll-behavior="smooth" className={`${display.variable} ${body.variable} ${mono.variable} ${deva.variable} h-full`}>
+    <html lang="en" data-scroll-behavior="smooth" className={`${body.variable} ${mono.variable} ${deva.variable} h-full`}>
       <body className="min-h-full flex flex-col relative">
         <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[80] focus:bg-lime-400 focus:px-4 focus:py-3 focus:text-on-cta focus:font-bold">Skip to content</a>
         <Suspense fallback={null}><FilmHeader /></Suspense>
