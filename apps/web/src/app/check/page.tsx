@@ -1,6 +1,11 @@
 import type { Metadata } from "next";
 import { EntertainmentNote, Title } from "@/components/film";
 import { CheckFlow } from "@/components/check/CheckFlow";
+import Link from "next/link";
+import { Suspense } from "react";
+import { connection } from "next/server";
+import { listMySkies } from "@/lib/cosmic";
+import { anonId } from "@/lib/server";
 
 export const metadata: Metadata = { title: "Kundli milan: match two skies", description: "36-point Guna Milan from both your real birth skies. Free to start." };
 
@@ -14,9 +19,24 @@ export default function Page() {
           <Title size="l">Two birth skies. <em>One receipt.</em></Title>
           <p className="ck-lede">Both your real Moons on one sky: 36 gunas, Mangal Dosh, Nadi and Bhakoot, roasted for both of you. The score stays sealed until one of you opens it.</p>
         </div>
+        <Suspense fallback={null}><MySkies /></Suspense>
         <div id="check"><CheckFlow variant="inline" /></div>
       </div>
       <EntertainmentNote />
     </main>
+  );
+}
+
+/** Already made a sky here? Match from it (no retyping your own details). */
+async function MySkies() {
+  await connection();
+  const skies = (await listMySkies(await anonId(false))).filter((s) => s.own).slice(0, 3);
+  if (!skies.length) return null;
+  return (
+    <nav className="ps-list" style={{ padding: 0 }} aria-label="Match from a sky you made">
+      <p className="f-cap">Match from a sky you made</p>
+      {skies.map((s) => <Link key={s.id} href={`/id/${s.id}/add`} className="ps-row"><b>{s.nick}</b><span>{s.rashi} · use this →</span></Link>)}
+      <p className="f-cap" style={{ marginTop: 12 }}>Or type both people below</p>
+    </nav>
   );
 }

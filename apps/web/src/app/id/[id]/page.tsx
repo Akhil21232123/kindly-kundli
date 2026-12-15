@@ -8,6 +8,8 @@ import { IdCard } from "@/components/cosmic/IdCard";
 import { KundliSection } from "@/components/kundli/Kundli";
 import { ShareButton } from "@/components/cosmic/HomeFilm";
 import { StillSky } from "@/components/cosmic/StillSky";
+import { EditSky } from "@/components/cosmic/EditSky";
+import { SavePrompt } from "@/components/cosmic/SignupGate";
 import { getCosmicId, idView } from "@/lib/cosmic";
 import { readingWithin } from "@/lib/writer/id";
 import { ID_RE } from "@/lib/features/input";
@@ -40,6 +42,7 @@ async function IdPage({ params }: P) {
   const reading = await readingWithin(row, 3000);
   if (reading) row.copy = { ...(row.copy ?? { couplet: ["", ""] }), reading, ai: true };
   const v = await idView(row, await anonId(false));
+  const inp = "birth_date" in row.input ? row.input : null; // owner only below; purged after 30 days
   return (
     <main className="contents">
       <div className="f-scene">
@@ -52,6 +55,8 @@ async function IdPage({ params }: P) {
               <BtnLink href={`/id/${v.id}/add`} variant="line" block glyph="+">Match with someone</BtnLink>
               <a className="f-btn f-btn--text" href="#kd-t"><span>See my full kundli ↓</span></a>
               <ShareButton id={v.id} nick={v.nick} />
+              <SavePrompt what="your sky" />
+              <EditSky nick={v.nick} dob={inp?.birth_date ?? null} time={inp?.birth_time ?? null} city={inp?.place_name ? { id: inp.place_id, label: inp.place_name } : null} />
             </> : <>
               <BtnLink href={`/v/${v.id}`} block glyph="→">Match your sky with {v.nick}</BtnLink>
               <BtnLink href="/?start=1" variant="line" block glyph="↺">Rewind my own sky</BtnLink>

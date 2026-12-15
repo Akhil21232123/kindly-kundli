@@ -3,11 +3,15 @@
  * Film-style one-time unlock for a row product (year_full). Price comes from the server (`price` prop is display
  * only; /api/checkout computes the amount). Razorpay UPI first; MOCK_PAYMENTS shows a simulate button locally.
  */
-import { CosmicLoader } from "@/components/loader/CosmicLoader";
+import { CosmicLoader, loaderDone } from "@/components/loader/CosmicLoader";
+import { PayTrust } from "@/components/pay/PayParts";
+import "@/components/pay/pay.css";
 import { postJSON } from "@/lib/net";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Btn, Caption, Panel, Title } from "@/components/film";
+import { SignupGate } from "@/components/cosmic/SignupGate";
+import { useSignupGate, useUnlockReturn } from "@/lib/use-signup-gate";
 
 declare global { interface Window { Razorpay?: new (o: object) => { open: () => void; on: (e: string, cb: (r: unknown) => void) => void } } }
 function loadRazorpay(): Promise<boolean> {
@@ -18,15 +22,19 @@ function loadRazorpay(): Promise<boolean> {
   });
 }
 
+const MONTHS = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
+
 export function YearPay({ product, targetId, price, title, perks, description }: { product: string; targetId: string; price: string; title: string; perks: string[]; description: string }) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const [mock, setMock] = useState<string | null>(null);
   const [unlocking, setUnlocking] = useState(false);
+  const gate = useSignupGate(); // sign up before paying; back here with ?unlock=1 and the button ready
+  useUnlockReturn(".yp");
   useEffect(() => { fetch("/api/event", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ name: "paywall_viewed", props: { product }, scanId: targetId }) }).catch(() => {}); }, [product, targetId]);
 
-  const done = () => { setUnlocking(true); setTimeout(() => router.refresh(), 400); };
+  const done = () => { loaderDone(); setUnlocking(true); setTimeout(() => router.refresh(), 400); };
   async function start() {
     setErr(null); setBusy(true);
     const r = await postJSON<{ alreadyPaid?: boolean; mock?: boolean; orderId: string; keyId: string; amount: number; prefill?: object }>("/api/checkout", { product, targetId }, "Couldn't start payment. You weren't charged.");
@@ -60,11 +68,16 @@ export function YearPay({ product, targetId, price, title, perks, description }:
       {unlocking && <CosmicLoader kind="unlock" note="Your twelve months are being opened." />}
       <Caption tone="bright">One-time unlock</Caption>
       <Title size="m" as="h2"><span id="yp-t">{title}</span></Title>
+      <ul className="yp-months" aria-label="Sealed until you unlock: all twelve months of 2027">
+        {MONTHS.map((m, i) => <li key={m} style={{ ["--i" as string]: i }}><i aria-hidden="true" />{m}</li>)}
+      </ul>
       <ul className="yp-perks">{perks.map((p) => <li key={p}>{p}</li>)}</ul>
       {mock ? <Btn block glyph="✓" busy={busy} onClick={simulate}>Simulate UPI payment (test mode)</Btn>
-        : <Btn block glyph={price} busy={busy} onClick={start}>Unlock with UPI</Btn>}
+        : <Btn block className="pw-cta" glyph={price} busy={busy} onClick={() => { let ran = false; setBusy(true); void gate.run(() => { ran = true; return start(); }).then(() => { if (!ran) setBusy(false); }); }}>{busy ? "Opening UPI…" : "Open all 12 months"}</Btn>}
       {err && <p className="hf-error" role="alert">{err}</p>}
-      <Caption>One-time {price}. No subscription. No auto-debit. 24-hour refund if something&apos;s wrong.</Caption>
+      <SignupGate gate={gate} />
+      <PayTrust opened={null} forBoth={false} />
+      <Caption className="yp-fine">One-time {price}. No subscription. 24-hour refund if something&apos;s wrong.</Caption>
     </Panel>
   );
 }

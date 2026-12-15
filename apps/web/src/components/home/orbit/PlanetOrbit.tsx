@@ -15,6 +15,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { OPEN_FORM_EVENT } from "../events";
 import { ServiceDeck, type Service } from "../ServiceDeck";
 import { OrbitGL, type PlanetSpec } from "./orbit-gl";
+import { startNav } from "@/components/ux/NavProgress";
 
 export type OrbitService = Service & { graha: string; grahaDeva: string };
 
@@ -36,7 +37,8 @@ export function PlanetOrbit({ services }: { services: OrbitService[] }) {
   const [gl, setGl] = useState<"pending" | "ok" | "none">("pending");
   const [active, setActive] = useState(0);
   const [gen, setGen] = useState(0);         // bumps after a lost GPU context is restored → set up again
-  const st = useRef({ theta: thetaFor(0), vel: 0, target: thetaFor(0), dragging: false, touched: false, visible: false, lastStep: 0 });
+  const st = useRef({ theta: thetaFor(0), vel: 0, target: thetaFor(0), dragging: false, touched: false, visible: false, lastStep: 0, intro: false, slowUntil: 0 });
+  const [shown, setShown] = useState(false);
   const activeRef = useRef(0);
 
   const goTo = useCallback((i: number, user = true) => {
@@ -53,8 +55,10 @@ export function PlanetOrbit({ services }: { services: OrbitService[] }) {
 
   const open = useCallback((i: number) => {
     const svc = services[i];
-    if (svc.href) router.push(svc.href); else window.dispatchEvent(new Event(OPEN_FORM_EVENT));
+    if (svc.href) { startNav(svc.href); router.push(svc.href); } else window.dispatchEvent(new Event(OPEN_FORM_EVENT));
   }, [router, services]);
+  // a tapped planet opens its page at once: have every page ready before the tap
+  useEffect(() => { services.forEach((s) => { if (s.href) router.prefetch(s.href); }); }, [router, services]);
 
   useEffect(() => {
     const cv = canvas.current, box = wrap.current;
@@ -78,7 +82,7 @@ export function PlanetOrbit({ services }: { services: OrbitService[] }) {
       if (!s.dragging) {
         if (reduce) { s.theta = s.target; s.vel = 0; }
         else { // critically damped spring toward the target
-          const w = 10, acc = -w * w * (s.theta - s.target) - 2 * w * s.vel;
+          const w = now < s.slowUntil ? 3.6 : 10, acc = -w * w * (s.theta - s.target) - 2 * w * s.vel;
           s.vel += acc * dt; s.theta += s.vel * dt;
           if (Math.abs(s.theta - s.target) < 1e-4 && Math.abs(s.vel) < 1e-3) { s.theta = s.target; s.vel = 0; }
         }
@@ -99,6 +103,14 @@ export function PlanetOrbit({ services }: { services: OrbitService[] }) {
     };
     const kick = () => { if (!raf && s.visible) { last = performance.now(); raf = requestAnimationFrame(frame); } };
     const io = new IntersectionObserver(([e]) => { s.visible = e.isIntersecting; if (s.visible) { s.lastStep = performance.now(); kick(); } }, { rootMargin: "80px" });
+    // entrance: the first time the orbit is well into view the system swings in from half a turn away
+    const intro = new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting || s.intro) return;
+      s.intro = true; intro.disconnect(); setShown(true);
+      if (!reduce && !s.touched) { s.theta = s.target - Math.PI * 1.25; s.vel = 0; s.slowUntil = performance.now() + 2200; }
+      kick();
+    }, { rootMargin: "0px 0px -22% 0px" });
+    intro.observe(box);
     io.observe(box);
     const vis = () => kick();
     document.addEventListener("visibilitychange", vis);
@@ -162,7 +174,7 @@ export function PlanetOrbit({ services }: { services: OrbitService[] }) {
     box.addEventListener("wheel", wheel, { passive: false });
     kick();
     return () => {
-      cancelAnimationFrame(raf); ro.disconnect(); io.disconnect();
+      cancelAnimationFrame(raf); ro.disconnect(); io.disconnect(); intro.disconnect();
       document.removeEventListener("visibilitychange", vis);
       cv.removeEventListener("webglcontextlost", lost); cv.removeEventListener("webglcontextrestored", restored);
       box.removeEventListener("pointerdown", down); box.removeEventListener("pointermove", move);
@@ -178,7 +190,7 @@ export function PlanetOrbit({ services }: { services: OrbitService[] }) {
       if (e.key === "ArrowRight") { e.preventDefault(); step(1); }
       if (e.key === "ArrowLeft") { e.preventDefault(); step(-1); }
     }}>
-      <div className="po-stage" ref={wrap} tabIndex={0} onFocus={() => { st.current.touched = true; }} role="group" aria-roledescription="carousel" aria-label="What AstroApocalypse does: use the arrow keys to turn the orbit">
+      <div className="po-stage" data-in={shown || undefined} ref={wrap} tabIndex={0} onFocus={() => { st.current.touched = true; }} role="group" aria-roledescription="carousel" aria-label="What AstroApocalypse does: use the arrow keys to turn the orbit">
         <canvas ref={canvas} className="po-canvas" aria-hidden />
         {services.map((s, i) => (
           <span key={s.key} ref={(el) => { labels.current[i] = el; }} className="po-label" data-on={i === active || undefined} aria-hidden>

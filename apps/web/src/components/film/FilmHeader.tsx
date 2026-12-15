@@ -4,12 +4,15 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { MENU } from "@/lib/pricing";
+import { AccountChip } from "@/components/cosmic/SignupGate";
+import { useAccount } from "@/lib/use-signup-gate";
 
 export function FilmHeader() {
   const [open, setOpen] = useState(false);
   const path = usePathname();
   useEffect(() => setOpen(false), [path]);
   const head = useRef<HTMLElement>(null);
+  const acct = useAccount();
   useEffect(() => {
     if (!open) return;
     const root = head.current!;
@@ -32,7 +35,10 @@ export function FilmHeader() {
   return (
     <header className="fh" ref={head}>
       <Link href="/" className="fh-mark" aria-label="AstroApocalypse home">Astro<span>Apocalypse</span></Link>
-      <button type="button" className="fh-menu" aria-expanded={open} aria-controls="fh-sheet" onClick={() => setOpen((o) => !o)}>{open ? "Close" : "Menu"}</button>
+      <div className="fh-right">
+        {!open && <AccountChip />}
+        <button type="button" className="fh-menu" aria-expanded={open} aria-controls="fh-sheet" onClick={() => setOpen((o) => !o)}>{open ? "Close" : "Menu"}</button>
+      </div>
       {open && (
         <nav id="fh-sheet" className="fh-sheet" aria-label="Main">
           <ol>
@@ -45,7 +51,7 @@ export function FilmHeader() {
                 </Link>
               </li>
             ))}
-            <li><Link href="/me"><span className="f-cap">05</span><span className="fh-name">My skies</span><span className="f-cap">Saved on this phone</span></Link></li>
+            <li><Link href="/me"><span className="f-cap">05</span><span className="fh-name">My skies</span><span className="f-cap">{acct?.user ? "In your account" : acct?.auth ? "Sign up to keep them" : "Saved on this phone"}</span></Link></li>
           </ol>
           <p className="f-cap fh-foot">Drik Ganita maths · Lahiri ayanamsa · For entertainment only</p>
         </nav>
@@ -58,7 +64,7 @@ export function FilmFooter() {
   return (
     <footer className="ff">
       <p className="f-cap">AstroApocalypse · Indian astrology, done properly · For entertainment only</p>
-      <p className="ff-small">Positions computed with Drik Ganita methods (sidereal, Lahiri ayanamsa). Words drafted by AI from the computed facts, never the other way round. Birth details auto-delete after 30 days.</p>
+      <p className="ff-small">Positions computed with Drik Ganita methods (sidereal, Lahiri ayanamsa). Birth details auto-delete after 30 days.</p>
       <nav className="ff-links f-cap" aria-label="Legal">
         <Link href="/how-we-calculate">How we calculate</Link><Link href="/privacy">Privacy</Link><Link href="/terms">Terms</Link><Link href="/refunds">Refunds</Link><Link href="/contact">Contact</Link><Link href="/about">About</Link>
       </nav>

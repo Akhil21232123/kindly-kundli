@@ -129,7 +129,7 @@ function Unpaid({ scan, h }: { scan: ScanRow; h: ReturnType<typeof hookView> }) 
 
       <div className="pt-2 text-center text-sm text-muted">
         Not today? <a href="/daily" className="font-semibold t-link">Get the free Daily Kalesh</a> or{" "}
-        <a href="/#check" className="font-semibold t-link">check someone else</a>.
+        <a href="/check" className="font-semibold t-link">check someone else</a>.
       </div>
     </>
   );
@@ -185,8 +185,8 @@ async function Paid({ scan, h }: { scan: ScanRow; h: ReturnType<typeof hookView>
 
       <section className="space-y-3 pt-4">
         <h2 className="font-display text-2xl font-extrabold">What next?</h2>
-        <a href="/#check" className="btn-primary">Check another person</a>
-        <FeatureGrid skip="/#check" />
+        <a href="/check" className="btn-primary">Check another person</a>
+        <FeatureGrid skip="/check" />
       </section>
     </>
   );

@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 
 export default function Terms() {
   return (
-    <Prose kicker="Legal" title="Terms of use" lede="Short version: it's real astrology maths with jokes on top, for adults, for fun. Pay once if you want the full report, and get a full refund within 24 hours if you don't like it." updated="10 December 2026">
+    <Prose kicker="Legal" title="Terms of use" lede="Short version: it's real astrology maths with jokes on top, for adults, for fun. Pay once if you want the full report, and get a full refund within 24 hours if you don't like it." updated="15 December 2026">
       <Sec title="Entertainment only">
         <p>Chart positions are computed with standard astronomical methods (see <Link href="/how-we-calculate">how we calculate</Link>), and the interpretations and roasts are humour. Nothing here is advice about health, money, legal matters, relationships or marriage. Please don&apos;t make real decisions based on it.</p>
       </Sec>
@@ -27,7 +27,7 @@ export default function Terms() {
         <RefundPolicy />
       </Sec>
       <Sec title="Accounts">
-        <p>You don&apos;t need an account to check or to pay. After paying you can optionally save your reports with Google sign-in or an email code, so they show up on any phone.</p>
+        <p>You don&apos;t need an account for the free parts (your sky, the free match receipt, the 2027 preview, Daily Kalesh). To pay, you sign up first with Google, so what you buy stays with you and opens on any phone you sign in on.</p>
       </Sec>
       <Sec title="Be kind">
         <p>Don&apos;t use the roast features to harass, shame or threaten anyone, and don&apos;t enter someone&apos;s details to track or monitor them.</p>
@@ -37,7 +37,7 @@ export default function Terms() {
         <p>Some lines are written by an AI model from computed chart facts only. They can be wrong or not funny; that&apos;s the risk with jokes. The maths is deterministic: the same inputs always give the same score.</p>
       </Sec>
       <Sec title="Contact and grievances">
-        <p>Questions, refunds or complaints: <Mail />. We reply within 7 days, and much faster for refunds.</p>
+        <p>AstroApocalypse is run by Apocalypse, Mesa School of Business, Bengaluru, Karnataka, India. Questions, refunds or complaints: <Mail />. We reply within 7 days, and much faster for refunds. See <Link href="/contact">Contact</Link>.</p>
       </Sec>
     </Prose>
   );

@@ -35,7 +35,7 @@ async function Pick() {
           <li><b>Sade Sati or Dhaiya</b><span>Only if it&apos;s actually yours, with the dates</span></li>
           <li><b>Your dasha periods</b><span>Which Mahadasha and Antardasha run in 2027</span></li>
         </ul>
-        <BtnLink href="/?start=1" block glyph="↺">Start with my sky</BtnLink>
+        <BtnLink href="/2027/new" block glyph="↺">Start with my birth details</BtnLink>
         <p className="yl-fine">Free preview · all twelve months {PRICE_TEXT.year} · takes about 40 seconds</p>
       </div>
     </main>

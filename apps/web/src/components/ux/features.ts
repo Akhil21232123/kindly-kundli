@@ -6,7 +6,7 @@ import type { IconName } from "@/components/ds/Icon";
 import { tierPrice } from "@/lib/pricing";
 
 export const FEATURES: { href: string; icon: IconName; title: string; blurb: string; tag: string }[] = [
-  { href: "/#check", icon: "partner", title: "Compatibility", blurb: "Your kundli × theirs. Free peek, full report if you want it.", tag: `Free · ${tierPrice("match")}` },
+  { href: "/check", icon: "partner", title: "Compatibility", blurb: "Your kundli × theirs. Free peek, full report if you want it.", tag: `Free · ${tierPrice("match")}` },
   { href: "/roast", icon: "flame", title: "Rashi Roast", blurb: "Get roasted by your own chart. Then roast a friend.", tag: tierPrice("single") },
   { href: "/decode", icon: "lifebuoy", title: "Kalesh Decoder", blurb: "Why are they like this today? The planets explain.", tag: tierPrice("single") },
   { href: "/squad", icon: "bestie", title: "Squad", blurb: "Up to 3 friends. Find the glue and the chaos agent.", tag: tierPrice("squad") },

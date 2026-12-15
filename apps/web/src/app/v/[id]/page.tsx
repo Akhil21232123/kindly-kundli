@@ -4,7 +4,7 @@ import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
 import { connection } from "next/server";
 import { InviteView } from "@/components/cosmic/InviteView";
-import { getCosmicId, idView } from "@/lib/cosmic";
+import { getCosmicId, idView, listMySkies } from "@/lib/cosmic";
 import { ID_RE } from "@/lib/features/input";
 import { anonId, track } from "@/lib/server";
 
@@ -29,5 +29,7 @@ async function Invite({ params, searchParams }: P) {
   if (anon && anon === row.anon_id) redirect(`/id/${id}/add`);
   await track("invite_opened", { anon, scanId: id, props: { ch: sp.ch ?? null } });
   const v = await idView(row, null);
-  return <InviteView v={v} rel={sp.r && /^[a-z]{2,12}$/.test(sp.r) ? sp.r : "crush"} />;
+  // skies already made on this phone: match with one tap instead of typing the details again
+  const skies = (await listMySkies(anon)).filter((s) => s.id !== row.id && s.own).map((s) => ({ id: s.id, nick: s.nick, rashi: s.rashi }));
+  return <InviteView v={v} rel={sp.r && /^[a-z]{2,12}$/.test(sp.r) ? sp.r : "crush"} skies={skies} />;
 }

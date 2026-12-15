@@ -35,7 +35,7 @@ async function Challenge({ params }: Props) {
         <Mascot pose="lost" size={120} animated={false} decorative />
         <h1 className="t-h3">This challenge expired</h1>
         <p className="t-micro text-secondary">Birth details auto-delete after 30 days, so this link can&apos;t be used anymore.</p>
-        <Button href="/#check" variant="primary">Start your own check →</Button>
+        <Button href="/check" variant="primary">Start your own check →</Button>
       </div>
     );
   }
@@ -50,8 +50,7 @@ async function Challenge({ params }: Props) {
       </div>
       <p className="t-body text-secondary">Enter only your own details; theirs are already in. You&apos;ll both see how the stars match.</p>
       <ul className="flex flex-wrap gap-2" aria-label={`${nick}'s chart`}>
-        <li className="ck-chip"><Icon name="sun" size={14} />{s.chart.sun_sign_western}</li>
-        <li className="ck-chip"><Icon name="moon" size={14} />{s.chart.moon.rashi} moon</li>
+        <li className="ck-chip"><Icon name="moon" size={14} />Chandra in {s.chart.moon.rashi}</li>
       </ul>
       <ChallengeCheck scanId={id} sharerNick={nick} />
     </>

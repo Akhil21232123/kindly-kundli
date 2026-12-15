@@ -57,7 +57,7 @@ export function MyChecks({ friendPaise, rewardPaise }: { friendPaise: number; re
             <Mascot pose="sleep" size={96} animated={false} decorative />
             <p className="t-h4">Nothing here yet</p>
             <p className="t-micro text-secondary">Your checks show up here as soon as you make one. No login needed.</p>
-            <Button href="/#check" variant="primary" size="M">Check our match — free →</Button>
+            <Button href="/check" variant="primary" size="M">Check our match — free →</Button>
           </div>
         ) : (
           <ul className="grid gap-2">
@@ -119,7 +119,7 @@ export function MyChecks({ friendPaise, rewardPaise }: { friendPaise: number; re
         <div className="ck-panel space-y-3 desk:col-span-2">
           <p className="t-h4">Challenge your friends</p>
           <p className="t-micro text-secondary">They enter only their own details and get {rupees(friendPaise)} off their first unlock. You get {rupees(rewardPaise)} credit when they buy.</p>
-          {me?.challengePath ? <ChallengeLink path={me.challengePath} /> : <Button href="/#check" variant="secondary">Make a check first</Button>}
+          {me?.challengePath ? <ChallengeLink path={me.challengePath} /> : <Button href="/check" variant="secondary">Make a check first</Button>}
         </div>
       </section>
 

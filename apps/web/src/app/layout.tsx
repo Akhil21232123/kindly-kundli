@@ -4,6 +4,7 @@ import localFont from "next/font/local";
 import "./globals.css";
 import { FilmHeader, FilmFooter } from "@/components/film/FilmHeader";
 import { DepthFx } from "@/components/depth/DepthFx";
+import { NavProgress } from "@/components/ux/NavProgress";
 import { Toaster } from "@/components/ds/Toast";
 import { PageView } from "@/components/PageView";
 import { Suspense } from "react";
@@ -46,6 +47,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <div id="main" className="flex flex-1 flex-col">{children}</div>
         <FilmFooter />
         <DepthFx />
+        <NavProgress />
         <Toaster />
         <Suspense fallback={null}><PageView /></Suspense>
       </body>

@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Btn } from "@/components/film";
 import { authAvailable, signInWithGoogle, signOut } from "@/lib/auth-client";
+import { resetAccount } from "@/lib/use-signup-gate";
 
 /** /me account box: Google sign-in (always offered when signed out, the way back on a new phone) or sign-out. */
 export function AccountPanel({ email, signedIn, status }: { email: string | null; signedIn: boolean; status: "ok" | "failed" | null }) {
@@ -19,7 +20,7 @@ export function AccountPanel({ email, signedIn, status }: { email: string | null
         <p className="me-acct__who">Signed in{email ? <> as <b>{email}</b></> : null}. Your skies open on any phone you sign in on.</p>
         <Btn variant="line" block busy={busy} onClick={async () => {
           setBusy(true);
-          try { await signOut(); await fetch("/api/me/signout", { method: "POST" }); } finally { router.replace("/me"); router.refresh(); setBusy(false); }
+          try { await signOut(); await fetch("/api/me/signout", { method: "POST" }); } finally { resetAccount(); router.replace("/me"); router.refresh(); setBusy(false); }
         }}>Sign out of this phone</Btn>
       </div>
     );

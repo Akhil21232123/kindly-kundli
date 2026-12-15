@@ -9,7 +9,7 @@
  */
 import { useEffect } from "react";
 
-const TILT = ".f-panel, .rc, .dk-meter, .hb-pt, .me-acct, .yl-list li, .kd-chart, [data-tilt]";
+const TILT = ".f-panel, .rc, .dk-meter, .me-acct, .yl-list li, .kd-chart, [data-tilt]";
 
 export function DepthFx() {
   useEffect(() => {

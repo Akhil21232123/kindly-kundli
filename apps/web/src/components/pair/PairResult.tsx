@@ -7,7 +7,7 @@
  * `?pay=1` = the pay link: anyone can pay, the page opens on the paywall. `?order=` = a payment in flight (UPI return).
  * Renders instantly from the client cache when arriving from the form. The free view never has score data.
  */
-import { CosmicLoader } from "@/components/loader/CosmicLoader";
+import { CosmicLoader, loaderDone } from "@/components/loader/CosmicLoader";
 import { useParams } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { BtnLink, Caption, EntertainmentNote, Title } from "@/components/film";
@@ -17,7 +17,10 @@ import type { TierId } from "@/lib/pricing";
 import { cacheResult, cachedResult, markLocalUnlocked, saveLocalCheck, type FreeResult, type ReportReady } from "@/components/check/lib";
 import { EclipseReveal, Guna, gunaText } from "@/components/pay/EclipseReveal";
 import { PackOffer, Paywall } from "@/components/pay/Paywall";
-import { usePay } from "@/components/pay/usePay";
+import { usePay, type Pay } from "@/components/pay/usePay";
+import { SavePrompt, SignupGate } from "@/components/cosmic/SignupGate";
+import { useSignupGate, useUnlockReturn } from "@/lib/use-signup-gate";
+import { PairNext } from "./PairNext";
 import { Marksheet } from "./Marksheet";
 import { PairSky } from "./PairSky";
 import { Receipt } from "./Receipt";
@@ -81,13 +84,19 @@ function PairView({ r }: { r: FreeResult }) {
   const names: [string, string] = [r.people[0].label, r.people[1].label];
 
   const onUnlocked = useCallback((t: TierId, isFresh: boolean) => {
+    loaderDone();
     setUnlocked(t);
     setFresh(isFresh);
     markLocalUnlocked(r.id, t);
     requestAnimationFrame(() => revealRef.current?.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" }));
   }, [r.id]);
   const onCredits = useCallback((c: number) => { toast(`3-match pack added: ${c} credit${c === 1 ? "" : "s"} on this device.`, { tone: "success" }); }, []);
-  const pay = usePay({ checkId: r.id, desktop: desk, onUnlocked, onCredits });
+  const rawPay = usePay({ checkId: r.id, desktop: desk, onUnlocked, onCredits });
+  // Sign up before paying (owner, 15 Dec): every pay button (full match, bundle, split halves, 3-match pack) goes
+  // through the gate; credits, pay links and the rest of the paywall are untouched.
+  const gate = useSignupGate();
+  const pay: Pay = { ...rawPay, pay: async (k) => { await gate.run(() => rawPay.pay(k)); } };
+  useUnlockReturn("#paywall", !unlocked);
 
   /* the other person (or a refresh) may have paid meanwhile: payment state is server truth */
   useEffect(() => { if (!unlocked && pay.state?.unlocked) setUnlocked(pay.state.unlocked); }, [pay.state, unlocked]);
@@ -173,7 +182,10 @@ function PairView({ r }: { r: FreeResult }) {
           fresh ? <CosmicLoader kind="report" overlay={false} note="Paid. The full marksheet is being written from both kundlis." />
             : <CosmicLoader kind="page" overlay={false} label="Opening the marksheet" />
         )}
+        <SavePrompt what="this match" />
+        <PairNext checkId={r.id} />
       </div>
+      <SignupGate gate={gate} />
       <EntertainmentNote />
     </div>
   );

@@ -4,6 +4,8 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { track } from "./track";
+import { SignupGate } from "@/components/cosmic/SignupGate";
+import { useSignupGate, useUnlockReturn } from "@/lib/use-signup-gate";
 
 declare global {
   interface Window { Razorpay?: new (o: object) => { open: () => void; on: (e: string, cb: (r: unknown) => void) => void } }
@@ -51,6 +53,8 @@ export default function Paywall({ product = "compat_scan", targetId, scanId: leg
   const [err, setErr] = useState("");
   const [mockOrder, setMockOrder] = useState<string | null>(null);
 
+  const gate = useSignupGate(); // sign up before paying (owner, 15 Dec)
+  useUnlockReturn("[data-legacy-pay]");
   const inlineRef = useRef<HTMLDivElement>(null);
   const [inlineVisible, setInlineVisible] = useState(false);
   const [mounted, setMounted] = useState(false);
@@ -96,8 +100,8 @@ export default function Paywall({ product = "compat_scan", targetId, scanId: leg
 
   return (
     <div className="space-y-3">
-      <div ref={inlineRef}>
-        <button className="btn-primary btn-pay min-h-14" disabled={busy} onClick={pay} aria-label={`${cta}, ${price} one-time, pay with UPI`}>
+      <div ref={inlineRef} data-legacy-pay>
+        <button className="btn-primary btn-pay min-h-14" disabled={busy} onClick={() => void gate.run(pay)} aria-label={`${cta}, ${price} one-time, pay with UPI`}>
           {busy ? "Opening UPI…" : <>{cta} <span className="rounded-full bg-ink/15 px-2.5 py-0.5 text-base">{price}</span></>}
         </button>
       </div>
@@ -111,7 +115,8 @@ export default function Paywall({ product = "compat_scan", targetId, scanId: leg
         {["GPay", "PhonePe", "Paytm", "BHIM", "any UPI"].map((u) => <span key={u} className="rounded-md border border-bone/15 px-2 py-0.5">{u}</span>)}
       </div>
       {quote && <p className="text-center text-sm font-semibold text-trust-300"><s className="text-muted">{listPrice}</s> {price} · {quote.reason ?? "discount applied"}</p>}
-      <p className="text-center text-xs text-muted">One-time {price}. No subscription, no auto-renew, no login.</p>
+      <p className="text-center text-xs text-muted">One-time {price}. No subscription, no auto-renew.</p>
+      <SignupGate gate={gate} />
       {/* sticky CTA: portalled to <body> so a parent with backdrop-filter/transform can't trap position:fixed */}
       {mounted && createPortal(
         /* one thumb-tap away while they read the free part; hides while the main button is on screen */
@@ -119,7 +124,7 @@ export default function Paywall({ product = "compat_scan", targetId, scanId: leg
         style={{ paddingBottom: "max(12px, env(safe-area-inset-bottom))" }}>
         <div className="mx-auto flex max-w-md items-center gap-3">
           <div className="max-w-[9.5rem] text-xs leading-tight text-secondary">{stickyNote}</div>
-          <button tabIndex={inlineVisible ? -1 : 0} className="btn-primary btn-pay !w-auto min-h-12 flex-1 !py-3 !text-base" disabled={busy} onClick={pay}>Unlock · {price}</button>
+          <button tabIndex={inlineVisible ? -1 : 0} className="btn-primary btn-pay !w-auto min-h-12 flex-1 !py-3 !text-base" disabled={busy} onClick={() => void gate.run(pay)}>Unlock · {price}</button>
         </div>
       </div>
       , document.body)}

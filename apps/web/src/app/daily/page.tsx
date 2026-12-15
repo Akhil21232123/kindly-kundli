@@ -11,7 +11,11 @@ import "@/components/engagement/daily.css";
 import { RASHIS } from "@/lib/engagement/archetype";
 import { forecast } from "@/lib/engagement/forecast";
 import { getStreak } from "@/lib/engagement/progress";
-import { getProfile, getTransits } from "@/lib/engagement/server";
+import { getTransits } from "@/lib/engagement/server";
+import { dailyChoice } from "@/lib/engagement/daily-choice";
+import { DailyWho } from "@/components/engagement/DailyWho";
+import { getServerUser } from "@/lib/auth-server";
+import { listMySkies } from "@/lib/cosmic";
 import { prettyDay, todayIST } from "@/lib/engagement/time";
 import { anonId } from "@/lib/server";
 
@@ -28,32 +32,34 @@ async function Daily({ searchParams }: Props) {
   await io();
   const sp = await searchParams;
   const anon = await anonId(false);
-  const profile = anon ? await getProfile(anon) : null;
+  const [choice, user] = await Promise.all([dailyChoice(anon), getServerUser()]);
+  const skies = (await listMySkies(anon, user?.id ?? null)).map((k) => ({ id: k.id, nick: k.nick, rashi: k.rashi }));
   const day = todayIST();
   const shared = sp.rashi && RASHIS.includes(sp.rashi) ? RASHIS.indexOf(sp.rashi) : null;
-  const mine = profile?.moon_sign_index ?? null;
+  const mine = choice?.moon ?? null;
   const moon = shared ?? mine;
 
+  // Ask first (owner, 15 Dec): no forecast until the person says whose day it is.
   if (moon === null) {
     return (
       <div className="dk-wrap">
         <header className="dk-head">
           <p className="f-deva" lang="hi">रोज़ का कलेश</p>
-          <Title size="l">Today&apos;s drama, from <em>today&apos;s real sky.</em></Title>
-          <p className="dk-lede">Where the planets sit this morning, counted from your Moon sign. One meter, one line, who to avoid. Free, every day.</p>
+          <Title size="l">Whose <em>day?</em></Title>
+          <p className="dk-lede">Today&apos;s real sky, counted from a Chandra rashi. One meter, one line, who to avoid. Free, every day.</p>
         </header>
         <section className="f-panel dk-setup">
-          <h2 className="dk-h2">First, your Moon sign</h2>
-          <p className="dk-muted">Indian astrology runs on your Chandra rashi, not the sun sign from Instagram. Made your sky already? We use it automatically.</p>
-          <RashiSetup compact />
+          <h2 className="dk-h2">{skies.length ? "Pick a sky, or a Moon rashi" : "Pick a Moon rashi"}</h2>
+          <p className="dk-muted">Indian astrology runs on the Chandra rashi, not the sun sign from Instagram. We remember your pick on this phone; change it any time.</p>
+          <RashiSetup compact skies={skies} />
         </section>
       </div>
     );
   }
 
   const [t, streak] = await Promise.all([getTransits(day), anon ? getStreak(anon) : null]);
-  const f = forecast(moon, day, t, mine === moon ? profile?.nakshatra_index ?? null : null);
   const isMine = mine === moon;
+  const f = forecast(moon, day, t, isMine ? choice?.nak ?? null : null);
   const c = tone(f.kalesh);
 
   return (
@@ -61,6 +67,7 @@ async function Daily({ searchParams }: Props) {
       <header className="dk-head">
         <p className="dk-date">{prettyDay(day)} · Daily Kalesh</p>
         <Title size="l">{f.rashi} <em>Moon</em></Title>
+        {isMine && <DailyWho label={choice?.who ? `For ${choice.who}` : "Your Moon rashi"} skies={skies} current={choice?.skyId ?? null} />}
         <p className="dk-muted">Chandra today in {f.moonTransit.rashi}{f.moonTransit.nakshatra ? `, ${f.moonTransit.nakshatra}` : ""}</p>
       </header>
 
@@ -89,12 +96,6 @@ async function Daily({ searchParams }: Props) {
         </ul>
         <p className="dk-muted dk-small">Positions at 06:00 IST, sidereal (Lahiri), houses counted from your Moon.</p>
       </details>
-      {isMine && (
-        <details className="dk-why">
-          <summary>Wrong Moon sign?</summary>
-          <RashiSetup compact />
-        </details>
-      )}
     </div>
   );
 }

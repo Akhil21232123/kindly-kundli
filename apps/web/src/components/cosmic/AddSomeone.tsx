@@ -3,13 +3,14 @@
 import { useLiveForm } from "@/lib/live-form";
 import { CosmicLoader } from "@/components/loader/CosmicLoader";
 import { useRouter } from "next/navigation";
-import { useEffect, useState, type FormEvent } from "react";
+import Link from "next/link";
+import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { warm } from "@/lib/warm-client";
 import { postJSON } from "@/lib/net";
 import { Btn, Caption, Panel, Title } from "@/components/film";
 import { emptyPerson, PersonFields, personBody, personError, RelPicker, type PersonState } from "./PersonFields";
 
-export function AddSomeone({ id, nick }: { id: string; nick: string }) {
+export function AddSomeone({ id, nick, who }: { id: string; nick: string; who?: ReactNode }) {
   const router = useRouter();
   const [rel, setRel] = useState("crush");
   const [mode, setMode] = useState<"link" | "details">("link");
@@ -41,8 +42,9 @@ export function AddSomeone({ id, nick }: { id: string; nick: string }) {
 
   return (
     <div className="add f-grain">
-      <div>
-        <Caption tone="bright">{nick}&apos;s sky · match</Caption>
+      <div className="add-head">
+        <Link href={`/id/${id}`} className="f-cap add-back">← {nick}&apos;s sky</Link>
+        {who ?? <Caption tone="bright">{nick}&apos;s sky · match</Caption>}
         <Title size="l">Who are we <em>checking?</em></Title>
       </div>
       <RelPicker value={rel} onChange={setRel} />

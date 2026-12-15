@@ -5,14 +5,13 @@ import { Mail } from "@/components/home/legal";
 
 export const metadata: Metadata = {
   title: "Contact",
-  description: "Questions, refunds or complaints: how to reach AstroApocalypse.",
+  description: "Questions, refunds or complaints: how to reach Apocalypse, the team behind AstroApocalypse.",
   alternates: { canonical: "/contact" },
 };
 
-// Business details come from settings (set in Vercel), so nothing here is made up; a line shows only once it's set.
-const NAME = process.env.NEXT_PUBLIC_BUSINESS_NAME?.trim();
-const ADDRESS = process.env.NEXT_PUBLIC_BUSINESS_ADDRESS?.trim();
-const PHONE = process.env.NEXT_PUBLIC_SUPPORT_PHONE?.trim();
+// Owner (15 Dec): business name "Apocalypse", Mesa School of Business address, no phone line. Env can override.
+const NAME = process.env.NEXT_PUBLIC_BUSINESS_NAME?.trim() || "Apocalypse";
+const ADDRESS = process.env.NEXT_PUBLIC_BUSINESS_ADDRESS?.trim() || "Mesa School of Business, Bengaluru, Karnataka, India";
 
 export default function Contact() {
   return (
@@ -20,13 +19,10 @@ export default function Contact() {
       <Sec title="Email">
         <p><Mail />. We reply within 7 days, and much faster for refunds (see the <Link href="/refunds">refund policy</Link>).</p>
       </Sec>
-      {(NAME || ADDRESS || PHONE) && (
-        <Sec title="Business details">
-          {NAME && <p>{NAME}</p>}
-          {ADDRESS && <p>{ADDRESS}</p>}
-          {PHONE && <p>Phone: <a href={`tel:${PHONE.replace(/\s+/g, "")}`}>{PHONE}</a></p>}
-        </Sec>
-      )}
+      <Sec title="Business details">
+        <p>{NAME} (runs AstroApocalypse)</p>
+        <p>{ADDRESS}</p>
+      </Sec>
       <Sec title="Grievance officer">
         <p>For privacy requests (access, correction or deletion of your data) or complaints, write to <Mail /> with &ldquo;Grievance&rdquo; in the subject.</p>
       </Sec>

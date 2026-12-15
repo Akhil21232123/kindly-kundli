@@ -10,14 +10,16 @@ import { useEffect, useId, useState } from "react";
 import { Btn, Caption, Title } from "@/components/film";
 import { toast } from "@/components/ds";
 import { track } from "@/lib/analytics";
-import { PRICE_TEXT, REFUND_POLICY_ENABLED, rupees, TIERS } from "@/lib/pricing";
+import { BUNDLE_SEPARATE_PAISE, PRICE_TEXT, REFUND_POLICY_ENABLED, rupees, TIERS } from "@/lib/pricing";
+import { SUBJECTS, SUBJECT_ORDER } from "@/lib/copy/pair-marks";
 import { COPY, type Pay } from "./usePay";
+import { PayTrust, SealedScore } from "./PayParts";
 import "./pay.css";
 
+/* What the payment opens, by the report's real section names (Marksheet.tsx). */
 const INCLUDED = [
-  "The exact score, out of 36",
-  "Guna Marksheet: all 8 kootas as subjects, with remarks",
-  "Mangal Dosh, Nadi and Bhakoot, explained plainly",
+  "Mangal Dosh, checked both ways, with cancellations",
+  "Nadi and Bhakoot, explained plainly",
   "Fights, red flags and survival tips",
   "The next 12 months for you two",
 ];
@@ -46,7 +48,11 @@ export function Paywall({ checkId, names, pay, viaLink, bundleOk = false }: { ch
   const st = pay.state;
   const half = pay.phase === "half" || (st?.split.next != null && !st.unlocked);
   const credits = st?.credits ?? 0;
-  const busy = ["creating", "open", "verifying"].includes(pay.phase);
+  // the tap answers at once, even while the sign-up check before paying is still resolving
+  const [tapped, setTapped] = useState(false);
+  const busy = tapped || ["creating", "open", "verifying"].includes(pay.phase);
+  const opening = tapped || pay.phase === "creating";
+  const go = (k: Parameters<Pay["pay"]>[0]) => { setTapped(true); void Promise.resolve(pay.pay(k)).finally(() => setTapped(false)); };
   const waiting = pay.phase === "pending" || pay.phase === "pending_long";
 
   useEffect(() => { if (viaLink) track("paylink_open", {}, checkId); }, [viaLink, checkId]);
@@ -80,10 +86,17 @@ export function Paywall({ checkId, names, pay, viaLink, bundleOk = false }: { ch
   }
 
   const otherHalf = st?.split.nextPaise ?? null;
+  const save = BUNDLE_SEPARATE_PAISE - TIERS.bundle.paise;
   return (
     <section id="paywall" className="pw" aria-labelledby={`${gid}-h`} data-paywall>
-      <Caption>The full match · opens for both of you</Caption>
-      <Title as="h2" size="m" className="pw-title"><span id={`${gid}-h`}>{half ? <>Half is paid. <em>One half to go.</em></> : <>Open the seal.</>}</span></Title>
+      <div className="pw-hero">
+        <SealedScore names={names} />
+        <div className="pw-hero__t">
+          <Caption>The full match · opens for both of you</Caption>
+          <Title as="h2" size="m" className="pw-title"><span id={`${gid}-h`}>{half ? <>Half is paid. <em>One half to go.</em></> : <>Open the <em>seal.</em></>}</span></Title>
+          {!half && <p className="pw-lede">Your exact score out of 36 and the full Guna Marksheet, worked out from both kundlis.</p>}
+        </div>
+      </div>
 
       {viaLink && !half && <p className="pw-note">{names[0]} sent you this link. Anyone can pay, and it opens for both of you.</p>}
       {half && otherHalf != null && (
@@ -91,15 +104,23 @@ export function Paywall({ checkId, names, pay, viaLink, bundleOk = false }: { ch
       )}
 
       {!half && (
-        <ul className="pw-list">
-          {INCLUDED.map((x) => <li key={x}>{x}</li>)}
-        </ul>
+        <div className="pw-inside">
+          <p className="pw-inside__h"><span>Inside the marksheet</span><span>8 kootas · 36 gunas</span></p>
+          <ul className="pw-kootas">
+            {SUBJECT_ORDER.map((k, i) => (
+              <li key={k} style={{ ["--i" as string]: i }}><b>{SUBJECTS[k].subject}</b><span>{SUBJECTS[k].sanskrit}</span></li>
+            ))}
+          </ul>
+          <ul className="pw-list">
+            {INCLUDED.map((x) => <li key={x}>{x}</li>)}
+          </ul>
+        </div>
       )}
 
       {half && otherHalf != null ? (
         <div className="pw-actions">
-          <Btn block glyph="→" busy={busy} onClick={() => void pay.pay({ tier: "match", split: true })}>Pay the other half · {rupees(otherHalf)}</Btn>
-          <p className="pw-fine">One-time. No subscription. No auto-debit.</p>
+          <Btn block className="pw-cta" glyph="→" busy={busy} onClick={() => go({ tier: "match", split: true })}>{opening ? "Opening UPI…" : <>Pay the other half · {rupees(otherHalf)}</>}</Btn>
+          <PayTrust opened={null} />
           <Btn variant="line" block onClick={() => void sharePayLink(checkId, `I paid my half of our kundli match. Your ${rupees(otherHalf)} opens it for both of us:`)}>Send them the pay link</Btn>
         </div>
       ) : credits > 0 && useCredit ? (
@@ -113,20 +134,23 @@ export function Paywall({ checkId, names, pay, viaLink, bundleOk = false }: { ch
           <fieldset className="pw-opts">
             <legend className="sr-only">Choose what to open</legend>
             {(bundleOk ? (["match", "bundle"] as const) : (["match"] as const)).map((t) => (
-              <label key={t} className={`pw-opt${tier === t ? " is-on" : ""}`}>
+              <label key={t} className={`pw-opt pw-opt--${t}${tier === t ? " is-on" : ""}`}>
+                {t === "bundle" && save > 0 && <span className="pw-opt__badge">Best value · save {rupees(save)}</span>}
                 <input type="radio" name={`${gid}-tier`} value={t} checked={tier === t}
                   onChange={() => { setTier(t); track("tier_select", { tier: t }, checkId); }} />
                 <span className="pw-opt__name">{t === "match" ? "Full match" : "Full match + both 2027s"}</span>
-                <span className="pw-opt__price">{rupees(TIERS[t].paise)}</span>
-                <span className="pw-opt__sub">{t === "match" ? "Opens for both of you" : `Each person's full Your 2027 too · separately ${PRICE_TEXT.bundleSeparate}`}</span>
+                <span className="pw-opt__price">{t === "bundle" && <s className="pw-opt__was" aria-label={`${PRICE_TEXT.bundleSeparate} if bought separately`}>{PRICE_TEXT.bundleSeparate}</s>}{rupees(TIERS[t].paise)}</span>
+                <span className="pw-opt__sub">{t === "match" ? "Score, marksheet and report · opens for both of you" : "Everything in the match, plus each person's full Your 2027 (all 12 months)"}</span>
               </label>
             ))}
           </fieldset>
-          <Btn id="pay-btn" block glyph="→" busy={busy} onClick={() => void pay.pay({ tier })}>Open it · {rupees(TIERS[tier].paise)}</Btn>
-          <p className="pw-fine">One-time. No subscription. No auto-debit.</p>
+          <Btn id="pay-btn" className="pw-cta" block glyph="→" busy={busy} onClick={() => go({ tier })}>
+            {opening ? "Opening UPI…" : <>Open the seal · {rupees(TIERS[tier].paise)}</>}
+          </Btn>
+          <PayTrust opened={st?.opened ?? null} />
           {tier === "match" && (
             <div className="pw-alt">
-              <Btn variant="line" onClick={() => { track("split_select", {}, checkId); void pay.pay({ tier: "match", split: true }); }}>
+              <Btn variant="line" disabled={busy} onClick={() => { track("split_select", {}, checkId); go({ tier: "match", split: true }); }}>
                 Split it {PRICE_TEXT.split[0]} / {PRICE_TEXT.split[1]}
               </Btn>
               <Btn variant="line" onClick={() => void sharePayLink(checkId, `Open our kundli match on AstroApocalypse (${PRICE_TEXT.match}, opens for both of us):`)}>

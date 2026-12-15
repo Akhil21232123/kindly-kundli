@@ -5,8 +5,14 @@
  *
  * overlay (default): full screen, and the page behind is locked while it shows (inert + no scroll), so nothing else
  * can be tapped mid-request. inline: sits in place (route fallbacks, the paid report being written).
+ *
+ * Motion (15 Dec): the overlay is in the DOM on the same render as the tap (no mount round-trip); a brass ring and
+ * the art (koota ticks, the 12 months) fill as the steps advance; when the work finishes the overlay leaves with a
+ * finish beat (ring closes, burst, "ready" line) played by a non-interactive copy, so the result is usable at once.
+ * (After a navigation the router may keep the old page hidden instead of unmounting it; that counts as gone too.)
+ * A failure just fades it. Call `loaderDone()` when an unlock succeeds without a navigation.
  */
-import { useEffect, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 
 export type LoaderKind = "match" | "year" | "unlock" | "report" | "daily" | "page";
@@ -20,6 +26,35 @@ const STEPS: Record<LoaderKind, string[]> = {
   page: ["Opening the sky"],
 };
 const PACE: Record<LoaderKind, number> = { match: 650, year: 1500, unlock: 1600, report: 2600, daily: 700, page: 1200 };
+const FINISH: Record<LoaderKind, string> = { match: "Both skies, matched", year: "Your 2027 is ready", unlock: "Unlocked", report: "Marksheet ready", daily: "Today is in", page: "" };
+
+let doneAt = 0;
+/** The work behind the current overlay succeeded (used where success doesn't change the URL, e.g. an unlock). */
+export function loaderDone() { doneAt = Date.now(); }
+const noop = () => () => {};
+/** true on every client render after hydration, false on the server and while hydrating (no mismatch). */
+const useHydrated = () => useSyncExternalStore(noop, () => true, () => false);
+
+/** Plays the exit of an overlay that React just removed: a frozen, inert copy runs the finish beat, then goes. */
+function playExit(node: HTMLElement, kind: LoaderKind, success: boolean) {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const c = node.cloneNode(true) as HTMLElement;
+  c.style.removeProperty("display");
+  c.removeAttribute("role"); c.removeAttribute("aria-live"); c.removeAttribute("tabindex"); c.setAttribute("aria-hidden", "true");
+  c.classList.add("cl--leaving");
+  if (success) {
+    c.classList.add("cl--done");
+    c.style.setProperty("--p", "1");
+    c.querySelectorAll(".cl-pips i").forEach((i) => i.setAttribute("data-on", ""));
+    c.querySelectorAll(".cl-step").forEach((x) => x.setAttribute("data-state", "done"));
+    if (FINISH[kind]) {
+      const f = document.createElement("p"); f.className = "cl-step cl-step--finish"; f.textContent = FINISH[kind];
+      c.querySelector(".cl-steps")?.appendChild(f);
+    }
+  }
+  document.body.appendChild(c);
+  window.setTimeout(() => c.remove(), success ? 900 : 320);
+}
 
 const ring = (n: number, r: number, cx = 100, cy = 100, start = -90) =>
   Array.from({ length: n }, (_, i) => {
@@ -27,27 +62,27 @@ const ring = (n: number, r: number, cx = 100, cy = 100, start = -90) =>
     return [Math.round((cx + r * Math.cos(a)) * 100) / 100, Math.round((cy + r * Math.sin(a)) * 100) / 100] as const;
   });
 
-function Art({ kind, names }: { kind: LoaderKind; names?: [string, string] }) {
+function Art({ kind, p }: { kind: LoaderKind; p: number }) {
   if (kind === "match") {
-    const ticks = ring(8, 82);
+    const ticks = ring(8, 82), lit = Math.round(p * 8);
     return (
       <svg viewBox="0 0 200 200" className="cl-art cl-art--match" aria-hidden>
         <circle cx="100" cy="100" r="82" className="cl-track" />
-        {ticks.map(([x, y], i) => <circle key={i} cx={x} cy={y} r="3.2" className="cl-tick" style={{ animationDelay: `${i * 0.62}s` }} />)}
+        {ticks.map(([x, y], i) => <circle key={i} cx={x} cy={y} r="3.2" className="cl-tick" data-on={i < lit || undefined} data-new={i === lit - 1 || undefined} />)}
         <g className="cl-spiral cl-spiral--a"><circle cx="100" cy="42" r="9" className="cl-moon cl-moon--a" /></g>
         <g className="cl-spiral cl-spiral--b"><circle cx="100" cy="158" r="9" className="cl-moon cl-moon--b" /></g>
         <circle cx="100" cy="100" r="14" className="cl-conj" />
-        {names && <text x="100" y="212" textAnchor="middle" className="cl-names">{short(names[0])} × {short(names[1])}</text>}
       </svg>
     );
   }
   if (kind === "year") {
+    const lit = Math.round(p * 12);
     return (
       <svg viewBox="0 0 200 200" className="cl-art cl-art--year" aria-hidden>
         <g className="cl-wheel">
           {ring(12, 80).map(([x, y], i) => {
             const [x2, y2] = ring(12, 64)[i];
-            return <line key={i} x1={x} y1={y} x2={x2} y2={y2} className="cl-month" style={{ animationDelay: `${i * 0.28}s` }} />;
+            return <line key={i} x1={x} y1={y} x2={x2} y2={y2} className="cl-month" data-on={i < lit || undefined} data-new={i === lit - 1 || undefined} />;
           })}
           <circle cx="100" cy="100" r="88" className="cl-track" />
         </g>
@@ -109,16 +144,19 @@ export function CosmicLoader({ kind, names, label, overlay = true, note }: {
 }) {
   const steps = label ? [label] : STEPS[kind];
   const [i, setI] = useState(0);
-  const [mounted, setMounted] = useState(false);
-  useEffect(() => setMounted(true), []);
+  const hydrated = useHydrated();
   // walk the steps; hold on the last one until the work is actually done (the component unmounts)
   useEffect(() => {
     if (steps.length < 2) return;
     const t = setInterval(() => setI((x) => Math.min(x + 1, steps.length - 1)), PACE[kind]);
     return () => clearInterval(t);
   }, [kind, steps.length]);
+  // progress the ring and the art show: each step fills its share; the last share is only filled by the finish
+  const p = steps.length < 2 ? 0.7 : Math.min(0.92, (i + 1) / (steps.length + 0.6));
   // lock the page behind a full-screen loader: no taps, no keyboard focus, no scrolling
   const [box, setBox] = useState<HTMLDivElement | null>(null);
+  const boxRef = useRef<HTMLDivElement | null>(null);
+  const attach = useCallback((n: HTMLDivElement | null) => { if (n) boxRef.current = n; setBox(n); }, []);
   useEffect(() => {
     if (!overlay || !box) return;
     // everything on the page except this loader (skip link, header, main, footer, toasts) stops taking taps and focus
@@ -129,13 +167,37 @@ export function CosmicLoader({ kind, names, label, overlay = true, note }: {
     html.style.overflow = "hidden";
     return () => { els.forEach((e) => e.removeAttribute("inert")); html.style.overflow = prev; };
   }, [overlay, box]);
+  // exit: once React has really removed the overlay (not a Strict Mode re-run), play the leave on a copy
+  useEffect(() => {
+    if (!overlay) return;
+    const href = location.href, kindAt = kind;
+    return () => {
+      const node = boxRef.current;
+      // gone for real: removed from the DOM, or hidden by the router keeping the old page around (<Activity>).
+      // Still visible = a Strict Mode re-run, nothing to play.
+      if (!node) return;
+      const ok = Date.now() - doneAt < 3000;
+      // the router may hide a kept page a little after this cleanup: look for a few frames
+      let n = 0;
+      const look = () => {
+        if (node.isConnected && getComputedStyle(node).display !== "none") { if (++n < 12) window.setTimeout(look, 50); return; }
+        playExit(node, kindAt, ok || location.href !== href);
+      };
+      look();
+    };
+  }, [overlay, kind]);
 
   const body = (
-    <div ref={setBox} className={`cl ${overlay ? "cl--overlay" : "cl--inline"}`} role="status" aria-live="polite" aria-busy="true" tabIndex={-1}>
+    <div ref={attach} className={`cl ${overlay ? "cl--overlay" : "cl--inline"}`} data-kind={kind} role="status" aria-live="polite" aria-busy="true" tabIndex={-1}
+      style={{ ["--p" as string]: p.toFixed(3) }}>
       <div className="cl-stars" aria-hidden />
       <div className="cl-stage">
-        <Art kind={kind} names={names} />
+        <i key={i} className="cl-glow" aria-hidden />
+        <svg viewBox="0 0 220 220" className="cl-prog" aria-hidden><circle cx="110" cy="110" r="106" pathLength={100} className="cl-prog__t" /><circle cx="110" cy="110" r="106" pathLength={100} className="cl-prog__v" /></svg>
+        <Art kind={kind} p={p} />
+        <i className="cl-burst" aria-hidden />
       </div>
+      {kind === "match" && names && <p className="cl-names" aria-hidden>{short(names[0])} × {short(names[1])}</p>}
       <div className="cl-steps">
         {steps.map((s, k) => <p key={s} className="cl-step" data-state={k < i ? "done" : k === i ? "now" : "next"} aria-hidden={k !== i}>{s}</p>)}
       </div>
@@ -144,7 +206,7 @@ export function CosmicLoader({ kind, names, label, overlay = true, note }: {
     </div>
   );
   if (!overlay) return body;
-  return mounted ? createPortal(body, document.body) : null;
+  return hydrated ? createPortal(body, document.body) : null;
 }
 
 /** Long nicknames would run off the art (QA L4/L10). */

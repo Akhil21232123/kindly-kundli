@@ -47,6 +47,22 @@ export async function getCosmicId(id: string): Promise<CosmicRow | null> {
   return rows[0] ?? null;
 }
 
+/** A sky this person made (their own, or someone they added), for "whose 2027 / whose day" pickers. Nicknames only. */
+export type MySky = { id: string; nick: string; rashi: string; nakshatra: string; moon: number; nak: number; own: boolean; yearId: string | null };
+
+/** This phone's skies (anon cookie) plus the signed-in account's, newest first; one row per person (nick + nakshatra). */
+export async function listMySkies(anon: string | null, userId: string | null = null, limit = 12): Promise<MySky[]> {
+  if (!anon && !userId) return [];
+  const rows = await q<MySky>(
+    `select c.id, c.nick, c.chart->'moon'->>'rashi' as rashi, c.chart->'moon'->>'nakshatra' as nakshatra,
+            (c.chart->'moon'->>'sign_index')::int as moon, (c.chart->'moon'->>'nakshatra_index')::int as nak, c.from_id is null as own,
+            (select y.id from years y where y.cosmic_id = c.id and y.anon_id = c.anon_id order by y.created_at desc limit 1) as "yearId"
+       from cosmic_ids c where c.anon_id = $1 or (c.user_id is not null and c.user_id = $2)
+      order by c.created_at desc limit 60`, [anon ?? "-", userId]);
+  const seen = new Set<string>();
+  return rows.filter((r) => { const k = `${r.nick.toLowerCase()}|${r.nakshatra}`; if (seen.has(k)) return false; seen.add(k); return true; }).slice(0, limit);
+}
+
 export type SkyView = { lat: number; lst: number; ayanamsa: number | null; bodies: Record<string, [number, number]>; planets: { planet: string; rashi: string; degree: number; nakshatra: string }[] };
 export type KundliData = {
   timeKnown: boolean; lagnaSign: number | null; moonSign: number;

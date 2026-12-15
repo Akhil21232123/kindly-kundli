@@ -37,3 +37,38 @@
 .me-acct__who { color: var(--text-secondary); font-size: 15px; line-height: 1.5; }
 .me-acct__who b { color: var(--text-primary); font-weight: 600; }
 .me-acct__ok { color: var(--trust-500); font-size: 14px; font-weight: 600; }
+
+/* Sign-up step, save prompt, header account entry (SignupGate.tsx) */
+.sg { display: grid; gap: 14px; padding: 0 20px 20px; }
+.sg-lede { color: var(--text-secondary); font-size: 16px; line-height: 1.5; }
+.sg-list { display: grid; gap: 6px; font-size: 14px; color: var(--text-secondary); }
+.sg-list li { padding-left: 18px; position: relative; }
+.sg-list li::before { content: "✓"; position: absolute; left: 0; color: var(--amber-400); }
+.sg-fine { color: var(--text-faint); text-align: center; text-transform: none; letter-spacing: 0; }
+.sg-fine a { text-decoration: underline; }
+.sg-save { display: grid; gap: 10px; padding: 16px; border: 1px solid var(--border-subtle); background: var(--surface-1); text-align: left; width: 100%; }
+.sg-save__t { font-weight: 600; font-size: 16px; color: var(--text-primary); }
+.sg-save__s { font-size: 14px; color: var(--text-muted); margin-top: 2px; }
+.sg-save__x { justify-self: center; min-height: 36px; color: var(--text-faint); }
+.fh-right { display: flex; align-items: center; gap: 14px; }
+.fh-acct { font-family: var(--font-body); font-weight: 600; font-size: 14px; min-height: 34px; padding: 0 12px; border: 1px solid var(--border-strong); color: var(--text-primary); display: inline-flex; align-items: center; position: relative; z-index: 2; }
+.fh-acct--in { width: 34px; padding: 0; justify-content: center; border-radius: 50%; border-color: var(--amber-400); color: var(--amber-400); }
+
+/* "Whose 2027 / whose day" person chip + picker sheet (PersonSwitch.tsx) */
+.ps-chip { display: inline-flex; align-items: center; gap: 8px; min-height: 36px; padding: 0 12px; border: 1px solid var(--border-strong); font-size: 14px; color: var(--text-primary); max-width: 100%; }
+.ps-chip b { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ps-chip span { color: var(--amber-400); font-size: 13px; }
+.ps-list { display: grid; padding: 0 20px 8px; }
+.ps-row { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 14px 0; border-bottom: 1px solid var(--border-subtle); text-align: left; width: 100%; min-height: 48px; }
+.ps-row b { font-weight: 600; }
+.ps-row span { color: var(--text-muted); font-size: 14px; text-align: right; }
+.ps-row[aria-current="true"] b { color: var(--amber-400); }
+.ps-new { padding: 12px 20px 20px; display: grid; gap: 10px; }
+.ps-back { justify-self: start; font-size: 14px; color: var(--text-muted); min-height: 40px; }
+[data-ready] { outline: 1px solid var(--amber-400); outline-offset: 6px; transition: outline-color .6s; }
+.idc-edit { justify-self: center; min-height: 40px; color: var(--text-faint); text-decoration: underline; text-underline-offset: 3px; }
+.add-head { display: grid; gap: 12px; justify-items: start; }
+.add-back { min-height: 32px; display: inline-flex; align-items: center; color: var(--text-muted); }
+.ps-sheet { background: var(--ink-850); }
+.ps-chip { justify-self: start; align-self: flex-start; width: fit-content; }
+.yh-who .ps-chip, .yq-who .ps-chip { align-self: center; }

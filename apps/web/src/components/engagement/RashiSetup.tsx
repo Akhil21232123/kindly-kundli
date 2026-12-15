@@ -6,23 +6,29 @@ import { Button, Card, CityCombobox, DateSegments, Icon, Segmented, TimeInput, t
 import { RASHIS } from "@/lib/engagement/archetype";
 import { RASHI_DEVA } from "@/lib/copy/id-lines";
 
-/** One-time setup: pick your moon rashi, or compute it from birth details (details are NOT stored). */
-export default function RashiSetup({ compact = false }: { compact?: boolean }) {
+export type DailySky = { id: string; nick: string; rashi: string };
+
+/**
+ * "Whose day?": one of your skies (one tap), pick a Moon rashi, or work it out from birth details (NOT stored).
+ * The server remembers the choice in a cookie; `onSaved` closes a surrounding sheet.
+ */
+export default function RashiSetup({ compact = false, skies = [], current, onSaved }: { compact?: boolean; skies?: DailySky[]; current?: string | null; onSaved?: () => void }) {
   const router = useRouter();
   const [tab, setTab] = useState<"pick" | "birth">("pick");
   const [dob, setDob] = useState("");
   const [time, setTime] = useState<string | null>(null);
   const [city, setCity] = useState<City | null>(null);
-  const [busy, setBusy] = useState<number | "birth" | null>(null);
+  const [busy, setBusy] = useState<number | string | null>(null);
   const [err, setErr] = useState<string | null>(null);
   const [fieldErr, setFieldErr] = useState<{ dob?: string; city?: string }>({});
 
-  async function save(body: object, which: number | "birth") {
+  async function save(body: object, which: number | string) {
     setBusy(which); setErr(null);
     const r = await fetch("/api/engagement/profile", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
     const j = await r.json().catch(() => ({}));
     setBusy(null);
     if (!r.ok) { setErr(j.error ?? "Something broke."); return; }
+    onSaved?.();
     router.refresh();
   }
 
@@ -35,6 +41,17 @@ export default function RashiSetup({ compact = false }: { compact?: boolean }) {
 
   const body = (
     <div className="space-y-5">
+      {skies.length > 0 && (
+        <div className="rs-skies" role="group" aria-label="Your skies">
+          {skies.map((k) => (
+            <button key={k.id} type="button" className="ps-row" disabled={busy !== null} aria-busy={busy === k.id || undefined}
+              aria-current={current === k.id || undefined} onClick={() => save({ sky: k.id }, k.id)}>
+              <b>{k.nick}</b><span>{busy === k.id ? "Reading…" : `${k.rashi} Chandra`}</span>
+            </button>
+          ))}
+          <p className="t-micro text-muted">Or pick a Moon rashi:</p>
+        </div>
+      )}
       <Segmented<"pick" | "birth"> label="How do you want to set your Moon rashi?" value={tab} onChange={setTab}
         options={[{ value: "pick", label: "I know it", icon: "moon" }, { value: "birth", label: "Work it out", icon: "star" }]} />
       {tab === "pick" ? (

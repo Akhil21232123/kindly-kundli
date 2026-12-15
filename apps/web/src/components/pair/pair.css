@@ -91,3 +91,4 @@
   .pr-share__row { grid-template-columns: 1fr 1fr; }
   .rc { padding: 26px 26px 22px; }
 }
+.pr-next { display: grid; gap: 2px; border-top: 1px solid var(--border-strong); padding-top: 20px; }

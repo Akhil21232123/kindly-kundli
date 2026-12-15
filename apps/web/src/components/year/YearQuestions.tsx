@@ -3,7 +3,7 @@
 import { useLiveForm } from "@/lib/live-form";
 import { CosmicLoader } from "@/components/loader/CosmicLoader";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { warm } from "@/lib/warm-client";
 import { postJSON } from "@/lib/net";
 import { Btn, Caption, Title } from "@/components/film";
@@ -16,7 +16,7 @@ const QS: Q[] = [
   { key: "lesson", q: "2026 ne sabse zyada kya sikhaya?", sub: "We'll carry it into the year.", options: [["patience", "Patience"], ["letting_go", "Letting go"], ["saying_no", "Saying no"], ["trusting_me", "Trusting myself"], ["showing_up", "Showing up"]] },
 ];
 
-export function YearQuestions({ cosmicId, nick }: { cosmicId: string; nick: string }) {
+export function YearQuestions({ cosmicId, nick, person }: { cosmicId: string; nick: string; person?: ReactNode }) {
   const router = useRouter();
   useEffect(() => warm("/api/year"), []);
   const [i, setI] = useState(0);
@@ -40,7 +40,7 @@ export function YearQuestions({ cosmicId, nick }: { cosmicId: string; nick: stri
   return (
     <div className="yq">
       <div className="yq-head">
-        <Caption tone="bright">{nick}&apos;s 2027 · {i + 1} / {QS.length}</Caption>
+        {person ? <div className="yq-who">{person}<Caption>{i + 1} / {QS.length}</Caption></div> : <Caption tone="bright">{nick}&apos;s 2027 · {i + 1} / {QS.length}</Caption>}
         <div className="yq-bar" aria-hidden="true">{QS.map((_, k) => <span key={k} data-on={k <= i || undefined} />)}</div>
       </div>
       <div key={i} className="yq-body f-in">

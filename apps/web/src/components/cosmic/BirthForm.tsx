@@ -9,7 +9,7 @@ import { CityCombobox, loadCities, searchCities, type City } from "@/components/
 import type { IdView } from "@/lib/cosmic";
 import type { Geo } from "./HomeFilm";
 
-export function BirthForm({ geo, onDone, onBack }: { geo: Geo; onDone: (v: IdView) => void; onBack: () => void }) {
+export function BirthForm({ geo, onDone, onBack, onPending, title = "Your birth sky", cta = "Rewind my sky" }: { geo: Geo; onDone: (v: IdView) => void; onBack: () => void; onPending?: (busy: boolean) => void; title?: string; cta?: string }) {
   const [nick, setNick] = useState("");
   const [dob, setDob] = useState("");
   const [city, setCity] = useState<City | null>(null);
@@ -47,16 +47,16 @@ export function BirthForm({ geo, onDone, onBack }: { geo: Geo; onDone: (v: IdVie
     if (!nick.trim()) return setErr({ field: "nick", msg: "Add a nickname (no full names needed)." });
     if (!dob) return setErr({ field: "dob", msg: "Add your birth date." });
     if (!city) return setErr({ field: "place", msg: "Pick your birth city from the list." });
-    setBusy(true); setErr(null);
+    setBusy(true); setErr(null); onPending?.(true);
     const r = await postJSON<{ view: Parameters<typeof onDone>[0] }>("/api/id", { nick: nick.trim(), birth_date: dob, birth_time: time || null, place_id: city.id, place_name: city.label.split(",")[0] });
-    if (!r.ok) { setErr({ field: typeof r.data.field === "string" ? (r.data.field as "nick") : undefined, msg: r.error }); setBusy(false); return; }
+    if (!r.ok) { setErr({ field: typeof r.data.field === "string" ? (r.data.field as "nick") : undefined, msg: r.error }); setBusy(false); onPending?.(false); return; }
     try { sessionStorage.removeItem("aa:birth-draft"); } catch {}
     onDone(r.data.view);
   }
 
   return (
     <Panel as="form" className="hf-form f-in" onSubmit={submit} noValidate style={{ marginTop: "auto" }}>
-      <div className="hf-top"><Caption tone="bright">Your birth sky</Caption><button type="button" className="f-cap" onClick={onBack}>Close ×</button></div>
+      <div className="hf-top"><Caption tone="bright">{title}</Caption><button type="button" className="f-cap" onClick={onBack}>Close ×</button></div>
       <div className="f-field">
         <label className="f-cap" htmlFor="nick">Nickname</label>
         <input ref={nickRef} id="nick" className="f-input" value={nick} maxLength={24} autoComplete="nickname" placeholder="e.g. Riya" onChange={(e) => setNick(e.target.value)} aria-invalid={err?.field === "nick"} />
@@ -69,7 +69,7 @@ export function BirthForm({ geo, onDone, onBack }: { geo: Geo; onDone: (v: IdVie
         <p className="f-field__hint">Don&apos;t know it? Skip. Your Chandra is still exact on most days; we&apos;ll tell you if it isn&apos;t.</p>
       </div>
       {err && !["dob", "place"].includes(err.field ?? "") && <p className="hf-error" role="alert">{err.msg}</p>}
-      <Btn type="submit" block glyph="↺" busy={busy}>Rewind my sky</Btn>
+      <Btn type="submit" block glyph="↺" busy={busy}>{cta}</Btn>
       <Caption className="hf-notice">Nicknames only · Birth details auto-delete in 30 days</Caption>
     </Panel>
   );

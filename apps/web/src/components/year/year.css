@@ -47,3 +47,5 @@
 .yl-list b { font-weight: 600; font-size: 15px; }
 .yl-list span { font-size: 14px; color: var(--text-muted); }
 .yl-fine { font-size: 13px; color: var(--text-muted); text-align: center; }
+.yq-who { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.yh-who { display: flex; justify-content: center; margin-bottom: 6px; }

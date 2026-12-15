@@ -1,29 +1,36 @@
 "use client";
 /**
  * The landing film (owner-approved prototype + solar opening, 14 Dec):
- * opening (solar system → Prithvi) → live sky over your city → form → rewind to your birth night → Rashi Patra card.
+ * opening (solar system → Prithvi) → tonight's sky (a fixed Indian default; no location lookup, owner 15 Dec) → form →
+ * rewind to your birth night → Rashi Patra card. The rewind starts on the tap; the sky is fetched behind it.
  * Per-frame captions are written through refs (no React render per frame).
  */
 import { useEffect, useMemo, useRef, useState } from "react";
 import { SkyStage, SolarOpening, dateFromJd, type SkyScene, type SkyFrameInfo } from "@/components/sky";
 import { Btn, BtnLink, Caption, Letterbox, Title } from "@/components/film";
-import dynamic from "next/dynamic";
 import type { IdView } from "@/lib/cosmic";
 import { IdCard } from "./IdCard";
 import { rewindPlace, viewBodies } from "./sky-view";
 import { OPEN_FORM_EVENT } from "@/components/home/events";
 
-// The form (date + city pickers) loads only when someone taps "Rewind": keeps the landing's first load light.
-const BirthForm = dynamic(() => import("./BirthForm").then((m) => m.BirthForm), { ssr: false, loading: () => <div style={{ marginTop: "auto", minHeight: 420 }} /> });
+// The form (date + city pickers) is not in the landing's first load: it is fetched a moment after the page settles
+// (or on the tap) and kept here, so "Rewind" renders it in the same frame (a lazy() boundary would wait ~300 ms).
+let Form: typeof import("./BirthForm").BirthForm | null = null;
+let formLoad: Promise<unknown> | null = null;
+const loadForm = () => (formLoad ??= import("./BirthForm").then((m) => { Form = m.BirthForm; }).catch(() => { formLoad = null; }));
 
 type Phase = "opening" | "live" | "form" | "rewind" | "card";
 export type Geo = { city: string | null; lat: number; lon: number; real: boolean };
-const DELHI: Geo = { city: "New Delhi", lat: 28.6139, lon: 77.209, real: false };
+/** The opening sky is drawn over central India by default; we never look up or show the visitor's location. */
+const SKY: Geo = { city: null, lat: 23.2599, lon: 77.4126, real: false };
 const MON = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
 
 export function HomeFilm({ priceLine }: { priceLine: string }) {
   const [phase, setPhase] = useState<Phase>("opening");
-  const [geo, setGeo] = useState<Geo>(DELHI);
+  const geo = SKY;
+  const [pending, setPending] = useState(false);
+  const [, setFormReady] = useState(0);
+  useEffect(() => { if (phase === "form" && !Form) void loadForm().then(() => setFormReady((n) => n + 1)); }, [phase]);
   const [view, setView] = useState<IdView | null>(null);
   // the sky scene is keyed to the ID it was created for, so later view updates (the AI reading) don't restart it
   const [skyView, setSkyView] = useState<IdView | null>(null);
@@ -36,10 +43,12 @@ export function HomeFilm({ priceLine }: { priceLine: string }) {
 
   useEffect(() => {
     setNow(new Date());
-    try { if (sessionStorage.getItem("aa:opened")) setPhase("live"); } catch {}
+    try { if (sessionStorage.getItem("aa:opened")) setPhase((p) => (p === "opening" ? "live" : p)); } catch {} // never undo ?start=1's form (effects can run twice)
     // deep link from other pages ("Start with my sky"): skip the opening, straight to the form
     if (new URLSearchParams(location.search).get("start") === "1") { setPhase("form"); history.replaceState(null, "", "/"); }
-    fetch("/api/geo").then((r) => r.json()).then((g) => { if (g?.lat != null) setGeo({ city: g.city, lat: g.lat, lon: g.lon, real: true }); }).catch(() => {});
+    // the form's code is fetched while the visitor watches the sky, so "Rewind" opens it instantly
+    const t = window.setTimeout(() => { void loadForm(); }, 1200);
+    return () => clearTimeout(t);
   }, []);
 
   // "Rewind my sky" buttons below the fold: back to the top, straight into the form
@@ -83,7 +92,6 @@ export function HomeFilm({ priceLine }: { priceLine: string }) {
   }
 
   const opened = () => { try { sessionStorage.setItem("aa:opened", "1"); } catch {} setPhase((p) => (p === "opening" ? "live" : p)); };
-  const timeLabel = now ? `${String(now.getDate()).padStart(2, "0")} ${MON[now.getMonth()]} · ${now.toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit", hour12: false })}` : "";
 
   return (
     <div className="f-scene hf-scene">
@@ -91,10 +99,10 @@ export function HomeFilm({ priceLine }: { priceLine: string }) {
       {phase === "opening" && <SolarOpening onDone={opened} />}
       <Letterbox open={bars} size={56} />
 
-      {phase === "rewind" && !arrived && (
+      {((phase === "rewind" && !arrived) || (phase === "form" && pending)) && (
         <div className="hf-center" aria-hidden="true">
           <div ref={yr} className="hf-yr">{now?.getFullYear() ?? ""}</div>
-          <p ref={sub} className="f-cap f-cap--bright" />
+          <p ref={sub} className="f-cap f-cap--bright">{phase === "form" ? "FINDING YOUR SKY" : ""}</p>
         </div>
       )}
       {(phase === "rewind" || phase === "card") && arrived && view?.birth && phase === "rewind" && (
@@ -108,24 +116,20 @@ export function HomeFilm({ priceLine }: { priceLine: string }) {
 
       {phase === "card" && <div className="hf-card-bg" />}
       <div className="f-scene__ui">
-        {(phase === "live" || phase === "form" || phase === "opening") && (
-          <div className="hf-top" style={{ opacity: phase === "opening" ? 0 : 1 }}>
-            <Caption tone="bright">Live · {geo.city ?? "your city"}</Caption>
-            <Caption>{timeLabel}</Caption>
-          </div>
-        )}
         {phase === "live" || phase === "opening" ? (
-          <div className="hf-mid" style={{ opacity: phase === "opening" ? 0 : 1, transition: "opacity 1.2s var(--ease-film)" }}>
-            <Title size="l">This is your sky <em>tonight.</em></Title>
-            <Caption>{geo.lat.toFixed(2)}° N · {geo.lon.toFixed(2)}° E · real stars, real planets</Caption>
-            <Btn block glyph="↺" onClick={() => setPhase("form")}>Rewind to the night you were born</Btn>
+          <div className="hf-mid" data-in={phase === "live" || undefined} style={{ opacity: phase === "opening" ? 0 : 1, transition: "opacity 1.2s var(--ease-film)" }}>
+            <Caption tone="bright" className="hf-kick">The sky tonight</Caption>
+            <Title size="l">Rewind it to the night you were <em>born.</em></Title>
+            <Btn block glyph="↺" onPointerDown={() => void loadForm()} onClick={() => setPhase("form")}>Rewind my sky</Btn>
             <Caption className="hf-notice">{priceLine}</Caption>
-            <a href="#services" className="hf-scroll">What else it does <span aria-hidden>↓</span></a>
+            <a href="#services" className="hf-scroll" aria-label="What else it does"><span aria-hidden>↓</span></a>
           </div>
         ) : phase === "form" ? (
-          <BirthForm geo={geo} onBack={() => setPhase("live")} onDone={(v) => { flags.current = { arrived: false, card: false }; setArrived(false); setView(v); setSkyView(v);
+          <div className={pending ? "hf-form-box is-pending" : "hf-form-box"}>
+          {Form ? <Form geo={geo} onPending={setPending} onBack={() => setPhase("live")} onDone={(v) => { setPending(false); flags.current = { arrived: false, card: false }; setArrived(false); setView(v); setSkyView(v);
             // the personal reading is written while the sky rewinds; swap it in when it lands (same layout)
-            fetch(`/api/id/${v.id}?wait=1`).then((r) => (r.ok ? r.json() : null)).then((n: IdView | null) => { if (n?.reading) setView((cur) => (cur && cur.id === n.id ? { ...cur, reading: n.reading } : cur)); }).catch(() => {}); if (v.birth?.jd && v.sky) setPhase("rewind"); else { setPhase("card"); history.replaceState(null, "", `/id/${v.id}`); } }} />
+            fetch(`/api/id/${v.id}?wait=1`).then((r) => (r.ok ? r.json() : null)).then((n: IdView | null) => { if (n?.reading) setView((cur) => (cur && cur.id === n.id ? { ...cur, reading: n.reading } : cur)); }).catch(() => {}); if (v.birth?.jd && v.sky) setPhase("rewind"); else { setPhase("card"); history.replaceState(null, "", `/id/${v.id}`); } }} /> : <div className="hf-form-wait" aria-hidden="true" />}
+          </div>
         ) : phase === "card" && view ? (
           <div className="hf-card f-in">
             <IdCard v={view} actions={<>

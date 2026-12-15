@@ -5,6 +5,10 @@ import { Suspense } from "react";
 import { connection } from "next/server";
 import { BtnLink, Caption, EntertainmentNote, Title } from "@/components/film";
 import { ShareButton } from "@/components/cosmic/HomeFilm";
+import { PersonSwitch } from "@/components/cosmic/PersonSwitch";
+import { SavePrompt } from "@/components/cosmic/SignupGate";
+import type { ReactNode } from "react";
+import { yearPeople } from "@/lib/year/people";
 import { YearOrrery } from "@/components/year/YearOrrery";
 import { YearPay } from "@/components/year/YearPay";
 import { YearBody, YearStrip } from "@/components/year/YearView";
@@ -32,12 +36,14 @@ async function Year({ params }: P) {
   const anon = await anonId(false);
   const nick = c?.nick ?? "";
   const bank = yearView(row, nick, anon);
+  // owner: "Riya's 2027 · change" → any of their skies, or someone new
+  const who = bank.owner ? <PersonSwitch label={`${nick}'s 2027`} current={row.cosmic_id} items={await yearPeople()} newHref="/2027/new?new=1" title="Whose 2027?" /> : null;
   return (
     <main className="contents">
       <section className="yh">
         <YearOrrery highlight={bank.content.best.month} />
         {/* the text streams: backup lines first, then the AI writing from the same computed facts */}
-        <Suspense fallback={<Hero v={bank} />}><AiHero row={row} nick={nick} anon={anon} /></Suspense>
+        <Suspense fallback={<Hero v={bank} who={who} />}><AiHero row={row} nick={nick} anon={anon} who={who} /></Suspense>
       </section>
       <div className="yv" style={{ paddingBottom: 0 }}><YearStrip c={bank.content} /></div>
       <Suspense fallback={<Body v={bank} />}><AiBody row={row} nick={nick} anon={anon} /></Suspense>
@@ -56,14 +62,15 @@ async function withAi(row: YearRow, nick: string, anon: string | null, months: b
   }
   return yearView(r, nick, anon);
 }
-async function AiHero({ row, nick, anon }: { row: YearRow; nick: string; anon: string | null }) { return <Hero v={await withAi(row, nick, anon, false)} />; }
+async function AiHero({ row, nick, anon, who }: { row: YearRow; nick: string; anon: string | null; who: ReactNode }) { return <Hero v={await withAi(row, nick, anon, false)} who={who} />; }
 async function AiBody({ row, nick, anon }: { row: YearRow; nick: string; anon: string | null }) { return <Body v={await withAi(row, nick, anon, true)} />; }
 
-function Hero({ v }: { v: YearView }) {
+function Hero({ v, who }: { v: YearView; who: ReactNode }) {
   const y = v.content;
   return (
     <div className="yh-ui">
-      <Caption tone="bright">{v.nick}&apos;s 2027 · Chandra {y.moon.rashi} · {y.moon.nakshatra}</Caption>
+      {who && <div className="yh-who">{who}</div>}
+      <Caption tone="bright">{who ? "" : `${v.nick}'s 2027 · `}Chandra {y.moon.rashi} · {y.moon.nakshatra}</Caption>
       <Title size="xl" as="h1">2027</Title>
       <p className="yh-word">{y.word}</p>
       <p className="yh-line">{y.headline}</p>
@@ -80,12 +87,13 @@ function Body({ v }: { v: YearView }) {
           perks={["Each month written for you from your Gochar", "Every Shani, Guru, Rahu-Ketu shift and retrograde, dated", "Read through the lens you picked"]}
           description="Your 2027, full year" />
       ) : !v.owner ? (
-        <section className="yv-sec"><Caption>This is {v.nick}&apos;s year.</Caption><BtnLink href="/" block glyph="↺">Read my own 2027</BtnLink></section>
+        <section className="yv-sec"><Caption>This is {v.nick}&apos;s year.</Caption><BtnLink href="/2027" block glyph="↺">Read my own 2027</BtnLink></section>
       ) : null} />
       <div className="y-end">
         {v.owner && <ShareButton id={v.cosmicId} nick={v.nick} />}
         {v.owner && <BtnLink href={`/id/${v.cosmicId}/add`} variant="line" block glyph="+">Match 2027s with someone</BtnLink>}
         {v.owner && <BtnLink href={`/2027/new?c=${v.cosmicId}`} variant="text">Change my answers</BtnLink>}
+        {v.owner && <SavePrompt what={`${v.nick}'s 2027`} />}
       </div>
     </>
   );

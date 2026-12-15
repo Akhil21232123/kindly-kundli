@@ -14,7 +14,8 @@ import { displayConfig, loadRazorpay, type RzpInstance, type RzpResponse } from 
 
 export type PayKind = { tier: "match" | "bundle"; split?: boolean } | { pack: true };
 export type PayPhase = "idle" | "creating" | "open" | "verifying" | "pending" | "pending_long" | "half" | "failed" | "error" | "done";
-export type PayState = { unlocked: TierId | null; split: { paid: number[]; next: 1 | 2 | null; nextPaise: number | null }; credits: number };
+/** `opened`: how many matches have been opened site-wide (real DB count), or null until that number means something. */
+export type PayState = { unlocked: TierId | null; split: { paid: number[]; next: 1 | 2 | null; nextPaise: number | null }; credits: number; opened?: number | null };
 type Order = { orderId: string; amount: number; keyId: string; mock: boolean; split?: 1 | 2 | null; prefill?: Record<string, string> };
 type Pending = { checkId: string; orderId: string; at: number; pack?: boolean };
 

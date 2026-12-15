@@ -1,6 +1,6 @@
 "use client";
 /**
- * Sign-in AFTER payment only (PRD 00 §6.5): Google OAuth + 6-digit email OTP. Phone OTP comes later.
+ * Sign-in: Google OAuth (+ email OTP). Required before any payment (owner, 15 Dec; see lib/use-signup-gate.ts), optional otherwise.
  * If NEXT_PUBLIC_SUPABASE_URL / NEXT_PUBLIC_SUPABASE_ANON_KEY are missing, authAvailable() is false
  * and the UI hides sign-in; the app keeps working anonymously.
  * After any successful sign-in we call POST /api/me/claim so this device's checks join the account.
