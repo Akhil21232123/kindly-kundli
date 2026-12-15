@@ -21,7 +21,7 @@ export function YearOrrery({ highlight }: { highlight?: number }) {
   useEffect(() => {
     const c = cv.current!, ctx = c.getContext("2d")!, tier = detectTier();
     const cs = getComputedStyle(document.documentElement);
-    const fD = cs.getPropertyValue("--nf-display").trim() || "serif", fM = cs.getPropertyValue("--nf-mono").trim() || "monospace";
+    const fD = cs.getPropertyValue("--nf-body").trim() || "sans-serif", fM = cs.getPropertyValue("--nf-mono").trim() || "monospace";
     const disp = (p: number[]) => { const r = Math.hypot(p[0], p[1]) || 1e-9, k = Math.pow(r, 0.42) / r; return [p[0] * k, p[1] * k]; };
     const orbits = SOLAR_ORDER.map((n) => { const P = orbitDays(n), o: number[][] = []; for (let k = 0; k <= 160; k++) o.push(disp(helio(n, JD0 + (k / 160) * P))); return o; });
     let w = 0, h = 0, raf = 0, dead = false;

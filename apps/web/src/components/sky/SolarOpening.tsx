@@ -35,7 +35,7 @@ export function SolarOpening({ onDone, className }: { onDone: () => void; classN
     const jd = jdFromDate(new Date());
     setSr(`The solar system tonight: Shani in ${siderealFromEarth("Saturn", jd).rashi}, Guru in ${siderealFromEarth("Jupiter", jd).rashi}.`);
     const cs = getComputedStyle(document.documentElement);
-    const fDisplay = cs.getPropertyValue("--nf-display").trim() || "serif";
+    const fDisplay = cs.getPropertyValue("--nf-body").trim() || "sans-serif";
     const fMono = cs.getPropertyValue("--nf-mono").trim() || "monospace";
 
     const bodies = SOLAR_ORDER.map((n) => {
