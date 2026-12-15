@@ -60,7 +60,7 @@ export function FilmFooter() {
       <p className="f-cap">AstroApocalypse · Indian astrology, done properly · For entertainment only</p>
       <p className="ff-small">Positions computed with Drik Ganita methods (sidereal, Lahiri ayanamsa). Words drafted by AI from the computed facts, never the other way round. Birth details auto-delete after 30 days.</p>
       <nav className="ff-links f-cap" aria-label="Legal">
-        <Link href="/how-we-calculate">How we calculate</Link><Link href="/privacy">Privacy</Link><Link href="/terms">Terms</Link><Link href="/refunds">Refunds</Link><Link href="/about">About</Link>
+        <Link href="/how-we-calculate">How we calculate</Link><Link href="/privacy">Privacy</Link><Link href="/terms">Terms</Link><Link href="/refunds">Refunds</Link><Link href="/contact">Contact</Link><Link href="/about">About</Link>
       </nav>
     </footer>
   );
