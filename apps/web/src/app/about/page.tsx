@@ -20,7 +20,7 @@ export default function About() {
         <p>We don&apos;t give advice about health, money, relationships or marriage. We don&apos;t sell personal data, we auto-delete birth details after 30 days, and the AI that writes jokes never sees names or birth details. We don&apos;t do fake timers, fake counters or fake reviews.</p>
       </Sec>
       <Sec title="Who's the planet?">
-        <p>That&apos;s Chill Shani: Saturn, wearing its ring as a halo and sipping cutting chai while meteors fall around it. Shani is the planet everyone fears; ours has seen every relationship drama in the cosmos and finds it all very funny.</p>
+        <p>That&apos;s Chill Shani, wearing his ring as a halo and sipping cutting chai while meteors fall around him. Shani is the graha everyone fears; ours has seen every relationship drama in the cosmos and finds it all very funny.</p>
       </Sec>
       <Sec title="Contact">
         <p>Made in India. Say hi, report a bug or ask for a refund at <Mail />.</p>

@@ -1,5 +1,5 @@
 /* Cosmic ID title card + landing film overlays (v4). Tokens only. */
-.idc { display: grid; gap: 10px; justify-items: start; text-align: left; }
+.idc { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; justify-items: start; text-align: left; }
 .idc-born { font-size: 20px; font-weight: 500; color: var(--text-secondary); margin-top: -2px; }
 .idc-gana { color: var(--text-muted); font-weight: 400; }
 .idc-facts { margin-top: 10px; }
@@ -56,11 +56,11 @@
 
 /* "Whose 2027 / whose day" person chip + picker sheet (PersonSwitch.tsx) */
 .ps-chip { display: inline-flex; align-items: center; gap: 8px; min-height: 36px; padding: 0 12px; border: 1px solid var(--border-strong); font-size: 14px; color: var(--text-primary); max-width: 100%; }
-.ps-chip b { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ps-chip b { font-weight: 600; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ps-chip span { color: var(--amber-400); font-size: 13px; }
 .ps-list { display: grid; padding: 0 20px 8px; }
 .ps-row { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 14px 0; border-bottom: 1px solid var(--border-subtle); text-align: left; width: 100%; min-height: 48px; }
-.ps-row b { font-weight: 600; }
+.ps-row b { font-weight: 600; min-width: 0; overflow-wrap: anywhere; }
 .ps-row span { color: var(--text-muted); font-size: 14px; text-align: right; }
 .ps-row[aria-current="true"] b { color: var(--amber-400); }
 .ps-new { padding: 12px 20px 20px; display: grid; gap: 10px; }

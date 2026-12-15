@@ -2,7 +2,9 @@
 import type { IdView, SkyView } from "@/lib/cosmic";
 import { GRAHA_HINDI, gmst, type SkyBody } from "@/components/sky";
 
-export function viewBodies(sky: SkyView, opts: { labels?: "moon" | "all" | "none"; tone?: "bone" | "brass"; who?: string } = {}): SkyBody[] {
+export function viewBodies(sky: SkyView, opts: { labels?: "moon" | "all" | "none"; tone?: "bone" | "brass"; who?: string; deg?: boolean } = {}): SkyBody[] {
+  // the degree is only for the person's own sky: visitors and the other person in a match see rashi · nakshatra
+  const deg = opts.deg !== false && !opts.who;
   const labels = opts.labels ?? "moon";
   return Object.entries(sky.bodies).map(([key, [ra, dec]]) => {
     const p = sky.planets.find((x) => x.planet === key);
@@ -11,7 +13,7 @@ export function viewBodies(sky: SkyView, opts: { labels?: "moon" | "all" | "none
     return {
       key, ra, dec, big: key === "Moon", tone: opts.tone,
       label: show ? (opts.who ? `${name} · ${opts.who}` : name) : undefined,
-      sub: show && p ? `${p.rashi.toUpperCase()} ${String(Math.floor(p.degree)).padStart(2, "0")}° · ${p.nakshatra.toUpperCase()}` : undefined,
+      sub: show && p ? `${p.rashi.toUpperCase()}${deg ? ` ${String(Math.floor(p.degree)).padStart(2, "0")}°` : ""} · ${p.nakshatra.toUpperCase()}` : undefined,
     };
   });
 }

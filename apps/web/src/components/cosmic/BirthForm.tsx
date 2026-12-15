@@ -9,7 +9,10 @@ import { CityCombobox, loadCities, searchCities, type City } from "@/components/
 import type { IdView } from "@/lib/cosmic";
 import type { Geo } from "./HomeFilm";
 
-export function BirthForm({ geo, onDone, onBack, onPending, title = "Your birth sky", cta = "Rewind my sky" }: { geo: Geo; onDone: (v: IdView) => void; onBack: () => void; onPending?: (busy: boolean) => void; title?: string; cta?: string }) {
+/** What was typed, so "Edit" on the card can reopen the form filled in (sessionStorage `aa:birth-draft`). */
+export type BirthDraft = { nick: string; dob: string; time: string; city: City | null };
+
+export function BirthForm({ geo, onDone, onBack, onPending, title = "Your birth sky", cta = "Rewind my sky" }: { geo: Geo; onDone: (v: IdView, entered: BirthDraft) => void; onBack: () => void; onPending?: (busy: boolean) => void; title?: string; cta?: string }) {
   const [nick, setNick] = useState("");
   const [dob, setDob] = useState("");
   const [city, setCity] = useState<City | null>(null);
@@ -51,7 +54,7 @@ export function BirthForm({ geo, onDone, onBack, onPending, title = "Your birth 
     const r = await postJSON<{ view: Parameters<typeof onDone>[0] }>("/api/id", { nick: nick.trim(), birth_date: dob, birth_time: time || null, place_id: city.id, place_name: city.label.split(",")[0] });
     if (!r.ok) { setErr({ field: typeof r.data.field === "string" ? (r.data.field as "nick") : undefined, msg: r.error }); setBusy(false); onPending?.(false); return; }
     try { sessionStorage.removeItem("aa:birth-draft"); } catch {}
-    onDone(r.data.view);
+    onDone(r.data.view, { nick: nick.trim(), dob, time, city });
   }
 
   return (

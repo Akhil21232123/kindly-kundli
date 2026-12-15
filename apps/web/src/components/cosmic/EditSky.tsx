@@ -4,13 +4,16 @@
  * form's own session draft), so the person fixes one field and rewinds again. The old sky stays in My skies.
  */
 import { useRouter } from "next/navigation";
+import { startNav } from "@/components/ux/NavProgress";
 
-export function EditSky({ nick, dob, time, city }: { nick: string; dob: string | null; time: string | null; city: { id: number; label: string } | null }) {
+/** `onOpen`: reopen the form in place (the landing film's own card) instead of navigating to it. */
+export function EditSky({ nick, dob, time, city, onOpen }: { nick: string; dob: string | null; time: string | null; city: { id: number; label: string } | null; onOpen?: () => void }) {
   const router = useRouter();
   return (
     <button type="button" className="f-cap idc-edit" onClick={() => {
       try { sessionStorage.setItem("aa:birth-draft", JSON.stringify({ nick, dob: dob ?? "", time: time ?? "", city })); sessionStorage.setItem("aa:opened", "1"); } catch {}
-      router.push("/?start=1");
+      if (onOpen) return onOpen();
+      startNav("/?start=1"); router.push("/?start=1");
     }}>Wrong name or details? Edit</button>
   );
 }

@@ -10,6 +10,8 @@ import { SkyStage, SolarOpening, dateFromJd, type SkyScene, type SkyFrameInfo } 
 import { Btn, BtnLink, Caption, Letterbox, Title } from "@/components/film";
 import type { IdView } from "@/lib/cosmic";
 import { IdCard } from "./IdCard";
+import { EditSky } from "./EditSky";
+import type { BirthDraft } from "./BirthForm";
 import { rewindPlace, viewBodies } from "./sky-view";
 import { OPEN_FORM_EVENT } from "@/components/home/events";
 
@@ -38,6 +40,8 @@ export function HomeFilm({ priceLine }: { priceLine: string }) {
   const [bars, setBars] = useState(0);
   const yr = useRef<HTMLDivElement>(null), sub = useRef<HTMLParagraphElement>(null);
   const flags = useRef({ arrived: false, card: false });
+  const typed = useRef<BirthDraft | null>(null); // the details behind the card, for "Edit"
+
   const [now, setNow] = useState<Date | null>(null);
   const [below, setBelow] = useState(false);
 
@@ -126,7 +130,7 @@ export function HomeFilm({ priceLine }: { priceLine: string }) {
           </div>
         ) : phase === "form" ? (
           <div className={pending ? "hf-form-box is-pending" : "hf-form-box"}>
-          {Form ? <Form geo={geo} onPending={setPending} onBack={() => setPhase("live")} onDone={(v) => { setPending(false); flags.current = { arrived: false, card: false }; setArrived(false); setView(v); setSkyView(v);
+          {Form ? <Form geo={geo} onPending={setPending} onBack={() => setPhase("live")} onDone={(v, entered) => { setPending(false); typed.current = entered; flags.current = { arrived: false, card: false }; setArrived(false); setView(v); setSkyView(v);
             // the personal reading is written while the sky rewinds; swap it in when it lands (same layout)
             fetch(`/api/id/${v.id}?wait=1`).then((r) => (r.ok ? r.json() : null)).then((n: IdView | null) => { if (n?.reading) setView((cur) => (cur && cur.id === n.id ? { ...cur, reading: n.reading } : cur)); }).catch(() => {}); if (v.birth?.jd && v.sky) setPhase("rewind"); else { setPhase("card"); history.replaceState(null, "", `/id/${v.id}`); } }} /> : <div className="hf-form-wait" aria-hidden="true" />}
           </div>
@@ -137,6 +141,8 @@ export function HomeFilm({ priceLine }: { priceLine: string }) {
               <BtnLink href={`/id/${view.id}/add`} variant="line" block glyph="+">Match with someone</BtnLink>
               <a className="f-btn f-btn--text" href={`/id/${view.id}#kd-t`}><span>Open my full kundli</span></a>
               <ShareButton id={view.id} nick={view.nick} />
+              <EditSky nick={typed.current?.nick ?? view.nick} dob={typed.current?.dob ?? null} time={typed.current?.time ?? null} city={typed.current?.city ?? null}
+                onOpen={() => { window.scrollTo({ top: 0 }); history.replaceState(null, "", "/"); setBars(0); setPhase("form"); }} />
             </>} />
           </div>
         ) : null}

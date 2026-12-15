@@ -14,7 +14,7 @@ export const metadata: Metadata = { title: "Your 2027", robots: { index: false }
 type SP = { searchParams: Promise<{ c?: string; new?: string }> };
 
 export default function Page({ searchParams }: SP) {
-  return <Suspense fallback={null}><Questions searchParams={searchParams} /></Suspense>;
+  return <main className="contents"><Suspense fallback={null}><Questions searchParams={searchParams} /></Suspense></main>;
 }
 
 /** ?c=<sky> → the four questions for that person (with "change" to switch); no ?c → "Whose 2027?" (pick or add). */

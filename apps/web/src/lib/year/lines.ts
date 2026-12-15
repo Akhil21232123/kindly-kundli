@@ -40,7 +40,7 @@ export const THEME: Record<string, [string, string]> = {
     "Ketu {area} mein thoda khaalipan dega. Purana chhodo, jagah banegi."],
 };
 
-export const BAND_WORD: Record<string, string> = { strong: "Full power", good: "Achha flow", mixed: "Mixed signals", testing: "Test mode", heavy: "Slow lane" };
+export const BAND_WORD: Record<string, string> = { strong: "Full power", good: "Achha flow", mixed: "Mixed signals", testing: "Exam season", heavy: "Slow lane" };
 export const YEAR_LINE: Record<string, string[]> = {
   strong: ["2027 tumhara launch saal hai. Jo shuru karoge, chal padega.", "Grah tumhari team mein hain. Bas ghabraana mat."],
   good: ["2027 mein flow tumhare saath hai, bas sahi mahine pakadne hain.", "Achha saal: zyada mehnat nahi, sahi timing chahiye."],

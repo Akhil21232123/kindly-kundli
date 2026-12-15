@@ -71,7 +71,9 @@ export default function Paywall({ product = "compat_scan", targetId, scanId: leg
 
   async function pay() {
     setErr(""); setBusy(true);
-    const r = await fetch("/api/checkout", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ product, targetId: scanId }) });
+    let r: Response;
+    try { r = await fetch("/api/checkout", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ product, targetId: scanId }) }); }
+    catch { setErr("Couldn't reach us. Check your connection and try again. You weren't charged."); setBusy(false); return; }
     const o = await r.json().catch(() => ({}));
     if (o.alreadyPaid) return router.refresh();
     if (!r.ok) { setErr(o.error ?? "Couldn't start payment. Try again."); setBusy(false); return; }

@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState, useTransition } from "react";
 import { Button, Card, CityCombobox, DateSegments, Icon, Segmented, TimeInput, type City } from "@/components/ds";
 import { RASHIS } from "@/lib/engagement/archetype";
 import { RASHI_DEVA } from "@/lib/copy/id-lines";
@@ -22,14 +22,23 @@ export default function RashiSetup({ compact = false, skies = [], current, onSav
   const [err, setErr] = useState<string | null>(null);
   const [fieldErr, setFieldErr] = useState<{ dob?: string; city?: string }>({});
 
+  // the tapped choice stays busy until the new forecast is on screen (the refresh is a server render)
+  const [refreshing, startRefresh] = useTransition();
+  const [saved, setSaved] = useState(false);
+  useEffect(() => {
+    if (!saved || refreshing) return;
+    setSaved(false); setBusy(null); onSaved?.();
+  }, [saved, refreshing, onSaved]);
+
   async function save(body: object, which: number | string) {
     setBusy(which); setErr(null);
-    const r = await fetch("/api/engagement/profile", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+    let r: Response;
+    try { r = await fetch("/api/engagement/profile", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) }); }
+    catch { setBusy(null); setErr("Couldn't reach us. Check your connection and try again."); return; }
     const j = await r.json().catch(() => ({}));
-    setBusy(null);
-    if (!r.ok) { setErr(j.error ?? "Something broke."); return; }
-    onSaved?.();
-    router.refresh();
+    if (!r.ok) { setBusy(null); setErr(j.error ?? "Something broke. Try again."); return; }
+    setSaved(true);
+    startRefresh(() => router.refresh());
   }
 
   function findMoon() {

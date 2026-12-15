@@ -79,7 +79,7 @@ export type IdView = {
   reading: string;
   yoni: { en: string; hi: string; line: string } | null;
   gana: { name: string; gloss: string } | null;
-  era: { lord: string; hi: string; name: string; line: string; endYear: number } | null;
+  era: { lord: string; hi: string; name: string; line: string; endYear: number | null } | null;
   couplet: [string, string]; ai: boolean;
   rarity: string | null;
   sky: SkyView | null;
@@ -128,7 +128,7 @@ export async function idView(row: CosmicRow, viewerAnon: string | null): Promise
     uncertain: !!(m.uncertain?.nakshatra || m.uncertain?.rashi),
     yoni: m.yoni ? { en: m.yoni, hi: YONI_HI[m.yoni] ?? m.yoni, line: YONI_LINE[m.yoni] ?? "" } : null,
     gana: m.gana ? GANA_HI[m.gana] ?? null : null,
-    era: cur ? { lord: cur.maha, hi: GRAHA_HI[cur.maha] ?? cur.maha, name: ERA[cur.maha]?.[0] ?? cur.maha, line: ERA[cur.maha]?.[1] ?? "", endYear: Number(cur.maha_end.slice(0, 4)) } : null,
+    era: cur ? { lord: cur.maha, hi: GRAHA_HI[cur.maha] ?? cur.maha, name: ERA[cur.maha]?.[0] ?? cur.maha, line: ERA[cur.maha]?.[1] ?? "", endYear: owner ? Number(cur.maha_end.slice(0, 4)) : null } : null, // end year + Moon degree narrows the birth date: owner only
     couplet: row.copy?.couplet ?? bankCouplet(row), ai: !!row.copy?.ai,
     rarity, sky,
   };

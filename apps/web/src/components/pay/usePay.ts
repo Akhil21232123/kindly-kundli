@@ -196,7 +196,10 @@ export function usePay({ checkId, desktop, onUnlocked, onCredits }: {
       o = j as Order;
     } catch (e) {
       lock.current = false;
-      const m = (e as Error)?.name === "TimeoutError" ? COPY.orderError : (e as Error).message || COPY.orderError;
+      // a network failure rejects with the browser's own text ("Failed to fetch"): never show that
+      const m = (e as Error)?.name === "TimeoutError" ? COPY.orderError
+        : e instanceof TypeError ? "Couldn't reach us. Check your connection and try again. You weren't charged."
+        : (e as Error)?.message || COPY.orderError;
       setError(m); setPhase("error");
       return;
     }

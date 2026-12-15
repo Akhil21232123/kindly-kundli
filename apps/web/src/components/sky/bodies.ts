@@ -17,7 +17,7 @@ export function skyBodies(chart: Pick<ChartV2, "sky" | "planets">, opts: { label
     return {
       key, ra, dec, big: key === "Moon", tone: opts.tone,
       label: show ? (opts.who ? `${name} · ${opts.who.length > 12 ? opts.who.slice(0, 11) + "…" : opts.who}` : name) : undefined,  // long nicknames ran under the score disc (QA L4)
-      sub: show && p ? `${(p.rashi ?? p.sign).toUpperCase()} ${String(Math.floor(p.degree)).padStart(2, "0")}° · ${p.nakshatra.toUpperCase()}` : undefined,
+      sub: show && p ? `${(p.rashi ?? p.sign).toUpperCase()}${opts.who ? "" : ` ${String(Math.floor(p.degree)).padStart(2, "0")}°`} · ${p.nakshatra.toUpperCase()}` : undefined,  // no degree for people in a match (each sees the other's)
     };
   });
 }

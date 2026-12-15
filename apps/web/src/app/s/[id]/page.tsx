@@ -14,6 +14,7 @@ import { buildReport, MODE_LABEL } from "@/lib/copy";
 import { fullReport, getScan, hookView, type ScanRow } from "@/lib/scan";
 import { Seal } from "@/components/film";
 import { tierPrice } from "@/lib/pricing";
+import { indianDeep, indianText } from "@/lib/indian";
 
 type Props = { params: Promise<{ id: string }> };
 
@@ -43,7 +44,6 @@ function PersonCard({ p, tone }: { p: Person; tone: "lime" | "pink" }) {
       <div className="flex flex-wrap gap-1.5">
         <span className="chip">☾ {p.nakshatra}</span>
         <span className="chip">🌙 {p.rashi}</span>
-        <span className="chip">✨ {p.nakshatra}</span>
         {p.lagna && <span className="chip">⬆️ {p.lagna} lagna</span>}
       </div>
       <p className="text-[15px] font-semibold leading-snug">&ldquo;{p.roast}&rdquo;</p>
@@ -67,14 +67,14 @@ function revealSteps(s: ScanRow): RevealStep[] {
   const sign = (c: Chart, p: string) => c.planets.find((x) => x.planet === p)?.sign ?? "?";
   const { a, b } = s.result;
   const steps: RevealStep[] = [
-    { label: `Locating ${s.a_nick}'s Moon`, value: `${a.moon.rashi} · ${a.moon.nakshatra}` },
-    { label: `Locating ${s.b_nick}'s Moon`, value: `${b.moon.rashi} · ${b.moon.nakshatra}` },
-    { label: "Checking Venus", value: `${sign(a, "Venus")} × ${sign(b, "Venus")}` },
-    { label: "Checking Mars", value: `${sign(a, "Mars")} × ${sign(b, "Mars")}` },
+    { label: `Locating ${s.a_nick}'s Chandra`, value: `${a.moon.rashi} · ${a.moon.nakshatra}` },
+    { label: `Locating ${s.b_nick}'s Chandra`, value: `${b.moon.rashi} · ${b.moon.nakshatra}` },
+    { label: "Checking Shukra", value: `${sign(a, "Venus")} × ${sign(b, "Venus")}` },
+    { label: "Checking Mangal", value: `${sign(a, "Mars")} × ${sign(b, "Mars")}` },
   ];
-  if (a.lagna && b.lagna) steps.push({ label: "Rising signs", value: `${a.lagna.sign} × ${b.lagna.sign}` });
+  if (a.lagna && b.lagna) steps.push({ label: "Lagnas", value: `${a.lagna.sign} × ${b.lagna.sign}` });
   steps.push({ label: "Matching 8 kootas", value: "36 points weighed" }, { label: "Score", value: "sealed 🔒" });
-  return steps;
+  return steps.map((x) => ({ ...x, value: indianText(x.value) })); // old v1 engine names signs the Western way
 }
 
 function Unpaid({ scan, h }: { scan: ScanRow; h: ReturnType<typeof hookView> }) {
@@ -116,7 +116,7 @@ function Unpaid({ scan, h }: { scan: ScanRow; h: ReturnType<typeof hookView> }) 
           ))}
         </ul>
         <div aria-hidden className="relative mt-4 rounded-2xl bg-bone/5 p-4">
-          <p className="blur-lock text-sm leading-relaxed">Your Mercury signs decide who sends paragraphs and who replies with one word. Here is what that means for the next fight, and the rule that keeps it short.</p>
+          <p className="blur-lock text-sm leading-relaxed">Your Budh placements decide who sends paragraphs and who replies with one word. Here is what that means for the next fight, and the rule that keeps it short.</p>
           <div className="absolute inset-0 grid place-items-center text-xs font-bold uppercase tracking-widest text-secondary">Preview locked</div>
         </div>
         <p className="mt-4 text-center text-xs text-muted">Instant on screen after UPI. Yours to keep and share.</p>
@@ -136,7 +136,8 @@ function Unpaid({ scan, h }: { scan: ScanRow; h: ReturnType<typeof hookView> }) 
 }
 
 async function Paid({ scan, h }: { scan: ScanRow; h: ReturnType<typeof hookView> }) {
-  const rep = await fullReport(scan);
+  // share page (anyone with the link): grahas/rashis only, and no degrees or exact dates
+  const rep = indianDeep(await fullReport(scan), true, [scan.a_nick, scan.b_nick]);
   const gm = scan.result.guna_milan;
   const shareText = `We got ${gm.score_100}/100 on AstroApocalypse 💀`;
   return (
@@ -199,7 +200,7 @@ async function ScanView({ params }: Props) {
   if (v2 && v2.engine_version >= 2) redirect(`/check/${id}`);
   const scan = await getScan(id);
   if (!scan) notFound();
-  const h = hookView(scan);
+  const h = indianDeep(hookView(scan), true, [scan.a_nick, scan.b_nick]);
 
   return (
     <main className="mx-auto w-full max-w-md space-y-5 px-4 pb-32 pt-5">

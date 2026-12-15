@@ -32,7 +32,7 @@ export default function HowWeCalculate() {
       <nav aria-label="On this page"><ul className="pz__toc">{TOC.map(([id, l]) => <li key={id}><a href={`#${id}`}>{l}</a></li>)}</ul></nav>
 
       <Sec id="ephemeris" title="1. Planet positions: Drik Ganita">
-        <p>From the date, time and city of birth we work out the exact moment in universal time, then compute where the Sun, Moon, Mars, Mercury, Jupiter, Venus, Saturn, Rahu and Ketu were, the <b>Drik Ganita</b> way: from the real, observed sky, with the same high-precision astronomical data that modern panchang software uses. Positions are accurate to the arc-second, so your Chandra, nakshatra and pada are exactly where a panchang puts them.</p>
+        <p>From the date, time and city of birth we work out the exact moment in universal time, then compute where Surya, Chandra, Mangal, Budh, Guru, Shukra, Shani, Rahu and Ketu were, the <b>Drik Ganita</b> way: from the real, observed sky, with the same high-precision astronomical data that modern panchang software uses. Positions are accurate to the arc-second, so your Chandra, nakshatra and pada are exactly where a panchang puts them.</p>
         <p>Rahu is the mean lunar node and Ketu sits exactly opposite it. Both are always treated as retrograde.</p>
       </Sec>
 
@@ -59,10 +59,10 @@ export default function HowWeCalculate() {
         <p>The full report reads more than the 36 points:</p>
         <ul>
           <li><b>Vimshottari dasha</b>: the 120-year planetary periods, from the Moon&apos;s nakshatra, with 365.25-day years.</li>
-          <li><b>Graha drishti</b>: every planet aspects the 7th sign from it; Mars also the 4th and 8th, Jupiter the 5th and 9th, Saturn the 3rd and 10th.</li>
+          <li><b>Graha drishti</b>: every graha aspects the 7th sign from it; Mangal also the 4th and 8th, Guru the 5th and 9th, Shani the 3rd and 10th.</li>
           <li><b>Navamsa (D9)</b>: the ninth-division chart, used for relationship harmony and vargottama planets.</li>
-          <li><b>Dignity, combustion and yogas</b> (Gajakesari, Budhaditya, Mahapurusha and more), and <b>Manglik</b> status counted from lagna, Moon and Venus, with the standard cancellations.</li>
-          <li><b>Synastry</b>: where each person&apos;s planets fall in the other&apos;s houses, and the contacts between Venus, Mars, Moon, Sun, Saturn and Jupiter.</li>
+          <li><b>Dignity, combustion and yogas</b> (Gajakesari, Budhaditya, Mahapurusha and more), and <b>Manglik</b> status counted from lagna, Chandra and Shukra, with the standard cancellations.</li>
+          <li><b>Synastry</b>: where each person&apos;s planets fall in the other&apos;s houses, and the contacts between Shukra, Mangal, Chandra, Surya, Shani and Guru.</li>
         </ul>
       </Sec>
 
