@@ -1,6 +1,7 @@
 "use client";
 /** Landing birth form (loaded on demand by HomeFilm). */
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import { warm } from "@/lib/warm-client";
 import { Btn, Caption, Panel } from "@/components/film";
 import { DateSegments } from "@/components/ds/DateSegments";
 import { CityCombobox, loadCities, searchCities, type City } from "@/components/ds/CityCombobox";
@@ -16,7 +17,7 @@ export function BirthForm({ geo, onDone, onBack }: { geo: Geo; onDone: (v: IdVie
   const [err, setErr] = useState<{ field?: string; msg: string } | null>(null);
   const nickRef = useRef<HTMLInputElement>(null);
 
-  useEffect(() => { nickRef.current?.focus(); }, []);
+  useEffect(() => { nickRef.current?.focus(); warm("/api/id"); }, []);
   // Suggest the visitor's current city ONCE (most people are born near where they live). Never again after that:
   // re-filling on every change fought the user's typing (owner bug report, 14 Dec).
   const prefilled = useRef(false);

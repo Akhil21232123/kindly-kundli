@@ -1,3 +1,4 @@
+import { warmUp } from "@/lib/warm";
 import { z } from "zod";
 import { createCosmicId, EngineError, getCosmicId, idView } from "@/lib/cosmic";
 import { anonId, rateLimit, track } from "@/lib/server";
@@ -31,3 +32,6 @@ export async function POST(req: Request) {
     return Response.json({ error: "The sky is loading slowly. Try again." }, { status: 502 });
   }
 }
+
+/** Warm-up ping from the form (see lib/warm.ts). */
+export const GET = warmUp;

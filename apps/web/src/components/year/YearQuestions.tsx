@@ -1,7 +1,8 @@
 "use client";
 /** Four quick questions before the 2027 reading. Answers choose emphasis only; the maths never changes. */
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { warm } from "@/lib/warm-client";
 import { Btn, Caption, Title } from "@/components/film";
 
 type Q = { key: "focus" | "status" | "life" | "lesson"; q: string; sub: string; options: [string, string][]; optional?: boolean };
@@ -14,6 +15,7 @@ const QS: Q[] = [
 
 export function YearQuestions({ cosmicId, nick }: { cosmicId: string; nick: string }) {
   const router = useRouter();
+  useEffect(() => warm("/api/year"), []);
   const [i, setI] = useState(0);
   const [a, setA] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);

@@ -2,6 +2,7 @@
 /** From your Rashi Patra: match with someone by entering their details, or by sending them your link. */
 import { useRouter } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
+import { warm } from "@/lib/warm-client";
 import { Btn, Caption, Panel, Title } from "@/components/film";
 import { emptyPerson, PersonFields, personBody, personError, RelPicker, type PersonState } from "./PersonFields";
 
@@ -14,7 +15,7 @@ export function AddSomeone({ id, nick }: { id: string; nick: string }) {
   const [busy, setBusy] = useState(false);
   const [copied, setCopied] = useState(false);
   const [origin, setOrigin] = useState("https://astroapocalypse.com");
-  useEffect(() => setOrigin(location.origin), []);
+  useEffect(() => { setOrigin(location.origin); warm("/api/pair"); }, []);
   const url = `${origin}/v/${id}?r=${rel}`;
   const msg = `Mera sky vs tera sky. Kundli match karte hain? ${url}`;
 

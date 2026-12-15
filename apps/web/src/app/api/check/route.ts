@@ -1,3 +1,4 @@
+import { warmUp } from "@/lib/warm";
 import { z } from "zod";
 import { astro, AstroError } from "@/lib/astro";
 import { modeOf, RELATIONSHIPS } from "@/lib/checks";
@@ -136,3 +137,6 @@ export async function POST(req: Request) {
   });
   return Response.json({ id });
 }
+
+/** Warm-up ping from the form (see lib/warm.ts). */
+export const GET = warmUp;

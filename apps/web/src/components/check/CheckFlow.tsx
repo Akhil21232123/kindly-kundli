@@ -8,6 +8,7 @@
  */
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from "react";
+import { warm } from "@/lib/warm-client";
 import { CityCombobox, DateSegments, TimeInput } from "@/components/ds";
 import { Btn, Caption, Title } from "@/components/film";
 import { track } from "@/lib/analytics";
@@ -29,7 +30,7 @@ export function CheckFlow({ variant = "inline" }: { variant?: "inline" | "hero-c
   const started = useRef(false);
   const [rm, setRm] = useState(false);
 
-  useEffect(() => { restoreFlow(); setRm(matchMedia("(prefers-reduced-motion: reduce)").matches); }, []);
+  useEffect(() => { warm("/api/check"); restoreFlow(); setRm(matchMedia("(prefers-reduced-motion: reduce)").matches); }, []);
 
   const focusFirst = useCallback(() => {
     const root = rootRef.current;
