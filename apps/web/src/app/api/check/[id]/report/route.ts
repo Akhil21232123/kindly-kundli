@@ -1,8 +1,9 @@
 import { buildMarksheet } from "@/lib/check-view";
-import { getCheck, tierRank } from "@/lib/checks";
+import { getCheck, isMatchParty, tierRank } from "@/lib/checks";
+import { indianDeep } from "@/lib/indian";
 import { q } from "@/lib/db";
 import { SQUAD_MAX, squadInviteUrl } from "@/lib/features/squad";
-import { background, rateLimit, track } from "@/lib/server";
+import { anonId, background, rateLimit, track } from "@/lib/server";
 import { getReport } from "@/lib/writer";
 import { labelsFor } from "@/lib/writer/facts";
 
@@ -39,5 +40,8 @@ export async function GET(req: Request, ctx: { params: Promise<{ id: string }> }
     squad = { inviteUrl: squadInviteUrl(row.squad_id), members: n[0]?.n ?? 0, max: SQUAD_MAX };
   }
   const sheet = st.report.score ? buildMarksheet({ id: row.id, result: row.result, labels: labelsFor(row) }) : null;
-  return Response.json({ status: "ready", ...st.report, tier, sheet, ...(squad ? { squad } : {}) }, { headers });
+  // Indian names for everyone; exact degrees and dates only for the two people in the match (QA v4.1 M1, B2)
+  const party = await isMatchParty(row.id, row.anon_id, await anonId(false));
+  const body = indianDeep({ status: "ready", ...st.report, tier, sheet, ...(squad ? { squad } : {}) }, !party, [row.a_nick, row.b_nick]);
+  return Response.json(body, { headers });
 }

@@ -1,6 +1,7 @@
 import { buildFreeResult } from "@/lib/check-view";
-import { bundleEligible, getCheck, relOf } from "@/lib/checks";
-import { rateLimit } from "@/lib/server";
+import { bundleEligible, getCheck, isMatchParty, relOf } from "@/lib/checks";
+import { indianDeep } from "@/lib/indian";
+import { anonId, rateLimit } from "@/lib/server";
 import { getFreeCopy, freeContext } from "@/lib/writer";
 
 // GET /api/check/[id] → FreeResult (the Kundli Milan Rasid). No score data of any kind: no total, no digit, no digit
@@ -17,5 +18,6 @@ export async function GET(req: Request, ctx: { params: Promise<{ id: string }> }
     id: row.id, relationship: rel ?? relOf(row.mode), hideNames: row.hide_names, labels: L, result: row.result,
     copy, facts, unlocked: row.unlocked_tier ?? (row.paid ? "match" : null), ai, bundleOk: await bundleEligible(row.id),
   });
-  return Response.json(body, { headers: { "cache-control": "private, no-store" } });
+  const party = await isMatchParty(row.id, row.anon_id, await anonId(false));
+  return Response.json(indianDeep(body, !party, [row.a_nick, row.b_nick]), { headers: { "cache-control": "private, no-store" } });
 }

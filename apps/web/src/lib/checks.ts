@@ -146,3 +146,16 @@ export async function redeemCredit(anon: string, checkId: string): Promise<{ unl
   }
   return { unlocked: await unlockCheck(checkId, "match"), spent };
 }
+
+/**
+ * One of the two people in this match (QA v4.1 B2): the device that made it, or the device behind either person's
+ * Cosmic ID (invite path). Anyone else with the link (a pay-link payer, a forward) gets degrees and exact dates removed.
+ */
+export async function isMatchParty(checkId: string, ownerAnon: string, viewer: string | null): Promise<boolean> {
+  if (!viewer) return false;
+  if (viewer === ownerAnon) return true;
+  const r = await q<{ ok: boolean }>(
+    `select exists (select 1 from scans s join cosmic_ids c on c.id in (s.a_cosmic_id, s.b_cosmic_id) where s.id = $1 and c.anon_id = $2) as ok`,
+    [checkId, viewer]);
+  return !!r[0]?.ok;
+}

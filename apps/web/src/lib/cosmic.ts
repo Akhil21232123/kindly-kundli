@@ -1,4 +1,5 @@
 import "server-only";
+import { indianText } from "./indian";
 /**
  * Cosmic ID ("Rashi Patra"): one person's chart + their real birth sky. Public views carry NO birth date, time or
  * city (docs/design-v4.md §6); only the creator's browser (anon cookie) gets them, for the rewind.
@@ -140,8 +141,8 @@ export function kundliOf(c: ChartV2): KundliData {
     planets: c.planets.map((p) => ({ planet: p.planet, rashi: p.rashi ?? p.sign, signIndex: p.sign_index, degree: p.degree, nakshatra: p.nakshatra,
       pada: (p as { pada?: number }).pada ?? 0, house: p.house ?? null, dignity: (p as { dignity?: string }).dignity ?? "",
       retrograde: !!p.retrograde, combust: !!(p as { combust?: boolean }).combust })),
-    yogas: (x.yogas ?? []).filter((y) => y.present).map((y) => ({ name: y.name, strength: y.strength ?? null, rule: y.rule, evidence: y.evidence ?? [] })),
-    manglik: x.manglik ? { flag: x.manglik.flag, effective: x.manglik.effective ?? x.manglik.flag, cancellations: (x.manglik.cancellations ?? []).map((k) => String((k as { evidence: unknown }).evidence)) } : null,
+    yogas: (x.yogas ?? []).filter((y) => y.present).map((y) => ({ name: y.name, strength: y.strength ?? null, rule: indianText(y.rule), evidence: (y.evidence ?? []).map((e) => indianText(e)) })),
+    manglik: x.manglik ? { flag: x.manglik.flag, effective: x.manglik.effective ?? x.manglik.flag, cancellations: (x.manglik.cancellations ?? []).map((k) => indianText(String((k as { evidence: unknown }).evidence))) } : null,
     mahadashas: (x.dasha?.mahadashas ?? []).map((m) => ({ lord: m.lord, start: m.start, end: m.end })),
     current: x.dasha?.current ? { maha: x.dasha.current.maha, antar: x.dasha.current.antar, end: x.dasha.current.end } : null,
   };

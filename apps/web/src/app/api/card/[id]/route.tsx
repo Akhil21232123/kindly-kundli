@@ -5,6 +5,7 @@ import { getCheck } from "@/lib/checks";
 import { fullReport, getScan, hookView } from "@/lib/scan";
 import { background } from "@/lib/server";
 import { ogFonts, skySvg } from "@/lib/og/sky";
+import { indianText } from "@/lib/indian";
 import { SITE_URL } from "@/lib/site/url";
 
 
@@ -17,7 +18,7 @@ async function paidVerdict(scan: NonNullable<Awaited<ReturnType<typeof getScan>>
   if (!check) return (await fullReport(scan)).verdict;
   const { getReport } = await import("@/lib/writer");
   const st = await getReport(check, check.unlocked_tier ?? "match", background, false);
-  return st.status === "ready" && st.report.verdict ? st.report.verdict : PENDING_VERDICT;
+  return st.status === "ready" && st.report.verdict ? indianText(st.report.verdict, true, [check.a_nick, check.b_nick]) : PENDING_VERDICT;
 }
 
 // GET /api/card/:id?fmt=story|square  -> PNG share card (9:16 or 1:1). Unpaid: the score is sealed ("?"), no digit.
