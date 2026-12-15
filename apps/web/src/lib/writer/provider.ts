@@ -136,6 +136,7 @@ const OR_PREF: Record<ModelKind, RegExp[]> = {
 const orChosen: Partial<Record<ModelKind, string>> = {};
 const orDenied = new Set<string>();
 const orNoSchema = new Set<string>();
+const orLean = new Set<string>(); // models that reject the reasoning parameter
 const orVer = (id: string) => Number((id.match(/(\d+(?:\.\d+)?)/g) ?? ["0"]).at(-1));
 async function orAlternative(kind: ModelKind): Promise<string | null> {
   const all = await orAllowed();
@@ -154,6 +155,11 @@ async function openrouterGenerate(req: GenRequest): Promise<GenResult> {
   let r = await orCall(req, model, !orNoSchema.has(model));
   for (let hop = 0; hop < 4 && !r.data; hop++) {
     const msg = r.error ?? "";
+    if (/^400\b/.test(msg) && /reasoning/i.test(msg) && !orLean.has(model)) {
+      orLean.add(model);
+      r = await orCall(req, model, !orNoSchema.has(model), true);
+      continue;
+    }
     if (/^400\b/.test(msg) && /response_format|json_schema|structured|schema/i.test(msg) && !orNoSchema.has(model)) {
       orNoSchema.add(model);                       // this model can't do structured output: plain JSON prompting
       r = await orCall(req, model, false);
@@ -169,7 +175,7 @@ async function openrouterGenerate(req: GenRequest): Promise<GenResult> {
   return r;
 }
 
-async function orCall(req: GenRequest, model: string, structured: boolean): Promise<GenResult> {
+async function orCall(req: GenRequest, model: string, structured: boolean, lean = orLean.has(model)): Promise<GenResult> {
   const t0 = Date.now();
   const turns = userTurns(req);
   const jsonHint = structured ? "" : `\nReply with ONE JSON object only (no prose, no code fences) matching this JSON schema:\n${JSON.stringify(req.schema)}`;
@@ -189,7 +195,10 @@ async function orCall(req: GenRequest, model: string, structured: boolean): Prom
       },
       // No provider data-policy filter of our own: prompts carry only computed chart facts ("Person A").
       body: JSON.stringify({
-        model, max_tokens: req.maxTokens, messages, temperature: 0.9,
+        // Thinking models (Gemini Flash, GPT-5 mini…) spend output tokens on reasoning first: keep it low and give headroom
+        // so the actual JSON isn't cut off. Non-reasoning models ignore both.
+        model, max_tokens: req.maxTokens + (lean ? 0 : 2048), messages, temperature: 0.9,
+        ...(lean ? {} : { reasoning: { effort: "low", exclude: true } }),
         ...(structured ? { response_format: { type: "json_schema", json_schema: { name: "copy", strict: true, schema: req.schema } } } : {}),
       }),
       signal: AbortSignal.timeout(req.timeoutMs), cache: "no-store",
@@ -308,7 +317,8 @@ async function geminiOnce(req: GenRequest, model: string): Promise<GenResult> {
   const generationConfig: Record<string, unknown> = {
     responseMimeType: "application/json",
     responseSchema: toGeminiSchema(req.schema),
-    maxOutputTokens: req.maxTokens,
+    // newer Flash models think by default and count it as output: headroom so the JSON isn't cut off
+    maxOutputTokens: /2\.5-flash/.test(model) ? req.maxTokens : req.maxTokens + 2048,
     temperature: 0.9,
   };
   // 2.5 Flash thinks by default (slower, eats output tokens); this copy doesn't need it.
