@@ -118,17 +118,20 @@ export function CosmicLoader({ kind, names, label, overlay = true, note }: {
     return () => clearInterval(t);
   }, [kind, steps.length]);
   // lock the page behind a full-screen loader: no taps, no keyboard focus, no scrolling
+  const [box, setBox] = useState<HTMLDivElement | null>(null);
   useEffect(() => {
-    if (!overlay) return;
-    const els = [document.getElementById("main"), document.querySelector<HTMLElement>("header.fh"), document.querySelector<HTMLElement>("footer")].filter(Boolean) as HTMLElement[];
+    if (!overlay || !box) return;
+    // everything on the page except this loader (skip link, header, main, footer, toasts) stops taking taps and focus
+    const els = Array.from(document.body.children).filter((e): e is HTMLElement => e instanceof HTMLElement && !e.contains(box) && !e.hasAttribute("inert"));
     els.forEach((e) => e.setAttribute("inert", ""));
+    box.focus({ preventScroll: true });
     const html = document.documentElement, prev = html.style.overflow;
     html.style.overflow = "hidden";
     return () => { els.forEach((e) => e.removeAttribute("inert")); html.style.overflow = prev; };
-  }, [overlay]);
+  }, [overlay, box]);
 
   const body = (
-    <div className={`cl ${overlay ? "cl--overlay" : "cl--inline"}`} role="status" aria-live="polite" aria-busy="true">
+    <div ref={setBox} className={`cl ${overlay ? "cl--overlay" : "cl--inline"}`} role="status" aria-live="polite" aria-busy="true" tabIndex={-1}>
       <div className="cl-stars" aria-hidden />
       <div className="cl-stage">
         <Art kind={kind} names={names} />
