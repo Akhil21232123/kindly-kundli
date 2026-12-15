@@ -7,23 +7,27 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { connection } from "next/server";
 import { BtnLink, Caption, EntertainmentNote, Title } from "@/components/film";
-import { SignInGoogle } from "@/components/cosmic/SignInGoogle";
+import { AccountPanel } from "@/components/cosmic/AccountPanel";
 import { getServerUser } from "@/lib/auth-server";
 import { q } from "@/lib/db";
 import { anonId } from "@/lib/server";
 
 export const metadata: Metadata = { title: "My skies", robots: { index: false } };
 
-export default function Page() {
-  return <Suspense fallback={<div className="me" />}><Me /></Suspense>;
+type Props = { searchParams: Promise<{ auth?: string }> };
+
+export default function Page({ searchParams }: Props) {
+  return <Suspense fallback={<div className="me" />}><Me searchParams={searchParams} /></Suspense>;
 }
 
 type Sky = { id: string; nick: string; nak: string; rashi: string; created_at: string };
 type Yr = { id: string; nick: string; paid: boolean };
 type Match = { id: string; a_nick: string; b_nick: string; mode: string; unlocked_tier: string | null; paid: boolean; created_at: string };
 
-async function Me() {
+async function Me({ searchParams }: Props) {
   await connection();
+  const sp = await searchParams;
+  const status = sp.auth === "ok" ? "ok" : sp.auth === "failed" ? "failed" : null;
   const [anon, user] = await Promise.all([anonId(false), getServerUser().catch(() => null)]);
   const who = `(anon_id = $1 or (user_id is not null and user_id = $2))`;
   const args = [anon ?? "-", user?.id ?? null];
@@ -36,7 +40,7 @@ async function Me() {
   return (
     <main className="me">
       <div>
-        <Caption>{user ? `Signed in${user.email ? ` as ${user.email}` : ""}` : "Saved on this phone"}</Caption>
+        <Caption>{user ? "Saved to your account" : "Saved on this phone"}</Caption>
         <Title size="l">My skies</Title>
       </div>
       {empty && (
@@ -60,7 +64,7 @@ async function Me() {
           {matches.map((m) => <Link key={m.id} href={`/check/${m.id}`} className="me-row"><b>{m.a_nick} × {m.b_nick}</b><span>{m.unlocked_tier || m.paid ? "Unlocked" : "Sealed"}</span></Link>)}
         </section>
       )}
-      {!user && !empty && <SignInGoogle next="/me" />}
+      <AccountPanel email={user?.email ?? null} signedIn={!!user} status={status} />
       <EntertainmentNote />
     </main>
   );

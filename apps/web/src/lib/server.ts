@@ -26,12 +26,16 @@ export function shortId(len = 8) {
   return Array.from(bytes, (b) => abc[b % abc.length]).join("");
 }
 
+export const ANON_COOKIE = "kk_anon";
+export const anonCookieOptions = () =>
+  ({ httpOnly: true, sameSite: "lax" as const, secure: process.env.NODE_ENV === "production", maxAge: 60 * 60 * 24 * 365, path: "/" });
+
 export async function anonId(create = true): Promise<string | null> {
   const jar = await cookies();
-  const existing = jar.get("kk_anon")?.value;
+  const existing = jar.get(ANON_COOKIE)?.value;
   if (existing || !create) return existing ?? null;
   const id = crypto.randomUUID();
-  jar.set("kk_anon", id, { httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production", maxAge: 60 * 60 * 24 * 365, path: "/" });
+  jar.set(ANON_COOKIE, id, anonCookieOptions());
   return id;
 }
 

@@ -2,6 +2,7 @@ import "server-only";
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
 import { q } from "./db";
+import { ANON_COOKIE, anonCookieOptions } from "./server";
 
 /** Sign-in is optional and only offered after payment. Without these env vars everything stays anonymous. */
 import { SUPABASE_URL, SUPABASE_KEY } from "./supabase-public";
@@ -44,4 +45,20 @@ export async function claimForUser(userId: string, anon: string | null) {
   await q(`update cosmic_ids set user_id=$1 where anon_id=$2 and user_id is null`, [userId, anon]);
   await q(`update years set user_id=$1 where anon_id=$2 and user_id is null`, [userId, anon]);
   return { checks: checks.length, orders: orders.length };
+}
+
+/**
+ * Make this phone "the same person" as the account: the account keeps one anon id (first phone it signed in on);
+ * everything this phone made moves to it (merge_anon), the phone's cookie switches to it, and rows get the user id.
+ * After this, every ownership check (anon-based) passes on every phone the person signs in on.
+ */
+export async function adoptAccount(userId: string) {
+  const jar = await cookies();
+  const dev = jar.get(ANON_COOKIE)?.value ?? null;
+  await q(`insert into user_anons (user_id, anon_id) values ($1, $2) on conflict (user_id) do nothing`, [userId, dev ?? crypto.randomUUID()]);
+  const canon = (await q<{ anon_id: string }>(`select anon_id from user_anons where user_id = $1`, [userId]))[0].anon_id;
+  if (dev && dev !== canon) await q(`select merge_anon($1, $2)`, [dev, canon]);
+  try { jar.set(ANON_COOKIE, canon, anonCookieOptions()); } catch { /* read-only context */ }
+  const r = await claimForUser(userId, canon);
+  return { anon: canon, moved: !!dev && dev !== canon, ...r };
 }

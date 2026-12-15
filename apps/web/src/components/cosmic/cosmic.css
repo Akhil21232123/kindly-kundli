@@ -33,3 +33,7 @@
 .me-row b { font-weight: 600; }
 .me-row span { color: var(--text-muted); font-size: 14px; text-align: right; }
 .me-empty { display: grid; gap: 14px; color: var(--text-secondary); }
+.me-acct { display: grid; gap: 12px; padding: 16px; border-radius: 18px; background: var(--surface-1); border: 1px solid var(--border-subtle); }
+.me-acct__who { color: var(--text-secondary); font-size: 15px; line-height: 1.5; }
+.me-acct__who b { color: var(--text-primary); font-weight: 600; }
+.me-acct__ok { color: var(--trust-500); font-size: 14px; font-weight: 600; }
