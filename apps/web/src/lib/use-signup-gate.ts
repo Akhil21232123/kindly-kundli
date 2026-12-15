@@ -8,7 +8,7 @@
  */
 import { useCallback, useEffect, useState } from "react";
 
-export type Account = { auth: boolean; user: { email: string | null } | null };
+export type Account = { auth: boolean; user: { email: string | null } | null; ref?: string | null };
 let cached: Promise<Account> | null = null;
 
 /** One request per page load, shared by every caller. Offline / error = treat as no sign-in available (never block). */

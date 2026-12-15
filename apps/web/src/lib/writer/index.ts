@@ -5,8 +5,8 @@ import type { TierId } from "../pricing";
 import { aiAvailable, BUDGET_INR, callJSON, costInr, modelFor, noteRejected } from "./ai";
 import { ANON, factPool, labelsFor, personalize, type Labels } from "./facts";
 import { fallbackFree, fallbackMatch, fallbackSingle } from "./fallback";
-import { FREE_SCHEMA, freePrompt, partPrompt, partSchema, promptFacts } from "./prompts";
-import { AI_SPEC, assembleReport, reportCitesValid, type ContentTier, type Report } from "./report";
+import { FREE_SCHEMA, freePrompt, reportPrompt } from "./prompts";
+import { assembleReport, reportCitesValid, type ContentTier, type Report } from "./report";
 import { validateFreeCopy, validatePart, type FreeCopy, type PartOut } from "./validate";
 
 /** In-process de-dupe of running generations (per server instance). */
@@ -71,7 +71,7 @@ export async function getFreeCopy(row: CheckRow): Promise<{ copy: FreeCopy; ai: 
   const { L, facts, rel } = freeContext(row);
   const af = anonFacts(row, "free");
   if (row.free_copy) {
-    const v = validateFreeCopy(row.free_copy, af, ANON); // re-validate on read: the engine facts are the truth
+    const v = validateFreeCopy(row.free_copy, af, ANON, false); // re-validate on read: the engine facts are the truth
     if (v.ok) return { copy: personalizeFree(v.copy, L), ai: true };
   }
   const fallback = { copy: fallbackFree(row.result, facts, L, row.id, rel), ai: false };
@@ -92,7 +92,7 @@ export async function getFreeCopy(row: CheckRow): Promise<{ copy: FreeCopy; ai: 
 
 // ---------------------------------------------------------------- paid report
 /** max_tokens for the single report request. Worst case stays under the ₹2 budget at Claude list prices. */
-const REPORT_TOKENS: Record<ContentTier, number> = { match: 1600, single: 1200 };
+const REPORT_TOKENS: Record<ContentTier, number> = { match: 2600, single: 2000 }; // deeper paragraphs (15 Dec); Gemini Flash list price keeps this well under ₹2
 const REPORT_DEADLINE_MS = Number(process.env.WRITER_REPORT_DEADLINE_MS ?? 22_000); // 429 backoff + one validation retry must fit; then the rule-based report
 
 /** Put real labels back into a validated report part. */
@@ -113,32 +113,26 @@ export async function buildReport(row: CheckRow, tier: ContentTier): Promise<Rep
   const rules = () => assembleReport(tier, tier === "single" ? fallbackSingle(row.result, facts, L, row.id) : fallbackMatch(row.result, facts, L, row.id, rel), facts, row.result, false);
   if (!aiAvailable()) return rules();
 
-  const af = anonFacts(row, tier);
+  const { prompt, schema, spec, facts: af } = reportPrompt(row.result, tier, rel);
   const ids = new Set(af.map((f) => f.id));
-  const spec = AI_SPEC[tier];
-  const g = row.result.guna_milan;
-  const header = tier === "match"
-    ? `Full Match report. Guna Milan ${g.total}/36 (${g.band}), score ${g.score_100}/100, chemistry index ${row.result.compatibility.summary.chemistry_index}/100.`
-    : "Single Scan: a deep roast of Person A's OWN chart (nobody else).";
   const deadline = Date.now() + REPORT_DEADLINE_MS;
   const base = {
     mode: "report" as const, logKind: `report_${tier}`, checkId: row.id, kind: "report" as const, deadline,
-    prompt: partPrompt(spec, promptFacts(af, tier), tier === "single" ? { a: ANON.a, b: "" } : ANON, rel, header),
-    schema: partSchema(spec), maxTokens: REPORT_TOKENS[tier], timeoutMs: 15_000,
+    prompt, schema, maxTokens: REPORT_TOKENS[tier], timeoutMs: 15_000,
   };
   let r = await callJSON(base);
-  let v = r.data ? validatePart(r.data, spec, ids) : null;
+  let v = r.data ? validatePart(r.data, spec, ids, af) : null;
   if ((v && !v.ok) || r.error === "bad_json" || r.error === "max_tokens") {
     if (v && !v.ok) await noteRejected(row.id, base.logKind, v.errors.join("; "));
     const worst = costInr(r.model, r.tokensIn + 300, base.maxTokens);
     if (Date.now() + 6000 < deadline && r.costInr + worst <= BUDGET_INR.report) {
       r = await callJSON({ ...base, retryNote: v && !v.ok ? v.errors.slice(0, 10).join("; ") : "the answer was not complete valid JSON for the schema; keep it shorter" });
-      v = r.data ? validatePart(r.data, spec, ids) : null;
+      v = r.data ? validatePart(r.data, spec, ids, af) : null;
       if (v && !v.ok) await noteRejected(row.id, base.logKind, v.errors.join("; "));
     }
   }
   if (!v?.ok) {
-    console.warn(`[writer] ${row.id} report_${tier}: rule-based (${r.skipped ?? r.error ?? (v && !v.ok ? "rejected" : "empty")})`);
+    console.warn(`[writer] ${row.id} report_${tier}: rule-based (${r.skipped ?? r.error ?? (v && !v.ok ? `rejected: ${v.errors.slice(0, 3).join("; ")}` : "empty")})`);
     return rules();
   }
   const rep = assembleReport(tier, [personalizePart(v.part, L)], facts, row.result, true);

@@ -104,6 +104,11 @@ const YOGA: T = {
   shasha: ["{n} has Shasha yoga: Saturn in a power spot. Owns a planner and actually uses it."],
   adhi: ["{n} has Adhi yoga: good planets lined up from the Moon. Things just work out for them. Rude."],
   neecha_bhanga: ["{n} has Neecha Bhanga: a weak planet that got rescued. Full comeback-arc energy."],
+  yogakaraka: ["{n}'s chart has a Yogakaraka: one planet running both a power house and a luck house. Basically a cheat code with a day job."],
+  raja: ["{n} has a Raja yoga: a power-house lord teamed up with a luck-house lord. Main-character arc, slow-loading but real."],
+  dhana: ["{n} has a Dhana yoga: the wealth-house lords shake hands with the luck lords. Talks about budgets like a podcast host."],
+  viparita: ["{n} has Viparita Raja yoga: a trouble-house lord sitting in trouble. Somehow wins by chaos. Crisis manager of the group."],
+  parivartana: ["{n} has a Parivartana: two planets living in each other's houses. Professional at swapping roles mid-argument."],
 };
 const MANGLIK = ["{n} is Manglik: Mars sits in a fiery house. Passion level: pressure cooker on the final whistle."];
 const MOON_SIGN: T = {
@@ -427,7 +432,7 @@ export function fallbackSingle(m: MatchV2, facts: Fact[], L: Labels, seed: strin
   const sections: SectionOut[] = [];
 
   sections.push({ id: "core", paragraphs: [
-    { text: `${n}: Sun sign ${c.sun_sign_western}, Moon in ${c.moon.sign} (${c.moon.nakshatra} nakshatra), rising sign ${c.lagna?.sign ?? "unknown without a birth time"}. That's the base layer of the whole vibe.`, cites: [core.id] },
+    { text: `${n}: Sun in ${c.sun_sign_vedic}, Moon in ${c.moon.sign} (${c.moon.nakshatra} nakshatra), rising sign ${c.lagna?.sign ?? "unknown without a birth time"}. That's the base layer of the whole vibe.`, cites: [core.id] },
     { text: (cands.find((x) => x.cites[0] === core.id) ?? cands[cands.length - 1]).text, cites: [core.id] },
   ] });
 

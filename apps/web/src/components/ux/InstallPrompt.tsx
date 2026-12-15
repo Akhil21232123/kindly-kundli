@@ -1,55 +1,85 @@
 "use client";
 /* eslint-disable @next/next/no-img-element */
-import { useEffect, useState } from "react";
+/**
+ * "Add to home screen", offered ONCE ever (no nagging): right after a Daily check-in, or on a second visit (another
+ * day's session) after a quiet moment on home, Daily or My skies. Never on a first visit, never over a payment or a
+ * result. Dismissing (or seeing it once) hides it for good. Android/desktop Chrome: the browser's own install
+ * (beforeinstallprompt). iPhone Safari: a one-line how-to. Other browsers: nothing.
+ */
+import { usePathname } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
+import { Btn } from "@/components/film";
 import { track } from "../track";
+import "@/components/share/share.css";
 
 type BIP = Event & { prompt: () => Promise<void>; userChoice: Promise<{ outcome: "accepted" | "dismissed" }> };
-const KEY = "aa_install_dismissed";
+const DONE = "aa_install_dismissed";
+const VISITS = "aa_visits";
+const QUIET_PATHS = ["/", "/daily", "/me"];
 
-/**
- * Add-to-home-screen card. Mount it only after the user has seen value (the paid report).
- * Shown once; "Not now" hides it for good (no nagging). iOS has no beforeinstallprompt, so it gets a short hint.
- */
-export default function InstallPrompt({ delayMs = 6000 }: { delayMs?: number }) {
+const get = (k: string) => { try { return localStorage.getItem(k); } catch { return "1"; } };
+const set = (k: string, v: string) => { try { localStorage.setItem(k, v); } catch { /* private mode */ } };
+
+export default function InstallPrompt({ delayMs = 9000 }: { delayMs?: number }) {
+  const path = usePathname();
   const [evt, setEvt] = useState<BIP | null>(null);
   const [ios, setIos] = useState(false);
   const [show, setShow] = useState(false);
+  const visits = useRef(0);
 
   useEffect(() => {
-    try { if (localStorage.getItem(KEY)) return; } catch {}
-    if (window.matchMedia("(display-mode: standalone)").matches) return;
+    if (get(DONE) || matchMedia("(display-mode: standalone)").matches || (navigator as { standalone?: boolean }).standalone) return;
+    // a visit = a browser session (sessionStorage), counted once
+    try {
+      if (!sessionStorage.getItem("aa_visit")) { sessionStorage.setItem("aa_visit", "1"); set(VISITS, String(Number(get(VISITS) || 0) + 1)); }
+    } catch { /* ignore */ }
+    visits.current = Number(get(VISITS) || 0);
+    const ua = navigator.userAgent;
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setIos(/iphone|ipad|ipod/i.test(ua) && /safari/i.test(ua) && !/crios|fxios|edgios|instagram|fban|fbav/i.test(ua));
     const onBip = (e: Event) => { e.preventDefault(); setEvt(e as BIP); };
+    const onCheckin = () => { if (!get(DONE)) setShow(true); };
     window.addEventListener("beforeinstallprompt", onBip);
-    const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent) && !("standalone" in navigator && (navigator as { standalone?: boolean }).standalone);
-    setIos(isIos);
-    const t = setTimeout(() => setShow(true), delayMs);
-    return () => { window.removeEventListener("beforeinstallprompt", onBip); clearTimeout(t); };
-  }, [delayMs]);
+    window.addEventListener("aa:checked-in", onCheckin);
+    return () => { window.removeEventListener("beforeinstallprompt", onBip); window.removeEventListener("aa:checked-in", onCheckin); };
+  }, []);
 
-  function dismiss() { try { localStorage.setItem(KEY, "1"); } catch {} setShow(false); }
+  // second visit: after a quiet moment on a calm page (re-armed on every navigation, cancelled when leaving it)
+  useEffect(() => {
+    if (show || visits.current < 2 || !QUIET_PATHS.includes(path) || get(DONE)) return;
+    const t = window.setTimeout(() => {
+      if (document.querySelector("[role=dialog], .cl-overlay")) return; // a sheet or loader is open: not now
+      setShow(true);
+    }, delayMs);
+    return () => clearTimeout(t);
+  }, [path, show, delayMs, evt]);
+
+  const can = !!evt || ios;
+  useEffect(() => { if (show && can) { set(DONE, "1"); track("pwa_install_offered"); } }, [show, can]);
+
+  function close() { set(DONE, "1"); setShow(false); }
   async function install() {
     if (!evt) return;
     track("pwa_install_prompted");
     await evt.prompt();
     const r = await evt.userChoice;
     track(r.outcome === "accepted" ? "pwa_installed" : "pwa_install_dismissed");
-    setEvt(null); dismiss();
+    setEvt(null); close();
   }
 
-  if (!show || (!evt && !ios)) return null;
+  if (!show || !can) return null;
   return (
-    <div role="dialog" aria-label="Add AstroApocalypse to your home screen" className="pop fixed inset-x-3 z-40 mx-auto max-w-md rounded-3xl border border-bone/15 bg-surface-2/95 p-4 shadow-elev-3 backdrop-blur-xl"
-      style={{ bottom: "max(12px, env(safe-area-inset-bottom))" }}>
-      <div className="flex items-center gap-3">
-        <img src="/icon-192.png" alt="" width={48} height={48} className="rounded-2xl" />
-        <div className="flex-1 text-sm leading-snug">
-          <div className="font-bold">Keep Saturn on your home screen</div>
-          <div className="text-secondary">{ios ? "Tap Share, then “Add to Home Screen”. Daily Kalesh, one tap away." : "Daily Kalesh forecast and your checks, one tap away. Free."}</div>
+    <div role="dialog" aria-label="Add AstroApocalypse to your home screen" className="ip">
+      <div className="ip-top">
+        <img src="/icon-192.png" alt="" width={44} height={44} />
+        <div>
+          <p className="ip-t">Keep your sky on your home screen</p>
+          <p className="ip-s">{ios ? "Tap Share, then “Add to Home Screen”. Daily Kalesh is one tap away." : "Daily Kalesh and everything you made, one tap away. Free, no app store."}</p>
         </div>
       </div>
-      <div className="mt-3 flex gap-2">
-        <button type="button" onClick={dismiss} className="btn-ghost flex-1 !text-sm">Not now</button>
-        {!ios && <button type="button" onClick={install} className="btn-primary min-h-12 flex-1 !py-2 !text-sm">Add to home screen</button>}
+      <div className="ip-row">
+        <Btn variant="line" onClick={close}>{ios ? "Got it" : "Not now"}</Btn>
+        {!ios && <Btn onClick={install}>Add</Btn>}
       </div>
     </div>
   );

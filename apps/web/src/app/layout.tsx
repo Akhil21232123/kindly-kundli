@@ -7,6 +7,8 @@ import { DepthFx } from "@/components/depth/DepthFx";
 import { NavProgress } from "@/components/ux/NavProgress";
 import { Toaster } from "@/components/ds/Toast";
 import { PageView } from "@/components/PageView";
+import InstallPrompt from "@/components/ux/InstallPrompt";
+import { InviteNote } from "@/components/share/InviteNote";
 import { Suspense } from "react";
 import { tierPrice } from "@/lib/pricing";
 import { P } from "@/lib/palette";
@@ -50,6 +52,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <NavProgress />
         <Toaster />
         <Suspense fallback={null}><PageView /></Suspense>
+        <Suspense fallback={null}><InstallPrompt /></Suspense>
+        <InviteNote />
       </body>
     </html>
   );

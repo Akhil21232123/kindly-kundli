@@ -24,13 +24,16 @@ async function paidVerdict(scan: NonNullable<Awaited<ReturnType<typeof getScan>>
 // GET /api/card/:id?fmt=story|square  -> PNG share card (9:16 or 1:1). Unpaid: the score is sealed ("?"), no digit.
 export async function GET(req: Request, ctx: { params: Promise<{ id: string }> }) {
   const { id } = await ctx.params;
-  const fmt = new URL(req.url).searchParams.get("fmt") === "square" ? "square" : "story";
+  const sp = new URL(req.url).searchParams;
+  const fmt = sp.get("fmt") === "square" ? "square" : "story";
+  const ref = sp.get("ref"); // the sharer's invite code (lib/referral.ts), carried by the QR
   const scan = await getScan(id);
   if (!scan) return new Response("not found", { status: 404 });
 
   const hook = hookView(scan);
   const host = SITE_URL.replace(/^https?:\/\//, "");
-  const link = `${SITE_URL}/c/${id}`;
+  // the QR opens a fresh match (not this one), with the sharer's invite when given
+  const link = `${SITE_URL}/check${ref && /^[a-z2-9]{6}$/.test(ref) ? `?ref=${ref}` : ""}`;
   const qr = await QRCode.toDataURL(link, { margin: 1, width: 260, color: { dark: "#04050A", light: "#EDE9E1" } });
   const names = scan.hide_names ? ["Person A", "Person B"] : [scan.a_nick, scan.b_nick];
   const verdict = scan.paid ? await paidVerdict(scan) : "Score sealed. The drama isn't.";
@@ -68,7 +71,7 @@ export async function GET(req: Request, ctx: { params: Promise<{ id: string }> }
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end" }}>
             <div style={{ display: "flex", flexDirection: "column" }}>
               <div style={{ display: "flex", fontSize: 36, fontWeight: 700, color: "#D8B56A" }}>Match your own skies →</div>
-              <div style={{ display: "flex", fontSize: 28, color: "#C9C5BC", marginTop: 8 }}>{`${host}/c/${id}`}</div>
+              <div style={{ display: "flex", fontSize: 28, color: "#C9C5BC", marginTop: 8 }}>{`${host}/check`}</div>
               <div style={{ display: "flex", fontSize: 22, color: "#7B786F", marginTop: 10 }}>Real Drik Ganita maths. For entertainment only.</div>
             </div>
             {/* eslint-disable-next-line @next/next/no-img-element */}

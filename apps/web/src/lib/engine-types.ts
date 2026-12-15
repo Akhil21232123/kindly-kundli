@@ -23,8 +23,16 @@ export type PlanetV2 = {
 
 export type Yoga = {
   name: string; present: boolean; evaluated: boolean; rule: string; evidence: string[];
-  strength?: string; planet?: string; cancelled?: boolean; needs_birth_time?: boolean;
+  strength?: string | null; planet?: string; planets?: string[]; cancelled?: boolean | null; needs_birth_time?: boolean;
 };
+
+/** Engine v5 (additive, absent on charts stored before it deployed). */
+export type Ashtakavarga = { bav: Record<string, number[]>; sav: number[]; lagna_included: boolean; par: number; sav_par: number };
+export type NakshatraInfo = {
+  nakshatra: string; index: number; pada: number; lord: string; deity: string; symbol: string; theme: string;
+  gana: string; pada_navamsa: string; pada_navamsa_rashi: string;
+};
+export type Dispositor = { of: string; lord: string; sign: string; rashi: string; house_from_moon: number; house: number | null; dignity?: string | null; own_sign: boolean };
 
 export type DashaNow = {
   maha: string; antar: string; maha_start: string; maha_end: string;
@@ -50,6 +58,12 @@ export type ChartV2 = {
     cancellations: { rule: string; evidence: string[] | string }[];
   };
   navamsa?: { vargottama?: string[] };
+  ashtakavarga?: Ashtakavarga;
+  moon_nakshatra?: NakshatraInfo;
+  lagna_nakshatra?: NakshatraInfo | null;
+  moon_dispositor?: Dispositor;
+  lagna_lord?: { planet: string; sign: string; rashi: string; house: number; dignity: string } | null;
+  house_lords?: { house: number; sign: string; lord: string; lord_in_house: number }[] | null;
   /** Display-only real-sky positions at birth (engine ≥ v4): apparent RA/Dec in degrees, Rahu excluded. */
   sky?: { jd: number; lst: number; lat: number; bodies: Record<string, [ra: number, dec: number]> };
   ayanamsa?: number;

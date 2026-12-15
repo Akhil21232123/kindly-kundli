@@ -11,6 +11,7 @@ from datetime import date, datetime, time, timedelta
 from zoneinfo import ZoneInfo
 
 from .chart2 import antardashas, house_from, mahadashas
+from .deep import ASPECTS, bindu_strength, pratyantardashas
 from .engine import PLANETS, RASHIS, _sidereal, _to_utc_jd
 
 IST = ZoneInfo("Asia/Kolkata")
@@ -48,8 +49,18 @@ def positions(d: date) -> dict[str, tuple[float, float]]:
     return out
 
 
-def gochar(moon_sign: int, pos: dict[str, tuple[float, float]]) -> dict:
-    """House from the Moon, good/bad, vedha and a weighted score in [-1, 1] for one moment."""
+# Ashtakavarga weighting (engine v5): with the natal BAV, a transit's effect = half the house rule (+-1, 0 under vedha)
+# plus the bindu strength of the transited sign for that graha, k = (bindus - par)/par in [-1, 1] (par = 4 of 8).
+# Classical basis (BPHS / Phaladeepika ch. 23): a graha in a good house but a sign with < 4 bindus gives little; a
+# graha in a bad house but a sign rich in bindus is softened. Rahu/Ketu have no BAV: their house rule stands alone.
+AV_HOUSE_SHARE = 0.5
+# mean bindu strength per graha over the 12 signs (BAV totals / 12 vs par 4), so scores stay centred
+AV_MEAN = {g: (t / 12 - 4) / 4 for g, t in {"Sun": 48, "Mars": 39, "Mercury": 54, "Jupiter": 56, "Venus": 52, "Saturn": 39}.items()}
+
+
+def gochar(moon_sign: int, pos: dict[str, tuple[float, float]], av: dict | None = None) -> dict:
+    """House from the Moon, good/bad, vedha and a weighted score in [-1, 1] for one moment. With `av` (the natal
+    ashtakavarga block) each of the 7 grahas also gets its bindus in the transited sign and an AV-weighted effect."""
     signs = {g: int(pos[g][0] // 30) for g in GRAHAS}
     houses = {g: house_from(moon_sign, signs[g]) for g in GRAHAS}
     rows, total, wsum = {}, 0.0, 0.0
@@ -64,9 +75,17 @@ def gochar(moon_sign: int, pos: dict[str, tuple[float, float]]) -> dict:
         effect = 0 if blocker else (1 if good else -1)
         rows[g] = {"house": h, "rashi": RASHIS[signs[g]], "sign_index": signs[g], "good": good,
                    "vedha_by": blocker, "effect": effect, "retrograde": pos[g][1] < 0 and g not in ("Sun", "Rahu", "Ketu")}
-        total += WEIGHT[g] * (effect - BASE[g])
+        bav = (av or {}).get("bav", {}).get(g)
+        if bav:
+            b = bav[signs[g]]
+            k = bindu_strength(b, av["par"])
+            eff = AV_HOUSE_SHARE * effect + k
+            rows[g].update({"bindus": b, "bindu_strength": round(k, 3), "av_effect": round(eff, 3)})
+            total += WEIGHT[g] * (eff - (AV_HOUSE_SHARE * BASE[g] + AV_MEAN[g]))
+        else:
+            total += WEIGHT[g] * (effect - BASE[g])
         wsum += WEIGHT[g]
-    return {"grahas": rows, "score": round(total / wsum, 3)}
+    return {"grahas": rows, "score": round(total / wsum, 3), "weighting": "ashtakavarga" if av else "house"}
 
 
 def shani_phase(moon_sign: int, saturn_sign: int) -> str | None:
@@ -78,6 +97,10 @@ def shani_phase(moon_sign: int, saturn_sign: int) -> str | None:
 # testing = next 20%, mixed = 30%, good = 25%, strong = top 15%), so the words mean the same thing every year.
 MONTH_CUTS = (-0.512, -0.333, -0.083, 0.167)
 YEAR_CUTS = (-0.357, -0.256, -0.104, 0.066)
+# Same quantiles for the Ashtakavarga-weighted score, measured over 600 sampled birth charts x 2015-2039
+# (scripts: services/astro/scripts/calibrate_av.py). Engine v5.
+MONTH_CUTS_AV = (-0.393, -0.225, -0.036, 0.163)
+YEAR_CUTS_AV = (-0.291, -0.179, -0.053, 0.084)
 
 
 def band(score: float, cuts: tuple[float, float, float, float] = MONTH_CUTS) -> str:
@@ -114,14 +137,20 @@ def year_ahead(chart: dict, year: int) -> dict:
     stations += [{"graha": g, "start": s0, "end": None} for g, s0 in retro_open.items()]
     stations.sort(key=lambda x: x["start"])
 
+    av = chart.get("ashtakavarga")
+    mcuts, ycuts = (MONTH_CUTS_AV, YEAR_CUTS_AV) if av else (MONTH_CUTS, YEAR_CUTS)
+    lagna = (chart.get("lagna") or {}).get("sign_index") if chart.get("time_known") else None
     months = []
     for m in range(1, 13):
         mid = date(year, m, 15)
         pos = positions(mid)
-        g = gochar(moon_sign, pos)
+        g = gochar(moon_sign, pos, av)
         sat_sign = g["grahas"]["Saturn"]["sign_index"]
-        months.append({"month": m, "date": mid.isoformat(), **g, "band": band(g["score"]),
-                       "shani": shani_phase(moon_sign, sat_sign)})
+        row = {"month": m, "date": mid.isoformat(), **g, "band": band(g["score"], mcuts),
+               "shani": shani_phase(moon_sign, sat_sign)}
+        if lagna is not None:
+            row["lagna"] = lagna_transit(lagna, g["grahas"])
+        months.append(row)
 
     # Vimshottari periods overlapping the year
     dasha = chart.get("dasha") or {}
@@ -138,6 +167,14 @@ def year_ahead(chart: dict, year: int) -> dict:
                     periods.append({"maha": maha["lord"], "antar": a["lord"],
                                     "start": a["start"].date().isoformat(), "end": a["end"].date().isoformat()})
 
+    # running maha / antar / pratyantar at each mid-month (owner-only detail: it pins the birth Moon)
+    if dasha.get("birth_utc"):
+        birth = datetime.fromisoformat(dasha["birth_utc"])
+        mahas = mahadashas(dasha["moon_lon"], birth, cycles=2)
+        for mo in months:
+            at = datetime.combine(date.fromisoformat(mo["date"]), time(0, 0), tzinfo=ZoneInfo("UTC"))
+            mo["dasha"] = running_dasha(mahas, at)
+
     scores = [mo["score"] for mo in months]
     best = max(range(12), key=lambda i: (scores[i], -i))
     worst = min(range(12), key=lambda i: (scores[i], i))
@@ -146,7 +183,11 @@ def year_ahead(chart: dict, year: int) -> dict:
     def dominant(gr: str) -> dict:
         hs = [mo["grahas"][gr]["house"] for mo in months]
         h = max(set(hs), key=hs.count)
-        return {"house": h, "months": hs.count(h), "good": h in GOOD[gr]}
+        out = {"house": h, "months": hs.count(h), "good": h in GOOD[gr]}
+        row = next(mo["grahas"][gr] for mo in months if mo["grahas"][gr]["house"] == h)
+        if "bindus" in row:
+            out.update({"bindus": row["bindus"], "rashi": row["rashi"]})
+        return out
 
     return {
         "year": year, "zodiac": "sidereal-lahiri", "reference": "chandra_lagna",
@@ -154,9 +195,48 @@ def year_ahead(chart: dict, year: int) -> dict:
         "approximate_dasha": bool(dasha.get("approximate")),
         "months": months,
         "best_month": best + 1, "toughest_month": worst + 1,
-        "year_score": round(sum(scores) / 12, 3), "year_band": band(sum(scores) / 12, YEAR_CUTS),
+        "year_score": round(sum(scores) / 12, 3), "year_band": band(sum(scores) / 12, ycuts),
+        "weighting": "ashtakavarga" if av else "house",
         "dominant": {g: dominant(g) for g in SLOW},
+        "lagna": lagna_year(lagna, months) if lagna is not None else None,
         "sade_sati": {"any": any(s and s.startswith("sade_sati") for s in shani),
                       "phases": sorted({s for s in shani if s}), "by_month": shani},
         "ingresses": ingresses, "retrogrades": stations, "dasha": periods,
     }
+
+
+def running_dasha(mahas: list[dict], at: datetime) -> dict | None:
+    for m in mahas:
+        if m["start"] <= at < m["end"]:
+            for a in antardashas(m["lord"], m["start"]):
+                if a["start"] <= at < a["end"]:
+                    for p in pratyantardashas(m["lord"], a["lord"], a["start"]):
+                        if p["start"] <= at < p["end"]:
+                            return {"maha": m["lord"], "antar": a["lord"], "pratyantar": p["lord"],
+                                    "pratyantar_start": p["start"].date().isoformat(), "pratyantar_end": p["end"].date().isoformat()}
+    return None
+
+
+def _touches(g: str, from_sign: int, target: int) -> bool:
+    """A transiting graha 'activates' a sign it occupies or aspects (graha drishti)."""
+    return from_sign == target or house_from(from_sign, target) in ASPECTS[g]
+
+
+def lagna_transit(lagna: int, grahas: dict) -> dict:
+    """Houses from the LAGNA (birth time known) for the slow grahas, and the double transit: houses that Guru AND
+    Shani both occupy or aspect this month (K.N. Rao's double-transit rule: an area 'opens' when both touch it)."""
+    ju, sa = grahas["Jupiter"]["sign_index"], grahas["Saturn"]["sign_index"]
+    double = [h for h in range(1, 13) if _touches("Jupiter", ju, (lagna + h - 1) % 12) and _touches("Saturn", sa, (lagna + h - 1) % 12)]
+    return {"houses": {g: house_from(lagna, grahas[g]["sign_index"]) for g in ("Jupiter", "Saturn", "Rahu", "Ketu")},
+            "double_transit": double}
+
+
+def lagna_year(lagna: int, months: list[dict]) -> dict:
+    """Year summary from the lagna: which houses get the Guru+Shani double transit and for how many months."""
+    count: dict[int, list[int]] = {}
+    for mo in months:
+        for h in mo["lagna"]["double_transit"]:
+            count.setdefault(h, []).append(mo["month"])
+    ranked = sorted(count.items(), key=lambda x: (-len(x[1]), x[0]))
+    return {"double_transit": [{"house": h, "months": ms} for h, ms in ranked],
+            "rule": "Guru and Shani both occupy or aspect the house from the lagna (double transit)"}

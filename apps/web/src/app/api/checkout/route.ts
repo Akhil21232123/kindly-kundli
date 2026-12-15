@@ -1,4 +1,5 @@
 import Razorpay from "razorpay";
+import { cookies } from "next/headers";
 import { z } from "zod";
 import { getServerUser } from "@/lib/auth-server";
 import { tierRank, bundleEligible } from "@/lib/checks";
@@ -6,6 +7,7 @@ import { pool, q } from "@/lib/db";
 import { getDiscountPaise } from "@/lib/discounts";
 import { splitParts, TIERS, type TierId } from "@/lib/pricing";
 import { isProduct, PRODUCTS, type ProductId } from "@/lib/products";
+import { attributeReferral, REF_COOKIE } from "@/lib/referral";
 import { anonId, mockPayments, rateLimit, track } from "@/lib/server";
 
 // { checkId, tier: "match"|"bundle", split?: true } for a check; { product, targetId } for row products (year_full)
@@ -38,6 +40,8 @@ export async function POST(req: Request) {
   const parsed = Body.safeParse(await req.json().catch(() => null));
   if (!parsed.success) return Response.json({ error: "bad request" }, { status: 400 });
   const d = parsed.data;
+  // a friend's invite (aa_ref cookie) that sign-up didn't pick up (already signed in): attribute before the order exists
+  if ((await cookies()).get(REF_COOKIE)) await attributeReferral(await anonId(true), (await getServerUser())?.id ?? null);
 
   let tier = d.tier as TierId | undefined;
   let checkId = d.checkId;
@@ -166,7 +170,7 @@ async function rowCheckout(product: ProductId, targetId: string | undefined) {
   if (rows[0].paid) return Response.json({ alreadyPaid: true });
   if (!paymentsReady()) return notReady();
 
-  const anon = await anonId(true);
+  const [anon, user] = await Promise.all([anonId(true), getServerUser()]);
   const open = await q<{ razorpay_order_id: string; amount_paise: number; discount_paise: number }>(
     `select razorpay_order_id, amount_paise, discount_paise from orders where product=$1 and target_id=$2 and status in ('created','failed')
        and anon_id is not distinct from $3 order by created_at desc limit 1`, [product, targetId, anon]);
@@ -179,8 +183,8 @@ async function rowCheckout(product: ProductId, targetId: string | undefined) {
   const amount = spec.paise - discount;
   const orderId = await razorpayOrder(amount, `${product}:${targetId}`, { product, target_id: targetId });
   await q(
-    `insert into orders(scan_id, target_id, product, amount_paise, discount_paise, anon_id, razorpay_order_id) values ($1,$2,$3,$4,$5,$6,$7)`,
-    [null, targetId, product, amount, discount, anon, orderId],
+    `insert into orders(scan_id, target_id, product, amount_paise, discount_paise, anon_id, user_id, razorpay_order_id) values ($1,$2,$3,$4,$5,$6,$7,$8)`,
+    [null, targetId, product, amount, discount, anon, user?.id ?? null, orderId],
   );
   await track("checkout_opened", { anon, scanId: targetId, props: { product, amount, discount } });
   return Response.json({

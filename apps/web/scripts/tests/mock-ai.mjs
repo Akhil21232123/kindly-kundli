@@ -2,7 +2,16 @@
 // Scenarios are consumed one per request from a queue: ok | invalid_cite | 429 | malformed | 500 | slow.
 // Answers are built from the request's own schema + fact ids, and use only "Person A"/"Person B".
 import http from "node:http";
+import { anchorsIn } from "../../src/lib/writer/jyotish.ts";
 
+// The writer rejects lines that don't name a graha/rashi/yoga/koota from their cited fact: name one, like a real model.
+const WEAKA = new Set(["chandra", "lagna", "nakshatra", "dasha", "bindu", "gochar", "ashtakavarga"]);
+function named(prompt, id) {
+  const line = prompt.split("\n").find((l) => l.startsWith(`${id} |`)) ?? "";
+  const all = [...anchorsIn(line)];
+  const a = all.find((x) => !WEAKA.has(x)) ?? all[0];
+  return a ? ` (${a})` : "";
+}
 const pickIds = (prompt) => [...prompt.matchAll(/^([a-z0-9_.]+) \|/gm)].map((m) => m[1]);
 const lower = (t) => (typeof t === "string" ? t.toLowerCase() : t);
 
@@ -12,14 +21,17 @@ function answer(schema, prompt, scenario) {
   const b = ids.find((i) => i.startsWith("chart.b.")) ?? ids[0];
   const bad = scenario === "invalid_cite";
   const P = schema.properties;
+  const tag = (o) => ({ ...o, text: o.text.replace(/([.!])?$/, (m) => `${named(prompt, o.cites[0])}${m || "."}`) });
   if (P.roasts) {
-    return {
+    const r = {
       roasts: [
         { key: "a", text: "Person A has the stars on speed dial, yaar: snacks first, feelings later.", cites: [bad ? "chart.a.placement.pluto" : a] },
         { key: "b", text: "Person B replies with memes and plans with vibes. Classic.", cites: [b] },
       ],
       teasers: [{ id: "fight_trigger", title: "Who starts the kalesh" }, { id: "red_flag_ranking", title: "Red flags, ranked" }, { id: "survival_tip", title: "How to survive this" }],
     };
+    r.roasts = r.roasts.map(tag);
+    return r;
   }
   const out = {};
   let n = 0;
@@ -28,13 +40,15 @@ function answer(schema, prompt, scenario) {
     out.sections = P.sections.items.properties.id.enum.map((id) => ({
       id,
       paragraphs: [
-        { text: `For ${id.replace(/_/g, " ")}, Person A and Person B get a calm, funny line grounded in the cited fact.`, cites: cite() },
+        { text: `For ${id.replace(/_/g, " ").replace(/\d+ ?/g, "")}, Person A and Person B get a calm, funny line grounded in the cited fact.`, cites: cite() },
         ...(id === "survival_tips" ? [{ text: "Pause before replying when the vibe heats up, yaar. It works.", cites: cite() }] : []),
       ],
     }));
   }
   if (P.verdict) out.verdict = { text: "Person A and Person B: cosmically chaotic but genuinely fun together.", cites: cite() };
-  if (P.story) out.story = P.story.items.properties.kind.enum.map((kind) => ({ kind, title: "Tap through", body: `The ${kind} slide, kept light and kind.`, cites: cite() }));
+  if (out.sections) out.sections = out.sections.map((x) => ({ ...x, paragraphs: x.paragraphs.map(tag) }));
+  if (out.verdict) out.verdict = tag(out.verdict);
+  if (P.story) out.story = P.story.items.properties.kind.enum.map((kind) => ({ kind, title: "Tap through", body: `The ${kind} slide, kept light and kind.`, cites: cite() })).map((x) => ({ ...x, body: tag({ text: x.body, cites: x.cites }).text }));
   return out;
 }
 

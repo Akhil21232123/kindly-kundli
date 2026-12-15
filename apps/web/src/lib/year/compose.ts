@@ -6,12 +6,18 @@
 import { seeded } from "../copy/id-lines";
 import { BAND_WORD, FOCUS_HOUSES, FOCUS_LABEL, GRAHA_HI, HOUSE, MONTH_LINE, MONTH_NAMES, RETRO_LINE, SHANI_LINE, THEME, YEAR_LINE } from "./lines";
 
-export type GrahaRow = { house: number; rashi: string; good: boolean; vedha_by: string | null; effect: number; retrograde: boolean };
+/** bindus / bindu_strength / av_effect: engine v5 Ashtakavarga weighting (absent on years stored before it). */
+export type GrahaRow = { house: number; rashi: string; good: boolean; vedha_by: string | null; effect: number; retrograde: boolean;
+  bindus?: number; bindu_strength?: number; av_effect?: number };
 export type EngineYear = {
   year: number; moon: { rashi: string; nakshatra: string };
-  months: { month: number; score: number; band: string; shani: string | null; grahas: Record<string, GrahaRow> }[];
+  months: { month: number; score: number; band: string; shani: string | null; grahas: Record<string, GrahaRow>;
+    dasha?: { maha: string; antar: string; pratyantar: string } | null;
+    lagna?: { houses: Record<string, number>; double_transit: number[] } }[];
   best_month: number; toughest_month: number; year_score: number; year_band: string;
-  dominant: Record<string, { house: number; months: number; good: boolean }>;
+  dominant: Record<string, { house: number; months: number; good: boolean; bindus?: number; rashi?: string }>;
+  weighting?: "ashtakavarga" | "house";
+  lagna?: { double_transit: { house: number; months: number[] }[] } | null;
   sade_sati: { any: boolean; phases: string[]; by_month: (string | null)[] };
   ingresses: { graha: string; date: string; from: string; to: string; house_from_moon: number }[];
   retrogrades: { graha: string; start: string; end: string | null }[];
@@ -35,9 +41,10 @@ const fmt = (iso: string) => { const [, m, d] = iso.split("-").map(Number); retu
  * houses and grahas that change sign that month; avoids repeating last month's lead when another graha qualifies.
  */
 function leadOf(m: EngineYear["months"][number], focus: number[], want: number, moved: Set<string>, prev: string | null): [string, GrahaRow] {
-  const score = ([g, r]: [string, GrahaRow]) => WEIGHT[g] * r.effect * want + (focus.includes(r.house) ? 0.6 : 0) + (moved.has(g) ? 1.2 : 0);
+  const eff = (r: GrahaRow) => r.av_effect ?? r.effect; // Ashtakavarga-weighted when the engine gave bindus
+  const score = ([g, r]: [string, GrahaRow]) => WEIGHT[g] * eff(r) * want + (focus.includes(r.house) ? 0.6 : 0) + (moved.has(g) ? 1.2 : 0);
   const rows = (Object.entries(m.grahas) as [string, GrahaRow][]).sort((a, b) => score(b) - score(a));
-  const alt = rows.find(([g, r]) => g !== prev && r.effect * want > 0);
+  const alt = rows.find(([g, r]) => g !== prev && eff(r) * want > 0);
   return rows[0][0] === prev && alt ? alt : rows[0];
 }
 
@@ -84,7 +91,10 @@ export function composeYear(y: EngineYear, a: Answers, seed: string, full: boole
   };
   const themes = (["Jupiter", "Saturn", "Rahu", "Ketu"] as const).map((g) => {
     const d = y.dominant[g];
-    return { graha: g, hi: GRAHA_HI[g], area: HOUSE[d.house].area, good: d.good, line: fill(THEME[g][d.good ? 0 : 1], GRAHA_HI[g], HOUSE[d.house].area) };
+    // Ashtakavarga support of the sign it transits (engine v5): said in words, no digits
+    const sup = d.bindus == null ? "" : d.bindus >= 5 ? ` ${d.rashi} mein ${GRAHA_HI[g]} ko Ashtakavarga ka strong support hai, toh asar zyada dikhega.`
+      : d.bindus <= 2 ? ` ${d.rashi} mein ${GRAHA_HI[g]} ke Ashtakavarga bindu kam hain, toh asar halka rahega.` : "";
+    return { graha: g, hi: GRAHA_HI[g], area: HOUSE[d.house].area, good: d.good, line: fill(THEME[g][d.good ? 0 : 1], GRAHA_HI[g], HOUSE[d.house].area) + sup };
   });
   const shaniPhase = y.sade_sati.by_month.find(Boolean) ?? null;
   const keyDates = [

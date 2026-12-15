@@ -18,11 +18,23 @@ async function astroCall<T>(path: string, init?: RequestInit): Promise<T> {
   return res.json() as Promise<T>;
 }
 
-/** Sidereal transits for an IST calendar day (06:00 IST). Cached in daily_transits. */
+const g = globalThis as unknown as { __panchangTried?: Map<string, number> };
+
+/** Sidereal transits for an IST calendar day (06:00 IST) + panchang (engine v5). Cached in daily_transits. */
 export async function getTransits(day: string): Promise<Transits> {
   if (!isDay(day)) throw new Error("bad day");
   const hit = await q<{ data: Transits }>(`select data from daily_transits where day=$1`, [day]);
-  if (hit[0]) return hit[0].data;
+  if (hit[0]?.data.panchang) return hit[0].data;
+  if (hit[0]) {
+    // cached before engine v5 (no panchang): refresh once, keep the old row if the engine is still the old one
+    const tried = (g.__panchangTried ??= new Map<string, number>());
+    if (Date.now() - (tried.get(day) ?? 0) < 10 * 60_000) return hit[0].data;
+    tried.set(day, Date.now());
+    const fresh = await astroCall<Transits>(`/engage/transits?date=${day}`).catch(() => null);
+    if (!fresh?.panchang) return hit[0].data;
+    await q(`update daily_transits set data = $2::jsonb || jsonb_build_object('ai', coalesce(data->'ai', '{}'::jsonb)) where day=$1`, [day, fresh]);
+    return fresh;
+  }
   const data = await astroCall<Transits>(`/engage/transits?date=${day}`);
   await q(`insert into daily_transits(day, data) values ($1,$2) on conflict (day) do nothing`, [day, data]);
   return data;

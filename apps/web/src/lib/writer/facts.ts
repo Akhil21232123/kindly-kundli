@@ -70,8 +70,9 @@ export function chartFacts(c: ChartV2, side: Side, L: Labels): Fact[] {
     id: `chart.${side}.core`, scope: side, topic: "identity", polarity: 0, weight: 0.9,
     title: `${n}'s Sun, Moon and rising sign`,
     evidence: [
-      `Sun sign ${c.sun_sign_western} (Western)`,
-      `Moon in ${c.moon.sign} (${c.moon.rashi}), ${c.moon.nakshatra} nakshatra`,
+      // sidereal Sun only: the tropical "sun sign" run through indianText would become a WRONG rashi (audit 15 Dec)
+      `Sun in ${c.sun_sign_vedic}`,
+      `Moon in ${c.moon.sign}, ${c.moon.nakshatra} nakshatra`,
       c.lagna ? `Rising sign ${c.lagna.sign}` : "Rising sign unknown (no birth time)",
     ],
     confidence: moonUnc ? "low" : "high",
@@ -102,11 +103,61 @@ export function chartFacts(c: ChartV2, side: Side, L: Labels): Fact[] {
     }
   }
 
+  // Engine v5 depth (absent on charts stored before it deployed): nakshatra lore, the Moon's dispositor, lagna lord,
+  // Ashtakavarga extremes. Bindu counts are digits: free copy can't use them, paid copy may (fact-backed numbers).
+  const nk = c.moon_nakshatra;
+  if (nk) {
+    out.push({
+      id: `chart.${side}.nakshatra`, scope: side, topic: "identity", polarity: 0, weight: 0.85,
+      title: `${n}'s Moon nakshatra ${nk.nakshatra}, pada ${nk.pada}`,
+      evidence: [`ruled by ${nk.lord}, deity ${nk.deity}, symbol ${nk.symbol}`, `theme: ${nk.theme}`, `${nk.gana} gana`,
+        `pada ${nk.pada} falls in ${nk.pada_navamsa} navamsa`],
+      confidence: c.moon.uncertain?.nakshatra ? "low" : "high",
+    });
+  }
+  const dp = c.moon_dispositor;
+  if (dp && !dp.own_sign) {
+    out.push({
+      id: `chart.${side}.dispositor`, scope: side, topic: "emotions", polarity: DIGNITY_POL[dp.dignity ?? ""] ?? 0, weight: 0.55,
+      title: `${n}'s Moon is hosted by ${dp.lord} (the lord of the Moon's sign)`,
+      evidence: [`${dp.lord} in ${dp.sign}, house ${dp.house_from_moon} from the Moon${dp.house ? `, house ${dp.house} from the lagna` : ""}`,
+        ...(dp.dignity ? [`${dp.lord} dignity: ${dp.dignity}`] : [])],
+      confidence: moonUnc ? "low" : conf(),
+    });
+  }
+  const ll = c.lagna_lord;
+  if (c.lagna && ll) {
+    out.push({
+      id: `chart.${side}.lagna`, scope: side, topic: "identity", polarity: DIGNITY_POL[ll.dignity] ?? 0, weight: 0.7,
+      title: `${n}'s lagna ${c.lagna.sign}, lagna lord ${ll.planet} in house ${ll.house}`,
+      evidence: [`lagna ${c.lagna.sign}`, `lagna lord ${ll.planet} in ${ll.sign}, house ${ll.house}`, `dignity: ${ll.dignity}`,
+        ...(c.lagna_nakshatra ? [`lagna in ${c.lagna_nakshatra.nakshatra} nakshatra`] : [])],
+      confidence: "high",
+    });
+  }
+  const av = c.ashtakavarga;
+  if (av?.sav?.length === 12) {
+    const SIGNS_EN = ["Aries", "Taurus", "Gemini", "Cancer", "Leo", "Virgo", "Libra", "Scorpio", "Sagittarius", "Capricorn", "Aquarius", "Pisces"];
+    const ref = c.lagna ? c.lagna.sign_index : c.moon.sign_index, refName = c.lagna ? "lagna" : "Moon";
+    const idx = [...av.sav.keys()];
+    const hi = idx.reduce((a, b) => (av.sav[b] > av.sav[a] ? b : a)), lo = idx.reduce((a, b) => (av.sav[b] < av.sav[a] ? b : a));
+    const h = (s: number) => ((s - ref + 12) % 12) + 1;
+    out.push({
+      id: `chart.${side}.ashtakavarga`, scope: side, topic: "strength", polarity: 0, weight: 0.5,
+      title: `${n}'s strongest and weakest signs by Ashtakavarga`,
+      evidence: [`strongest: ${SIGNS_EN[hi]} (house ${h(hi)} from the ${refName}), ${av.sav[hi]} bindus`,
+        `weakest: ${SIGNS_EN[lo]} (house ${h(lo)} from the ${refName}), ${av.sav[lo]} bindus`,
+        `average ${Math.round(av.sav_par)} bindus per sign`],
+      confidence: av.lagna_included ? "high" : "medium",
+    });
+  }
+
   for (const y of c.yogas ?? []) {
     if (!y.present || !y.evaluated) continue;
     const kema = y.name.toLowerCase().startsWith("kemadruma");
-    const pol = kema ? (y.cancelled ? 0 : -1) : y.strength === "strong" || y.strength === "full" ? 2 : 1;
-    const label = `${y.name}${y.planet && !y.name.includes(y.planet) ? ` (${y.planet})` : ""}`;
+    const pol = kema ? (y.cancelled ? 0 : -1) : y.strength === "strong" || y.strength === "full" || y.strength === "maha" ? 2 : y.strength === "weak" || y.strength === "dainya" ? 0 : 1;
+    const who = y.planets?.length ? y.planets.join(", ") : y.planet && !y.name.includes(y.planet) ? y.planet : "";
+    const label = `${y.name}${who ? ` (${who})` : ""}`;
     out.push({
       id: `chart.${side}.yoga.${slug(label)}`, scope: side, topic: kema ? "emotions" : "strength", polarity: pol, weight: 0.65,
       title: `${label} yoga in ${n}'s chart${y.cancelled ? ", but cancelled" : y.strength ? ` (${y.strength})` : ""}`,
@@ -150,7 +201,7 @@ export function chartFacts(c: ChartV2, side: Side, L: Labels): Fact[] {
     const ev = [
       houses?.lagna != null ? `Mars in house ${houses.lagna} from the rising sign` : null,
       houses ? `Mars in house ${houses.moon} from the Moon` : null,
-      ...m.cancellations.map((x) => `cancelled: ${x.rule.replace(/_/g, " ")}`),
+      ...(m.flag ? m.cancellations.map((x) => `cancelled: ${x.rule.replace(/_/g, " ")}`) : []), // "not Manglik" needs no cancellations
       "rule: Mars in 1, 2, 4, 7, 8 or 12",
     ].filter((x): x is string => !!x);
     out.push({

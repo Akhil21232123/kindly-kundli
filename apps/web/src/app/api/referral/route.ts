@@ -1,13 +1,16 @@
 import { connection } from "next/server";
-import { challengeScanId, referralStats } from "@/lib/referral";
+import { getServerUser } from "@/lib/auth-server";
+import { creditsLeft } from "@/lib/checks";
+import { getOrCreateCode, recordDevice, referralStats } from "@/lib/referral";
 import { anonId } from "@/lib/server";
-import { getWallet } from "@/lib/wallet";
+import { SITE_URL } from "@/lib/site/url";
 
-// GET /api/referral → my referral stats, wallet and challenge link path.
+// GET /api/referral → my invite link and real referral numbers. Signed out: { signedIn: false } (sign up to get a link).
 export async function GET() {
   await connection(); // per-request (reads cookies / live counts); never prerendered
-  const anon = await anonId(false);
-  if (!anon) return Response.json({ stats: { friendsJoined: 0, friendsBought: 0, earnedPaise: 0, milestoneReached: false }, wallet: { availablePaise: 0, pendingPaise: 0 }, challengePath: null });
-  const [stats, wallet, cid] = await Promise.all([referralStats(anon), getWallet(anon), challengeScanId(anon)]);
-  return Response.json({ stats, wallet, challengePath: cid ? `/c/${cid}` : null });
+  const user = await getServerUser();
+  if (!user) return Response.json({ signedIn: false }, { headers: { "cache-control": "private, no-store" } });
+  const [code, stats, credits] = await Promise.all([getOrCreateCode(user.id), referralStats(user.id), anonId(false).then(creditsLeft)]);
+  await recordDevice(user.id);
+  return Response.json({ signedIn: true, code, link: `${SITE_URL}/r/${code}`, stats, credits }, { headers: { "cache-control": "private, no-store" } });
 }

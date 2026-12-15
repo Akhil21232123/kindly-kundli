@@ -17,6 +17,7 @@ from zoneinfo import ZoneInfo
 import swisseph as swe
 
 from .engine import NAKSHATRAS, RASHIS, SIGNS, BirthInput, _sidereal, _to_utc_jd, compute_chart, nakshatra_of
+from . import deep
 
 GRAHAS = ["Sun", "Moon", "Mars", "Mercury", "Jupiter", "Venus", "Saturn", "Rahu", "Ketu"]
 SEVEN = GRAHAS[:7]
@@ -244,20 +245,29 @@ def yogas(signs: dict[str, int], lons: dict[str, float], lagna: int | None, comb
     out = []
     moon = signs["Moon"]
 
-    # Gajakesari: Jupiter in a kendra (1,4,7,10) from the Moon. (Basic form, no strength conditions.)
+    # Gajakesari: Jupiter in a kendra (1,4,7,10) from the Moon. Classical condition (Phaladeepika 6): Jupiter must
+    # not be debilitated or combust, otherwise the yoga is void. 'strong' when Jupiter is also in own/exaltation/
+    # moolatrikona or a friend's sign.
     h = house_from(moon, signs["Jupiter"])
-    out.append({"name": "Gajakesari", "present": h in KENDRA, "evaluated": True,
-                "rule": "Jupiter in 1/4/7/10 from Moon",
-                "evidence": [f"Jupiter in house {h} from Moon"]})
+    jdig = dignity("Jupiter", lons["Jupiter"], signs)
+    void = [r for r, ok in (("Jupiter debilitated", jdig == "debilitated"), ("Jupiter combust", combust["Jupiter"])) if ok]
+    out.append({"name": "Gajakesari", "present": h in KENDRA and not void, "evaluated": True,
+                "rule": "Jupiter in 1/4/7/10 from Moon, not debilitated or combust",
+                "strength": (("strong" if jdig in ("exalted", "moolatrikona", "own", "great friend", "friend") else "moderate")
+                             if h in KENDRA and not void else None),
+                "evidence": [f"Jupiter in house {h} from Moon", f"Jupiter dignity: {jdig}"] + void})
 
-    # Budhaditya: Sun and Mercury in the same sign. VARIANT: present whenever conjunct by sign;
-    # strength 'strong' only if Mercury is not combust (our combustion orbs), else 'weak'.
-    present = signs["Sun"] == signs["Mercury"]
+    # Budhaditya: Sun and Mercury in the same sign. Mercury is never more than ~28 deg from the Sun, so the bare
+    # conjunction is common; CONVENTION: the yoga counts only when Mercury is NOT combust (outside the Sun's orb,
+    # 14 deg / 12 deg retrograde). 'strong' when Mercury is also not debilitated.
+    conj = signs["Sun"] == signs["Mercury"]
+    present = conj and not combust["Mercury"]
+    mdig = dignity("Mercury", lons["Mercury"], signs)
     out.append({"name": "Budhaditya", "present": present, "evaluated": True,
-                "rule": "Sun and Mercury in the same sign; strong only if Mercury not combust",
-                "strength": (("weak" if combust["Mercury"] else "strong") if present else None),
+                "rule": "Sun and Mercury in the same sign with Mercury not combust",
+                "strength": (("weak" if mdig == "debilitated" else "strong") if present else None),
                 "evidence": [f"Sun in {SIGNS[signs['Sun']]}", f"Mercury in {SIGNS[signs['Mercury']]}"]
-                + (["Mercury combust"] if present and combust["Mercury"] else [])})
+                + (["Mercury combust: yoga void"] if conj and combust["Mercury"] else [])})
 
     # Chandra-Mangal: Moon and Mars in the same sign OR in mutual 7th (opposition).
     hm = house_from(moon, signs["Mars"])
@@ -300,9 +310,18 @@ def yogas(signs: dict[str, int], lons: dict[str, float], lagna: int | None, comb
             for ref_name, ref in (("lagna", lagna), ("Moon", moon)):
                 if _kendra_from(ref, signs[other]):
                     reasons.append(f"{label} {other} in house {house_from(ref, signs[other])} from {ref_name}")
+        # (d) the debilitation-sign lord aspects the debilitated planet (BPHS / Phaladeepika)
+        dl = SIGN_LORD[s]
+        if dl != planet and s in aspected_signs(dl, signs[dl]):
+            reasons.append(f"debilitation sign lord {dl} aspects {planet}")
+        # (e) the planet is exalted in the navamsa
+        if navamsa_sign(lons[planet]) == EXALT[planet][0]:
+            reasons.append(f"{planet} exalted in navamsa ({SIGNS[EXALT[planet][0]]})")
         out.append({"name": "Neecha Bhanga", "planet": planet, "present": bool(reasons), "evaluated": True,
-                    "rule": "debilitated planet whose debilitation-sign lord, exaltation-sign lord or the planet "
-                            "exalted there is in 1/4/7/10 from lagna or Moon",
+                    "raja": bool(reasons),
+                    "rule": "Neecha Bhanga (Raja) yoga: a debilitated planet whose debilitation-sign lord, exaltation-sign "
+                            "lord or the planet exalted there is in 1/4/7/10 from lagna or Moon; or the sign lord aspects it; "
+                            "or it is exalted in navamsa",
                     "evidence": [f"{planet} debilitated in {SIGNS[s]}"] + reasons})
 
     # Kemadruma: no planet other than Sun/Rahu/Ketu in the 2nd or 12th from Moon.
@@ -317,10 +336,12 @@ def yogas(signs: dict[str, int], lons: dict[str, float], lagna: int | None, comb
                 cancel.append(f"{p} in house {house_from(moon, signs[p])} from Moon")
             if _kendra_from(lagna, signs[p]):
                 cancel.append(f"{p} in house {house_from(lagna, signs[p])} from lagna")
+        if moon in aspected_signs("Jupiter", signs["Jupiter"]) and not _kendra_from(moon, signs["Jupiter"]):
+            cancel.append("Jupiter aspects the Moon")
     out.append({"name": "Kemadruma", "present": kema, "cancelled": bool(cancel) if kema else None,
                 "evaluated": True,
                 "rule": "no Mars/Mercury/Jupiter/Venus/Saturn in 2nd or 12th from Moon; cancelled if any of "
-                        "them is in 1/4/7/10 from Moon or lagna",
+                        "them is in 1/4/7/10 from Moon or lagna, or Jupiter aspects the Moon",
                 "evidence": ([f"{p} in house {house_from(moon, signs[p])} from Moon" for p in flank] or
                              ["2nd and 12th from Moon empty of Mars..Saturn"]) + cancel})
 
@@ -406,6 +427,12 @@ def chart_from_longitudes(lons: dict[str, float], lagna_lon: float | None = None
                                 "lord_in_house": house_from(lagna, signs[lord])})
 
     d9_moon_uncertain = bool(moon_uncertain and moon_uncertain.get("navamsa"))
+    digs = {p["planet"]: p["dignity"] for p in planets}
+    lagna_lord = None
+    if time_known:
+        ll = SIGN_LORD[lagna]
+        lagna_lord = {"planet": ll, "sign": SIGNS[signs[ll]], "rashi": RASHIS[signs[ll]],
+                      "house": house_from(lagna, signs[ll]), "dignity": digs[ll]}
     return {
         "time_known": time_known,
         "lagna": ({"sign": SIGNS[lagna], "rashi": RASHIS[lagna], "sign_index": lagna, "lon": round(lagna_lon, 4),
@@ -417,8 +444,16 @@ def chart_from_longitudes(lons: dict[str, float], lagna_lon: float | None = None
                     "vargottama": [p for p in GRAHAS if navamsa_sign(lons[p]) == signs[p]],
                     "moon_uncertain": d9_moon_uncertain},
         "dasha": dasha_block(lons["Moon"], birth_utc, approximate=not time_known),
-        "yogas": yogas(signs, lons, lagna, combust),
+        "yogas": yogas(signs, lons, lagna, combust) + deep.extra_yogas(signs, lagna, digs),
         "manglik": manglik(signs, lagna),
+        # engine v5 (additive): Ashtakavarga, nakshatra lore, dispositor, lagna lord
+        "ashtakavarga": deep.ashtakavarga(signs, lagna),
+        "moon_nakshatra": deep.nakshatra_info(lons["Moon"]),
+        "lagna_nakshatra": deep.nakshatra_info(lagna_lon) if time_known else None,
+        "moon_dispositor": deep.dispositor("Moon", signs, lagna, digs),
+        "lagna_lord": lagna_lord,
+        "conventions": {"ayanamsa": "Lahiri (Chitrapaksha)", "nodes": "mean", "houses": "whole sign",
+                        "dasha_year_days": YEAR_DAYS, "ephemeris": "Moshier"},
     }
 
 

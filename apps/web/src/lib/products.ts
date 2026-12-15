@@ -13,6 +13,8 @@ export const PRODUCTS = {
   // `years` is created by migration 0009 (Your 2027): years(id text pk, paid boolean ...)
   year_full:     { paise: PRICE.year,   label: "Your 2027, full year", table: "years", sold: true },
   match_pack3:   { paise: PRICE.pack3,  label: "3-match pack", table: null, sold: true },
+  // Gift a 2027 (migration 0015): a `gifts` row; the friend's next 2027 opens in full (lib/gift.ts)
+  year_gift:     { paise: PRICE.year,   label: "Gift: someone's 2027, full year", table: "gifts", sold: true },
   // legacy, not sold
   single_scan:   { paise: TIERS.single.paise, label: "Single Scan", table: "scans", sold: false },
   roast_pack:    { paise: TIERS.single.paise, label: "Rashi Roast pack", table: "roasts", sold: false },

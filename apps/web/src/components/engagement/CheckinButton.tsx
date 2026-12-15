@@ -14,6 +14,7 @@ export default function CheckinButton({ done, streak }: { done: boolean; streak:
     const r = await postJSON<{ streak: number }>("/api/daily/checkin", {});
     if (!r.ok) { setS((x) => ({ ...x, busy: false, err: r.error })); return; }
     setS({ done: true, streak: r.data.streak, busy: false, err: null });
+    window.dispatchEvent(new Event("aa:checked-in")); // the one moment the home-screen offer may appear (InstallPrompt)
     router.refresh();
   }
 

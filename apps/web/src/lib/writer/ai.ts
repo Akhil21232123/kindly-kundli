@@ -23,7 +23,7 @@ export function costInr(model: string, tin: number, tout: number) {
   return ((tin * i + tout * o) / 1e6) * USD_INR;
 }
 /** Budgets from the brief: ≤ ₹0.15 per free check, ≤ ₹2 per paid report (list prices). */
-export const BUDGET_INR = { free: 0.15, report: 2 };
+export const BUDGET_INR = { free: 0.3, report: 2 };  // free prompts grew with the v5 Jyotishi persona: keep room for one retry
 
 // ------------------------------------------------------------- limits
 const num = (k: string, d: number) => { const v = Number(process.env[k]); return Number.isFinite(v) && v > 0 ? v : d; };

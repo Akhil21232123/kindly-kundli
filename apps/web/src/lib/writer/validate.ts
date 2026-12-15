@@ -5,6 +5,7 @@
  */
 import { cleanCopy } from "../features/safety";
 import type { Fact, Labels } from "./facts";
+import { isSpecific, numbersBacked, styleProblems } from "./jyotish";
 
 export type Para = { text: string; cites: string[] };
 export type FreeCopy = {
@@ -44,7 +45,23 @@ export function citeError(cites: unknown, ids: Set<string>, where: string): stri
   return null;
 }
 
-function paraErrors(p: unknown, ids: Set<string>, where: string, minW: number, maxW: number): string[] {
+/**
+ * Specificity (owner, 15 Dec: "absolute spot-on, deep details"): with the fact pool given, a paragraph must name at
+ * least one graha / rashi / nakshatra / yoga / koota that its cited facts carry, must not use generic filler or Western
+ * sign names, and (paid copy) every number it writes must appear in a cited fact.
+ */
+function specificityErrors(text: string, cites: unknown, byId: Map<string, Fact> | undefined, where: string, digits: boolean): string[] {
+  // check copy goes through indianText at render (api/check, s/[id]), so Western names are translated there
+  const e = styleProblems(text, false).map((x) => `${where}: ${x}`);
+  if (!byId || !Array.isArray(cites)) return e;
+  const cited = cites.map((c) => byId.get(String(c))).filter((f): f is Fact => !!f);
+  if (!cited.length) return e;
+  if (!isSpecific(text, cited)) e.push(`${where}: too generic: name the graha, rashi, nakshatra, yoga or koota from the facts you cite`);
+  if (digits && !numbersBacked(text, cited)) e.push(`${where}: a number that is not in the cited facts`);
+  return e;
+}
+
+function paraErrors(p: unknown, ids: Set<string>, where: string, minW: number, maxW: number, byId?: Map<string, Fact>, digits = true): string[] {
   const e: string[] = [];
   const o = p as Partial<Para>;
   if (!o || !str(o.text)) return [`${where}: missing text`];
@@ -53,23 +70,27 @@ function paraErrors(p: unknown, ids: Set<string>, where: string, minW: number, m
   if (!safeText(o.text)) e.push(`${where}: ${UNSAFE}`);
   const ce = citeError(o.cites, ids, where);
   if (ce) e.push(ce);
+  else e.push(...specificityErrors(o.text, o.cites, byId, where, digits));
   return e;
 }
 
 /** Digits are not allowed in free copy (labels excepted) so no score digit can ever leak. */
 const hasDigitsOutsideLabels = (text: string, L: Labels) => /\d/.test(text.split(L.a).join("").split(L.b).join(""));
 
-export function validateFreeCopy(raw: unknown, facts: Fact[], L: Labels): { ok: true; copy: FreeCopy } | { ok: false; errors: string[] } {
+/** `strict` (default) adds the specificity checks; cached copy is re-validated on read with strict=false so copy written
+ * before those checks existed keeps showing (the facts and safety filters are still enforced). */
+export function validateFreeCopy(raw: unknown, facts: Fact[], L: Labels, strict = true): { ok: true; copy: FreeCopy } | { ok: false; errors: string[] } {
   const errors: string[] = [];
   const o = raw as Partial<FreeCopy> | null;
   if (!o || !Array.isArray(o.roasts) || !Array.isArray(o.teasers)) return { ok: false, errors: ["shape"] };
   const idsBy = { a: new Set(facts.filter((f) => f.scope === "a").map((f) => f.id)), b: new Set(facts.filter((f) => f.scope === "b").map((f) => f.id)) };
+  const byId = strict ? new Map(facts.map((f) => [f.id, f])) : undefined;
   const roasts: FreeCopy["roasts"] = [];
   for (const key of ["a", "b"] as const) {
     const r = o.roasts.find((x) => x && (x as { key?: string }).key === key);
     if (!r) { errors.push(`roast ${key}: missing`); continue; }
     // A person's roast may only cite that person's own chart facts.
-    errors.push(...paraErrors(r, idsBy[key], `roast ${key}`, 4, 30));
+    errors.push(...paraErrors(r, idsBy[key], `roast ${key}`, 4, 30, byId, false));
     if (str(r.text) && hasDigitsOutsideLabels(r.text, L)) errors.push(`roast ${key}: digits`);
     roasts.push({ key, text: String(r.text ?? "").trim(), cites: Array.isArray(r.cites) ? r.cites.map(String) : [] });
   }
@@ -81,6 +102,7 @@ export function validateFreeCopy(raw: unknown, facts: Fact[], L: Labels): { ok: 
     if (words(title) > 8 || title.length > 60) errors.push(`teaser ${id}: too long`);
     if (hasDigitsOutsideLabels(title, L)) errors.push(`teaser ${id}: digits`);
     if (!safeText(title)) errors.push(`teaser ${id}: ${UNSAFE}`);
+    errors.push(...styleProblems(title, false).map((x) => `teaser ${id}: ${x}`));
     teasers.push({ id, title });
   }
   return errors.length ? { ok: false, errors } : { ok: true, copy: { roasts, teasers } };
@@ -95,8 +117,9 @@ export type PartSpec = {
 export type PartOut = { sections: SectionOut[]; verdict?: Para; story?: StorySlide[] };
 
 /** Validates one report part (sections / verdict / story) against the pool. */
-export function validatePart(raw: unknown, spec: PartSpec, ids: Set<string>): { ok: true; part: PartOut } | { ok: false; errors: string[] } {
+export function validatePart(raw: unknown, spec: PartSpec, ids: Set<string>, facts?: Fact[]): { ok: true; part: PartOut } | { ok: false; errors: string[] } {
   const errors: string[] = [];
+  const byId = facts ? new Map(facts.map((f) => [f.id, f])) : undefined;
   const o = raw as { sections?: unknown[]; verdict?: unknown; story?: unknown[] } | null;
   if (!o || typeof o !== "object") return { ok: false, errors: ["shape"] };
   const part: PartOut = { sections: [] };
@@ -104,11 +127,11 @@ export function validatePart(raw: unknown, spec: PartSpec, ids: Set<string>): { 
     const got = (Array.isArray(o.sections) ? o.sections : []).find((x) => (x as { id?: string })?.id === s.id) as { paragraphs?: unknown[] } | undefined;
     const paras = Array.isArray(got?.paragraphs) ? got!.paragraphs : [];
     if (paras.length < s.min || paras.length > s.max) errors.push(`${s.id}: ${paras.length} paragraphs`);
-    paras.forEach((p, i) => errors.push(...paraErrors(p, ids, `${s.id}[${i}]`, 6, 70)));
+    paras.forEach((p, i) => errors.push(...paraErrors(p, ids, `${s.id}[${i}]`, 6, 70, byId)));
     part.sections.push({ id: s.id, paragraphs: paras.map((p) => ({ text: String((p as Para).text ?? "").trim(), cites: ((p as Para).cites ?? []).map(String) })) });
   }
   if (spec.verdict) {
-    errors.push(...paraErrors(o.verdict, ids, "verdict", 6, 50));
+    errors.push(...paraErrors(o.verdict, ids, "verdict", 6, 50, byId));
     const v = o.verdict as Para | undefined;
     part.verdict = { text: String(v?.text ?? "").trim(), cites: (v?.cites ?? []).map(String) };
   }
@@ -122,6 +145,7 @@ export function validatePart(raw: unknown, spec: PartSpec, ids: Set<string>): { 
       if (!safeText(String(s?.body ?? "")) || !safeText(String(s?.title ?? ""))) errors.push(`story[${i}]: ${UNSAFE}`);
       const ce = citeError(s?.cites, ids, `story[${i}]`);
       if (ce) errors.push(ce);
+      else if (str(s?.body)) errors.push(...specificityErrors(`${s.title ?? ""} ${s.body}`, s.cites, byId, `story[${i}]`, true));
     });
     part.story = st.map((s) => ({ kind: String(s?.kind), title: String(s?.title ?? "").trim(), body: String(s?.body ?? "").trim(), cites: (s?.cites ?? []).map(String) }));
   }

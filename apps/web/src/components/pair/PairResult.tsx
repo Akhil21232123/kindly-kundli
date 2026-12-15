@@ -19,7 +19,9 @@ import { EclipseReveal, Guna, gunaText } from "@/components/pay/EclipseReveal";
 import { PackOffer, Paywall } from "@/components/pay/Paywall";
 import { usePay, type Pay } from "@/components/pay/usePay";
 import { SavePrompt, SignupGate } from "@/components/cosmic/SignupGate";
-import { useSignupGate, useUnlockReturn } from "@/lib/use-signup-gate";
+import { useAccount, useSignupGate, useUnlockReturn } from "@/lib/use-signup-gate";
+import { prefetchCard, shareImage, withRef } from "@/lib/share";
+import { ReferNudge } from "@/components/share/ReferPanel";
 import { PairNext } from "./PairNext";
 import { Marksheet } from "./Marksheet";
 import { PairSky } from "./PairSky";
@@ -177,6 +179,7 @@ function PairView({ r }: { r: FreeResult }) {
             {unlocked === "bundle" && <p className="pr-dim pr-bundle">Both people&apos;s full Your 2027 is included. <a href="/2027">Open Your 2027</a></p>}
             <ShareRow r={r} total={report.sheet.total} />
             <PackOffer checkId={r.id} pay={pay} />
+            <ReferNudge surface="match" />
           </>
         ) : (
           fresh ? <CosmicLoader kind="report" overlay={false} note="Paid. The full marksheet is being written from both kundlis." />
@@ -204,6 +207,21 @@ function ShareRow({ r, total }: { r: FreeResult; total: number }) {
   const url = typeof location !== "undefined" ? `${location.origin}/check/${r.id}` : `/check/${r.id}`;
   const t = gunaText(total);
   const text = `${r.receipt.pairType}: ${t}/36 on AstroApocalypse. The full match opens for both of us:`;
+  const a = useAccount();
+  const ref = a?.user ? a.ref ?? null : null;
+  const [busy, setBusy] = useState(false);
+  const card = `/api/card/${r.id}?fmt=story${ref ? `&ref=${ref}` : ""}`;
+  useEffect(() => { prefetchCard(card); }, [card]);
+  // Story card (paid only: this row renders after unlock, and only when the person taps). Score + names + rashis; the
+  // QR opens a fresh match with the sharer's invite, never this report.
+  async function story() {
+    track("share_click", { surface: "report", channel: "story" }, r.id);
+    setBusy(true);
+    const res = await shareImage(card, withRef("/check", ref), `${r.receipt.pairType}: ${t}/36. Check yours:`, "astroapocalypse-match");
+    setBusy(false);
+    if (res === "saved") toast("Card saved and link copied. Post the card, add the link sticker.", { tone: "success" });
+    else if (res === "failed") toast("Couldn't make the card. Try again.", { tone: "error" });
+  }
   return (
     <div className="pr-share">
       <Caption>It opens for both of you</Caption>
@@ -215,6 +233,9 @@ function ShareRow({ r, total }: { r: FreeResult; total: number }) {
           try { await navigator.clipboard.writeText(url); toast("Link copied.", { tone: "success" }); } catch { toast(url); }
         }}><span>Copy link</span></button>
       </div>
+      <button className="f-btn f-btn--line f-btn--block" onClick={story} disabled={busy} aria-busy={busy || undefined}>
+        <span>{busy ? "Making your card…" : "Share our score to Story"}</span><span className="f-btn__glyph" aria-hidden="true">↗</span>
+      </button>
     </div>
   );
 }

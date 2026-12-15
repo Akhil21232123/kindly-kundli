@@ -9,6 +9,10 @@ import { Suspense } from "react";
 import { connection } from "next/server";
 import { BtnLink, Caption, EntertainmentNote, Title } from "@/components/film";
 import { AccountPanel } from "@/components/cosmic/AccountPanel";
+import { ReferPanel } from "@/components/share/ReferPanel";
+import { creditsLeft } from "@/lib/checks";
+import { getOrCreateCode, recordDevice, referralStats } from "@/lib/referral";
+import { SITE_URL } from "@/lib/site/url";
 import { getServerUser } from "@/lib/auth-server";
 import { q } from "@/lib/db";
 import { anonId } from "@/lib/server";
@@ -23,6 +27,7 @@ export default function Page({ searchParams }: Props) {
 
 type Sky = { id: string; nick: string; nak: string; rashi: string; created_at: string };
 type Yr = { id: string; nick: string; paid: boolean };
+type Gift = { id: string; paid: boolean; redeemed_at: string | null };
 type Match = { id: string; a_nick: string; b_nick: string; mode: string; unlocked_tier: string | null; paid: boolean; created_at: string };
 
 async function Me({ searchParams }: Props) {
@@ -40,6 +45,13 @@ async function Me({ searchParams }: Props) {
       or a_cosmic_id in (select id from cosmic_ids where ${who}) or b_cosmic_id in (select id from cosmic_ids where ${who})
       order by created_at desc limit 50`, args),
   ]) : [[], [], []];
+  const [code, stats, credits, gifts] = await Promise.all([
+    user ? getOrCreateCode(user.id).catch(() => null) : null,
+    referralStats(user?.id ?? null),
+    creditsLeft(anon),
+    anon ? q<Gift>(`select id, paid, redeemed_at from gifts where anon_id=$1 and paid order by created_at desc limit 20`, [anon]) : [],
+  ]);
+  if (user) await recordDevice(user.id).catch(() => {});
   const empty = !skies.length && !years.length && !matches.length;
   return (
     <main className="me">
@@ -68,6 +80,11 @@ async function Me({ searchParams }: Props) {
           {matches.map((m) => <Link key={m.id} href={`/check/${m.id}`} className="me-row"><b>{m.a_nick} × {m.b_nick}</b><span>{m.unlocked_tier || m.paid ? "Unlocked" : "Sealed"}</span></Link>)}
         </section>
       )}
+      <section className="me-sec">{gifts.length > 0 && <h2 className="f-title f-title--s">Gifts</h2>}
+        {gifts.map((g) => <Link key={g.id} href={`/gift/${g.id}`} className="me-row"><b>A 2027 you gifted</b><span>{g.redeemed_at ? "Opened" : "Not opened yet"}</span></Link>)}
+        <Link href="/gift" className="me-row"><b>Gift someone their 2027</b><span>All twelve months, for a friend →</span></Link>
+      </section>
+      <ReferPanel link={code ? `${SITE_URL}/r/${code}` : null} stats={stats} credits={credits} />
       <AccountPanel email={user?.email ?? null} signedIn={!!user} status={status} />
       <EntertainmentNote />
     </main>

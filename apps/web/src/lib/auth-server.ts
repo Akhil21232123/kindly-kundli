@@ -2,6 +2,7 @@ import "server-only";
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
 import { q } from "./db";
+import { attributeReferral, recordDevice } from "./referral";
 import { ANON_COOKIE, anonCookieOptions } from "./server";
 
 /** Sign-in is optional and only offered after payment. Without these env vars everything stays anonymous. */
@@ -60,5 +61,8 @@ export async function adoptAccount(userId: string) {
   if (dev && dev !== canon) await q(`select merge_anon($1, $2)`, [dev, canon]);
   try { jar.set(ANON_COOKIE, canon, anonCookieOptions()); } catch { /* read-only context */ }
   const r = await claimForUser(userId, canon);
-  return { anon: canon, moved: !!dev && dev !== canon, ...r };
+  // referral (lib/referral.ts): this device is the account's; a friend's invite cookie attributes the account now
+  await recordDevice(userId).catch((e) => console.error("recordDevice", e));
+  const referral = await attributeReferral(canon, userId);
+  return { anon: canon, moved: !!dev && dev !== canon, referral, ...r };
 }

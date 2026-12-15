@@ -61,7 +61,7 @@ export function buildFreeResult(o: {
   const person = (key: "a" | "b") => {
     const c = m[key];
     return {
-      key, label: o.labels[key], sun: c.sun_sign_western, moonRashi: c.moon.rashi, nakshatra: c.moon.nakshatra,
+      key, label: o.labels[key], sun: c.sun_sign_vedic, moonRashi: c.moon.rashi, nakshatra: c.moon.nakshatra,
       yoni: c.moon.yoni ?? null, yoniSanskrit: c.moon.yoni ? YONI_SANSKRIT[c.moon.yoni] ?? null : null, gana: c.moon.gana ?? null,
       timeKnown: c.time_known,
     };

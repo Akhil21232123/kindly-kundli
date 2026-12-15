@@ -71,7 +71,7 @@ export async function markPaid(razorpayOrderId: string, paymentId: string | null
     }
   } else if (o.product === "match_pack3") {
     if (o.anon_id) {
-      await q(`insert into match_credits(anon_id, user_id, order_id, credits) values ($1,$2,$3,$4) on conflict (order_id) do nothing`,
+      await q(`insert into match_credits(anon_id, user_id, order_id, credits) values ($1,$2,$3,$4) on conflict (order_id, kind) do nothing`,
         [o.anon_id, o.user_id, o.id, PACK3_MATCHES]);
     }
   } else {

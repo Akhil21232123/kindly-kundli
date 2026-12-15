@@ -14,6 +14,8 @@ import { EditSky } from "./EditSky";
 import type { BirthDraft } from "./BirthForm";
 import { rewindPlace, viewBodies } from "./sky-view";
 import { OPEN_FORM_EVENT } from "@/components/home/events";
+import { prefetchCard, shareImage, withRef } from "@/lib/share";
+import { useAccount } from "@/lib/use-signup-gate";
 
 // The form (date + city pickers) is not in the landing's first load: it is fetched a moment after the page settles
 // (or on the tap) and kept here, so "Rewind" renders it in the same frame (a lazy() boundary would wait ~300 ms).
@@ -153,11 +155,24 @@ export function HomeFilm({ priceLine }: { priceLine: string }) {
 
 export function ShareButton({ id, nick }: { id: string; nick: string }) {
   const [copied, setCopied] = useState(false);
+  const acct = useAccount();
+  const ref = acct?.user ? acct.ref ?? null : null;
+  const card = `/api/id/${id}/card${ref ? `?ref=${ref}` : ""}`;
+  useEffect(() => { prefetchCard(card); }, [card]);
+  // Phones: the Rashi Patra story card + link (Instagram / WhatsApp status). Elsewhere: the link (share sheet or copy).
+  // Public data only: nickname, rashi, nakshatra, yoni, gana. The link carries the sharer's invite when signed in.
   async function share() {
-    const url = `${location.origin}/id/${id}?ch=share`;
+    const url = withRef(`/id/${id}?ch=share`, ref);
+    const text = "Maine apna birth-night sky dekha. Tum bhi dekho:";
     window.dispatchEvent(new CustomEvent("aa:share-id", { detail: { id } }));
+    let canFiles = false;
+    try { canFiles = !!navigator.canShare?.({ files: [new File([""], "x.png", { type: "image/png" })] }); } catch {}
+    if (canFiles) {
+      const r = await shareImage(card, url, text, "astroapocalypse-sky");
+      if (r !== "failed") return;
+    }
     try {
-      if (navigator.share) { await navigator.share({ title: `${nick}'s sky`, text: "Maine apna birth-night sky dekha. Tum bhi dekho:", url }); return; }
+      if (navigator.share) { await navigator.share({ title: `${nick}'s sky`, text, url }); return; }
       await navigator.clipboard.writeText(url); setCopied(true); setTimeout(() => setCopied(false), 1800);
     } catch {}
   }

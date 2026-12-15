@@ -109,10 +109,10 @@ export async function splitState(checkId: string): Promise<{ paid: number[]; nex
   return { paid, next, nextPaise: next ? splitParts(TIERS.match.paise)[next - 1] : null };
 }
 
-/** Unspent 3-match-pack credits for this browser. */
+/** Unspent match credits (3-match pack, referral rewards) for this browser, once past their hold (available_at). */
 export async function creditsLeft(anon: string | null): Promise<number> {
   if (!anon) return 0;
-  const rows = await q<{ n: number }>(`select coalesce(sum(credits - used), 0)::int as n from match_credits where anon_id=$1`, [anon]);
+  const rows = await q<{ n: number }>(`select coalesce(sum(credits - used), 0)::int as n from match_credits where anon_id=$1 and available_at <= now()`, [anon]);
   return rows[0]?.n ?? 0;
 }
 
@@ -132,7 +132,7 @@ export async function redeemCredit(anon: string, checkId: string): Promise<{ unl
     const done = await client.query(`select 1 from credit_redemptions where check_id=$1`, [checkId]);
     if (tierRank(have) >= tierRank("match") || done.rows.length) { await client.query("commit"); return { unlocked: have ?? "match", spent }; }
     const c = await client.query<{ id: number }>(
-      `select id from match_credits where anon_id=$1 and used < credits order by created_at limit 1 for update`, [anon]);
+      `select id from match_credits where anon_id=$1 and used < credits and available_at <= now() order by created_at limit 1 for update`, [anon]);
     if (!c.rows[0]) { await client.query("rollback"); return { unlocked: null, spent }; }
     await client.query(`insert into credit_redemptions(check_id, credit_id, anon_id) values ($1,$2,$3)`, [checkId, c.rows[0].id, anon]);
     await client.query(`update match_credits set used = used + 1 where id=$1`, [c.rows[0].id]);

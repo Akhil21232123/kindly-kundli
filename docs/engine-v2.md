@@ -200,3 +200,24 @@ The headline number stays the Guna Milan /36.
 
 Known residual differences: ~1–3 days on dasha dates from ephemeris (Moshier vs Swiss files), ayanamsa variant and
 year length. Synastry weights/polarities are product conventions, not classical scores.
+
+## Engine v5 additions (15 Dec 2026, additive: old fields unchanged)
+Conventions: sidereal **true Lahiri** (Swiss Ephemeris `FLG_SIDEREAL`, nutation included), **mean nodes** everywhere
+(chart, gochar, daily; Vimshottari depends only on the Moon), whole-sign houses, 365.25-day dasha years, Moshier ephemeris.
+
+Audit fixes: Yoni Horse–Deer = 3 (was 1); v1/v2 sign split at 29.99996° (longitudes rounded once, before the sign);
+the tropical "sun sign" no longer reaches the writer (indianText turned it into a wrong rashi); Gajakesari void when Guru
+is debilitated or combust; Budhaditya void when Budh is combust (stricter than Drik, documented); Neecha Bhanga adds
+"debilitation lord aspects it" and "exalted in navamsa"; Kemadruma also cancelled by Guru's aspect on the Moon.
+
+`/v2/chart` adds: `ashtakavarga` {bav per graha by sign, sav, lagna_included, par}, `moon_nakshatra` / `lagna_nakshatra`
+{lord, deity, symbol, theme, gana, pada, pada_navamsa}, `moon_dispositor`, `lagna_lord`, `conventions`, and yogas
+Raja, Yogakaraka, Dhana, Viparita Raja (Harsha/Sarala/Vimala), Parivartana (Maha/Khala/Dainya), each with rule + evidence
+(lagna yogas are `evaluated: false` without birth time). BAV tables: BPHS ch. 66 (totals 48/49/39/54/56/52/39 = 337).
+
+`/v2/year` adds per graha `bindus`, `bindu_strength`, `av_effect` (= 0.5 × house rule + (bindus − par)/par); the month
+score/band use it (`weighting: "ashtakavarga"`, cut-offs re-measured: services/astro/scripts/calibrate_av.py); per month
+`dasha` {maha, antar, pratyantar} and, with birth time, `lagna` {houses, double_transit}; year `lagna.double_transit`.
+
+`/engage/transits` adds degree/nakshatra/pada per graha, `panchang` (tithi, vara, nakshatra, yoga, karana at sunrise,
+New Delhi; sunrise, sunset, Rahu Kaal), `ingress` and `stations` since the previous day.

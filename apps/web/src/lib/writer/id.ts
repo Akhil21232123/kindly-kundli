@@ -8,41 +8,54 @@ import { BANNED, coupletFor } from "../copy/id-lines";
 import type { CosmicRow } from "../cosmic";
 import { q } from "../db";
 import { aiAvailable, callJSON } from "./ai";
-import { ANON, chartFacts } from "./facts";
+import { ANON, chartFacts, type Fact } from "./facts";
+import { GLOSSARY, isSpecific, styleProblems } from "./jyotish";
 import { factLines } from "./prompts";
 
 const SCHEMA = {
   type: "object", additionalProperties: false, required: ["reading", "cites"],
   properties: {
-    reading: { type: "string", description: "2-3 sentences, 35-70 words, second person ('you'), about Person A" },
+    reading: { type: "string", description: "3-4 sentences, 45-95 words, second person ('you'), about Person A" },
     cites: { type: "array", items: { type: "string" }, minItems: 2, maxItems: 5 },
   },
 } as const;
 
 const inflight = new Map<string, Promise<string | null>>();
 
-export function idPrompt(row: Pick<CosmicRow, "chart">): { prompt: string; ids: Set<string> } {
+/** Pure: the exact prompt (also dumped by scripts/prompt-dump.mjs). The facts are chart facts with ANON labels. */
+export function idPrompt(row: Pick<CosmicRow, "chart">): { prompt: string; ids: Set<string>; facts: Fact[] } {
   const facts = chartFacts(row.chart, "a", ANON);
+  const has = (id: string) => facts.some((f) => f.id === id);
   return {
+    facts,
     ids: new Set(facts.map((f) => f.id)),
-    prompt: `Write the personal reading on someone's "Rashi Patra" (their Vedic birth-chart ID card). Speak to them as "you".
-Use Indian names for things: Chandra (Moon), Surya (Sun), Mangal, Budh, Guru, Shukra, Shani, Rahu, Ketu; rashi names (Mesha, Kanya...), nakshatra names. Never Western sign names.
-- reading: 2-3 sentences, 35-70 words. Lead with what their Chandra nakshatra says about how they move through life, then one specific placement or yoga from the facts that makes them THEM, then end on a genuine strength. Funny-warm, light Hinglish allowed. No digits, no dates.
-- cites: 2-5 fact ids you used, copied exactly.
-FACTS (id | title | evidence | topic polarity):
+    prompt: `TASK: the personal reading on someone's Rashi Patra (their Vedic birth-chart ID card). Speak to them as "you". It is the first thing they read about themselves, so it must feel uncannily specific.
+Write "reading": 3-4 sentences, 45-95 words, no digits, no dates:
+1. Open with their Chandra nakshatra ${has("chart.a.nakshatra") ? "through its deity, symbol and ruling graha (fact chart.a.nakshatra)" : "(fact chart.a.core)"}: what it says about how their mind moves. One vivid image, not a list of traits.
+2. Then the ONE most distinctive thing in the chart, in this priority: a present yoga (name it and, in a few words, the rule that formed it), an exalted or debilitated graha, the lagna lord's placement, the Moon's dispositor, a vargottama graha. Name the graha and its rashi.
+3. Then their current era: the running Mahadasha and Antardasha lords and the theme they bring (no dates).
+4. End on a genuine strength they can use right now, tied to a fact.
+Funny-warm, light Hinglish allowed. Explain any jargon in a few words. If a fact is low confidence (birth time unknown), soften it ("likely").
+"cites": 2-5 fact ids you used, copied exactly.
+${GLOSSARY}
+FACTS (id | title | evidence | topic polarity | why):
 ${factLines(facts)}`,
   };
 }
 
-export function validateReading(data: unknown, ids: Set<string>): string | null {
+/** The reading if valid, else null. With `facts`, also enforces specificity (names a graha/nakshatra/yoga it cites). */
+export function validateReading(data: unknown, ids: Set<string>, facts?: Fact[]): string | null {
   const d = data as { reading?: unknown; cites?: unknown };
   if (typeof d?.reading !== "string" || !Array.isArray(d.cites)) return null;
   const text = d.reading.trim().replace(/\s+/g, " ");
   const words = text.split(" ").length;
-  if (words < 25 || words > 90) return null;
-  if (/\d/.test(text) || BANNED.test(text)) return null;
-  if (/\b(aries|taurus|gemini|cancer|leo|virgo|libra|scorpio|sagittarius|capricorn|aquarius|pisces)\b/i.test(text)) return null;
+  if (words < 30 || words > 105) return null;
+  if (/\d/.test(text) || BANNED.test(text) || styleProblems(text).length) return null;
   if (!d.cites.length || !d.cites.every((c) => typeof c === "string" && ids.has(c))) return null;
+  if (facts) {
+    const byId = new Map(facts.map((f) => [f.id, f]));
+    if (!isSpecific(text, (d.cites as string[]).map((c) => byId.get(c)!).filter(Boolean))) return null;
+  }
   return text;
 }
 
@@ -53,12 +66,12 @@ export function generateIdReading(row: CosmicRow): Promise<string | null> {
   const hit = inflight.get(row.id);
   if (hit) return hit;
   const p = (async () => {
-    const { prompt, ids } = idPrompt(row);
+    const { prompt, ids, facts } = idPrompt(row);
     let why = "";
     for (let attempt = 0; attempt < 2; attempt++) {
-      const r = await callJSON({ mode: "free", logKind: "id", checkId: row.id, kind: "fast", prompt, schema: SCHEMA, maxTokens: 350, timeoutMs: 9000,
-        retryNote: attempt ? "keep it 35-70 words, no digits, Indian names only, cite real fact ids" : undefined });
-      const reading = r.data ? validateReading(r.data, ids) : null;
+      const r = await callJSON({ mode: "free", logKind: "id", checkId: row.id, kind: "fast", prompt, schema: SCHEMA, maxTokens: 450, timeoutMs: 9000,
+        retryNote: attempt ? "keep it 45-95 words, no digits, Indian names only (rashis, grahas), name the nakshatra and graha from the facts you cite, cite real fact ids" : undefined });
+      const reading = r.data ? validateReading(r.data, ids, facts) : null;
       if (reading) {
         await q(`update cosmic_ids set copy = $2 where id = $1`, [row.id, { couplet: coupletFor(row.id, row.chart.moon.nakshatra_index), reading, ai: true }]);
         return reading;

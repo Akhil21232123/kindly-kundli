@@ -3,68 +3,72 @@
  * (ids + titles + evidence, built with the ANON labels "Person A"/"Person B"), and the relationship type.
  * Never nicknames, birth dates, times or places; real labels are substituted back server-side.
  */
-import type { Fact, Labels } from "./facts";
+import type { MatchV2 } from "../engine-types";
+import { ANON, factPool, type Fact, type Labels } from "./facts";
 import type { Relationship } from "./fallback";
-import { SECTION_TITLE, type ContentTier } from "./report";
+import { AI_SPEC, SECTION_TITLE, type ContentTier } from "./report";
+import { factLine, GLOSSARY, SYSTEM } from "./jyotish";
 import type { PartSpec } from "./validate";
 import { TEASER_IDS } from "./validate";
 
-export const STYLE = `You write copy for AstroApocalypse, an entertainment-only Vedic astrology app for Indian Gen Z.
-Voice: funny, warm, roast-y but kind. Light Hinglish is welcome (yaar, scene, kalesh, bas, pakka). Short punchy sentences, mobile-first.
-HARD RULES (breaking any = output rejected):
-1. Use ONLY the facts given. Every paragraph/slide cites 1-4 fact ids in "cites", copied exactly. Never state a placement, yoga, period, date, score or dosha that is not in a cited fact's title or evidence.
-2. Roast the stars, never the person: no jokes about body, looks, weight, skin, height, caste, religion, gender, sexuality or family. No slurs, no swearing.
-3. No predictions about health, illness, fertility, children, death, marriage outcomes (will/won't marry, divorce, breakup) or losing money. Talk about vibes and themes, not events.
-4. Never mention Varna or any caste label.
-5. Refer to people only by the labels given. Do not invent names.
-6. It's for entertainment: playful, never fatalistic. Explain doshas calmly, always with their cancellations when the facts give them.
-Output JSON only, matching the schema.`;
+/** System prompt for every writer call (provider.ts sends it as `system`). Persona + hard rules: lib/writer/jyotish.ts. */
+export const STYLE = SYSTEM;
 
 const REL: Record<Relationship, string> = {
   partner: "a couple", crush: "a crush (not together yet)", ex: "exes (keep it light, no 'get back together' predictions)",
-  bestie: "best friends (platonic)", cofounder: "startup cofounders (platonic, work)", roommate: "roommates (platonic)",
+  bestie: "best friends (platonic: no romance words)", cofounder: "startup cofounders (platonic, work: no romance words)", roommate: "roommates (platonic: no romance words)",
 };
 
-/** Compact one-line-per-fact encoding to keep tokens (and cost) low. */
+/** Compact one-line-per-fact encoding (Indian names, rule kept as "why" for yogas) to keep tokens and cost low. */
 export function factLines(facts: Fact[]): string {
-  return facts
-    .map((f) => `${f.id} | ${f.title} | ${f.evidence.filter((e) => !e.startsWith("rule:")).join("; ")} | ${f.topic} ${f.polarity > 0 ? "+" : ""}${f.polarity}${f.confidence === "high" ? "" : ` (${f.confidence} confidence)`}`)
-    .join("\n");
+  return facts.map((f) => factLine(f, /\.yoga\./.test(f.id))).join("\n");
 }
 
+const FACT_HEADER = "FACTS (id | title | evidence | topic polarity | why):";
+
 export function freePrompt(facts: Fact[], L: Labels, rel: Relationship): string {
-  return `Relationship: ${REL[rel]}. People: "${L.a}" (facts chart.a.*), "${L.b}" (facts chart.b.*).
+  return `TASK: the free preview of a compatibility check. Relationship: ${REL[rel]}. People: "${L.a}" (facts chart.a.*) and "${L.b}" (facts chart.b.*). The match score is sealed: never hint at it.
 Write:
-- roasts: exactly 2, key "a" and key "b". Each roasts that person's OWN chart in max 30 words, cites only that person's facts. No digits.
-- teasers: exactly 3 titles for locked report sections with ids ${TEASER_IDS.join(", ")} (meaning: biggest fight trigger, red flag ranking, survival tip). Max 7 words each, tease without revealing anything, no digits.
-FACTS (id | title | evidence | topic polarity):
+- roasts: exactly 2, key "a" and key "b". Each roasts that person's OWN chart in 18-30 words and cites only that person's facts (chart.a.* for a, chart.b.* for b).
+  Recipe: pick the single most distinctive fact (a yoga, an exalted/debilitated/combust graha, the Moon nakshatra and its deity or symbol, Manglik), name it with its rashi or nakshatra, then land one affectionate Gen Z roast of what it makes them do. One idea per roast, no lists.
+  The two roasts must use different facts and different jokes. No digits.
+- teasers: exactly 3 titles for locked report sections with ids ${TEASER_IDS.join(", ")} (biggest fight trigger, red flag ranking, survival tip). Max 7 words each, curiosity without revealing anything, no digits, no score words.
+${FACT_HEADER}
 ${factLines(facts)}`;
 }
 
 export function partPrompt(spec: PartSpec, facts: Fact[], L: Labels, rel: Relationship, header: string): string {
-  const secs = (spec.sections ?? []).map((s) => `- ${s.id} ("${SECTION_TITLE[s.id]}"): ${s.min}-${s.max} paragraphs, 15-60 words each${HINT[s.id] ? `. ${HINT[s.id]}` : ""}`).join("\n");
+  const secs = (spec.sections ?? []).map((s) => `- ${s.id} ("${SECTION_TITLE[s.id]}"): ${s.min}-${s.max} paragraphs, 25-65 words each${HINT[s.id] ? `. ${HINT[s.id]}` : ""}`).join("\n");
   const extra = [
-    spec.verdict ? "- verdict: one paragraph, 15-45 words, the overall call, cites the strongest facts." : "",
-    spec.story ? `- story: exactly ${spec.story.length} slides in this order of kind: ${spec.story.join(", ")}. Title max 6 words, body max 25 words, each cites facts.` : "",
+    spec.verdict ? "- verdict: one paragraph, 20-45 words: the overall call in one breath, naming the two or three strongest facts (best and hardest)." : "",
+    spec.story ? `- story: exactly ${spec.story.length} slides in this order of kind: ${spec.story.join(", ")}. Title max 6 words, body 12-28 words, each cites the facts it uses; every body names its graha, yoga or koota. Slides are swipeable Instagram-story cards: punchy, one idea each.` : "",
   ].filter(Boolean).join("\n");
   return `${header}
-Relationship: ${REL[rel]}. People: "${L.a}"${L.b ? ` and "${L.b}"` : ""}.
+Relationship: ${REL[rel]}. People: "${L.a}"${L.b ? ` and "${L.b}"` : ""}. They paid for this: depth and precision matter more than jokes, but keep the voice.
+DIGITS: allowed only when copied from a cited fact (koota scores like 6/8, house numbers, bindus, dasha dates). Every other number is rejected.
+Every paragraph: (1) name the placement, yoga, koota or dasha from the fact, (2) explain its classical meaning in one plain line (GLOSSARY), (3) say what it looks like in their actual life, (4) when it is a problem, one practical, kind move. No two paragraphs may lean on the same fact unless it is the best one.
+${GLOSSARY}
 Write these sections:
 ${secs}
 ${extra}
-FACTS (id | title | evidence | topic polarity):
+${FACT_HEADER}
 ${factLines(facts)}`;
 }
 
 const HINT: Record<string, string> = {
-  fights: "First paragraph starts with 'Biggest fight trigger:' and names the most negative fights/red_flag fact",
-  money: "Only from money facts; if none, say no money contact fired and keep it light. Never predict loss",
-  next_12_months: "Use the dasha facts with their dates; themes only, no events",
-  red_flags: "Ranked, most serious first. Each paragraph = one flag + 'Fix:' with a practical fix",
-  doshas: "Explain Nadi/Bhakoot/Manglik facts calmly, include cancellations",
-  survival_tips: "Each paragraph is one practical tip tied to a fact",
-  power: "Rank planets strongest to weakest using dignity facts",
-  era: "Current and next dasha with dates; themes only",
+  chemistry: "Lead with the strongest chemistry fact (Shukra-Mangal contacts, Yoni koota, 5th/7th house overlays); say who pulls whom",
+  communication: "Use Graha Maitri (how the two Moon-sign lords get along), Budh placements and Moon-Moon element facts; describe how they text and argue",
+  fights: "First paragraph starts with 'Biggest fight trigger:' and names the most negative fights/red_flag fact with its graha and house; then how the fight actually plays out",
+  money: "Only from money facts (2nd/11th overlays, Guru contacts, Dhana yoga); if none fired, say plainly that no money contact fired and keep it about spending styles. Never predict gains or losses",
+  next_12_months: "Use the dasha facts: each person's running Mahadasha-Antardasha with its dates, what that lord's theme is, and where the next sub-period changes. Themes only, no events",
+  red_flags: "Ranked, most serious first. Each paragraph = one flag named with its fact (graha + house or koota) + 'Fix:' with a practical, kind fix",
+  doshas: "Explain Nadi, Bhakoot and Manglik facts calmly: what the dosha classically means, then the cancellation from the facts if any ('cancelled because ...'). If none is present, say which checks came back clean",
+  survival_tips: "Each paragraph is one practical tip tied to a specific fact (name it): a habit, a phrase to use, a timing trick from the dasha",
+  core: "Lagna, Chandra rashi and nakshatra (with its deity and symbol), Surya: who they are in one picture. Name the Moon's dispositor if a fact gives it",
+  power: "Rank grahas strongest to weakest using dignity facts (exalted > moolatrikona > own > friend > enemy > debilitated), name combust or vakri ones, and the Ashtakavarga strongest sign if given",
+  yogas: "Each present yoga: its name, the exact rule that formed it (the 'why' in the fact) and what it gives. If a yoga is cancelled or weak, say why",
+  era: "Current Mahadasha and Antardasha with dates, then the next period; what each lord's theme means for them right now",
+  manglik: "Manglik status from the fact with the houses, and every cancellation by name; calm, no fear",
 };
 
 const PARA = {
@@ -103,4 +107,18 @@ export function partSchema(spec: PartSpec) {
 export function promptFacts(facts: Fact[], tier: ContentTier): Fact[] {
   if (tier === "single") return facts;
   return facts.filter((f) => f.scope === "pair" || !/\.(placement|retro|combust|vargottama)/.test(f.id) || f.polarity !== 0 || /placement\.jupiter$/.test(f.id));
+}
+
+/**
+ * The exact paid-report request (prompt + schema + the anonymous fact pool it is validated against). Pure: used by
+ * index.ts and by scripts/prompt-dump.mjs. The model sees "Person A/B" only.
+ */
+export function reportPrompt(m: MatchV2, tier: ContentTier, rel: Relationship) {
+  const facts = factPool(m, ANON, tier);
+  const spec = AI_SPEC[tier];
+  const g = m.guna_milan;
+  const header = tier === "match"
+    ? `TASK: the full paid Kundli Milan report. Guna Milan ${g.total}/36 (${g.band}). Quote scores only from the koota facts (koota.*), with their exact numbers.`
+    : "TASK: the paid Single Scan, a deep reading (and gentle roast) of Person A's OWN chart. Nobody else is in it.";
+  return { prompt: partPrompt(spec, promptFacts(facts, tier), tier === "single" ? { a: ANON.a, b: "" } : ANON, rel, header), schema: partSchema(spec), spec, facts };
 }

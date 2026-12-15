@@ -1,71 +1,113 @@
 import "server-only";
+import crypto from "node:crypto";
+import { cookies } from "next/headers";
 import { q } from "./db";
 
-export const FRIEND_DISCOUNT_PAISE = 1000; // ₹10 off the referred friend's first paid order
-export const REFERRER_REWARD_PAISE = 1000; // ₹10 credit per referred buyer (amount also lives in grant_referral_reward)
+/**
+ * "Give a match, get a match" (migration 0015). Every signed-in account has one invite code. /r/<code>, or ?ref=<code>
+ * on any page (src/proxy.ts), sets REF_COOKIE. The friend is attributed when they sign up or open a checkout on a device
+ * that never paid; their FIRST paid order then gives both people 1 match credit (SQL grant_referral_reward, run from
+ * markPaid, so only verified payments count). Abuse guards: no self-referral (same account, same anon id, or a device
+ * the referrer ever signed in on), one referral per account and per device, credits held 24h (refund window) and
+ * zeroed if that order is refunded, real purchases only (≥ ₹20), at most REFERRAL_MONTHLY_CAP credits a month.
+ */
+export const REF_COOKIE = "aa_ref";
+export const DEV_COOKIE = "aa_dev";
+export const REFERRAL_MONTHLY_CAP = 10; // keep in step with grant_referral_reward (0015)
+export const CODE_RE = /^[a-z2-9]{6}$/;
+const ABC = "23456789abcdefghjkmnpqrstuvwxyz";
 
-type Referral = { referred_anon: string; referrer_anon: string; status: string; friend_order_id: number | null };
+/** The account's invite code, created on first use. */
+export async function getOrCreateCode(userId: string): Promise<string> {
+  const have = await q<{ code: string }>(`select code from referral_codes where user_id=$1`, [userId]);
+  if (have[0]) return have[0].code;
+  for (let i = 0; i < 5; i++) {
+    const code = Array.from(crypto.randomBytes(6), (b) => ABC[b % ABC.length]).join("");
+    const rows = await q<{ code: string }>(
+      `insert into referral_codes(code, user_id) values ($1,$2) on conflict do nothing returning code`, [code, userId]);
+    if (rows[0]) return rows[0].code;
+    const again = await q<{ code: string }>(`select code from referral_codes where user_id=$1`, [userId]);
+    if (again[0]) return again[0].code; // a parallel request made it
+  }
+  throw new Error("referral code");
+}
 
-const hasPaidOrder = async (anon: string, exceptOrderId?: number) =>
-  (await q(`select 1 from orders where anon_id=$1 and status in ('paid','refunded') and id <> $2 limit 1`, [anon, exceptOrderId ?? -1])).length > 0;
+/** Remember that this device (aa_dev cookie) belongs to the account. Called on sign-in and when the code is read. */
+export async function recordDevice(userId: string) {
+  const dev = (await cookies()).get(DEV_COOKIE)?.value;
+  if (dev && /^[0-9a-f-]{36}$/.test(dev)) {
+    await q(`insert into user_devices(user_id, device_id) values ($1,$2) on conflict do nothing`, [userId, dev]);
+  }
+}
 
 /**
- * Attribute `anon` to whoever created the scan whose link brought them (scans.ref_scan_id).
- * Only a NEW anon (no prior paid order) can be referred, never by itself, and only once.
+ * Attribute this device/account to the code in REF_COOKIE, if any. Idempotent; never throws. `anon` must be the
+ * account's canonical anon when signed in (adoptAccount). Returns what happened (for tests and logs).
  */
-export async function ensureReferral(anon: string, exceptOrderId?: number): Promise<Referral | null> {
-  const existing = await q<Referral>(`select referred_anon, referrer_anon, status, friend_order_id from referrals where referred_anon=$1`, [anon]);
-  if (existing[0]) return existing[0];
-  const cand = await q<{ referrer: string; ref: string }>(
-    `select r.anon_id as referrer, s.ref_scan_id as ref
-       from scans s join scans r on r.id = s.ref_scan_id
-      where s.anon_id = $1 and r.anon_id <> $1
-      order by s.created_at asc limit 1`,
-    [anon],
-  );
-  if (!cand[0] || (await hasPaidOrder(anon, exceptOrderId))) return null;
-  await q(
-    `insert into referrals(referred_anon, referrer_anon, ref_scan_id) values ($1,$2,$3) on conflict do nothing`,
-    [anon, cand[0].referrer, cand[0].ref],
-  );
-  const rows = await q<Referral>(`select referred_anon, referrer_anon, status, friend_order_id from referrals where referred_anon=$1`, [anon]);
-  return rows[0] ?? null;
+export async function attributeReferral(anon: string | null, userId: string | null): Promise<string> {
+  try {
+    const jar = await cookies();
+    const code = jar.get(REF_COOKIE)?.value;
+    if (!code || !CODE_RE.test(code) || !anon) return "none";
+    const drop = (why: string) => { try { jar.delete(REF_COOKIE); } catch { /* read-only */ } return why; };
+    const owner = (await q<{ user_id: string; anon_id: string | null }>(
+      `select c.user_id, ua.anon_id from referral_codes c left join user_anons ua on ua.user_id = c.user_id where c.code=$1`, [code]))[0];
+    if (!owner) return drop("unknown_code");
+    if (owner.user_id === userId || !owner.anon_id || owner.anon_id === anon) return drop("self");
+    const dev = jar.get(DEV_COOKIE)?.value ?? null;
+    if (dev) {
+      const mine = await q(`select 1 from user_devices where user_id=$1 and device_id=$2`, [owner.user_id, dev]);
+      if (mine.length) return drop("self_device");
+      const used = await q(`select 1 from referrals where device_id=$1 and referred_anon <> $2 limit 1`, [dev, anon]);
+      if (used.length) return drop("device_used");
+    }
+    const paid = await q(`select 1 from orders where (anon_id=$1 or ($2::uuid is not null and user_id=$2)) and status in ('paid','refunded') limit 1`, [anon, userId]);
+    if (paid.length) return drop("not_new");
+    const ins = await q(
+      `insert into referrals(referred_anon, referrer_anon, referrer_user_id, referred_user_id, code, device_id)
+       values ($1,$2,$3,$4,$5,$6) on conflict do nothing returning referred_anon`,
+      [anon, owner.anon_id, owner.user_id, userId, code, dev]);
+    if (!ins.length && userId) {
+      // already attributed on this device before signing up: attach the account now
+      await q(`update referrals set referred_user_id=$2 where referred_anon=$1 and referred_user_id is null and referrer_user_id is not null
+                 and not exists (select 1 from referrals r2 where r2.referred_user_id=$2)`, [anon, userId]);
+    }
+    return drop(ins.length ? "attributed" : "exists");
+  } catch (e) {
+    console.error("attributeReferral", e);
+    return "error";
+  }
 }
 
-/** ₹10 off if this anon was referred and has never paid. */
-export async function friendDiscountPaise(anon: string): Promise<number> {
-  const r = await ensureReferral(anon);
-  if (!r || r.friend_order_id || (await hasPaidOrder(anon))) return 0;
-  return FRIEND_DISCOUNT_PAISE;
-}
-
-export async function markFriendDiscountUsed(anon: string, orderId: number) {
-  await q(`update referrals set friend_order_id=$2 where referred_anon=$1 and friend_order_id is null`, [anon, orderId]);
-}
-
-/** After a paid order: credit the referrer (24h hold, caps, one per referred anon). Returns the SQL outcome. */
+/** After a paid order: both people's credit (24h hold, caps, first order only). Returns the SQL outcome. */
 export async function rewardReferrer(orderId: number): Promise<string> {
   const rows = await q<{ r: string }>(`select grant_referral_reward($1) as r`, [orderId]);
   return rows[0]?.r ?? "none";
 }
 
-/** Refund hook (razorpay webhook refund.processed): reverse the referral reward and return spent credit. */
+/** Refund hook (razorpay webhook refund.processed): mark the referral reversed and return spent wallet credit. */
 export async function reverseReferralForOrder(orderId: number) {
   const rows = await q<{ r: { reversed_rewards: number; credit_returned: number } }>(`select reverse_order_growth($1) as r`, [orderId]);
   return rows[0]?.r;
 }
 
-export async function referralStats(anon: string) {
-  const rows = await q<{ joined: string; buyers: string; earned: string; milestone: boolean }>(
-    `select (select count(*) from referrals where referrer_anon=$1) as joined,
-            (select count(*) from referrals where referrer_anon=$1 and status='rewarded') as buyers,
-            (select coalesce(sum(amount_paise),0) from wallet_ledger
-              where anon_id=$1 and kind in ('referral_reward','milestone') and reversed_at is null) as earned,
-            exists (select 1 from wallet_ledger where anon_id=$1 and kind='milestone' and reversed_at is null) as milestone`,
-    [anon],
+export type ReferralStats = { joined: number; bought: number; earned: number; pending: number; thisMonth: number; cap: number };
+
+/** Real numbers for the Refer panel: friends who signed up through the link, who bought, credits earned. */
+export async function referralStats(userId: string | null): Promise<ReferralStats> {
+  const cap = REFERRAL_MONTHLY_CAP;
+  if (!userId) return { joined: 0, bought: 0, earned: 0, pending: 0, thisMonth: 0, cap };
+  const rows = await q<{ joined: string; bought: string; earned: string; pending: string; month: string }>(
+    `select (select count(*) from referrals where referrer_user_id=$1) as joined,
+            (select count(*) from referrals where referrer_user_id=$1 and status='rewarded') as bought,
+            (select coalesce(sum(credits),0) from match_credits where user_id=$1 and kind='referral') as earned,
+            (select coalesce(sum(credits),0) from match_credits where user_id=$1 and kind='referral' and available_at > now()) as pending,
+            (select count(*) from match_credits where user_id=$1 and kind='referral'
+              and date_trunc('month', created_at at time zone 'Asia/Kolkata') = date_trunc('month', now() at time zone 'Asia/Kolkata')) as month`,
+    [userId],
   );
-  const buyers = Number(rows[0]?.buyers ?? 0);
-  return { friendsJoined: Number(rows[0]?.joined ?? 0), friendsBought: buyers, earnedPaise: Number(rows[0]?.earned ?? 0), milestoneReached: !!rows[0]?.milestone };
+  const r = rows[0];
+  return { joined: Number(r?.joined ?? 0), bought: Number(r?.bought ?? 0), earned: Number(r?.earned ?? 0), pending: Number(r?.pending ?? 0), thisMonth: Number(r?.month ?? 0), cap };
 }
 
 /** The anon's newest scan whose own birth input still exists: that's the one a challenge link can use. */

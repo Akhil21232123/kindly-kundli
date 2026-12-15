@@ -5,7 +5,8 @@ import { getProfile } from "./server";
 
 /** Daily Kalesh "whose day" cookie: `c:<skyId>` (one of my skies) or `r:<moon>[:<nakshatra>]` (picked / worked out). */
 export const DAILY_COOKIE = "aa_daily";
-export type DailyChoice = { moon: number; nak: number | null; who: string | null; skyId: string | null };
+/** bav: the sky's natal Ashtakavarga row for Chandra (engine v5 charts only), for the Daily's Moon-transit weighting. */
+export type DailyChoice = { moon: number; nak: number | null; who: string | null; skyId: string | null; bav?: number[] | null };
 
 /** The person's own explicit choice, or null (then /daily asks first: never a forecast for a rashi nobody chose). */
 export async function dailyChoice(anon: string | null): Promise<DailyChoice | null> {
@@ -13,7 +14,7 @@ export async function dailyChoice(anon: string | null): Promise<DailyChoice | nu
   let m = /^c:([A-Za-z0-9_-]{4,32})$/.exec(raw);
   if (m) {
     const c = await getCosmicId(m[1]);
-    if (c?.chart?.moon) return { moon: c.chart.moon.sign_index, nak: c.chart.moon.nakshatra_index ?? null, who: c.nick, skyId: c.id };
+    if (c?.chart?.moon) return { moon: c.chart.moon.sign_index, nak: c.chart.moon.nakshatra_index ?? null, who: c.nick, skyId: c.id, bav: c.chart.ashtakavarga?.bav?.Moon ?? null };
   }
   m = /^r:(\d{1,2})(?::(\d{1,2}))?$/.exec(raw);
   if (m && +m[1] < 12) return { moon: +m[1], nak: m[2] != null && +m[2] < 27 ? +m[2] : null, who: null, skyId: null };

@@ -1,6 +1,7 @@
 import { relockCheck } from "@/lib/checks";
 import { relockYears } from "@/lib/year/server";
 import { q } from "@/lib/db";
+import { giftsAfterRefund } from "@/lib/gift";
 import { reverseReferralForOrder } from "@/lib/referral";
 import { hmac, markPaid, safeEqual, track } from "@/lib/server";
 
@@ -28,10 +29,11 @@ export async function POST(req: Request) {
       break;
     case "refund.processed": {
       const pid = body.payload?.refund?.entity?.payment_id;
-      const rows = await q<{ id: number; scan_id: string; check_id: string | null; target_id: string }>(`update orders set status='refunded' where razorpay_payment_id=$1 returning id, scan_id, check_id, target_id`, [pid]);
+      const rows = await q<{ id: number; scan_id: string; check_id: string | null; target_id: string; product: string }>(`update orders set status='refunded' where razorpay_payment_id=$1 returning id, scan_id, check_id, target_id, product`, [pid]);
       if (rows[0]) await reverseReferralForOrder(Number(rows[0].id));
       if (rows[0]?.check_id) await relockCheck(rows[0].check_id); // refunded tier stops unlocking the report
       if (rows[0]) await relockYears(rows[0].target_id, rows[0].check_id); // and a refunded 2027 / bundle stops opening the year
+      if (rows[0]) await giftsAfterRefund(rows[0]); // a refunded gift re-locks its year; other gifted years stay open
       if (rows[0]) await q(`update match_credits set credits = used where order_id=$1`, [rows[0].id]); // refunded pack: unspent credits go
       if (rows[0]) await track("refund", { scanId: rows[0].scan_id });
       break;

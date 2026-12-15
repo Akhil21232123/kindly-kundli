@@ -4,6 +4,7 @@ import { getCosmicId } from "@/lib/cosmic";
 import { anonId, rateLimit, track } from "@/lib/server";
 import { ID_RE, ipOf } from "@/lib/features/input";
 import { upsertYear, yearView } from "@/lib/year/server";
+import { redeemHeldGift } from "@/lib/gift";
 
 const Body = z.object({
   cosmic_id: z.string().regex(ID_RE),
@@ -25,6 +26,8 @@ export async function POST(req: Request) {
   if (!anon || anon !== c.anon_id) return Response.json({ error: "Only the owner of this sky can read its 2027." }, { status: 403 });
   try {
     const row = await upsertYear(c, parsed.data.answers, anon);
+    // a gift this person opened (/gift/<id>) unlocks the 2027 they make next
+    if (await redeemHeldGift(row, anon)) { row.paid = true; await track("gift_redeemed", { anon, scanId: row.id }); }
     await track("year_created", { anon, scanId: row.id, props: { focus: parsed.data.answers.focus } });
     return Response.json({ id: row.id, view: yearView(row, c.nick, anon) });
   } catch (e) {
