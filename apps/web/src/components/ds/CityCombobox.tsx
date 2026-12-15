@@ -34,24 +34,8 @@ export function loadCities(): Promise<Row[]> {
   return rowsPromise;
 }
 
-const fold = (s: string) => s.normalize("NFKD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9 ]+/g, " ").replace(/\s+/g, " ").trim();
-
-/** Rank: big Indian cities (top 60 by population) first whenever they match at all — "banga" means Bengaluru —
- *  then exact name, name prefix, alternate/old name; ties keep the population order of cities.json. */
-export function searchCities(rows: Row[], q: string, limit = 8): City[] {
-  const query = fold(q);
-  if (query.length < 2) return [];
-  const hits: { c: City; k: number }[] = [];
-  for (let i = 0; i < rows.length; i++) {
-    const [id, label, key] = rows[i];
-    if (!` ${key}`.includes(` ${query}`)) continue;
-    const name = fold(label.split(",")[0]);
-    const tier = name === query ? 0 : name.startsWith(query) ? 1 : 2;
-    hits.push({ c: { id, label }, k: (i < 60 ? 0 : 10) + tier + i / 1e6 });
-    if (hits.length > 400) break;
-  }
-  return hits.sort((a, b) => a.k - b.k).slice(0, limit).map((h) => h.c);
-}
+import { fold, searchCities } from "./city-search";
+export { searchCities };
 
 export type CityComboboxProps = {
   value: City | null;
@@ -84,12 +68,19 @@ export function CityCombobox({ value, onChange, label = "Birth city", id: idProp
   const [prevValue, setPrevValue] = useState(value);
   if (value !== prevValue) { setPrevValue(value); setText(value?.label ?? ""); if (value) setErr(null); }
   useEffect(() => { onErrorChange?.(err); }, [err, onErrorChange]);
+  // Load + parse the city list while the person is still typing their name, not on the first keystroke (QA m8).
+  useEffect(() => {
+    const go = () => loadCities().then(setRows, () => setFailed(true));
+    const w = window as Window & { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number; cancelIdleCallback?: (h: number) => void };
+    if (w.requestIdleCallback) { const h = w.requestIdleCallback(go, { timeout: 1500 }); return () => w.cancelIdleCallback?.(h); }
+    const t = setTimeout(go, 300); return () => clearTimeout(t);
+  }, []);
 
   const typed = fold(text).length >= 2 && text !== value?.label;
   const local: City[] = useMemo(() => (typed ? (rows ? searchCities(rows, text) : []) : POPULAR_CITIES), [typed, rows, text]);
   // Small towns that aren't in the bundled list: ask the engine's full GeoNames index (debounced).
   const [remote, setRemote] = useState<{ q: string; list: City[] } | null>(null);
-  const q3 = typed && fold(text).length >= 3 && rows && local.length < 4 ? fold(text) : null;
+  const q3 = typed && fold(text).length >= 3 && (rows || failed) && local.length < 4 ? fold(text) : null;
   useEffect(() => {
     if (!q3) return;
     const ctl = new AbortController();
@@ -189,7 +180,7 @@ export function CityCombobox({ value, onChange, label = "Birth city", id: idProp
             })}
           </ul>
           {typed && !loading && results.length === 0 && (
-            <p className="ds-combo__empty">{failed ? "Couldn't load the city list. Check your connection and try again." : `No match for “${text.trim()}”. ${CITY_HINT}`}</p>
+            <p className="ds-combo__empty">{failed && remote?.q !== q3 ? "Couldn't load the city list. Check your connection and try again." : `No match for “${text.trim()}”. ${CITY_HINT}`}</p>
           )}
           {loading && <p className="ds-combo__empty" aria-live="polite">Looking up cities…</p>}
         </div>
