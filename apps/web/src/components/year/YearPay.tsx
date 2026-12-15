@@ -3,6 +3,7 @@
  * Film-style one-time unlock for a row product (year_full). Price comes from the server (`price` prop is display
  * only; /api/checkout computes the amount). Razorpay UPI first; MOCK_PAYMENTS shows a simulate button locally.
  */
+import { postJSON } from "@/lib/net";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Btn, Caption, Panel, Title } from "@/components/film";
@@ -26,10 +27,10 @@ export function YearPay({ product, targetId, price, title, perks, description }:
   const done = () => { setTimeout(() => router.refresh(), 400); };
   async function start() {
     setErr(null); setBusy(true);
-    const r = await fetch("/api/checkout", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ product, targetId }) });
-    const o = await r.json().catch(() => ({}));
-    if (o.alreadyPaid) return done();
-    if (!r.ok) { setErr(o.error ?? "Couldn't start payment. You weren't charged."); setBusy(false); return; }
+    const r = await postJSON<{ alreadyPaid?: boolean; mock?: boolean; orderId: string; keyId: string; amount: number; prefill?: object }>("/api/checkout", { product, targetId }, "Couldn't start payment. You weren't charged.");
+    if (r.ok && r.data.alreadyPaid) return done();
+    if (!r.ok) { setErr(`${r.error}${r.status === 0 ? " You weren't charged." : ""}`); setBusy(false); return; }
+    const o = r.data;
     if (o.mock) { setMock(o.orderId); setBusy(false); return; }
     if (!(await loadRazorpay()) || !window.Razorpay) { setErr("The payment window didn't load. Check your connection and try again."); setBusy(false); return; }
     const rzp = new window.Razorpay({
@@ -37,7 +38,7 @@ export function YearPay({ product, targetId, price, title, perks, description }:
       theme: { color: "#04050A" }, ...(o.prefill ? { prefill: o.prefill } : {}),
       config: { display: { preferences: { show_default_blocks: true }, sequence: ["block.upi"], blocks: { upi: { name: "Pay with UPI", instruments: [{ method: "upi" }] } } } },
       handler: async (resp: object) => {
-        const v = await fetch("/api/checkout/verify", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(resp) });
+        const v = await postJSON("/api/checkout/verify", resp);
         if (v.ok) done(); else { setBusy(false); setErr("Payment received; confirming takes a minute. Refresh soon: it unlocks automatically."); }
       },
       modal: { ondismiss: () => setBusy(false) },
@@ -47,8 +48,8 @@ export function YearPay({ product, targetId, price, title, perks, description }:
   }
   async function simulate() {
     setBusy(true);
-    const r = await fetch("/api/checkout/mock", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ orderId: mock }) });
-    if (r.ok) done(); else { setBusy(false); setErr("Mock payment failed."); }
+    const r = await postJSON("/api/checkout/mock", { orderId: mock });
+    if (r.ok) done(); else { setBusy(false); setErr(r.error); }
   }
 
   return (

@@ -2,7 +2,7 @@ import { warmUp } from "@/lib/warm";
 import { z } from "zod";
 import { getCosmicId } from "@/lib/cosmic";
 import { RELATIONSHIPS } from "@/lib/checks";
-import { Birth, ID_RE, ipOf, Nick } from "@/lib/features/input";
+import { Birth, ID_RE, ipOf, Nick, firstIssue } from "@/lib/features/input";
 import { createPair, PairError } from "@/lib/pair";
 import { anonId, rateLimit } from "@/lib/server";
 
@@ -17,7 +17,7 @@ const Body = z.object({
 export async function POST(req: Request) {
   if (!rateLimit("pair:" + ipOf(req), 20, 60_000)) return Response.json({ error: "Too many at once. Try in a minute." }, { status: 429 });
   const p = Body.safeParse(await req.json().catch(() => null));
-  if (!p.success) return Response.json({ error: p.error.issues.find((i) => i.path.includes("nick"))?.message ?? "Check their details and try again." }, { status: 400 });
+  if (!p.success) return Response.json(firstIssue(p.error, "Check their details and try again."), { status: 400 });
   const anon = await anonId(false);
   const a = await getCosmicId(p.data.from);
   if (!a) return Response.json({ error: "not found" }, { status: 404 });

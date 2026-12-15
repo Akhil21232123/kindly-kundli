@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { warm } from "@/lib/warm-client";
+import { postJSON } from "@/lib/net";
 import { Btn, Caption, Title } from "@/components/film";
 
 type Q = { key: "focus" | "status" | "life" | "lesson"; q: string; sub: string; options: [string, string][]; optional?: boolean };
@@ -28,10 +29,9 @@ export function YearQuestions({ cosmicId, nick }: { cosmicId: string; nick: stri
     if (i < QS.length - 1) { setI(i + 1); return; }
     setBusy(true); setErr(null);
     const answers = Object.fromEntries(Object.entries(next).filter(([, x]) => x));
-    const r = await fetch("/api/year", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ cosmic_id: cosmicId, answers }) });
-    const d = await r.json().catch(() => ({}));
-    if (!r.ok) { setErr(d.error ?? "Something went wrong. Try again."); setBusy(false); return; }
-    router.push(`/2027/${d.id}`);
+    const r = await postJSON<{ id: string }>("/api/year", { cosmic_id: cosmicId, answers });
+    if (!r.ok) { setErr(r.error); setBusy(false); return; }
+    router.push(`/2027/${r.data.id}`);
   }
 
   return (

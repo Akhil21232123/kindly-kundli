@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
 import { warm } from "@/lib/warm-client";
+import { postJSON } from "@/lib/net";
 import { Btn, Caption, Panel, Title } from "@/components/film";
 import { emptyPerson, PersonFields, personBody, personError, RelPicker, type PersonState } from "./PersonFields";
 
@@ -23,10 +24,9 @@ export function AddSomeone({ id, nick }: { id: string; nick: string }) {
     e.preventDefault();
     const pe = personError(p, "them"); if (pe) return setErr(pe);
     setBusy(true); setErr(null);
-    const r = await fetch("/api/pair", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ from: id, relationship: rel, b: personBody(p) }) });
-    const d = await r.json().catch(() => ({}));
-    if (!r.ok) { setErr({ msg: d.error ?? "Something went wrong. Try again." }); setBusy(false); return; }
-    router.push(`/check/${d.id}`);
+    const r = await postJSON<{ id: string }>("/api/pair", { from: id, relationship: rel, b: personBody(p) });
+    if (!r.ok) { setErr({ msg: r.error, field: typeof r.data.field === "string" ? (r.data.field as "nick") : undefined }); setBusy(false); return; }
+    router.push(`/check/${r.data.id}`);
   }
   async function share() {
     fetch("/api/event", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ name: "invite_created", props: { rel }, scanId: id }) }).catch(() => {});

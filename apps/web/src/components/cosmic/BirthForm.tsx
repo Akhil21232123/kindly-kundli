@@ -2,6 +2,7 @@
 /** Landing birth form (loaded on demand by HomeFilm). */
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { warm } from "@/lib/warm-client";
+import { postJSON } from "@/lib/net";
 import { Btn, Caption, Panel } from "@/components/film";
 import { DateSegments } from "@/components/ds/DateSegments";
 import { CityCombobox, loadCities, searchCities, type City } from "@/components/ds/CityCombobox";
@@ -33,12 +34,9 @@ export function BirthForm({ geo, onDone, onBack }: { geo: Geo; onDone: (v: IdVie
     if (!dob) return setErr({ field: "dob", msg: "Add your birth date." });
     if (!city) return setErr({ field: "place", msg: "Pick your birth city from the list." });
     setBusy(true); setErr(null);
-    try {
-      const r = await fetch("/api/id", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ nick: nick.trim(), birth_date: dob, birth_time: time || null, place_id: city.id, place_name: city.label.split(",")[0] }) });
-      const d = await r.json();
-      if (!r.ok) { setErr({ field: d.field, msg: d.error ?? "Something went wrong. Try again." }); setBusy(false); return; }
-      onDone(d.view);
-    } catch { setErr({ msg: "No connection. Try again." }); setBusy(false); }
+    const r = await postJSON<{ view: Parameters<typeof onDone>[0] }>("/api/id", { nick: nick.trim(), birth_date: dob, birth_time: time || null, place_id: city.id, place_name: city.label.split(",")[0] });
+    if (!r.ok) { setErr({ field: typeof r.data.field === "string" ? (r.data.field as "nick") : undefined, msg: r.error }); setBusy(false); return; }
+    onDone(r.data.view);
   }
 
   return (

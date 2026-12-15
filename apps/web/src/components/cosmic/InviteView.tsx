@@ -1,5 +1,6 @@
 "use client";
 /** /v/<id>: someone's invite. Their Chandra glows in brass on their real sky; you make your own sky to match. */
+import { postJSON } from "@/lib/net";
 import { useRouter } from "next/navigation";
 import { useMemo, useState, type FormEvent } from "react";
 import { SkyStage, type SkyScene } from "@/components/sky";
@@ -24,10 +25,9 @@ export function InviteView({ v, rel }: { v: IdView; rel: string }) {
     e.preventDefault();
     const pe = personError(p, "you"); if (pe) return setErr(pe);
     setBusy(true); setErr(null);
-    const r = await fetch("/api/pair/invite", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ to: v.id, relationship: rel, me: personBody(p) }) });
-    const d = await r.json().catch(() => ({}));
-    if (!r.ok) { setErr({ msg: d.error ?? "Something went wrong. Try again." }); setBusy(false); return; }
-    router.push(`/check/${d.checkId}`);
+    const r = await postJSON<{ checkId: string }>("/api/pair/invite", { to: v.id, relationship: rel, me: personBody(p) });
+    if (!r.ok) { setErr({ msg: r.error, field: typeof r.data.field === "string" ? (r.data.field as "nick") : undefined }); setBusy(false); return; }
+    router.push(`/check/${r.data.checkId}`);
   }
 
   return (
