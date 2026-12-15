@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { CountUp } from "@/components/depth/CountUp";
 import { CosmicLoader } from "@/components/loader/CosmicLoader";
 import { io } from "next/cache";
 import { Suspense } from "react";
@@ -64,7 +65,7 @@ async function Daily({ searchParams }: Props) {
       </header>
 
       <section className="f-panel dk-meter" style={{ ["--dk" as string]: c }}>
-        <div className="dk-num"><span>{f.kalesh}</span><small>%</small></div>
+        <div className="dk-num"><CountUp to={f.kalesh} /><small>%</small></div>
         <p className="dk-band">{f.meter.label}</p>
         <div className="dk-bar" role="meter" aria-valuemin={0} aria-valuemax={100} aria-valuenow={f.kalesh} aria-label={`Kalesh meter ${f.kalesh}%: ${f.meter.label}`}><i style={{ width: `${f.kalesh}%` }} /></div>
         <p className="dk-quote">&ldquo;{f.oneLiner}&rdquo;</p>

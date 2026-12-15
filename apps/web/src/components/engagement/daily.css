@@ -10,7 +10,7 @@
 
 .dk-meter { display: grid; gap: 10px; --dk: var(--trust-500); }
 .dk-num { display: flex; align-items: flex-start; gap: 4px; color: var(--dk); line-height: .9; }
-.dk-num span { font: 700 88px/0.9 var(--font-display); letter-spacing: -.05em; }
+.dk-num > span { font: 700 88px/0.9 var(--font-display); letter-spacing: -.05em; }
 .dk-num small { font: 600 28px/1 var(--font-display); margin-top: 8px; }
 .dk-band { font: 600 18px/1.2 var(--font-body); color: var(--text-primary); }
 .dk-bar { height: 10px; border-radius: 5px; background: var(--data-track); overflow: hidden; }
@@ -44,3 +44,8 @@
 .rs-pick__deva { font-family: var(--nf-deva), var(--font-display); font-size: 20px; line-height: 1.1; color: var(--amber-400); }
 .rs-pick__name { font-size: 13px; font-weight: 500; }
 .dk-facts dd small { display: block; font-size: 11px; font-weight: 400; color: var(--text-muted); margin-top: 2px; }
+.dk-streak { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 54px; border-radius: 14px;
+  border: 1px solid color-mix(in srgb, var(--amber-400) 35%, var(--border-subtle)); background: var(--surface-1); font-size: 15px; }
+.dk-streak b { color: var(--amber-400); }
+.dk-streak__flame { color: var(--amber-400); animation: dk-pop .6s var(--ease-out) both; }
+@keyframes dk-pop { from { transform: scale(2.2) rotate(-40deg); opacity: 0; } }

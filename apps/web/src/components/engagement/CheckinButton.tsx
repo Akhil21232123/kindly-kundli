@@ -1,38 +1,33 @@
 "use client";
-
+/** Daily check-in: keeps the Graha Streak going (coins/XP are parked, so they're not mentioned). */
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { Button, Icon, toast } from "@/components/ds";
-import { BADGE_LABELS } from "./badgeLabels";
+import { Btn } from "@/components/film";
+import { postJSON } from "@/lib/net";
 
 export default function CheckinButton({ done, streak }: { done: boolean; streak: number }) {
   const router = useRouter();
-  const [state, setState] = useState<{ done: boolean; msg: string; busy: boolean }>({ done, msg: "", busy: false });
+  const [s, setS] = useState<{ done: boolean; streak: number; busy: boolean; err: string | null }>({ done, streak, busy: false, err: null });
 
   async function go() {
-    setState((s) => ({ ...s, busy: true }));
-    const r = await fetch("/api/daily/checkin", { method: "POST" });
-    const j = await r.json().catch(() => ({}));
-    if (!r.ok) { setState({ done: false, busy: false, msg: "" }); toast(j.error ?? "Try again.", { tone: "error" }); return; }
-    const parts = [`${j.streak}-day Graha Streak`];
-    if (j.coins) parts.push(`+${j.coins} Karma Coins`);
-    if (j.xp) parts.push(`+${j.xp} XP`);
-    for (const b of j.newBadges ?? []) parts.push(`New badge: ${BADGE_LABELS[b] ?? b}`);
-    setState({ done: true, busy: false, msg: parts.join(" · ") });
-    toast(parts.join(" · "), { tone: "success" });
+    setS((x) => ({ ...x, busy: true, err: null }));
+    const r = await postJSON<{ streak: number }>("/api/daily/checkin", {});
+    if (!r.ok) { setS((x) => ({ ...x, busy: false, err: r.error })); return; }
+    setS({ done: true, streak: r.data.streak, busy: false, err: null });
     router.refresh();
   }
 
-  if (state.done)
+  if (s.done)
     return (
-      <div className="flex min-h-14 items-center justify-center gap-2 rounded-pill border border-subtle bg-surface-1 px-4 text-center" role="status">
-        <Icon name="check" size={18} className="text-success-500" />
-        <span className="t-body-strong">{state.msg || <>Checked in today · <span className="t-mono-inline">{streak}</span>-day streak</>}</span>
+      <div className="dk-streak" role="status">
+        <span className="dk-streak__flame" aria-hidden>✦</span>
+        <span>Checked in today · <b>{s.streak}</b>-day Graha Streak</span>
       </div>
     );
   return (
-    <Button variant="primary" size="L" block loading={state.busy} loadingLabel="Aligning planets" iconRight={false} iconLeft="flame" onClick={go}>
-      Check in · +5 coins
-    </Button>
+    <>
+      <Btn block glyph="✦" busy={s.busy} onClick={go}>{streak > 0 ? `Check in · keep your ${streak}-day streak` : "Check in · start a streak"}</Btn>
+      {s.err && <p className="hf-error" role="alert">{s.err}</p>}
+    </>
   );
 }
