@@ -37,11 +37,11 @@ function PersonCard({ p, tone }: { p: Person; tone: "lime" | "pink" }) {
         </div>
         <div className="min-w-0">
           <div className="truncate font-display text-xl font-extrabold leading-tight">{p.nick}</div>
-          <div className="text-xs text-muted">{p.sun} sun · {p.rashi} moon</div>
+          <div className="text-xs text-muted">{p.rashi} Chandra · {p.nakshatra}</div>
         </div>
       </div>
       <div className="flex flex-wrap gap-1.5">
-        <span className="chip">☀️ {p.sun}</span>
+        <span className="chip">☾ {p.nakshatra}</span>
         <span className="chip">🌙 {p.rashi}</span>
         <span className="chip">✨ {p.nakshatra}</span>
         {p.lagna && <span className="chip">⬆️ {p.lagna} lagna</span>}

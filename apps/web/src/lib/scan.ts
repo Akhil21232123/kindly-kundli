@@ -20,11 +20,10 @@ export function hookView(s: ScanRow) {
   const m = s.result;
   const person = (c: typeof m.a, nick: string, k: string) => ({
     nick,
-    sun: c.sun_sign_western,
     rashi: c.moon.rashi,
     nakshatra: c.moon.nakshatra,
     lagna: c.lagna?.sign ?? null,
-    roast: oneLiner(c, s.id + k),
+    roast: MOON_ROAST[c.moon.rashi] ?? oneLiner(c, s.id + k),
     moonRoast: MOON_ROAST[c.moon.rashi],
   });
   return {
