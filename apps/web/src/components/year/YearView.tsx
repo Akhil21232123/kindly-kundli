@@ -45,7 +45,7 @@ export function YearBody({ c, pay }: { c: YearFree | YearFull; pay?: ReactNode }
       <section className="yv-sec">
         <Caption>Your periods (Vimshottari dasha)</Caption>
         <ul className="yv-dasha">
-          {c.dasha.map((d) => <li key={d.from}><span className="yv-g">{d.maha} Mahadasha · {d.antar} Antardasha</span><span className="f-cap">{fmt(d.from)} → {fmt(d.to)}</span></li>)}
+          {c.dasha.map((d, i) => <li key={`${d.maha}-${d.antar}-${i}`}><span className="yv-g">{d.maha} Mahadasha · {d.antar} Antardasha</span>{d.from && <span className="f-cap">{fmt(d.from)} → {fmt(d.to)}</span>}</li>)}
         </ul>
         {c.approximateDasha && <p className="f-cap">Birth time unknown, so period dates can shift by a few weeks.</p>}
       </section>

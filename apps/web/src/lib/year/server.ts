@@ -41,6 +41,8 @@ export function yearView(row: YearRow, nick: string, viewerAnon: string | null):
     content.themes = content.themes.map((t) => ({ ...t, line: ai.free!.themes[t.graha] ?? t.line }));
   }
   if (ai?.months?.length === 12 && "months" in content) content.months = content.months.map((m, i) => ({ ...m, line: ai.months![i] }));
+  // Exact dasha boundaries + the nakshatra pin the birth Moon to minutes: only the owner sees the dates.
+  if (!owner) content.dasha = content.dasha.map((d) => ({ ...d, from: "", to: "" }));
   return { id: row.id, cosmicId: row.cosmic_id, nick, owner, paid: row.paid, content };
 }
 
