@@ -35,6 +35,7 @@ export function PlanetOrbit({ services }: { services: OrbitService[] }) {
   const router = useRouter();
   const [gl, setGl] = useState<"pending" | "ok" | "none">("pending");
   const [active, setActive] = useState(0);
+  const [gen, setGen] = useState(0);         // bumps after a lost GPU context is restored → set up again
   const st = useRef({ theta: thetaFor(0), vel: 0, target: thetaFor(0), dragging: false, touched: false, visible: false, lastStep: 0 });
   const activeRef = useRef(0);
 
@@ -100,6 +101,11 @@ export function PlanetOrbit({ services }: { services: OrbitService[] }) {
     io.observe(box);
     const vis = () => kick();
     document.addEventListener("visibilitychange", vis);
+    // phones can drop the GPU context when the app is backgrounded: rebuild once it comes back
+    const lost = (e: Event) => { e.preventDefault(); cancelAnimationFrame(raf); raf = 0; };
+    const restored = () => setGen((g) => g + 1);
+    cv.addEventListener("webglcontextlost", lost);
+    cv.addEventListener("webglcontextrestored", restored);
 
     // --- gestures (horizontal drags rotate; vertical drags scroll the page: touch-action pan-y)
     let x0 = 0, y0 = 0, th0 = 0, id = -1, moved = false, samples: [number, number][] = [];
@@ -157,11 +163,12 @@ export function PlanetOrbit({ services }: { services: OrbitService[] }) {
     return () => {
       cancelAnimationFrame(raf); ro.disconnect(); io.disconnect();
       document.removeEventListener("visibilitychange", vis);
+      cv.removeEventListener("webglcontextlost", lost); cv.removeEventListener("webglcontextrestored", restored);
       box.removeEventListener("pointerdown", down); box.removeEventListener("pointermove", move);
       box.removeEventListener("pointerup", up); box.removeEventListener("pointercancel", up); box.removeEventListener("wheel", wheel);
       r.dispose();
     };
-  }, [goTo, open, step]);
+  }, [goTo, open, step, gen]);
 
   if (gl === "none") return <ServiceDeck services={services} />;
 
