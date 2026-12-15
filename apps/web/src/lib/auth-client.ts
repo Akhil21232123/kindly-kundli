@@ -22,6 +22,8 @@ const safeReturn = (p: string) => (p.startsWith("/") && !p.startsWith("//") ? p 
 
 /** Redirects to Google; comes back through /auth/callback, which claims this device's checks. */
 export async function signInWithGoogle(returnTo = "/") {
+  // Offline, the redirect would land on the browser's own error page; say it here instead (QA L12).
+  if (typeof navigator !== "undefined" && navigator.onLine === false) throw new Error("You're offline. Connect and try again.");
   const redirectTo = `${location.origin}/auth/callback?next=${encodeURIComponent(safeReturn(returnTo))}`;
   const { error } = await client().auth.signInWithOAuth({ provider: "google", options: { redirectTo } });
   if (error) throw error;

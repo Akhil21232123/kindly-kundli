@@ -56,7 +56,11 @@ export function usePay({ checkId, desktop, onUnlocked, onCredits }: {
   const [state, setState] = useState<PayState | null>(null);
   const [dev, setDev] = useState<Order | null>(null);
   const phaseRef = useRef<PayPhase>("idle");
-  const setPhase = useCallback((p: PayPhase) => { phaseRef.current = p; setPhaseRaw(p); }, []);
+  const verifyAt = useRef(0);
+  const setPhase = useCallback((p: PayPhase) => {
+    if (p === "verifying" && phaseRef.current !== "verifying") verifyAt.current = Date.now();
+    phaseRef.current = p; setPhaseRaw(p);
+  }, []);
   const order = useRef<Order | null>(null);
   const isPack = useRef(false);
   const poll = useRef(0);
@@ -121,6 +125,9 @@ export function usePay({ checkId, desktop, onUnlocked, onCredits }: {
     if (p === "pending_long" && Date.now() - since.current > 12 * 60_000) return;
     poll.current = window.setTimeout(async () => {
       if (await check(o.orderId)) return;
+      // The full-screen "confirming" loader locks the page; never hold it more than ~15 s. After that the payment
+      // drops to the calm "pending" card (still polling, with "I paid, still locked") so people aren't trapped (QA L5).
+      if (phaseRef.current === "verifying" && Date.now() - verifyAt.current >= 15_000) { since.current = verifyAt.current; setPhase("pending"); }
       if (phaseRef.current === "pending" && Date.now() - since.current >= 120_000) setPhase("pending_long");
       schedule();
     }, phaseRef.current === "pending_long" ? 5000 : 3000);
@@ -161,10 +168,13 @@ export function usePay({ checkId, desktop, onUnlocked, onCredits }: {
     try {
       const r = await fetch("/api/checkout/verify", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(resp) });
       if (r.ok) { if (await check(resp.razorpay_order_id)) return; }
-      else { setError(COPY.failed); setPhase("failed"); track("payment_fail", { reason_code: "verify_failed" }, checkId); return; }
+      // Razorpay only calls this handler after the money moved. A bad signature (400) is a real failure; anything
+      // else (our server hiccuping, rate limit) must NOT say "not charged": show "confirming" and keep polling (QA L2).
+      else if (r.status === 400) { setError(COPY.failed); setPhase("failed"); track("payment_fail", { reason_code: "verify_failed" }, checkId); return; }
+      else { track("payment_verify_retry", { status: r.status }, checkId); enterPending(); return; }
     } catch { /* network blip: the webhook still lands */ }
     schedule();
-  }, [check, checkId, schedule, setPhase]);
+  }, [check, checkId, enterPending, schedule, setPhase]);
 
   const pay = useCallback(async (kind: PayKind) => {
     if (lock.current || ["creating", "open", "verifying"].includes(phaseRef.current)) return;

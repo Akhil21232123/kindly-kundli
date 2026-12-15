@@ -1,5 +1,6 @@
 "use client";
 /** From your Rashi Patra: match with someone by entering their details, or by sending them your link. */
+import { useLiveForm } from "@/lib/live-form";
 import { CosmicLoader } from "@/components/loader/CosmicLoader";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
@@ -15,6 +16,7 @@ export function AddSomeone({ id, nick }: { id: string; nick: string }) {
   const [p, setP] = useState<PersonState>(emptyPerson);
   const [err, setErr] = useState<{ field?: string; msg: string } | null>(null);
   const [busy, setBusy] = useState(false);
+  const alive = useLiveForm(() => setBusy(false));
   const [copied, setCopied] = useState(false);
   const [origin, setOrigin] = useState("https://astroapocalypse.com");
   useEffect(() => { setOrigin(location.origin); warm("/api/pair"); }, []);
@@ -27,7 +29,7 @@ export function AddSomeone({ id, nick }: { id: string; nick: string }) {
     setBusy(true); setErr(null);
     const r = await postJSON<{ id: string }>("/api/pair", { from: id, relationship: rel, b: personBody(p) });
     if (!r.ok) { setErr({ msg: r.error, field: typeof r.data.field === "string" ? (r.data.field as "nick") : undefined }); setBusy(false); return; }
-    router.push(`/check/${r.data.id}`);
+    if (alive.current) router.push(`/check/${r.data.id}`); else setBusy(false);
   }
   async function share() {
     fetch("/api/event", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ name: "invite_created", props: { rel }, scanId: id }) }).catch(() => {});

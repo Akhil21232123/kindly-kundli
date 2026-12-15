@@ -12,6 +12,7 @@
  *  - Avoid = the Moon sign having Chandrashtama today; Vibe with = the Moon sign for whom today's Moon is 11th (labha).
  * The score itself has no randomness; only the playful one-liner and chai pick are seeded per day.
  */
+import { indianText } from "../indian";
 import { rng } from "../copy";
 import { NAKSHATRAS, RASHIS, SIGNS } from "./archetype";
 
@@ -60,8 +61,9 @@ export function kaleshFactors(moon: number, t: Transits, janmaNak: number | null
   const p = t.planets, f: Factor[] = [];
   const tn = p.Moon.nakshatra ? NAKSHATRAS.indexOf(p.Moon.nakshatra) : -1;
   if (janmaNak != null && janmaNak >= 0 && tn >= 0) {
-    const k = ((tn - janmaNak + 27) % 27) % 9;
-    f.push({ key: TARA_W[k] > 0 ? "tara_bad" : "tara_good", weight: TARA_W[k], label: `Tara Bala: ${TARA[k]} tara (Chandra in ${p.Moon.nakshatra}, ${k + 1} from your janma nakshatra)` });
+    const n = (tn - janmaNak + 27) % 27, k = n % 9;
+    const ord = (x: number) => x + (x % 10 === 1 && x !== 11 ? "st" : x % 10 === 2 && x !== 12 ? "nd" : x % 10 === 3 && x !== 13 ? "rd" : "th");
+    f.push({ key: TARA_W[k] > 0 ? "tara_bad" : "tara_good", weight: TARA_W[k], label: `Tara Bala: ${TARA[k]}, the ${ord(k + 1)} tara (Chandra in ${p.Moon.nakshatra}, ${ord(n + 1)} nakshatra from your janma nakshatra)` });
   }
   const hm = house(moon, p.Moon.sign_index), hs = house(moon, p.Saturn.sign_index), hma = house(moon, p.Mars.sign_index);
   const hj = house(moon, p.Jupiter.sign_index), hr = house(moon, p.Rahu.sign_index), hk = house(moon, p.Ketu.sign_index);
@@ -104,7 +106,8 @@ export function forecast(moon: number, day: string, t: Transits, janmaNak: numbe
     vibe: { rashi: RASHIS[vibeIdx], sign: SIGNS[vibeIdx] },
     factors: factors.sort((a, b) => b.weight - a.weight),
     moonTransit: { rashi: t.planets.Moon.rashi, nakshatra: t.planets.Moon.nakshatra ?? null },
-    retro: Object.entries(t.planets).filter(([, v]) => v.retrograde).map(([k]) => k),
+    // Rahu and Ketu always move backwards, so they are not news. Names go out as grahas (QA L3).
+    retro: Object.entries(t.planets).filter(([k, v]) => v.retrograde && k !== "Rahu" && k !== "Ketu").map(([k]) => indianText(k)),
   };
 }
 export type Forecast = ReturnType<typeof forecast>;

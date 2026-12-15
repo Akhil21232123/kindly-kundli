@@ -140,7 +140,7 @@ function PairView({ r }: { r: FreeResult }) {
           {unlocked && total == null && <p className="pr-wait f-cap">Opening the seal…</p>}
           <div className="pr-title">
             <Title size="l" as="h1">{names[0]} <em>×</em> {names[1]}</Title>
-            {!unlocked && r.sky && <Caption>{names[0]}&apos;s Moon in bone · {names[1]}&apos;s in brass</Caption>}
+            {!unlocked && r.sky && <Caption>{names[0]}&apos;s Chandra in bone · {names[1]}&apos;s in brass</Caption>}
             {unlocked && <Caption>{unlocked === "bundle" ? "Full match + both 2027s · opened for both" : "Full match · opened for both"}</Caption>}
           </div>
         </div>

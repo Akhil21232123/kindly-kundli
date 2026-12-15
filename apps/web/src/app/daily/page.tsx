@@ -85,7 +85,7 @@ async function Daily({ searchParams }: Props) {
         <summary>Why today? The real transits</summary>
         <ul>
           {f.factors.length ? f.factors.map((x) => <li key={x.key} data-hot={x.weight > 0 || undefined}>{x.label}</li>) : <li>No major transit pressure on your Moon today.</li>}
-          {f.retro.length > 0 && <li>Retrograde today: {f.retro.join(", ")}</li>}
+          {f.retro.length > 0 && <li>Vakri (moving backwards) today: {f.retro.join(", ")}</li>}
         </ul>
         <p className="dk-muted dk-small">Positions at 06:00 IST, sidereal (Lahiri), houses counted from your Moon.</p>
       </details>

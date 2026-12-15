@@ -1,5 +1,6 @@
 "use client";
 /** /v/<id>: someone's invite. Their Chandra glows in brass on their real sky; you make your own sky to match. */
+import { useLiveForm } from "@/lib/live-form";
 import { CosmicLoader } from "@/components/loader/CosmicLoader";
 import { postJSON } from "@/lib/net";
 import { useRouter } from "next/navigation";
@@ -18,6 +19,7 @@ export function InviteView({ v, rel }: { v: IdView; rel: string }) {
   const [p, setP] = useState<PersonState>(emptyPerson);
   const [err, setErr] = useState<{ field?: string; msg: string } | null>(null);
   const [busy, setBusy] = useState(false);
+  const alive = useLiveForm(() => setBusy(false));
   const scene = useMemo<SkyScene>(() => v.sky
     ? { kind: "still", lat: v.sky.lat, lst: v.sky.lst, bodies: viewBodies(v.sky, { tone: "brass", who: v.nick }), ayanamsa: v.sky.ayanamsa ?? undefined }
     : { kind: "live", place: { lat: 28.61, lon: 77.21 } }, [v]);
@@ -28,7 +30,7 @@ export function InviteView({ v, rel }: { v: IdView; rel: string }) {
     setBusy(true); setErr(null);
     const r = await postJSON<{ checkId: string }>("/api/pair/invite", { to: v.id, relationship: rel, me: personBody(p) });
     if (!r.ok) { setErr({ msg: r.error, field: typeof r.data.field === "string" ? (r.data.field as "nick") : undefined }); setBusy(false); return; }
-    router.push(`/check/${r.data.checkId}`);
+    if (alive.current) router.push(`/check/${r.data.checkId}`); else setBusy(false);
   }
 
   return (

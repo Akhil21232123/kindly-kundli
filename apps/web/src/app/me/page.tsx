@@ -35,7 +35,10 @@ async function Me({ searchParams }: Props) {
   const [skies, years, matches] = anon || user ? await Promise.all([
     q<Sky>(`select id, nick, chart->'moon'->>'nakshatra' as nak, chart->'moon'->>'rashi' as rashi, created_at from cosmic_ids where ${who} order by created_at desc limit 50`, args),
     q<Yr>(`select y.id, c.nick, y.paid from years y join cosmic_ids c on c.id = y.cosmic_id where (y.anon_id = $1 or (y.user_id is not null and y.user_id = $2)) order by y.created_at desc limit 50`, args),
-    q<Match>(`select id, a_nick, b_nick, mode, unlocked_tier, paid, created_at from scans where ${who} order by created_at desc limit 50`, args),
+    // Also matches someone else made with one of my skies (through my invite link): they open for both people.
+    q<Match>(`select id, a_nick, b_nick, mode, unlocked_tier, paid, created_at from scans where ${who}
+      or a_cosmic_id in (select id from cosmic_ids where ${who}) or b_cosmic_id in (select id from cosmic_ids where ${who})
+      order by created_at desc limit 50`, args),
   ]) : [[], [], []];
   const empty = !skies.length && !years.length && !matches.length;
   return (

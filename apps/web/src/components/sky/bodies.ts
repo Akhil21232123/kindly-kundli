@@ -16,7 +16,7 @@ export function skyBodies(chart: Pick<ChartV2, "sky" | "planets">, opts: { label
     const name = GRAHA_HINDI[key] ?? key;
     return {
       key, ra, dec, big: key === "Moon", tone: opts.tone,
-      label: show ? (opts.who ? `${name} · ${opts.who}` : name) : undefined,
+      label: show ? (opts.who ? `${name} · ${opts.who.length > 12 ? opts.who.slice(0, 11) + "…" : opts.who}` : name) : undefined,  // long nicknames ran under the score disc (QA L4)
       sub: show && p ? `${(p.rashi ?? p.sign).toUpperCase()} ${String(Math.floor(p.degree)).padStart(2, "0")}° · ${p.nakshatra.toUpperCase()}` : undefined,
     };
   });

@@ -63,7 +63,8 @@ export function PlanetOrbit({ services }: { services: OrbitService[] }) {
     if (!r) { setGl("none"); return; }
     setGl("ok");
     const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    let dpr = Math.min(window.devicePixelRatio || 1, matchMedia("(pointer: coarse)").matches ? 1.5 : 2), raf = 0, last = performance.now(), slow = 0, frames = 0;
+    // Sharp on phones too (QA L7); slow frames step it down below.
+    let dpr = Math.min(window.devicePixelRatio || 1, 2.5), raf = 0, last = performance.now(), slow = 0, frames = 0;
     const s = st.current;
     const size = () => { const b = box.getBoundingClientRect(); r.resize(b.width, b.height, dpr); };
     size();
@@ -73,7 +74,7 @@ export function PlanetOrbit({ services }: { services: OrbitService[] }) {
       raf = 0;
       const dt = Math.min(0.05, (now - last) / 1000); last = now;
       // adaptive quality: if frames run long on this phone, drop to 1x pixels once
-      if (++frames > 20 && frames < 80 && dt > 0.026) { if (++slow > 25 && dpr > 1) { dpr = 1; size(); } }
+      if (++frames > 20 && frames < 160 && dt > 0.026) { if (++slow > 25 && dpr > 1) { dpr = dpr > 1.75 ? 1.5 : 1; slow = 0; size(); } }
       if (!s.dragging) {
         if (reduce) { s.theta = s.target; s.vel = 0; }
         else { // critically damped spring toward the target

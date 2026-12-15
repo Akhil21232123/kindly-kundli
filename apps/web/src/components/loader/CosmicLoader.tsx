@@ -37,7 +37,7 @@ function Art({ kind, names }: { kind: LoaderKind; names?: [string, string] }) {
         <g className="cl-spiral cl-spiral--a"><circle cx="100" cy="42" r="9" className="cl-moon cl-moon--a" /></g>
         <g className="cl-spiral cl-spiral--b"><circle cx="100" cy="158" r="9" className="cl-moon cl-moon--b" /></g>
         <circle cx="100" cy="100" r="14" className="cl-conj" />
-        {names && <text x="100" y="196" textAnchor="middle" className="cl-names">{names[0]} × {names[1]}</text>}
+        {names && <text x="100" y="212" textAnchor="middle" className="cl-names">{short(names[0])} × {short(names[1])}</text>}
       </svg>
     );
   }
@@ -146,3 +146,6 @@ export function CosmicLoader({ kind, names, label, overlay = true, note }: {
   if (!overlay) return body;
   return mounted ? createPortal(body, document.body) : null;
 }
+
+/** Long nicknames would run off the art (QA L4/L10). */
+function short(n: string) { return n.length > 12 ? n.slice(0, 11) + "…" : n; }

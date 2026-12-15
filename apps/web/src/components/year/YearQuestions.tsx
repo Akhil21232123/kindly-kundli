@@ -1,5 +1,6 @@
 "use client";
 /** Four quick questions before the 2027 reading. Answers choose emphasis only; the maths never changes. */
+import { useLiveForm } from "@/lib/live-form";
 import { CosmicLoader } from "@/components/loader/CosmicLoader";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -21,6 +22,7 @@ export function YearQuestions({ cosmicId, nick }: { cosmicId: string; nick: stri
   const [i, setI] = useState(0);
   const [a, setA] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
+  const alive = useLiveForm(() => setBusy(false));
   const [err, setErr] = useState<string | null>(null);
   const q = QS[i];
 
@@ -32,7 +34,7 @@ export function YearQuestions({ cosmicId, nick }: { cosmicId: string; nick: stri
     const answers = Object.fromEntries(Object.entries(next).filter(([, x]) => x));
     const r = await postJSON<{ id: string }>("/api/year", { cosmic_id: cosmicId, answers });
     if (!r.ok) { setErr(r.error); setBusy(false); return; }
-    router.push(`/2027/${r.data.id}`);
+    if (alive.current) router.push(`/2027/${r.data.id}`); else setBusy(false);
   }
 
   return (
