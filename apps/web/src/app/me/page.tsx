@@ -2,6 +2,7 @@
  * "My skies": everything this person made, from the database: their Rashi Patras, 2027 readings and matches.
  * Found by this device's anon cookie, plus the signed-in account (Google) so it follows them across phones.
  */
+import { CosmicLoader } from "@/components/loader/CosmicLoader";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
@@ -17,7 +18,7 @@ export const metadata: Metadata = { title: "My skies", robots: { index: false } 
 type Props = { searchParams: Promise<{ auth?: string }> };
 
 export default function Page({ searchParams }: Props) {
-  return <Suspense fallback={<div className="me" />}><Me searchParams={searchParams} /></Suspense>;
+  return <Suspense fallback={<CosmicLoader kind="page" overlay={false} label="Gathering your skies" />}><Me searchParams={searchParams} /></Suspense>;
 }
 
 type Sky = { id: string; nick: string; nak: string; rashi: string; created_at: string };

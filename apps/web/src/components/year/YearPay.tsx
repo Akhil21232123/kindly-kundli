@@ -3,6 +3,7 @@
  * Film-style one-time unlock for a row product (year_full). Price comes from the server (`price` prop is display
  * only; /api/checkout computes the amount). Razorpay UPI first; MOCK_PAYMENTS shows a simulate button locally.
  */
+import { CosmicLoader } from "@/components/loader/CosmicLoader";
 import { postJSON } from "@/lib/net";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -22,9 +23,10 @@ export function YearPay({ product, targetId, price, title, perks, description }:
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const [mock, setMock] = useState<string | null>(null);
+  const [unlocking, setUnlocking] = useState(false);
   useEffect(() => { fetch("/api/event", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ name: "paywall_viewed", props: { product }, scanId: targetId }) }).catch(() => {}); }, [product, targetId]);
 
-  const done = () => { setTimeout(() => router.refresh(), 400); };
+  const done = () => { setUnlocking(true); setTimeout(() => router.refresh(), 400); };
   async function start() {
     setErr(null); setBusy(true);
     const r = await postJSON<{ alreadyPaid?: boolean; mock?: boolean; orderId: string; keyId: string; amount: number; prefill?: object }>("/api/checkout", { product, targetId }, "Couldn't start payment. You weren't charged.");
@@ -38,8 +40,9 @@ export function YearPay({ product, targetId, price, title, perks, description }:
       theme: { color: "#04050A" }, ...(o.prefill ? { prefill: o.prefill } : {}),
       config: { display: { preferences: { show_default_blocks: true }, sequence: ["block.upi"], blocks: { upi: { name: "Pay with UPI", instruments: [{ method: "upi" }] } } } },
       handler: async (resp: object) => {
+        setUnlocking(true);
         const v = await postJSON("/api/checkout/verify", resp);
-        if (v.ok) done(); else { setBusy(false); setErr("Payment received; confirming takes a minute. Refresh soon: it unlocks automatically."); }
+        if (v.ok) done(); else { setUnlocking(false); setBusy(false); setErr("Payment received; confirming takes a minute. Refresh soon: it unlocks automatically."); }
       },
       modal: { ondismiss: () => setBusy(false) },
     });
@@ -54,6 +57,7 @@ export function YearPay({ product, targetId, price, title, perks, description }:
 
   return (
     <Panel as="section" className="yp" aria-labelledby="yp-t">
+      {unlocking && <CosmicLoader kind="unlock" note="Your twelve months are being opened." />}
       <Caption tone="bright">One-time unlock</Caption>
       <Title size="m" as="h2"><span id="yp-t">{title}</span></Title>
       <ul className="yp-perks">{perks.map((p) => <li key={p}>{p}</li>)}</ul>

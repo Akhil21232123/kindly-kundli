@@ -5,6 +5,7 @@
  * roast voice. Match opens for BOTH people; the bundle adds both people's 2027; split pay and "send them the pay
  * link" are first-class. Every amount comes from lib/pricing.ts; the server charges its own price anyway.
  */
+import { CosmicLoader } from "@/components/loader/CosmicLoader";
 import { useEffect, useId, useState } from "react";
 import { Btn, Caption, Title } from "@/components/film";
 import { toast } from "@/components/ds";
@@ -145,7 +146,7 @@ export function Paywall({ checkId, names, pay, viaLink, bundleOk = false }: { ch
             {recheck === "wait" && <p className="pw-fine">Checked just now. Give it a minute.</p>}
           </div>
         )}
-        {pay.phase === "verifying" && <p>Confirming your payment…</p>}
+        {pay.phase === "verifying" && <CosmicLoader kind="unlock" note="Your score opens for both of you." />}
         {(pay.phase === "failed" || pay.phase === "error") && pay.error && (
           <div className="pw-err" role="alert">
             <p>{pay.error}</p>

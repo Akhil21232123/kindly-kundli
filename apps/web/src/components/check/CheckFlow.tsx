@@ -6,6 +6,7 @@
  *   <CheckFlow variant="inline" | "hero-card" />  (same component; both variants share one store)
  * Listens for `aa:open-check` (CTAs elsewhere): scrolls to the form and focuses the first empty field.
  */
+import { CosmicLoader } from "@/components/loader/CosmicLoader";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { warm } from "@/lib/warm-client";
@@ -145,8 +146,7 @@ export function CheckFlow({ variant = "inline" }: { variant?: "inline" | "hero-c
   } else if (computing && s.stage === 2) {
     body = (
       <div className="cf-state" aria-busy="true">
-        <Caption tone="bright">{PROGRESS[Math.min(2, s.progress)]}</Caption>
-        {s.slow && <p className="f-field__hint" aria-live="polite">Taking longer than usual. Still on it.</p>}
+        <CosmicLoader kind="match" names={[s.a.nick?.trim() || "You", s.b.nick?.trim() || "them"]} note={s.slow ? "Taking longer than usual. Still on it." : undefined} />
       </div>
     );
   } else {

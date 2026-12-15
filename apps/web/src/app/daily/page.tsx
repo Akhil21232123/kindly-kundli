@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { CosmicLoader } from "@/components/loader/CosmicLoader";
 import { io } from "next/cache";
 import { Suspense } from "react";
 import CheckinButton from "@/components/engagement/CheckinButton";
@@ -100,7 +101,7 @@ async function Daily({ searchParams }: Props) {
 export default function DailyPage(props: Props) {
   return (
     <main className="f-grain flex-1">
-      <Suspense fallback={<div className="dk-wrap"><div className="f-panel" style={{ minHeight: 420 }} /></div>}>
+      <Suspense fallback={<CosmicLoader kind="daily" overlay={false} />}>
         <Daily {...props} />
       </Suspense>
       <p className="f-cap f-note">For entertainment only · real Gochar, unserious advice · no health, money or marriage predictions</p>

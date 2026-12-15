@@ -1,5 +1,6 @@
 "use client";
 /** Four quick questions before the 2027 reading. Answers choose emphasis only; the maths never changes. */
+import { CosmicLoader } from "@/components/loader/CosmicLoader";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { warm } from "@/lib/warm-client";
@@ -49,7 +50,7 @@ export function YearQuestions({ cosmicId, nick }: { cosmicId: string; nick: stri
           ))}
         </div>
         {i > 0 && !busy && <Btn variant="text" onClick={() => setI(i - 1)}>← Back</Btn>}
-        {busy && <Caption tone="bright" className="yq-wait">Reading Shani, Guru, Rahu and Ketu across 2027…</Caption>}
+        {busy && <CosmicLoader kind="year" />}
         {err && <p className="hf-error" role="alert">{err}</p>}
       </div>
     </div>

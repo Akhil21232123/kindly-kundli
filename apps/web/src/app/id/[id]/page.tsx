@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { CosmicLoader } from "@/components/loader/CosmicLoader";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { connection } from "next/server";
@@ -27,7 +28,7 @@ export async function generateMetadata({ params }: P): Promise<Metadata> {
 }
 
 export default function Page({ params }: P) {
-  return <Suspense fallback={<div className="f-scene" />}><IdPage params={params} /></Suspense>;
+  return <Suspense fallback={<CosmicLoader kind="page" overlay={false} label="Opening your sky" />}><IdPage params={params} /></Suspense>;
 }
 
 async function IdPage({ params }: P) {

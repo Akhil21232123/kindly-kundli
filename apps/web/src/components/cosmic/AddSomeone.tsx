@@ -1,5 +1,6 @@
 "use client";
 /** From your Rashi Patra: match with someone by entering their details, or by sending them your link. */
+import { CosmicLoader } from "@/components/loader/CosmicLoader";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
 import { warm } from "@/lib/warm-client";
@@ -59,6 +60,7 @@ export function AddSomeone({ id, nick }: { id: string; nick: string }) {
           <PersonFields p={p} set={setP} who="them" err={err} idPrefix="them" />
           {err && !err.field && <p className="hf-error" role="alert">{err.msg}</p>}
           <Btn type="submit" block glyph="→" busy={busy}>Match our skies</Btn>
+          {busy && <CosmicLoader kind="match" names={[nick, p.nick.trim() || "them"]} />}
           <Caption className="hf-notice">Only add someone who&apos;d be fine with it · Nicknames only · Auto-delete in 30 days</Caption>
         </Panel>
       )}

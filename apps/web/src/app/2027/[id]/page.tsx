@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { CosmicLoader } from "@/components/loader/CosmicLoader";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { connection } from "next/server";
@@ -18,7 +19,7 @@ type P = { params: Promise<{ id: string }> };
 export const metadata: Metadata = { title: "Your 2027", robots: { index: false } };
 
 export default function Page({ params }: P) {
-  return <Suspense fallback={<div className="yh" />}><Year params={params} /></Suspense>;
+  return <Suspense fallback={<CosmicLoader kind="year" overlay={false} />}><Year params={params} /></Suspense>;
 }
 
 async function Year({ params }: P) {

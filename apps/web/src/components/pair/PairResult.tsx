@@ -7,6 +7,7 @@
  * `?pay=1` = the pay link: anyone can pay, the page opens on the paywall. `?order=` = a payment in flight (UPI return).
  * Renders instantly from the client cache when arriving from the form. The free view never has score data.
  */
+import { CosmicLoader } from "@/components/loader/CosmicLoader";
 import { useParams } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { BtnLink, Caption, EntertainmentNote, Title } from "@/components/film";
@@ -27,7 +28,7 @@ const REL_KICKER: Record<FreeResult["relationship"], string> = {
 };
 
 export function PairSkeleton() {
-  return <div className="f-scene pr-scene" aria-busy="true" aria-label="Loading your result" />;
+  return <div className="f-scene pr-scene"><CosmicLoader kind="page" overlay={false} label="Opening your receipt" /></div>;
 }
 
 export function PairResult() {
@@ -169,7 +170,8 @@ function PairView({ r }: { r: FreeResult }) {
             <PackOffer checkId={r.id} pay={pay} />
           </>
         ) : (
-          <p className="pr-dim" aria-live="polite">{fresh ? "Paid. Writing your marksheet…" : "Loading the marksheet…"}</p>
+          fresh ? <CosmicLoader kind="report" overlay={false} note="Paid. The full marksheet is being written from both kundlis." />
+            : <CosmicLoader kind="page" overlay={false} label="Opening the marksheet" />
         )}
       </div>
       <EntertainmentNote />

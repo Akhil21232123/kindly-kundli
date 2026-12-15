@@ -1,4 +1,5 @@
 "use client";
+import { CosmicLoader } from "@/components/loader/CosmicLoader";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Btn } from "@/components/film";
@@ -31,6 +32,7 @@ export function AccountPanel({ email, signedIn, status }: { email: string | null
         try { await signInWithGoogle("/me"); } catch { setErr("Google sign-in didn't open. Check your connection and try again."); setBusy(false); }
       }}>Continue with Google</Btn>
       {err && <p className="hf-error" role="alert">{err}</p>}
+      {busy && <CosmicLoader kind="page" label="Opening Google sign-in" />}
     </div>
   );
 }

@@ -1,5 +1,6 @@
 "use client";
 /** /v/<id>: someone's invite. Their Chandra glows in brass on their real sky; you make your own sky to match. */
+import { CosmicLoader } from "@/components/loader/CosmicLoader";
 import { postJSON } from "@/lib/net";
 import { useRouter } from "next/navigation";
 import { useMemo, useState, type FormEvent } from "react";
@@ -48,6 +49,7 @@ export function InviteView({ v, rel }: { v: IdView; rel: string }) {
             <PersonFields p={p} set={setP} who="you" err={err} idPrefix="me" />
             {err && !err.field && <p className="hf-error" role="alert">{err.msg}</p>}
             <Btn type="submit" block glyph="→" busy={busy}>Match my sky with {v.nick}</Btn>
+            {busy && <CosmicLoader kind="match" names={[p.nick.trim() || "you", v.nick]} />}
             <Caption className="hf-notice">Nicknames only · Birth details auto-delete in 30 days</Caption>
           </Panel>
         )}

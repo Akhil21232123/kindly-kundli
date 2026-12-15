@@ -8,6 +8,7 @@
 @import "../components/year/year.css";
 @import "../components/kundli/kundli.css";
 @import "../styles/depth.css";
+@import "../components/loader/loader.css";
 
 /* Tailwind theme = the design tokens (PRD 03 §1.4, §3.1, §4.1). Utilities like bg-canvas, text-muted,
    border-subtle, rounded-md, shadow-elev-2, font-display, font-mono, ease-sheet resolve to tokens.css. */

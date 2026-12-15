@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { CosmicLoader } from "@/components/loader/CosmicLoader";
 import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
 import { connection } from "next/server";
@@ -16,7 +17,7 @@ export async function generateMetadata({ params }: P): Promise<Metadata> {
   return { title: `Match your sky with ${row.nick}`, description: `${row.nick} wants to match skies with you: 36-point Guna Milan, both your real birth skies, and a roast for you both. Free.`, robots: { index: false } };
 }
 
-export default function Page(p: P) { return <main className="contents"><Suspense fallback={<div className="f-scene" />}><Invite {...p} /></Suspense></main>; }
+export default function Page(p: P) { return <main className="contents"><Suspense fallback={<CosmicLoader kind="page" overlay={false} label="Opening the invite" />}><Invite {...p} /></Suspense></main>; }
 
 async function Invite({ params, searchParams }: P) {
   await connection();
