@@ -60,7 +60,7 @@ export default function ChallengeForm({ scanId, sharerNick }: { scanId: string; 
         <Chips<Mode> label={`What is ${sharerNick} to you?`} value={mode} onChange={setMode} options={MODES} />
         <PersonFields p={p} set={(n) => { setP(n); if (Object.keys(errs).length) setErrs(personErrors(n)); }} mode="self" idPrefix="ch" errors={errs} />
         <Checkbox checked={consent} onChange={(v) => { setConsent(v); if (v) setConsentErr(false); }} error={consentErr ? "Tick this to continue." : undefined}>
-          I&apos;m 18+ and okay using my birth details for a just-for-fun check. {sharerNick} will not see your birth details. Auto-deleted in 30 days. <a href="/privacy" className="underline">Privacy</a>
+          I&apos;m okay using my birth details for a just-for-fun check. {sharerNick} will not see your birth details. Auto-deleted in 30 days. <a href="/privacy" className="underline">Privacy</a>
         </Checkbox>
         <div className="space-y-3">
           <Button ref={btnRef} variant="primary" size="L" block loading={busy} loadingLabel="Reading the stars" onClick={submit}>{cta}</Button>

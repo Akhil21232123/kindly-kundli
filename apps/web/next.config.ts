@@ -23,7 +23,9 @@ const nextConfig: NextConfig = {
   // code and tables but their pages redirect home; nothing links to them.
   async redirects() {
     const parked = ["/orbit", "/quest", "/leaderboard", "/roast", "/decode", "/squad"];
-    return parked.flatMap((p) => [
+    // internal pages (sky lab, styleguide) stay on previews only
+    const internal = process.env.VERCEL_ENV === "production" ? ["/lab", "/styleguide"] : [];
+    return [...parked, ...internal].flatMap((p) => [
       { source: p, destination: "/", permanent: false },
       { source: `${p}/:path*`, destination: "/", permanent: false },
     ]);

@@ -16,7 +16,7 @@ export default function Terms() {
         <p>Chart positions are computed with standard astronomical methods (see <Link href="/how-we-calculate">how we calculate</Link>), and the interpretations and roasts are humour. Nothing here is advice about health, money, legal matters, relationships or marriage. Please don&apos;t make real decisions based on it.</p>
       </Sec>
       <Sec title="Who can use it">
-        <p>You must be 18 or older. When you enter someone else&apos;s birth details, you confirm you&apos;re okay using them for a just-for-fun check. Use nicknames if you prefer.</p>
+        <p>If you're under 18, use AstroApocalypse with a parent or guardian's okay. When you enter someone else&apos;s birth details, you confirm you&apos;re okay using them for a just-for-fun check. Use nicknames if you prefer.</p>
       </Sec>
       <Sec title="What you can buy">
         <p>The compatibility check is free. If you want more, you can unlock one of these, once, for the price shown:</p>

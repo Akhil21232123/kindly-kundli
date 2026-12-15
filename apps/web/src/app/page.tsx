@@ -36,7 +36,7 @@ const Icon = ({ d }: { d: string }) => <svg viewBox="0 0 40 40" fill="none" stro
 
 export default function Home() {
   return (
-    <>
+    <main className="contents">
       <HomeFilm priceLine="Free · no sign-up · 40 seconds" />
       <div className="hb" id="services">
         <div className="hb-wrap">
@@ -60,6 +60,6 @@ export default function Home() {
           </div>
         </div>
       </div>
-    </>
+    </main>
   );
 }

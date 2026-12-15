@@ -19,6 +19,20 @@ export function BirthForm({ geo, onDone, onBack }: { geo: Geo; onDone: (v: IdVie
   const nickRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => { nickRef.current?.focus(); warm("/api/id"); }, []);
+  // Keep a half-filled form through a refresh or an accidental close (this tab only; cleared once the sky is made).
+  const DRAFT = "aa:birth-draft";
+  const restored = useRef(false);
+  useEffect(() => {
+    try {
+      const d = JSON.parse(sessionStorage.getItem(DRAFT) ?? "null") as { nick?: string; dob?: string; time?: string; city?: City | null } | null;
+      if (d) { if (d.nick) setNick(d.nick); if (d.dob) setDob(d.dob); if (d.time) setTime(d.time); if (d.city) { setCity(d.city); prefilled.current = true; } }
+    } catch {}
+    restored.current = true;
+  }, []);
+  useEffect(() => {
+    if (!restored.current) return;
+    try { sessionStorage.setItem(DRAFT, JSON.stringify({ nick, dob, time, city })); } catch {}
+  }, [nick, dob, time, city]);
   // Suggest the visitor's current city ONCE (most people are born near where they live). Never again after that:
   // re-filling on every change fought the user's typing (owner bug report, 14 Dec).
   const prefilled = useRef(false);
@@ -36,6 +50,7 @@ export function BirthForm({ geo, onDone, onBack }: { geo: Geo; onDone: (v: IdVie
     setBusy(true); setErr(null);
     const r = await postJSON<{ view: Parameters<typeof onDone>[0] }>("/api/id", { nick: nick.trim(), birth_date: dob, birth_time: time || null, place_id: city.id, place_name: city.label.split(",")[0] });
     if (!r.ok) { setErr({ field: typeof r.data.field === "string" ? (r.data.field as "nick") : undefined, msg: r.error }); setBusy(false); return; }
+    try { sessionStorage.removeItem("aa:birth-draft"); } catch {}
     onDone(r.data.view);
   }
 

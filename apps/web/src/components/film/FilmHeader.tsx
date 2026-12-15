@@ -2,22 +2,35 @@
 /** v4 site header: a tracked mono wordmark over the sky, transparent, plus a full-screen film menu. */
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { MENU } from "@/lib/pricing";
 
 export function FilmHeader() {
   const [open, setOpen] = useState(false);
   const path = usePathname();
   useEffect(() => setOpen(false), [path]);
+  const head = useRef<HTMLElement>(null);
   useEffect(() => {
     if (!open) return;
-    const k = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    const root = head.current!;
+    const items = () => Array.from(root.querySelectorAll<HTMLElement>("a[href], button"));
+    // Esc closes; Tab cycles inside the header + menu (focus trap); the page behind can't scroll
+    const k = (e: KeyboardEvent) => {
+      if (e.key === "Escape") { setOpen(false); root.querySelector<HTMLElement>(".fh-menu")?.focus(); return; }
+      if (e.key !== "Tab") return;
+      const f = items(); if (!f.length) return;
+      const i = f.indexOf(document.activeElement as HTMLElement);
+      if (e.shiftKey && (i <= 0)) { e.preventDefault(); f[f.length - 1].focus(); }
+      else if (!e.shiftKey && (i === f.length - 1 || i === -1)) { e.preventDefault(); f[0].focus(); }
+    };
     document.addEventListener("keydown", k);
-    document.body.style.overflow = "hidden";
-    return () => { document.removeEventListener("keydown", k); document.body.style.overflow = ""; };
+    const html = document.documentElement, prev = [html.style.overflow, document.body.style.overflow];
+    html.style.overflow = "hidden"; document.body.style.overflow = "hidden";
+    root.querySelector<HTMLElement>("#fh-sheet a")?.focus();
+    return () => { document.removeEventListener("keydown", k); html.style.overflow = prev[0]; document.body.style.overflow = prev[1]; };
   }, [open]);
   return (
-    <header className="fh">
+    <header className="fh" ref={head}>
       <Link href="/" className="fh-mark" aria-label="AstroApocalypse home">Astro<span>Apocalypse</span></Link>
       <button type="button" className="fh-menu" aria-expanded={open} aria-controls="fh-sheet" onClick={() => setOpen((o) => !o)}>{open ? "Close" : "Menu"}</button>
       {open && (

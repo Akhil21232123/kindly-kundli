@@ -60,7 +60,7 @@ export function ChallengeCheck({ scanId, sharerNick }: { scanId: string; sharerN
         </div>
         <div data-f="city"><CityCombobox value={city} onChange={setCity} label="Your birth city" error={tried && !city ? "Pick a city from the list so we get the coordinates right." : undefined} /></div>
       </div>
-      <p className="t-micro text-center text-muted">Made for 18+. Nicknames only. {sharerNick} won&apos;t see your birth details; they auto-delete in 30 days. <a href="/privacy" className="t-link">Privacy</a></p>
+      <p className="t-micro text-center text-muted">Nicknames only. {sharerNick} won&apos;t see your birth details; they auto-delete in 30 days. <a href="/privacy" className="t-link">Privacy</a></p>
       {err && <p className="t-micro flex items-center gap-2 text-error-400" role="alert"><Icon name="alert" size={16} />{err}</p>}
       <Button variant="primary" block loading={busy} loadingLabel="Reading the stars…" onClick={submit}>Accept the challenge — free</Button>
       <p className="ck-reassure">

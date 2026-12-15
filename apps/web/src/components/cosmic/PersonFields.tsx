@@ -34,9 +34,17 @@ export function PersonFields({ p, set, who, err, idPrefix }: { p: PersonState; s
 export const RELS: [string, string][] = [["crush", "Crush"], ["partner", "Partner"], ["ex", "Ex"], ["bestie", "Bestie"], ["roommate", "Roommate"], ["cofounder", "Co-founder"]];
 export function RelPicker({ value, onChange }: { value: string; onChange: (v: string) => void }) {
   return (
-    <div className="rel" role="radiogroup" aria-label="Who are they to you?">
+    <div className="rel" role="radiogroup" aria-label="Who are they to you?" onKeyDown={(e) => {
+      // radio-group keys: arrows move and select, one tab stop for the whole group
+      const d = e.key === "ArrowRight" || e.key === "ArrowDown" ? 1 : e.key === "ArrowLeft" || e.key === "ArrowUp" ? -1 : 0;
+      if (!d) return;
+      e.preventDefault();
+      const i = (Math.max(0, RELS.findIndex(([v]) => v === value)) + d + RELS.length) % RELS.length;
+      onChange(RELS[i][0]);
+      (e.currentTarget.children[i] as HTMLElement | undefined)?.focus();
+    }}>
       {RELS.map(([v, l]) => (
-        <button key={v} type="button" role="radio" aria-checked={value === v} className="rel-o" onClick={() => onChange(v)}>{l}</button>
+        <button key={v} type="button" role="radio" aria-checked={value === v} tabIndex={value === v ? 0 : -1} className="rel-o" onClick={() => onChange(v)}>{l}</button>
       ))}
     </div>
   );

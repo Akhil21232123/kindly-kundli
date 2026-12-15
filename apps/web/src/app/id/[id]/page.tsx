@@ -40,7 +40,7 @@ async function IdPage({ params }: P) {
   if (reading) row.copy = { ...(row.copy ?? { couplet: ["", ""] }), reading, ai: true };
   const v = await idView(row, await anonId(false));
   return (
-    <>
+    <main className="contents">
       <div className="f-scene">
         <StillSky sky={v.sky} lift={1} />
         <div className="hf-card-bg" />
@@ -60,6 +60,6 @@ async function IdPage({ params }: P) {
       </div>
       {v.kundli && <KundliSection k={v.kundli} />}
       <EntertainmentNote />
-    </>
+    </main>
   );
 }

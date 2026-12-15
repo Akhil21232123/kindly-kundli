@@ -32,7 +32,7 @@ async function Year({ params }: P) {
   const nick = c?.nick ?? "";
   const bank = yearView(row, nick, anon);
   return (
-    <>
+    <main className="contents">
       <section className="yh">
         <YearOrrery highlight={bank.content.best.month} />
         {/* the text streams: backup lines first, then the AI writing from the same computed facts */}
@@ -41,7 +41,7 @@ async function Year({ params }: P) {
       <div className="yv" style={{ paddingBottom: 0 }}><YearStrip c={bank.content} /></div>
       <Suspense fallback={<Body v={bank} />}><AiBody row={row} nick={nick} anon={anon} /></Suspense>
       <EntertainmentNote />
-    </>
+    </main>
   );
 }
 
