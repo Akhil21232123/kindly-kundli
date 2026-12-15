@@ -43,11 +43,11 @@ float noise(vec3 x) {
 float fbm(vec3 p) { float a = 0.5, s = 0.0; for (int i = 0; i < 5; i++) { s += a * noise(p); p = p * 2.03 + vec3(1.7, 9.2, 3.1); a *= 0.5; } return s; }
 vec3 surface(vec3 s) {
   if (uKind == 0) {                       // Chandra: pearl highlands, soft grey maria, crater speckle
-    float h = fbm(s * 3.2);
-    vec3 col = mix(uA, uB, smoothstep(0.35, 0.75, h));
-    col = mix(col, uC, smoothstep(0.52, 0.42, fbm(s * 1.5 + 4.0)) * 0.55);
-    float cr = noise(s * 11.0);
-    return col * (0.9 + 0.22 * smoothstep(0.62, 0.75, cr) - 0.12 * smoothstep(0.75, 0.9, cr));
+    float h = fbm(s * 4.0);
+    vec3 col = mix(uA, uB, smoothstep(0.3, 0.8, h));
+    col = mix(col, uC, smoothstep(0.5, 0.38, fbm(s * 1.4 + 4.0)) * 0.5);   // soft maria
+    float cr = fbm(s * 14.0);
+    return col * (0.94 + 0.1 * (cr - 0.5));
   }
   if (uKind == 1) {                       // Shukra: slow rose-gold cloud swirls
     vec3 q = s * 2.1 + vec3(0.0, uTime * 0.04, uTime * 0.02);

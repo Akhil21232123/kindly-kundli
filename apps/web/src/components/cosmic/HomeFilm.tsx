@@ -86,7 +86,7 @@ export function HomeFilm({ priceLine }: { priceLine: string }) {
   const timeLabel = now ? `${String(now.getDate()).padStart(2, "0")} ${MON[now.getMonth()]} · ${now.toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit", hour12: false })}` : "";
 
   return (
-    <div className="f-scene">
+    <div className="f-scene hf-scene">
       <SkyStage scene={scene} onFrame={onFrame} dim={phase === "form" ? 0.35 : phase === "card" ? 0.15 : 0} lift={phase === "card" ? 1 : 0} />
       {phase === "opening" && <SolarOpening onDone={opened} />}
       <Letterbox open={bars} size={56} />

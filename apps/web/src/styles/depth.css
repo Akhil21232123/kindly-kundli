@@ -1,0 +1,47 @@
+/* ---------- Depth layer (v4.1): parallax skies, tilting cards, sections rising out of depth, page transitions ---------- */
+:root { --px: 0; --py: 0; }
+
+/* parallax on every full-screen sky: the sky drifts against the pointer/tilt, the words float toward you */
+@media (prefers-reduced-motion: no-preference) {
+  .f-scene canvas { transform: translate3d(calc(var(--px) * -14px), calc(var(--py) * -10px), 0) scale(1.035); will-change: transform; }
+  .hf-scene > .f-scene__ui { transform: translate3d(calc(var(--px) * 7px), calc(var(--py) * 5px), 0); } /* home only: result pages keep no transformed ancestor around pay UI */
+}
+
+/* tilt-to-pointer cards (desktop): only while hovered (a transform makes a containing block, so never on panels
+   that hold a dialog/sheet), eased back to flat by DepthFx before the attribute goes */
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  [data-tilting]:not(:has([role="dialog"], .f-sheet, [aria-modal="true"])) {
+    transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+    box-shadow: 0 24px 60px -30px rgba(216, 181, 106, .35);
+  }
+  .f-panel, .rc, .dk-meter, .hb-pt, .me-acct, .yl-list li, .kd-chart { transition: box-shadow .3s var(--ease-out), border-color .3s; }
+}
+
+/* sections rise out of depth as they scroll in (CSS scroll timelines; browsers without them just show the content) */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .hb-head, .po-panels, .hb-pt, .hb-close, .hb-fine,
+    main:not(.yl) > .f-panel, .dk-meter, .dk-actions, .dk-why, .yl-list li, .me-sec, .me-acct,
+    .rc, .kd-block, .ck-lede {
+      animation: d-rise linear both; animation-timeline: view(); animation-range: entry 0% entry 62%;
+    }
+    .hb-pt:nth-child(2) { animation-range: entry 6% entry 70%; }
+    .hb-pt:nth-child(3) { animation-range: entry 12% entry 78%; }
+  }
+}
+/* individual transform properties, so the hover tilt (transform) still works after the reveal */
+@keyframes d-rise {
+  from { opacity: 0; translate: 0 72px; scale: .92; filter: blur(6px); }
+  60%  { filter: blur(0); }
+  to   { opacity: 1; translate: 0 0; scale: 1; filter: none; }
+}
+
+/* page transitions (React <ViewTransition> in app/template.tsx): the old page sinks back, the new one comes forward */
+::view-transition-old(root), ::view-transition-new(root) { animation: none; }
+::view-transition-old(.page-out) { animation: vt-out 260ms cubic-bezier(.4, 0, 1, 1) both; }
+::view-transition-new(.page-in) { animation: vt-in 520ms cubic-bezier(.16, 1, .3, 1) both; }
+@keyframes vt-out { to { opacity: 0; transform: perspective(1200px) translateZ(-120px) scale(.96); filter: blur(3px); } }
+@keyframes vt-in { from { opacity: 0; transform: perspective(1200px) translate3d(0, 28px, 80px); filter: blur(4px); } }
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(.page-out), ::view-transition-new(.page-in) { animation-duration: 1ms; }
+}
