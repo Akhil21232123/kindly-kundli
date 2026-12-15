@@ -58,10 +58,10 @@ export default function RashiSetup({ compact = false, skies = [], current, onSav
               <b>{k.nick}</b><span>{busy === k.id ? "Reading…" : `${k.rashi} Chandra`}</span>
             </button>
           ))}
-          <p className="t-micro text-muted">Or pick a Moon rashi:</p>
+          <p className="t-micro text-muted">Or pick a Chandra rashi:</p>
         </div>
       )}
-      <Segmented<"pick" | "birth"> label="How do you want to set your Moon rashi?" value={tab} onChange={setTab}
+      <Segmented<"pick" | "birth"> label="How do you want to set your Chandra rashi?" value={tab} onChange={setTab}
         options={[{ value: "pick", label: "I know it", icon: "moon" }, { value: "birth", label: "Work it out", icon: "star" }]} />
       {tab === "pick" ? (
         <ul className="grid grid-cols-3 gap-2 desk:grid-cols-4">
@@ -81,7 +81,7 @@ export default function RashiSetup({ compact = false, skies = [], current, onSav
           <TimeInput id="rs-time" value={time} onChange={setTime} />
           <CityCombobox id="rs-city" value={city} onChange={(c) => { setCity(c); if (c) setFieldErr((f) => ({ ...f, city: undefined })); }} error={fieldErr.city} />
           <p className="t-micro flex items-start gap-2 text-muted"><Icon name="shield" size={16} className="mt-0.5 shrink-0" />We keep only the computed signs. Your birth date, time and city are not stored. Time adds your Lagna.</p>
-          <Button variant={compact ? "secondary" : "primary"} size="L" block loading={busy === "birth"} loadingLabel="Reading the sky" onClick={findMoon}>Find my Moon</Button>
+          <Button variant={compact ? "secondary" : "primary"} size="L" block loading={busy === "birth"} loadingLabel="Reading the sky" onClick={findMoon}>Find my Chandra rashi</Button>
         </div>
       )}
       <div aria-live="polite">{err && <p role="alert" className="t-micro flex items-center gap-2 text-error-400"><Icon name="alert" size={16} />{err}</p>}</div>
@@ -94,10 +94,10 @@ export default function RashiSetup({ compact = false, skies = [], current, onSav
       <div className="flex items-center gap-4">
         <div>
           <p className="t-kicker">One-time setup</p>
-          <h2 className="t-h3 mt-1">First, your Moon rashi</h2>
+          <h2 className="t-h3 mt-1">First, your Chandra rashi</h2>
         </div>
       </div>
-      <p className="t-body text-secondary">Vedic forecasts run on your Moon sign, not the sun sign from Instagram.</p>
+      <p className="t-body text-secondary">Vedic forecasts run on your Chandra rashi, not the sun sign from Instagram.</p>
       {body}
     </Card>
   );

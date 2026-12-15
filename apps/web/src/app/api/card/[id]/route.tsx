@@ -59,7 +59,7 @@ export async function GET(req: Request, ctx: { params: Promise<{ id: string }> }
               <span>{names[0]}</span><span style={{ color: "#D8B56A" }}>{`& ${names[1]}`}</span>
             </div>
             <div style={{ display: "flex", fontSize: 30, color: "#C9C5BC", marginTop: 18 }}>
-              {`${hook.a.nakshatra} · ${hook.a.rashi} Moon   ×   ${hook.b.nakshatra} · ${hook.b.rashi} Moon`}
+              {`${hook.a.nakshatra} · ${hook.a.rashi} Chandra   ×   ${hook.b.nakshatra} · ${hook.b.rashi} Chandra`}
             </div>
             <div style={{ display: "flex", alignItems: "flex-end", marginTop: big ? 70 : 34 }}>
               <div style={{ display: "flex", fontSize: big ? 260 : 190, fontWeight: 700, lineHeight: 0.9, color: "#D8B56A", letterSpacing: -10 }}>{score}</div>

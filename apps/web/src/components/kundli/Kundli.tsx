@@ -41,7 +41,7 @@ export function KundliChart({ k }: { k: KundliData }) {
         }))}
         {k.lagnaSign != null && <text x="200" y="146" textAnchor="middle" className="kd-asc">लग्न</text>}
       </svg>
-      <figcaption className="f-cap">{k.lagnaSign != null ? `Lagna chart · ascendant ${RASHI[k.lagnaSign]} · numbers are rashis (1 = Mesha)` : "Chandra chart (no birth time): your Moon sign as house 1"}</figcaption>
+      <figcaption className="f-cap">{k.lagnaSign != null ? `Lagna chart · ascendant ${RASHI[k.lagnaSign]} · numbers are rashis (1 = Mesha)` : "Chandra chart (no birth time): your Chandra rashi as house 1"}</figcaption>
     </figure>
   );
 }

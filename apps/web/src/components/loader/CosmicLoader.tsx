@@ -18,11 +18,11 @@ import { createPortal } from "react-dom";
 export type LoaderKind = "match" | "year" | "unlock" | "report" | "daily" | "page";
 
 const STEPS: Record<LoaderKind, string[]> = {
-  match: ["Placing both Moons on one sky", "Varna · Vashya · Tara", "Yoni · Graha Maitri", "Gana · Bhakoot · Nadi", "Checking Mangal Dosh both ways", "Adding up the 36 gunas"],
+  match: ["Placing both Chandras on one sky", "Varna · Vashya · Tara", "Yoni · Graha Maitri", "Gana · Bhakoot · Nadi", "Checking Mangal Dosh both ways", "Adding up the 36 gunas"],
   year: ["Rewinding to your Chandra", "Walking Shani, Guru and Rahu through 2027", "Checking Sade Sati and Dhaiya", "Lining up your dasha periods", "Writing your twelve months"],
   unlock: ["Confirming with your bank", "Breaking the seal"],
   report: ["Reading both kundlis", "Weighing every koota", "Mangal Dosh and its cancellations", "Writing your marksheet"],
-  daily: ["Reading today's transits", "Counting houses from your Moon", "Setting the kalesh meter"],
+  daily: ["Reading today's transits", "Counting houses from your Chandra", "Setting the kalesh meter"],
   page: ["Opening the sky"],
 };
 const PACE: Record<LoaderKind, number> = { match: 650, year: 1500, unlock: 1600, report: 2600, daily: 700, page: 1200 };

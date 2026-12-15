@@ -25,7 +25,7 @@ type Props = { searchParams: Promise<{ rashi?: string }> };
 
 export const metadata: Metadata = {
   title: "Daily Kalesh Forecast",
-  description: "Free daily forecast from real sidereal transits and your Moon rashi. Kalesh meter, lucky chai, who to avoid.",
+  description: "Free daily forecast from real sidereal transits and your Chandra rashi. Kalesh meter, lucky chai, who to avoid.",
 };
 
 const tone = (k: number) => (k >= 75 ? "var(--pink-500)" : k >= 50 ? "var(--amber-400)" : "var(--trust-500)");

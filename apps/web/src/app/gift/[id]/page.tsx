@@ -80,7 +80,7 @@ async function GiftPage({ params }: P) {
         <Caption tone="bright">{from ? `${from} sent you a gift` : "Someone sent you a gift"}</Caption>
         <Title size="l">Your whole <em>2027</em>, paid for</Title>
       </div>
-      <p className="gf-lede">All twelve months, read from where your Moon was the night you were born: your best and toughest months, Sade Sati or Dhaiya if it&apos;s really yours, and the dasha periods running next year.</p>
+      <p className="gf-lede">All twelve months, read from where your Chandra was the night you were born: your best and toughest months, Sade Sati or Dhaiya if it&apos;s really yours, and the dasha periods running next year.</p>
       <ul className="yl-list">
         <li><b>1. Open the gift</b><span>It&apos;s saved on this phone</span></li>
         <li><b>2. Your birth details</b><span>Date, time, city. Only you see them; auto-deleted after 30 days</span></li>

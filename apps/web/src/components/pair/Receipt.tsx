@@ -17,7 +17,7 @@ export function Receipt({ r, opened }: { r: FreeResult; opened?: ReactNode }) {
   const rows = [
     a.yoni && b.yoni ? { k: "Animal · Yoni", v: x(a.yoni, b.yoni), s: a.yoniSanskrit && b.yoniSanskrit ? x(a.yoniSanskrit, b.yoniSanskrit) : null } : null,
     a.gana && b.gana ? { k: "Gana · temperament", v: x(a.gana, b.gana), s: null } : null,
-    { k: "Chandra · Moon sign", v: x(a.moonRashi, b.moonRashi), s: x(a.nakshatra, b.nakshatra) },
+    { k: "Chandra rashi", v: x(a.moonRashi, b.moonRashi), s: x(a.nakshatra, b.nakshatra) },
   ].filter((row): row is { k: string; v: string; s: string | null } => !!row);
   return (
     <section className="rc" aria-labelledby="rc-h">

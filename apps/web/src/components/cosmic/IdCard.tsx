@@ -8,7 +8,7 @@ import { Facts, Title } from "@/components/film";
 
 export function IdCard({ v, actions, className }: { v: IdView; actions?: ReactNode; className?: string }) {
   const facts = [
-    { k: "Moon sign", v: v.rashi },
+    { k: "Chandra rashi", v: v.rashi },
     ...(v.yoni ? [{ k: "Animal", v: `${v.yoni.hi} · ${v.yoni.en}` }] : []),
     ...(v.era ? [{ k: "Running", v: `${v.era.hi} era` }] : []),
   ];
@@ -19,7 +19,7 @@ export function IdCard({ v, actions, className }: { v: IdView; actions?: ReactNo
       <p className="idc-born">born under {v.nakshatra}{v.gana ? <span className="idc-gana"> · {v.gana.name} gana</span> : null}</p>
       <Facts items={facts} className="idc-facts" />
       <p className="idc-read">{v.reading}</p>
-      {v.uncertain && <p className="f-cap">Your Moon was near a border that day. Add your birth time to be exact.</p>}
+      {v.uncertain && <p className="f-cap">Your Chandra was near a border that day. Add your birth time to be exact.</p>}
       {v.rarity && <p className="f-cap">{v.rarity}</p>}
       {actions && <div className="idc-actions">{actions}</div>}
     </section>

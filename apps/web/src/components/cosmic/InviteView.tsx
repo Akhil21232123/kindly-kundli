@@ -42,7 +42,7 @@ export function InviteView({ v, rel, skies = [] }: { v: IdView; rel: string; ski
           <div className="hf-mid f-in">
             <Caption tone="bright">Invite · {REL_LINE[rel] ?? "kundli match"}</Caption>
             <Title size="l">{v.nick} wants to match skies with <em>you.</em></Title>
-            <p className="yh-line" style={{ margin: 0 }}>That brass Moon is {v.nick}&apos;s Chandra, the night they were born. Add yours: 36-point Guna Milan, both your Moons on one sky, and a roast for you both. Your birth details stay hidden from {v.nick}.</p>
+            <p className="yh-line" style={{ margin: 0 }}>That brass Chandra is {v.nick}&apos;s Chandra, the night they were born. Add yours: 36-point Guna Milan, both your Chandras on one sky, and a roast for you both. Your birth details stay hidden from {v.nick}.</p>
             <Btn block glyph="↺" onClick={() => setOpen(true)}>Add my sky</Btn>
             <Caption className="hf-notice">Free · no sign-up · the score stays sealed until one of you unlocks it</Caption>
           </div>

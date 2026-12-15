@@ -20,7 +20,7 @@ import { resetFlowForNewCheck, submitCheck } from "./submit";
 import "./check.css";
 
 const ALL: Relationship[] = ["crush", "partner", "ex", "bestie", "cofounder", "roommate"];
-const PROGRESS = ["Placing both Moons…", "Counting the 36 gunas…", "Writing your receipt…"];
+const PROGRESS = ["Placing both Chandras…", "Counting the 36 gunas…", "Writing your receipt…"];
 const isShown = (el: HTMLElement | null) => !!el && el.getClientRects().length > 0;
 const omit = (o: Partial<Record<FieldKey, string>>, k: FieldKey) => { const n = { ...o }; delete n[k]; return n; };
 
