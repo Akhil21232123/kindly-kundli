@@ -11,6 +11,6 @@ export async function POST(req: Request) {
   const b = (await req.text().then((t) => JSON.parse(t)).catch(() => ({}))) as { name?: string; scanId?: string; checkId?: string; props?: unknown };
   if (!b.name || BLOCKED.has(b.name)) return new Response(null, { status: 204 });
   const id = (b.checkId ?? b.scanId)?.slice(0, 16);
-  await track(b.name, { anon: await anonId(true), scanId: id && /^[A-Za-z0-9]{6,16}$/.test(id) ? id : null, props: cleanProps(b.props) });
+  await track(b.name, { anon: await anonId(false), scanId: id && /^[A-Za-z0-9]{6,16}$/.test(id) ? id : null, props: cleanProps(b.props) });
   return new Response(null, { status: 204 });
 }
