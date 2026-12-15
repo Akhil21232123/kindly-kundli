@@ -135,3 +135,30 @@ test("stats/week is cached and numeric", { skip }, async () => {
   assert.match(r.headers.get("cache-control") ?? "", /max-age=300/);
   assert.equal(typeof (await r.json()).freeResults7d, "number");
 });
+
+test("warm-up GETs answer 204 and store nothing", { skip }, async () => {
+  for (const p of ["/api/id", "/api/year", "/api/pair", "/api/check"]) {
+    const r = await fetch(BASE + p);
+    assert.equal(r.status, 204, p);
+    assert.equal(r.headers.get("cache-control"), "no-store", p);
+  }
+});
+
+test("sign-out without a session is harmless and drops the device id cookie", { skip }, async () => {
+  const r = await fetch(BASE + "/api/me/signout", { method: "POST", headers: { cookie: "kk_anon=test-anon" } });
+  assert.equal(r.status, 200);
+  assert.match(r.headers.get("set-cookie") ?? "", /kk_anon=;/);
+});
+
+test("/api/me/claim needs a signed-in user", { skip }, async () => {
+  const r = await fetch(BASE + "/api/me/claim", { method: "POST" });
+  assert.equal(r.status, 401);
+});
+
+test("auth callback without a code goes back with auth=failed", { skip }, async () => {
+  const r = await fetch(BASE + "/auth/callback?next=/me", { redirect: "manual" });
+  assert.equal(r.status, 303);
+  assert.match(r.headers.get("location") ?? "", /\/me\?auth=failed$/);
+  const e = await fetch(BASE + "/auth/callback?error=access_denied&next=/me", { redirect: "manual" });
+  assert.match(e.headers.get("location") ?? "", /auth=failed/);
+});
