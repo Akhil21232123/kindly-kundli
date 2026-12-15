@@ -14,7 +14,7 @@ test("Western signs and English planet names become rashis and grahas", () => {
 
 test("coarse mode drops degrees and exact dates", () => {
   assert.equal(indianText("Moon 1.40° Virgo (earth, dual)", true), "Chandra Kanya (earth, dual)");
-  assert.equal(indianText("Rahu-Jupiter (2025-03-17 to 2027-08-10)", true), "Rahu-Jupiter (2025 to 2027)");
+  assert.equal(indianText("Rahu-Jupiter (2025-03-17 to 2027-08-10)", true), "Rahu-Guru (2025 to 2027)");
   assert.equal(indianText("Guru Antardasha 17 Mar 2025 → 10 Aug 2027", true), "Guru Antardasha 2025 → 2027");
 });
 
