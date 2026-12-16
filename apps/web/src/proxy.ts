@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 
 const YEAR = 60 * 60 * 24 * 365;
-const CODE = /^[a-z2-9]{6}$/; // lib/referral.ts CODE_RE
+const CODE = /^(?:ca)?[a-z2-9]{6}$/; // lib/referral.ts CODE_RE (friend code, or a campus code with the "ca" prefix)
 
 /**
  * Page loads only:

@@ -19,6 +19,8 @@ export default function Shipping() {
           <li><b>Your 2027:</b> opens on your 2027 page.</li>
           <li><b>Gift a 2027:</b> you get a gift link to send; it opens when your friend makes their 2027.</li>
           <li><b>Daily Kalesh:</b> the day report opens on the Daily page; a 30-day pass opens each day&apos;s report for that person.</li>
+          <li><b>Ask one question:</b> the answer opens on your question&apos;s page, which only you can see.</li>
+          <li><b>Big Decisions report:</b> opens on your report&apos;s page, which only you can see. The written report can take up to a minute to appear.</li>
         </ul>
       </Sec>
       <Sec title="Where we deliver">

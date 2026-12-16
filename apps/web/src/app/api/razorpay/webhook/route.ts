@@ -37,6 +37,10 @@ export async function POST(req: Request) {
       if (rows[0]) await q(`update match_credits set credits = used where order_id=$1`, [rows[0].id]); // refunded pack: unspent credits go
       // refunded Daily report / pass: access is read through the paid order, so it is already gone; mark the row too
       if (rows[0]?.product.startsWith("daily_")) await q(`update daily_passes set paid=false where id=$1`, [rows[0].target_id]);
+      // refunded question / Big Decisions report: it closes again (the row is only ever opened by its own order)
+      if (rows[0]?.product === "ask_question") await q(`update questions set paid=false where id=$1`, [rows[0].target_id]);
+      if (rows[0]?.product === "decide_report") await q(`update decisions set paid=false where id=$1`, [rows[0].target_id]);
+      if (rows[0]?.product === "year_daily") await q(`update daily_passes set paid=false where order_id=$1`, [rows[0].id]);
       if (rows[0]) await track("refund", { scanId: rows[0].scan_id });
       break;
     }

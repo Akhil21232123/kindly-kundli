@@ -18,7 +18,7 @@
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 
-export type LoaderKind = "match" | "year" | "unlock" | "report" | "daily" | "page";
+export type LoaderKind = "match" | "year" | "unlock" | "report" | "daily" | "ask" | "decide" | "page";
 
 /** What the engine (and the writer) really do, in order, in plain words. */
 const STEPS: Record<LoaderKind, string[]> = {
@@ -50,6 +50,18 @@ const STEPS: Record<LoaderKind, string[]> = {
     "Checking Disha Shool, the direction to skip", "Counting Chandra from your rashi", "Checking Shani, Guru and Rahu from your Chandra",
     "Finding who to avoid and who to call", "Writing your day in plain English",
   ],
+  ask: [
+    "Rewinding the sky to your birth night", "Finding your lagna and Chandra", "Reading the houses your question lives in",
+    "Checking their lords and the karaka", "Counting your Mahadasha, Antardasha and Pratyantardasha", "Walking Guru and Shani through the next 12 months",
+    "Weighing Ashtakavarga support, month by month", "Checking vedha, the blocking houses", "Looking for the Guru–Shani double transit",
+    "Checking your Navamsa and Dashamsha", "Picking your best and slower months", "Sealing your answer until you open it",
+  ],
+  decide: [
+    "Rewinding the sky to your birth night", "Laying out 24 months of Gochar", "Career: 10th house, Shani, Budh, Surya",
+    "Job or business: weighing the 6th against the 7th", "Reading your Dashamsha, the career chart", "Studies: 4th, 5th and 9th houses",
+    "Relationships: 7th house, Shukra, Guru and Navamsa", "Money habits: 2nd and 11th houses", "Abroad: 12th house, Rahu and the travel yogas",
+    "Lining up every dasha change", "Scoring all 24 months for big moves", "Choosing remedies for the grahas you lean on",
+  ],
   page: ["Opening the sky"],
 };
 /** The joke line under the step, like a spinner. Obviously not a claim. */
@@ -59,13 +71,15 @@ const VERBS: Record<LoaderKind, string[]> = {
   unlock: ["Knocking on the bank's door", "Finding the key", "Polishing the seal", "Unrolling the scroll"],
   report: ["Consulting Shani", "Arguing with Mangal", "Cross-checking with Guru", "Untangling Rahu", "Cutting the jargon", "Sharpening every line"],
   daily: ["Waking up Surya", "Checking on Chandra", "Dodging Rahu Kaal", "Asking the panchang", "Bribing Budh", "Making chai for Shani"],
+  ask: ["Consulting Shani", "Asking Guru nicely", "Untangling Rahu", "Reading the fine print of your dasha", "Not peeking at your answer"],
+  decide: ["Consulting Shani", "Weighing job vs business", "Asking Shukra about timing", "Untangling Rahu", "Cross-checking with Guru", "Picking your best months"],
   page: [],
 };
 /** Deliberate minimum on screen for the compute flows (owner, 16 Dec), in ms. */
-export const MIN_MS: Record<LoaderKind, number> = { match: 4200, year: 4500, unlock: 3500, daily: 4000, report: 0, page: 0 };
+export const MIN_MS: Record<LoaderKind, number> = { match: 4200, year: 4500, unlock: 3500, daily: 4000, ask: 4500, decide: 5200, report: 0, page: 0 };
 /** Time scale of the ease while the work runs (about where it reaches two thirds). */
-const EXPECT: Record<LoaderKind, number> = { match: 4200, year: 4500, unlock: 3500, daily: 4000, report: 9000, page: 1500 };
-const FINISH: Record<LoaderKind, string> = { match: "Both skies, matched", year: "Your 2027 is ready", unlock: "Unlocked", report: "Marksheet ready", daily: "Your day is ready", page: "" };
+const EXPECT: Record<LoaderKind, number> = { match: 4200, year: 4500, unlock: 3500, daily: 4000, ask: 4500, decide: 5200, report: 9000, page: 1500 };
+const FINISH: Record<LoaderKind, string> = { match: "Both skies, matched", year: "Your 2027 is ready", unlock: "Unlocked", report: "Marksheet ready", daily: "Your day is ready", ask: "Your answer is ready", decide: "Your report is ready", page: "" };
 const VERB_MS = 1700;
 
 let doneAt = 0;
@@ -118,7 +132,7 @@ function paint(node: HTMLElement, kind: LoaderKind, n: number, p: number, i: num
   if (kind === "year") { lit(".cl-month", 12); lit(".cl-mlabel", 12); }
   if (kind === "daily") lit(".cl-chog", 8);
   if (kind === "unlock") lit(".cl-petal", 12);
-  if (kind === "report") lit(".cl-house", 12);
+  if (kind === "report" || kind === "ask" || kind === "decide") lit(".cl-house", 12);
 }
 
 /**
@@ -268,7 +282,7 @@ function Art({ kind, p }: { kind: LoaderKind; p: number }) {
       </svg>
     );
   }
-  if (kind === "report") {
+  if (kind === "report" || kind === "ask" || kind === "decide") {
     // North Indian kundli: square, both diagonals, inner diamond; houses fill with progress, grahas drop in
     const H = [[100, 52], [58, 30], [30, 58], [52, 100], [30, 142], [58, 170], [100, 148], [142, 170], [170, 142], [148, 100], [170, 58], [142, 30]];
     const G = ["सू", "चं", "मं", "बु", "गु", "शु", "श", "रा", "के"], on = lit(p, 12);

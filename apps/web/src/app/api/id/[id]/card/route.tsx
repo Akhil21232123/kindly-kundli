@@ -7,7 +7,7 @@ import { publicSky } from "@/lib/sky-privacy";
 import { NAK_TITLE, YONI_HI } from "@/lib/copy/id-lines";
 import { SITE_URL } from "@/lib/site/url";
 
-const CODE = /^[a-z2-9]{6}$/; // lib/referral.ts CODE_RE
+const CODE = /^(?:ca)?[a-z2-9]{6}$/; // lib/referral.ts CODE_RE (friend code, or a campus code with the "ca" prefix)
 
 // GET /api/id/<id>/card[?ref=code] → 1080x1920 Rashi Patra story card. Public data only (same as the link preview):
 // nickname, Chandra rashi, nakshatra, yoni, gana and a coarse Moon-only sky. Never birth date, time, city or degrees.

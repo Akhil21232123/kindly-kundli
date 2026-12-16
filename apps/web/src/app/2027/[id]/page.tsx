@@ -4,7 +4,6 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { connection } from "next/server";
 import { BtnLink, Caption, EntertainmentNote, Title } from "@/components/film";
-import { ShareButton } from "@/components/cosmic/HomeFilm";
 import { PersonSwitch } from "@/components/cosmic/PersonSwitch";
 import { SavePrompt } from "@/components/cosmic/SignupGate";
 import type { ReactNode } from "react";
@@ -15,7 +14,8 @@ import { YearBody, YearMonths, YearStrip } from "@/components/year/YearView";
 import { YearAreas } from "@/components/year/YearAreas";
 import { getCosmicId } from "@/lib/cosmic";
 import { ID_RE } from "@/lib/features/input";
-import { PRICE, rupees } from "@/lib/pricing";
+import { DAILY_PASS_DAYS, PRICE_TEXT } from "@/lib/pricing";
+import { ShareKit } from "@/components/share/ShareKit";
 import { anonId } from "@/lib/server";
 import { generateYearAreas, generateYearFree, generateYearMonths, within } from "@/lib/writer/year";
 import { getYear, withAreas, yearView, type YearRow, type YearView } from "@/lib/year/server";
@@ -113,13 +113,16 @@ function Body({ v, months, areas }: { v: YearView; months: ReactNode; areas?: Re
   return (
     <>
       <YearBody c={v.content} months={months} areas={areas} pay={v.owner && !v.paid ? (
-        <div id="unlock"><YearPay product="year_full" targetId={v.id} price={rupees(PRICE.year)} title="Your full 2027"
-          perks={perks} description="Your 2027, full year" cta="Open my full 2027" /></div>
+        <div id="unlock"><YearPay product="year_full" targetId={v.id} price={PRICE_TEXT.year} title="Your full 2027"
+          perks={perks} description="Your 2027, full year" cta="Open my full 2027"
+          plus={{ product: "year_daily", price: PRICE_TEXT.yearDaily, separate: PRICE_TEXT.yearDailySeparate, label: `Your 2027 + ${DAILY_PASS_DAYS}-day Daily pass`,
+            line: `Everything above, plus ${v.nick}'s full Daily Kalesh report every day for ${DAILY_PASS_DAYS} days from today: hour by hour, best windows, people, remedy.` }} /></div>
       ) : !v.owner ? (
         <section className="yv-sec" id="unlock"><Caption>This is {v.nick}&apos;s year.</Caption><BtnLink href="/2027" block glyph="↺">Read my own 2027</BtnLink></section>
       ) : null} />
       <div className="y-end">
-        {v.owner && <ShareButton id={v.cosmicId} nick={v.nick} />}
+        {v.owner && <ShareKit card={`/api/year/${v.id}/card`} path={`/2027/${v.id}`} surface="year" title="Share my 2027 (free parts only)"
+          text={`My 2027 is a ${v.content.word.toLowerCase()} year. See yours, from your real birth chart:`} id={v.id} />}
         {v.owner && <BtnLink href={`/id/${v.cosmicId}/add`} variant="line" block glyph="+">Match 2027s with someone</BtnLink>}
         {v.owner && <BtnLink href={`/2027/new?c=${v.cosmicId}`} variant="text">Change my answers</BtnLink>}
         {v.owner && <SavePrompt what={`${v.nick}'s 2027`} />}

@@ -97,10 +97,12 @@ async function checkCheckout(checkId: string, tier: TierId, split: boolean) {
       const half = await client.query(`select 1 from orders where check_id=$1 and tier='match' and status='paid' and split_part is not null limit 1`, [checkId]);
       if (half.rows.length) { await client.query("commit"); return Response.json({ error: "Half the match is already paid. Pay the other half to open it.", splitPending: true }, { status: 409 }); }
     }
+    // an open order made at an older price is not reused (prices changed 16 Dec): a fresh one is made at today's price
     const ex = await client.query<Open>(
       `select razorpay_order_id, amount_paise, discount_paise, split_part from orders
         where check_id=$1 and tier=$2 and split_part is not distinct from $3 and status in ('created','failed')
-        order by created_at desc limit 1`, [checkId, tier, part]);
+          and amount_paise + discount_paise = $4
+        order by created_at desc limit 1`, [checkId, tier, part, part ? splitParts(listPrice)[part - 1] : listPrice]);
     let orderId: string, amount: number, discount: number, reason: string | null = null, reused = false;
     if (ex.rows[0]) {
       ({ razorpay_order_id: orderId, amount_paise: amount, discount_paise: discount } = ex.rows[0]);
@@ -153,7 +155,7 @@ async function packCheckout(targetId: string | undefined) {
   const target = targetId ?? "pack3";
   const open = await q<{ razorpay_order_id: string; amount_paise: number }>(
     `select razorpay_order_id, amount_paise from orders where product='match_pack3' and anon_id=$1 and status in ('created','failed')
-       and created_at > now() - interval '1 day' order by created_at desc limit 1`, [anon]);
+       and amount_paise = $2 and created_at > now() - interval '1 day' order by created_at desc limit 1`, [anon, spec.paise]);
   let orderId = open[0]?.razorpay_order_id, amount = open[0]?.amount_paise ?? spec.paise;
   if (!orderId) {
     orderId = await razorpayOrder(spec.paise, `pack3:${target}`, { product: "match_pack3", target_id: target });
@@ -179,7 +181,7 @@ async function rowCheckout(product: ProductId, targetId: string | undefined) {
   if (authAvailable() && !user && !mockPayments()) return signupFirst(); // mock (local tests only) skips
   const open = await q<{ razorpay_order_id: string; amount_paise: number; discount_paise: number }>(
     `select razorpay_order_id, amount_paise, discount_paise from orders where product=$1 and target_id=$2 and status in ('created','failed')
-       and anon_id is not distinct from $3 order by created_at desc limit 1`, [product, targetId, anon]);
+       and anon_id is not distinct from $3 and amount_paise + discount_paise = $4 order by created_at desc limit 1`, [product, targetId, anon, spec.paise]);
   if (open[0]) {
     return Response.json({ orderId: open[0].razorpay_order_id, amount: open[0].amount_paise, listPrice: spec.paise, discount: open[0].discount_paise,
       discountReason: null, currency: "INR", reused: true, mock: mockPayments(), keyId: keyId() });

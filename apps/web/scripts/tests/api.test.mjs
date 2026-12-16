@@ -25,7 +25,7 @@ const CHECK = {
   hide_names: false, consent: true,
 };
 const newCheck = async (over = {}) => (await api("/api/check", { method: "POST", body: JSON.stringify({ ...CHECK, ...over }) })).body.id;
-/** v4 invite path: both people have a Cosmic ID, so the ₹69 bundle (both 2027s) is on offer (QA v4 S3). */
+/** v4 invite path: both people have a Cosmic ID, so the bundle (both 2027s) is on offer (QA v4 S3). */
 const newPairCheck = async () => {
   const a = (await api("/api/id", { method: "POST", body: JSON.stringify({ nick: "Riya", birth_date: "1999-05-14", birth_time: "08:30", place_id: 1273294 }) })).body.id;
   const r = await api("/api/pair/invite", { method: "POST", body: JSON.stringify({ to: a, relationship: "partner", me: { nick: "Arjun", birth_date: "2000-11-02", birth_time: null, place_id: 1275339 } }) });
@@ -64,10 +64,10 @@ test("one order per (check, tier): rapid taps reuse it; price from pricing tiers
   assert.equal(a.status, 200, JSON.stringify(a.body));
   assert.equal(a.body.orderId, b.body.orderId);
   assert.equal(b.body.orderId, c.body.orderId);
-  assert.equal(a.body.listPrice, 4900);
+  assert.equal(a.body.listPrice, 9900);
   const bundle = await api("/api/checkout", { method: "POST", body: JSON.stringify({ checkId: id, tier: "bundle" }) });
   assert.notEqual(bundle.body.orderId, a.body.orderId, "different tier => different order");
-  assert.equal(bundle.body.listPrice, 6900);
+  assert.equal(bundle.body.listPrice, 14900);
   for (const tier of ["single", "squad"]) {
     const r = await api("/api/checkout", { method: "POST", body: JSON.stringify({ checkId: id, tier }) });
     assert.equal(r.status, 400, `${tier} is not sold`);

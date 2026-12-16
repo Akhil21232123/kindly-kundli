@@ -14,19 +14,23 @@ import { q } from "./db";
 export const REF_COOKIE = "aa_ref";
 export const DEV_COOKIE = "aa_dev";
 export const REFERRAL_MONTHLY_CAP = 10; // keep in step with grant_referral_reward (0015)
-export const CODE_RE = /^[a-z2-9]{6}$/;
+/** A friend code (6 characters) or a campus ambassador code ("ca" + 6). Keep in step with src/proxy.ts. */
+export const CODE_RE = /^(?:ca)?[a-z2-9]{6}$/;
 const ABC = "23456789abcdefghjkmnpqrstuvwxyz";
 
-/** The account's invite code, created on first use. */
-export async function getOrCreateCode(userId: string): Promise<string> {
-  const have = await q<{ code: string }>(`select code from referral_codes where user_id=$1`, [userId]);
+/**
+ * The account's invite code, created on first use. `campus`: the campus ambassador code (migration 0018), a second
+ * code on the same account with the "ca" prefix; attribution and rewards are the same as the friend code's.
+ */
+export async function getOrCreateCode(userId: string, kind: "friend" | "campus" = "friend"): Promise<string> {
+  const have = await q<{ code: string }>(`select code from referral_codes where user_id=$1 and kind=$2`, [userId, kind]);
   if (have[0]) return have[0].code;
   for (let i = 0; i < 5; i++) {
-    const code = Array.from(crypto.randomBytes(6), (b) => ABC[b % ABC.length]).join("");
+    const code = (kind === "campus" ? "ca" : "") + Array.from(crypto.randomBytes(6), (b) => ABC[b % ABC.length]).join("");
     const rows = await q<{ code: string }>(
-      `insert into referral_codes(code, user_id) values ($1,$2) on conflict do nothing returning code`, [code, userId]);
+      `insert into referral_codes(code, user_id, kind) values ($1,$2,$3) on conflict do nothing returning code`, [code, userId, kind]);
     if (rows[0]) return rows[0].code;
-    const again = await q<{ code: string }>(`select code from referral_codes where user_id=$1`, [userId]);
+    const again = await q<{ code: string }>(`select code from referral_codes where user_id=$1 and kind=$2`, [userId, kind]);
     if (again[0]) return again[0].code; // a parallel request made it
   }
   throw new Error("referral code");
@@ -119,4 +123,20 @@ export async function challengeScanId(anon: string): Promise<string | null> {
     [anon],
   );
   return rows[0]?.id ?? null;
+}
+
+export type CampusStats = { code: string; joined: number; bought: number; earned: number; pending: number };
+
+/** Real counts for one campus code: people who joined through it, who bought, and the match credits it earned. */
+export async function campusStats(userId: string): Promise<CampusStats | null> {
+  const c = (await q<{ code: string }>(`select code from referral_codes where user_id=$1 and kind='campus'`, [userId]))[0];
+  if (!c) return null;
+  const r = (await q<{ joined: string; bought: string; earned: string; pending: string }>(
+    `select count(*) as joined, count(*) filter (where status = 'rewarded') as bought,
+            (select coalesce(sum(mc.credits), 0) from match_credits mc join referrals x on x.reward_order_id = mc.order_id
+              where x.code = $2 and mc.kind = 'referral' and mc.user_id = $1) as earned,
+            (select coalesce(sum(mc.credits), 0) from match_credits mc join referrals x on x.reward_order_id = mc.order_id
+              where x.code = $2 and mc.kind = 'referral' and mc.user_id = $1 and mc.available_at > now()) as pending
+       from referrals where code = $2`, [userId, c.code]))[0];
+  return { code: c.code, joined: Number(r?.joined ?? 0), bought: Number(r?.bought ?? 0), earned: Number(r?.earned ?? 0), pending: Number(r?.pending ?? 0) };
 }

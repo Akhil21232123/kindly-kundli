@@ -1,4 +1,4 @@
-import { PRICE, TIERS, rupees as fmtRupees } from "./pricing";
+import { PRICE, PRICE_DEEP, TIERS, rupees as fmtRupees } from "./pricing";
 
 /**
  * Everything we sell, server-side. Every price comes from lib/pricing.ts (the single price source).
@@ -18,6 +18,12 @@ export const PRODUCTS = {
   // Daily Kalesh (migration 0016): a `daily_passes` row; entitlement is read through the paid order (lib/engagement/daily-pass.ts)
   daily_day:     { paise: PRICE.dailyDay,  label: "Daily Kalesh: full day report", table: "daily_passes", sold: true },
   daily_pass30:  { paise: PRICE.dailyPass, label: "Daily Kalesh: 30-day pass", table: "daily_passes", sold: true },
+  // Your 2027 + 30-day Daily pass (migration 0018): opens the `years` row; markPaid also starts the 30-day pass for the
+  // same person (daily_passes.order_id, lib/engagement/daily-pass.ts)
+  year_daily:    { paise: PRICE.yearDaily, label: "Your 2027 + 30-day Daily pass", table: "years", sold: true },
+  // Ask one question / Big Decisions (migration 0017): a `questions` / `decisions` row, owner-only, opened by markPaid
+  ask_question:  { paise: PRICE_DEEP.ask,    label: "Ask one question", table: "questions", sold: true },
+  decide_report: { paise: PRICE_DEEP.decide, label: "Big Decisions report", table: "decisions", sold: true },
   // legacy, not sold
   single_scan:   { paise: TIERS.single.paise, label: "Single Scan", table: "scans", sold: false },
   roast_pack:    { paise: TIERS.single.paise, label: "Rashi Roast pack", table: "roasts", sold: false },

@@ -3,7 +3,7 @@ import crypto from "node:crypto";
 import { cookies } from "next/headers";
 import { after } from "next/server";
 import { q } from "./db";
-import { coveredPaise, unlockBundleYears, unlockCheck } from "./checks";
+import { tierCovered, unlockBundleYears, unlockCheck } from "./checks";
 import { onOrderPaid } from "./discounts";
 import { PACK3_MATCHES, TIERS, type TierId } from "./pricing";
 import { PRODUCTS, type ProductId } from "./products";
@@ -60,8 +60,8 @@ export async function markPaid(razorpayOrderId: string, paymentId: string | null
   if (!o) return null;
   let unlocked = true;
   if (o.tier && o.check_id) {
-    // The update above is committed, so of two split parts landing together the later sum sees both.
-    unlocked = (await coveredPaise(o.check_id, o.tier)) >= TIERS[o.tier].paise;
+    // The update above is committed, so of two split parts landing together the later one sees both.
+    unlocked = await tierCovered(o.check_id, o.tier);
     if (unlocked) {
       await unlockCheck(o.check_id, o.tier);
       if (o.tier === "bundle") await unlockBundleYears(o.check_id).catch((e) => console.error("bundle years", o.check_id, e));
@@ -78,6 +78,7 @@ export async function markPaid(razorpayOrderId: string, paymentId: string | null
     const spec = PRODUCTS[o.product as ProductId];
     // table name comes from our own constant map, never from the client
     if (spec?.table) await q(`update ${spec.table} set paid=true where id=$1`, [o.target_id]);
+    if (o.product === "year_daily") await import("./engagement/daily-pass").then((m) => m.startBundledPass(o)).catch((e) => console.error("year+daily pass", e));
   }
   await onOrderPaid(o);
   if (o.anon_id) await import("./engagement/progress").then((m) => m.recordAction(o.anon_id!, "payment_success", { product: o.product, orderId: o.id })).catch((e) => console.error("xp", e));

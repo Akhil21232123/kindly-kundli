@@ -14,6 +14,9 @@ import { getCosmicId, idView } from "@/lib/cosmic";
 import { readingWithin } from "@/lib/writer/id";
 import { ID_RE } from "@/lib/features/input";
 import { anonId } from "@/lib/server";
+import { CrushSend } from "@/components/growth/CrushSend";
+import { INVITES_PER_DAY, myCrushes } from "@/lib/crush";
+import { getServerUser } from "@/lib/auth-server";
 
 type P = { params: Promise<{ id: string }> };
 
@@ -43,7 +46,9 @@ async function IdPage({ params }: P) {
   // gets one short retry, then the chart shows as labelled facts
   const reading = await readingWithin(row, row.copy?.aiError ? 3000 : 9000);
   if (reading) row.copy = { ...(row.copy ?? {}), reading, ai: true };
-  const v = await idView(row, await anonId(false));
+  const anon = await anonId(false);
+  const v = await idView(row, anon);
+  const crushes = v.owner ? await myCrushes(anon, (await getServerUser().catch(() => null))?.id ?? null, v.id) : [];
   const inp = "birth_date" in row.input ? row.input : null; // owner only below; purged after 30 days
   return (
     <main className="contents">
@@ -55,6 +60,8 @@ async function IdPage({ params }: P) {
             <IdCard v={v} actions={v.owner ? <>
               <BtnLink href={`/2027/new?c=${v.id}`} block glyph="→">See your 2027</BtnLink>
               <BtnLink href={`/id/${v.id}/add`} variant="line" block glyph="+">Match with someone</BtnLink>
+              <CrushSend from={v.id} items={crushes} perDay={INVITES_PER_DAY} />
+              <BtnLink href={`/group?sky=${v.id}`} variant="line" block glyph="◎">Make a friend group chart</BtnLink>
               <a className="f-btn f-btn--text" href="#kd-t"><span>See my full kundli ↓</span></a>
               <ShareButton id={v.id} nick={v.nick} />
               <SavePrompt what="your sky" />

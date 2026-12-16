@@ -8,27 +8,36 @@ import { fileURLToPath } from "node:url";
 import { BUNDLE_SEPARATE_PAISE, MENU, PRICE, PRICE_TEXT, TIERS, TIER_ORDER, splitParts, tierPrice } from "../../src/lib/pricing.ts";
 import { PRODUCTS, isProduct } from "../../src/lib/products.ts";
 
-test("v4 prices (owner 14 Dec): match 49, 2027 49, bundle 69, pack 99; every sold product reads pricing.ts", () => {
+test("prices (owner 16 Dec): match 99, 2027 99, bundle 149, pack 199, 2027 + Daily pass 149; every sold product reads pricing.ts", () => {
   assert.deepEqual(TIER_ORDER, ["match", "bundle"]);
-  assert.deepEqual(TIER_ORDER.map((t) => TIERS[t].paise), [4900, 6900]);
+  assert.deepEqual(TIER_ORDER.map((t) => TIERS[t].paise), [9900, 14900]);
   for (const t of TIER_ORDER) assert.equal(PRODUCTS[TIERS[t].product].paise, TIERS[t].paise, `${t} -> ${TIERS[t].product}`);
   assert.equal(PRODUCTS.year_full.paise, PRICE.year);
   assert.equal(PRODUCTS.year_full.table, "years");
-  assert.equal(PRODUCTS.match_pack3.paise, 9900);
-  assert.equal(BUNDLE_SEPARATE_PAISE, 14700, "separately = match + both 2027s");
-  assert.equal(PRICE_TEXT.bundleSeparate, "₹147");
-  assert.equal(tierPrice("bundle"), "₹69");
+  assert.equal(PRODUCTS.year_gift.paise, 9900);
+  assert.equal(PRODUCTS.match_pack3.paise, 19900);
+  assert.ok(PRODUCTS.match_pack3.paise < 3 * PRICE.match, "the pack is a real saving over three single matches");
+  assert.equal(PRICE_TEXT.pack3Separate, "₹297");
+  assert.equal(PRODUCTS.daily_day.paise, 1000);
+  assert.equal(PRODUCTS.daily_pass30.paise, 9900);
+  assert.equal(PRODUCTS.year_daily.paise, 14900);
+  assert.equal(PRODUCTS.year_daily.table, "years");
+  assert.equal(isProduct("year_daily"), true);
+  assert.equal(PRICE_TEXT.yearDailySeparate, "₹198", "2027 + 30-day pass bought separately");
+  assert.equal(BUNDLE_SEPARATE_PAISE, 29700, "separately = match + both 2027s");
+  assert.equal(PRICE_TEXT.bundleSeparate, "₹297");
+  assert.equal(tierPrice("bundle"), "₹149");
 });
 
-test("split pay is 25 / 24 and adds up to the price", () => {
-  assert.deepEqual(splitParts(PRICE.match), [2500, 2400]);
-  assert.deepEqual(PRICE_TEXT.split, ["₹25", "₹24"]);
-  for (const p of [4900, 6900, 9900, 100, 4800]) assert.equal(splitParts(p)[0] + splitParts(p)[1], p);
+test("split pay is 50 / 49 and adds up to the price", () => {
+  assert.deepEqual(splitParts(PRICE.match), [5000, 4900]);
+  assert.deepEqual(PRICE_TEXT.split, ["₹50", "₹49"]);
+  for (const p of [4900, 6900, 9900, 14900, 100, 4800]) assert.equal(splitParts(p)[0] + splitParts(p)[1], p);
 });
 
 test("Squad, Roast and Decoder are no longer sold; the menu keeps four products", () => {
   for (const p of ["single_scan", "roast_pack", "kalesh_decode", "squad_small"]) assert.equal(isProduct(p), false, p);
-  for (const p of ["compat_scan", "match_bundle", "year_full", "match_pack3"]) assert.equal(isProduct(p), true, p);
+  for (const p of ["compat_scan", "match_bundle", "year_full", "match_pack3", "year_daily"]) assert.equal(isProduct(p), true, p);
   assert.equal(TIERS.single.sold || TIERS.squad.sold, false);
   assert.deepEqual(MENU.map((m) => m.name), ["Your sky", "Kundli milan", "Your 2027", "Daily Kalesh"]);
 });

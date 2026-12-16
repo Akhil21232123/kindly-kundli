@@ -61,7 +61,7 @@ export async function giftsAfterRefund(order: { product: string; target_id: stri
     const g = (await q<{ year_id: string | null }>(`update gifts set paid=false where id=$1 returning year_id`, [order.target_id]))[0];
     if (g?.year_id) {
       await q(`update years y set paid=false where y.id=$1
-                 and not exists (select 1 from orders o where o.status='paid' and o.product='year_full' and o.target_id=y.id)
+                 and not exists (select 1 from orders o where o.status='paid' and o.product in ('year_full','year_daily') and o.target_id=y.id)
                  and not exists (select 1 from scans s where s.unlocked_tier='bundle' and (s.a_cosmic_id=y.cosmic_id or s.b_cosmic_id=y.cosmic_id))`, [g.year_id]);
     }
   }

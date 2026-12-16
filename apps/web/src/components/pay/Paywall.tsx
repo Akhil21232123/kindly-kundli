@@ -216,7 +216,7 @@ export function PackOffer({ checkId, pay }: { checkId: string; pay: Pay }) {
   return (
     <section className="pw pw--pack" aria-label="3-match pack">
       <Caption>Checking someone else next?</Caption>
-      <p className="pw-pack__line"><span className="f-title f-title--s">3 matches · {PRICE_TEXT.pack3}</span> <span className="pw-fine">({PRICE_TEXT.pack3Each} each)</span></p>
+      <p className="pw-pack__line"><span className="f-title f-title--s">3 matches · {PRICE_TEXT.pack3}</span> <span className="pw-fine">({PRICE_TEXT.pack3Each} each instead of {PRICE_TEXT.match})</span></p>
       <p className="pw-fine">Use them any time on this device. Each one opens a full match for both people. One-time, no subscription.</p>
       {credits > 0
         ? <p className="pw-note">You have {credits} match credit{credits === 1 ? "" : "s"} on this device.</p>

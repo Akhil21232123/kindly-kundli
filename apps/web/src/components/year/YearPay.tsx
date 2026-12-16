@@ -24,7 +24,10 @@ function loadRazorpay(): Promise<boolean> {
 
 const MONTHS = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
 
-export function YearPay({ product, targetId, price, title, perks, description, cta = "Open all 12 months" }: { product: string; targetId: string; price: string; title: string; perks: string[]; description: string; cta?: string }) {
+/** `plus`: an optional second, clearly separate choice (never pre-selected): the same unlock bundled with something more. */
+type Plus = { product: string; price: string; separate: string; label: string; line: string };
+
+export function YearPay({ product, targetId, price, title, perks, description, cta = "Open all 12 months", plus }: { product: string; targetId: string; price: string; title: string; perks: string[]; description: string; cta?: string; plus?: Plus }) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
@@ -35,9 +38,10 @@ export function YearPay({ product, targetId, price, title, perks, description, c
   useEffect(() => { fetch("/api/event", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ name: "paywall_viewed", props: { product }, scanId: targetId }) }).catch(() => {}); }, [product, targetId]);
 
   const done = () => { loaderDone(); setUnlocking(true); setTimeout(() => router.refresh(), 400); };
-  async function start() {
-    setErr(null); setBusy(true);
-    const r = await postJSON<{ alreadyPaid?: boolean; mock?: boolean; orderId: string; keyId: string; amount: number; prefill?: object }>("/api/checkout", { product, targetId }, "Couldn't start payment. You weren't charged.");
+  const [which, setWhich] = useState(product);
+  async function start(prod = product) {
+    setErr(null); setBusy(true); setWhich(prod);
+    const r = await postJSON<{ alreadyPaid?: boolean; mock?: boolean; orderId: string; keyId: string; amount: number; prefill?: object }>("/api/checkout", { product: prod, targetId }, "Couldn't start payment. You weren't charged.");
     if (r.ok && r.data.alreadyPaid) return done();
     if (!r.ok) { setErr(`${r.error}${r.status === 0 ? " You weren't charged." : ""}`); setBusy(false); return; }
     const o = r.data;
@@ -57,6 +61,7 @@ export function YearPay({ product, targetId, price, title, perks, description, c
     rzp.on("payment.failed", () => { setErr("Payment didn't go through. No money was taken. Try again or use another UPI app."); setBusy(false); });
     rzp.open();
   }
+  function pay(prod: string) { let ran = false; setBusy(true); setWhich(prod); void gate.run(() => { ran = true; return start(prod); }).then(() => { if (!ran) setBusy(false); }); }
   async function simulate() {
     setBusy(true);
     const r = await postJSON("/api/checkout/mock", { orderId: mock });
@@ -73,11 +78,20 @@ export function YearPay({ product, targetId, price, title, perks, description, c
       </ul>
       <ul className="yp-perks">{perks.map((p) => <li key={p}>{p}</li>)}</ul>
       {mock ? <Btn block glyph="✓" busy={busy} onClick={simulate}>Simulate UPI payment (test mode)</Btn>
-        : <Btn block className="pw-cta" glyph={price} busy={busy} onClick={() => { let ran = false; setBusy(true); void gate.run(() => { ran = true; return start(); }).then(() => { if (!ran) setBusy(false); }); }}>{busy ? "Opening UPI…" : cta}</Btn>}
+        : <>
+          <Btn block className="pw-cta" glyph={price} busy={busy && which === product} disabled={busy} onClick={() => pay(product)}>{busy && which === product ? "Opening UPI…" : cta}</Btn>
+          {plus && (
+            <div className="yp-plus">
+              <p><b>{plus.label}</b> · {plus.price} <s aria-label={`${plus.separate} if bought separately`}>{plus.separate}</s></p>
+              <p className="yp-plus__line">{plus.line}</p>
+              <Btn block variant="line" glyph={plus.price} busy={busy && which === plus.product} disabled={busy} onClick={() => pay(plus.product)}>{busy && which === plus.product ? "Opening UPI…" : "Get both"}</Btn>
+            </div>
+          )}
+        </>}
       {err && <p className="hf-error" role="alert">{err}</p>}
       <SignupGate gate={gate} />
       <PayTrust opened={null} forBoth={false} />
-      <Caption className="yp-fine">One-time {price}. No subscription. 24-hour refund if something&apos;s wrong.</Caption>
+      <Caption className="yp-fine">One-time {which === plus?.product ? plus.price : price}. No subscription, no auto-debit. 24-hour refund if something&apos;s wrong.</Caption>
     </Panel>
   );
 }

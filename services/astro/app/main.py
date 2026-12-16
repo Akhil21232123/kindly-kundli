@@ -151,12 +151,48 @@ def year_v2(req: YearReq):
     return {"chart": c, "year": year_ahead(c, req.year)}
 
 
+class AskReq(BaseModel):
+    person: Person
+    topic: str
+    start: str | None = Field(None, pattern=r"^\d{4}-(0[1-9]|1[0-2])$")  # first month of the window, default: ask.start_month(today)
+    months: int = Field(12, ge=6, le=24)
+
+
+class DecideReq(BaseModel):
+    person: Person
+    start: str | None = Field(None, pattern=r"^\d{4}-(0[1-9]|1[0-2])$")
+    months: int = Field(24, ge=12, le=24)
+
+
+def _start(s: str | None) -> date:
+    from datetime import datetime as _dt
+    from zoneinfo import ZoneInfo as _Z
+    if s:
+        return date(int(s[:4]), int(s[5:7]), 1)
+    return start_month(_dt.now(_Z("Asia/Kolkata")).date())
+
+
+@app.post("/v2/ask", dependencies=[Depends(auth)])
+def ask_v2(req: AskReq):
+    """Ask one question: one topic over the next months (engine v7, app/ask.py)."""
+    if req.topic not in TOPICS:
+        raise HTTPException(422, "unknown topic")
+    return ask(_v2(req.person), req.topic, _start(req.start), req.months)
+
+
+@app.post("/v2/decide", dependencies=[Depends(auth)])
+def decide_v2(req: DecideReq):
+    """Big Decisions: every life-choice topic over 12-24 months, best months for big moves, remedies (app/ask.py)."""
+    return decide(_v2(req.person), _start(req.start), req.months)
+
+
 @app.get("/transits", dependencies=[Depends(auth)])
 def transits():
     return current_transits()
 
 from .engage import make_router as _engage_router  # noqa: E402
 from .year import year_ahead  # noqa: E402
+from .ask import TOPICS, ask, decide, start_month  # noqa: E402
 app.include_router(_engage_router(auth))
 
 

@@ -2,17 +2,20 @@
  * THE single price source (PRD 00 #1, PRD 01 AC-35). Every ₹ amount shown anywhere is read from here.
  * A test (scripts/check-prices.mjs) fails the build if a component hard-codes a ₹ amount.
  *
- * v4 (owner, 14 Dec): the site sells only
- *   Match ₹49 (full report, opens for BOTH people) · Your 2027 ₹49 · bundle ₹69 (match + both people's 2027)
- *   and, after a first purchase, the 3-match pack ₹99. Squad / Roast / Decoder are no longer sold.
+ * Prices (owner, 16 Dec): Match ₹99 (full report, opens for BOTH people; split ₹50 + ₹49) · Your 2027 ₹99 ·
+ *   bundle ₹149 (match + both people's 2027) · 3-match pack ₹199 · Your 2027 + 30-day Daily pass ₹149 ·
+ *   Daily ₹10 / 30-day pass ₹99. Orders paid at the older prices keep what they opened (lib/checks.ts covers a tier by
+ *   paid parts, not by amount). Squad / Roast / Decoder are no longer sold.
  */
 
 /** Paise. Server-side truth for every amount charged (CLAUDE.md rule 3). */
 export const PRICE = {
-  match: 4900,
-  year: 4900,
-  bundle: 6900,
-  pack3: 9900,
+  match: 9900,
+  year: 9900,
+  bundle: 14900,
+  pack3: 19900,
+  /** Your 2027 full year + the 30-day Daily pass for the same person (owner, 16 Dec). */
+  yearDaily: 14900,
   /** Daily Kalesh full day report: one day, one person (owner, 16 Dec). */
   dailyDay: 1000,
   /** 30-day Daily pass: the same person, 30 days from today, one-time, no auto-debit. */
@@ -48,9 +51,9 @@ export const REFUND_POLICY_ENABLED = true;
 export const rupees = (paise: number) => `₹${Math.round(paise / 100)}`;
 export const tierPrice = (t: TierId) => rupees(TIERS[t].paise);
 
-/** What the bundle's parts cost bought one by one (match + two 2027s): "separately ₹147". */
+/** What the bundle's parts cost bought one by one (match + two 2027s): "separately ₹297". */
 export const BUNDLE_SEPARATE_PAISE = PRICE.match + 2 * PRICE.year;
-/** Split pay: two orders on one check. Part 1 rounds up to a whole rupee, part 2 is the rest (₹25 / ₹24). */
+/** Split pay: two orders on one check. Part 1 rounds up to a whole rupee, part 2 is the rest (₹50 / ₹49). */
 export const splitParts = (paise: number): [number, number] => {
   const first = Math.ceil(paise / 200) * 100;
   return [first, paise - first];
@@ -70,6 +73,11 @@ export const PRICE_TEXT = {
   /** what 30 single days would cost: "30 days for ₹99 instead of ₹300" (real arithmetic, not an anchor) */
   dailyPassSeparate: rupees(PRICE.dailyDay * DAILY_PASS_DAYS),
   split: splitParts(PRICE.match).map(rupees) as [string, string],
+  yearDaily: rupees(PRICE.yearDaily),
+  /** what the 2027 and the 30-day pass cost bought one by one (real arithmetic) */
+  yearDailySeparate: rupees(PRICE.year + PRICE.dailyPass),
+  /** what three single matches cost: the pack's real saving */
+  pack3Separate: rupees(PRICE.match * PACK3_MATCHES),
 };
 
 /** The four readings in the header, menu and footer, single format: Free or ₹ amount (PRD 01 §3.1). `short`: desktop nav. */
@@ -78,4 +86,17 @@ export const MENU = [
   { href: "/check", name: "Kundli milan", short: "Match", price: `Free · ${PRICE_TEXT.match}` },
   { href: "/2027", name: "Your 2027", short: "2027", price: `Free · ${PRICE_TEXT.year}` },
   { href: "/daily", name: "Daily Kalesh", short: "Daily", price: `Free · ${rupees(PRICE.dailyDay)}` },
+] as const;
+
+/**
+ * Life-decision readings (owner, 16 Dec): "Ask one question" (one topic, the next 12 months) and the "Big Decisions"
+ * report (career, studies, relationships and marriage timing, money habits, where to live, best months, remedies; the
+ * next 24 months). Server-side prices like everything above.
+ */
+export const PRICE_DEEP = { ask: 4900, decide: 19900 } as const;
+export const PRICE_DEEP_TEXT = { ask: rupees(PRICE_DEEP.ask), decide: rupees(PRICE_DEEP.decide) };
+/** Second row of the menu and footer: the paid-only readings. */
+export const MENU_DEEP = [
+  { href: "/ask", name: "Ask one question", short: "Ask", price: PRICE_DEEP_TEXT.ask },
+  { href: "/decide", name: "Big Decisions report", short: "Decisions", price: PRICE_DEEP_TEXT.decide },
 ] as const;

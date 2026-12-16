@@ -8,7 +8,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, type MouseEvent } from "react";
-import { MENU } from "@/lib/pricing";
+import { MENU, MENU_DEEP } from "@/lib/pricing";
 import { AccountChip } from "@/components/cosmic/SignupGate";
 import { useAccount } from "@/lib/use-signup-gate";
 import { BUSINESS_ADDRESS, BUSINESS_NAME, GRIEVANCE_EMAIL } from "@/lib/site/business";
@@ -20,6 +20,8 @@ const SECTION: Record<string, (p: string) => boolean> = {
   "/check": (p) => p === "/check" || p.startsWith("/check/") || p.startsWith("/v/"),
   "/2027": (p) => p === "/2027" || p.startsWith("/2027/") || p.startsWith("/gift"),
   "/daily": (p) => p.startsWith("/daily"),
+  "/ask": (p) => p === "/ask" || p.startsWith("/ask/"),
+  "/decide": (p) => p === "/decide" || p.startsWith("/decide/"),
 };
 const MORE = [
   { href: "/me", name: "My skies" },
@@ -75,6 +77,7 @@ export function FilmHeader() {
       <Link href="/" className="fh-mark" aria-label="AstroApocalypse home">Astro<span>Apocalypse</span></Link>
       <nav className="fh-nav" aria-label="Readings">
         {MENU.map((m) => <Link key={m.href} href={m.href} aria-current={here(m.href)}>{m.short}</Link>)}
+        <Link href={MENU_DEEP[0].href} aria-current={here(MENU_DEEP[0].href)}>{MENU_DEEP[0].short}</Link>
       </nav>
       <div className="fh-right">
         {!open && <AccountChip />}
@@ -83,7 +86,7 @@ export function FilmHeader() {
       {open && (
         <nav id="fh-sheet" className="fh-sheet" aria-label="Main">
           <ul className="fh-main">
-            {MENU.map((m) => (
+            {[...MENU, ...MENU_DEEP].map((m) => (
               <li key={m.href}>
                 <Link href={m.href} aria-current={here(m.href)}>
                   <span className="fh-name">{m.name}</span>
@@ -124,10 +127,12 @@ export function FilmFooter() {
           <p className="ff-small">Real Vedic astrology from your exact birth sky, in plain English. Positions computed with Drik Ganita methods (sidereal, Lahiri ayanamsa). Birth details auto-delete after 30 days.</p>
         </div>
         <nav className="ff-cols" aria-label="Footer">
-          <div><h2>Readings</h2><ul>{MENU.map((m) => <li key={m.href}><Link href={m.href}>{m.name}</Link></li>)}</ul></div>
+          <div><h2>Readings</h2><ul>{[...MENU, ...MENU_DEEP].map((m) => <li key={m.href}><Link href={m.href}>{m.name}</Link></li>)}</ul></div>
           <div><h2>Company</h2><ul>
             <li><Link href="/about">About</Link></li><li><Link href="/how-we-calculate">How we calculate</Link></li>
-            <li><Link href="/me#refer">Refer a friend</Link></li><li><Link href="/gift">Gift a 2027</Link></li><li><Link href="/contact">Help and contact</Link></li>
+            <li><Link href="/me#refer">Refer a friend</Link></li><li><Link href="/gift">Gift a 2027</Link></li>
+            <li><Link href="/group">Friend group chart</Link></li><li><Link href="/daily/exam">Exam-day best time</Link></li>
+            <li><Link href="/ambassador">Campus ambassadors</Link></li><li><Link href="/contact">Help and contact</Link></li>
           </ul></div>
           <div><h2>Legal</h2><ul>{LEGAL.map((l) => <li key={l.href}><Link href={l.href}>{l.name}</Link></li>)}</ul></div>
         </nav>

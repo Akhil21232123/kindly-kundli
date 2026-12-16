@@ -51,14 +51,15 @@ export async function unlockCheck(checkId: string, tier: TierId) {
 }
 
 /**
- * Paise paid towards `tier` on a check: amount + discount of every PAID order of that tier (a full order covers the
- * list price; split parts add up). Split pay unlocks when this reaches the tier price.
+ * True once the PAID orders of `tier` on a check cover it: one full (non-split) order, or both split parts. Counted by
+ * parts, not by amount, so an order paid at an older price keeps what it opened (prices changed 16 Dec).
  */
-export async function coveredPaise(checkId: string, tier: TierId) {
-  const rows = await q<{ n: number }>(
-    `select coalesce(sum(amount_paise + discount_paise), 0)::int as n from orders where check_id=$1 and tier=$2 and status='paid'`,
+export async function tierCovered(checkId: string, tier: TierId): Promise<boolean> {
+  const rows = await q<{ ok: boolean | null }>(
+    `select (bool_or(split_part is null) or (bool_or(split_part = 1) and bool_or(split_part = 2))) as ok
+       from orders where check_id=$1 and tier=$2 and status='paid'`,
     [checkId, tier]);
-  return rows[0]?.n ?? 0;
+  return !!rows[0]?.ok;
 }
 
 /** The bundle promises both people's 2027, so it needs both Cosmic IDs (invite path). QA v4 S3. */
@@ -68,7 +69,7 @@ export async function bundleEligible(checkId: string): Promise<boolean> {
 }
 
 /**
- * Bundle hook (₹69 = full match + both people's 2027): called after a bundle order unlocks the check. Marks both
+ * Bundle hook (full match + both people's 2027): called after a bundle order unlocks the check. Marks both
  * people's 2027 (`years` rows linked through scans.a_cosmic_id / b_cosmic_id, migration 0011) as paid. Idempotent:
  * markPaid may run twice (webhook + client verify).
  */
@@ -77,28 +78,25 @@ export async function unlockBundleYears(checkId: string): Promise<void> {
 }
 
 /**
- * Refund re-lock (refund.processed webhook): the check keeps only the highest tier whose PAID orders still cover its
- * price (split parts summed), or `match` if a pack credit was spent on it. Idempotent (recomputed from orders, so
- * replays and out-of-order events converge). Cached report rows are kept; GET /api/check/[id]/report answers 402
- * again until a tier is re-bought.
+ * Refund re-lock (refund.processed webhook): the check keeps only the highest tier whose PAID orders still cover it
+ * (one full order or both split parts, as tierCovered), or `match` if a pack credit was spent on it. Idempotent
+ * (recomputed from orders, so replays and out-of-order events converge). Cached report rows are kept; GET
+ * /api/check/[id]/report answers 402 again until a tier is re-bought.
  */
 export async function relockCheck(checkId: string) {
   const rows = await q<{ unlocked_tier: TierId | null }>(
-    `with covered as (
-        select o.tier, sum(o.amount_paise + o.discount_paise) as paise from orders o
-         where o.check_id = $1 and o.status = 'paid' and o.tier is not null group by o.tier),
-      ok as (
-        select c.tier from covered c join unnest($2::text[], $3::int[]) as p(tier, price) on p.tier = c.tier where c.paise >= p.price
+    `with ok as (
+        select o.tier from orders o where o.check_id = $1 and o.status = 'paid' and o.tier is not null group by o.tier
+         having bool_or(o.split_part is null) or (bool_or(o.split_part = 1) and bool_or(o.split_part = 2))
         union all select 'match' from credit_redemptions where check_id = $1)
      update scans s set
         unlocked_tier = (select tier from ok order by array_position(${ORDER_SQL}, tier) desc limit 1),
         paid = exists (select 1 from ok where tier in ${FULL_SQL})
       where s.id = $1 returning s.unlocked_tier`,
-    [checkId, TIER_IDS, TIER_IDS.map((t) => TIERS[t].paise)],
+    [checkId],
   );
   return rows[0]?.unlocked_tier ?? null;
 }
-const TIER_IDS = Object.keys(TIERS) as TierId[];
 
 /** Split-pay progress on a check (no score data): which parts are paid and what the next part costs. */
 export async function splitState(checkId: string): Promise<{ paid: number[]; next: 1 | 2 | null; nextPaise: number | null }> {

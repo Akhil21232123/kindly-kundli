@@ -74,6 +74,7 @@ async function Daily({ searchParams }: Props) {
           <p className="dk-muted">Indian astrology runs on the Chandra rashi, not the sun sign from Instagram. We remember your pick on this phone; change it any time.</p>
           <RashiSetup compact skies={skies} />
         </section>
+        <a href="/daily/exam" className="me-row dk-exam"><b>Exam coming up? Find your best time</b><span>Free · any date, your city →</span></a>
       </div>
     );
   }
@@ -149,6 +150,8 @@ async function Daily({ searchParams }: Props) {
       </section>
 
       <DailyTomorrow moon={moon} day={day} />
+
+      <a href="/daily/exam" className="me-row dk-exam"><b>Exam coming up? Find your best time</b><span>Free · any date, your city →</span></a>
 
       <details className="dk-why">
         <summary>Why today? The panchang and transits</summary>

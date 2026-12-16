@@ -43,12 +43,17 @@ export default function Terms() {
         <ul>
           <li><b>Gift a 2027:</b> the friend who opens your gift link gets their next 2027 in full. A gift can be used once, not on the buyer&apos;s own device. If a gift is refunded, the year it opened is locked again.</li>
           <li><b>Referrals:</b> share your invite link from <Link href="/me#refer">My skies</Link>. When a friend you invited makes their first purchase, you each get one full-match credit. Credits are held for 24 hours (the refund window) and removed if that purchase is refunded. No self-referrals, one referral per person and device, and at most 10 credits a month.</li>
+          <li><b>Campus ambassadors</b> (<Link href="/ambassador">apply here</Link>) get a campus link that works exactly like a referral link, with the same rules and caps. Rewards are match credits; there is no cash or commission.</li>
           <li><b>Credits</b> (from referrals or the 3-match pack) unlock a full match. They have no cash value and can&apos;t be exchanged or transferred.</li>
         </ul>
         <p>We may cancel credits or gifts obtained by abusing these rules.</p>
       </Sec>
+      <Sec title="Ask one question and Big Decisions">
+        <p>These read tendencies of time from your chart: what a stretch supports and what it asks of you. They never say that something will happen, and they are not advice on health, money, legal matters, relationships or marriage. Make real decisions with people you trust and, where it matters, a qualified professional.</p>
+        <p>We don&apos;t answer questions about health or medicine, death, pregnancy, gambling, betting or stocks, legal cases, or another person&apos;s private life, and we may refuse a question that breaks these rules. Remedies are simple and free or nearly free (a mantra, a small charity, a colour, a habit); we never sell gemstones or rituals.</p>
+      </Sec>
       <Sec title="Be kind">
-        <p>Don&apos;t use the site to harass, shame or threaten anyone, and don&apos;t enter someone&apos;s details to track or monitor them. Don&apos;t scrape, overload or try to break the site, or resell its readings.</p>
+        <p>Don&apos;t use the site to harass, shame or threaten anyone, and don&apos;t enter someone&apos;s details to track or monitor them. Send anonymous compatibility links only to people you know, and take &ldquo;Not interested&rdquo; as the answer; links are limited per day and we may block misuse. Don&apos;t scrape, overload or try to break the site, or resell its readings.</p>
         <p>If a conversation about a relationship ever feels unsafe, please reach out to someone you trust or call Tele-MANAS at 14416 (free, 24×7).</p>
       </Sec>
       <Sec title="The content">

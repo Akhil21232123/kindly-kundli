@@ -33,6 +33,8 @@ export default function Privacy() {
             <tr><td>Nickname, birth date, birth time (optional) and birth city, for you and for anyone you add</td><td>When you make a sky, a match or a 2027</td></tr>
             <tr><td>The computed chart (rashi, nakshatra, graha positions, dasha periods, scores)</td><td>Worked out by our engine from the above</td></tr>
             <tr><td>The city you pick for today&apos;s panchang</td><td>When you use Daily Kalesh</td></tr>
+            <tr><td>The question you type, and the topic you pick</td><td>When you use Ask one question</td></tr>
+            <tr><td>Your name, college and email</td><td>Only if you apply to be a campus ambassador. Seen only by us, to reach you</td></tr>
             <tr><td>Email address, name and Google account ID</td><td>Only if you sign up with Google (required before paying)</td></tr>
             <tr><td>Orders: what you bought, the amount, the Razorpay order and payment IDs, and the payment status and method type (for example &ldquo;UPI&rdquo;)</td><td>When you pay. We never see or store your card number, UPI PIN or bank details</td></tr>
             <tr><td>A random device ID and anonymous usage events (page viewed, check started, paid, shared), with screen size and campaign tags</td><td>When you use the site. No names or birth details go into these</td></tr>
@@ -55,12 +57,15 @@ export default function Privacy() {
 
       <Sec title="Other people's details">
         <p>When you add someone else (a partner, a friend), you confirm they would be fine with a just-for-fun check. Use a nickname. Their birth details follow the same 30-day deletion, and they can write to us to have their data removed. Shared links never show anyone&apos;s birth date, time or city.</p>
+        <p><b>Anonymous compatibility links:</b> the person who opens one adds their own details only if they want to. The sender&apos;s name stays hidden unless the sender chooses to show it. &ldquo;Not interested&rdquo; closes the link and deletes the match and the sky made through it. <b>Friend group charts:</b> each person adds only their own sky; the group sees nicknames, Chandra rashis and roles, never birth details or scores, and anyone can remove themselves.</p>
       </Sec>
 
       <Sec id="keep" title="How long we keep it">
         <ul>
           <li><b>Birth date, time and city: 30 days.</b> An automatic job deletes them 30 days after they were entered. What stays is the computed result (rashi, nakshatra, scores, with the exact birth moment removed), so your share link and paid report keep working until you ask us to delete them.</li>
           <li><b>Account (email, name, Google ID):</b> until you ask us to delete your account.</li>
+          <li><b>Campus ambassador applications:</b> until you ask us to delete them.</li>
+          <li><b>Questions you ask (Ask one question):</b> the question text and its computed reading, kept so you can open your answer again, shown only to you, until you ask us to delete them.</li>
           <li><b>Orders and payment records:</b> as long as Indian tax and accounting law requires (generally up to 8 years). These contain no birth details.</li>
           <li><b>Usage events:</b> anonymous, kept to see how the site is used over time.</li>
           <li><b>Emails to us:</b> as long as needed to answer you, then deleted.</li>
@@ -82,6 +87,7 @@ export default function Privacy() {
 
       <Sec id="ai" title="AI">
         <p>Our engine computes the astrology. An AI model only rewrites the computed facts in plain English. <b>The AI never receives names, nicknames, or anyone&apos;s birth date, time or place</b>; people are labelled &ldquo;Person A&rdquo; and &ldquo;Person B&rdquo;. It receives computed chart facts only (for example &ldquo;Chandra in Karka&rdquo;, &ldquo;Nadi 8 of 8&rdquo;, or for Daily Kalesh today&apos;s tithi and local times), never the name of a city. Names are put back on our server after the text comes back.</p>
+        <p>For <b>Ask one question</b>, the AI also receives the question you typed, so that it can answer it. Please don&apos;t put names or contact details in it; we refuse phone numbers, emails and links.</p>
       </Sec>
 
       <Sec id="cookies" title="Cookies and storage on your device">

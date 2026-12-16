@@ -103,3 +103,7 @@
 .ym-focus { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; font-size: 14px; }
 .ym-focus .f-cap { color: var(--amber-400); text-transform: uppercase; letter-spacing: .06em; font-size: 11px; }
 .ym-period { color: var(--text-muted); }
+.yp-plus { display: grid; gap: 8px; padding: 14px; border-radius: 14px; border: 1px solid var(--border-subtle); }
+.yp-plus p { margin: 0; font-size: 15px; }
+.yp-plus s { color: var(--text-muted); margin-left: 4px; }
+.yp-plus__line { color: var(--text-secondary); line-height: 1.45; }

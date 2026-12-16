@@ -12,7 +12,7 @@ import { BtnLink, Title } from "@/components/film";
 import { PlanetOrbit, type OrbitService } from "@/components/home/orbit/PlanetOrbit";
 import { OpenFormButton } from "@/components/home/OpenFormButton";
 import { Sample, SampleSkeleton } from "@/components/home/Sample";
-import { PACK3_MATCHES, PRICE_TEXT } from "@/lib/pricing";
+import { PACK3_MATCHES, PRICE_DEEP_TEXT, PRICE_TEXT } from "@/lib/pricing";
 import { skiesComputed } from "@/lib/site/stats";
 
 const DESCRIPTION = `Real Vedic astrology from your exact birth sky, explained in plain English: your nakshatra and kundli (free), Kundli milan with the 36-point Guna Milan, your 2027 by Gochar and Dasha, and a Daily Kalesh. Drik Ganita maths, Lahiri ayanamsa. Free to start; full reports from ${PRICE_TEXT.dailyDay}.`;
@@ -53,7 +53,11 @@ const PRICES: { name: string; what: string; price: string; note?: string }[] = [
   { name: "Your 2027, full year", what: "All nine life areas, travel windows, all twelve months with good days", price: PRICE_TEXT.year, note: "The preview is free" },
   { name: "Match + both people's 2027", what: "The full match, plus each person's full 2027", price: PRICE_TEXT.bundle, note: `${PRICE_TEXT.bundleSeparate} if bought separately` },
   { name: "Daily Kalesh, full day", what: "Ten sections: hour by hour, do's and don'ts, people, work, love, remedy", price: PRICE_TEXT.dailyDay, note: `Or ${PRICE_TEXT.dailyPass} for 30 days (${PRICE_TEXT.dailyPassSeparate} day by day)` },
+  { name: "Your 2027 + 30-day Daily pass", what: "Your full 2027, plus your full Daily Kalesh report every day for 30 days", price: PRICE_TEXT.yearDaily, note: `${PRICE_TEXT.yearDailySeparate} if bought separately` },
+  { name: "3-match pack", what: "Three full-match credits, offered after your first purchase", price: PRICE_TEXT.pack3, note: `${PRICE_TEXT.pack3Separate} as three single matches` },
   { name: "Gift a 2027", what: "Their next 2027 opens in full", price: PRICE_TEXT.year },
+  { name: "Ask one question", what: "One area, your own question, answered for the next 12 months: short answer, why, best months, what to do", price: PRICE_DEEP_TEXT.ask, note: "Strength and one line free" },
+  { name: "Big Decisions report", what: "Career and job vs business, studies, marriage timing, money habits, where to live, best months, remedies. Next 24 months", price: PRICE_DEEP_TEXT.decide, note: "What's inside is free to see" },
 ];
 
 const FAQ: { q: string; a: React.ReactNode }[] = [
@@ -86,6 +90,28 @@ export default function Home() {
             </header>
           </div>
           <PlanetOrbit services={SERVICES} />
+        </section>
+
+        <section id="decide" className="hb-sec hb-wrap" aria-labelledby="decide-t">
+          <header className="hb-head">
+            <p className="hb-deva" lang="hi">बड़े फ़ैसले</p>
+            <Title size="m" as="h2"><span id="decide-t">Facing a big decision?</span></Title>
+            <p className="hb-sub">Job or business, study abroad, the right time for marriage talks: ask your chart directly.</p>
+          </header>
+          <ul className="hb-deep">
+            <li>
+              <h3>Ask one question</h3>
+              <p>Pick an area, type your question, and get a short answer first, then the house lords, dasha and Gochar behind it, your best months and what to do.</p>
+              <p className="hb-deep-p"><b>{PRICE_DEEP_TEXT.ask}</b> · next 12 months · strength free</p>
+              <BtnLink href="/ask" block glyph="→">Ask my question</BtnLink>
+            </li>
+            <li>
+              <h3>Big Decisions report</h3>
+              <p>Career path and job vs business, studies and abroad, relationships and marriage timing, money habits, where to live, best months for big moves, simple remedies.</p>
+              <p className="hb-deep-p"><b>{PRICE_DEEP_TEXT.decide}</b> · next 24 months · what&apos;s inside free to see</p>
+              <BtnLink href="/decide" variant="line" block glyph="→">See the report</BtnLink>
+            </li>
+          </ul>
         </section>
 
         <section id="how" className="hb-sec hb-wrap" aria-labelledby="how-t">

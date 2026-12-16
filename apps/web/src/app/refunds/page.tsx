@@ -24,6 +24,7 @@ export default function Refunds() {
           <li><b>Split payments:</b> each part is refunded to whoever paid it.</li>
           <li><b>Gifts:</b> refundable within 24 hours like anything else; the year the gift opened is locked again.</li>
           <li><b>Daily Kalesh passes:</b> refundable within 24 hours of buying.</li>
+          <li><b>Ask one question and the Big Decisions report:</b> refundable within 24 hours of buying; a refunded answer or report is locked again.</li>
           <li><b>Referral credits</b> earned from a purchase are removed if that purchase is refunded.</li>
         </ul>
       </Sec>

@@ -50,9 +50,50 @@ export function yearAnswer(schema, prompt, scenario = "ok") {
   });
   return out;
 }
+/** "Ask one question" / "Big Decisions" answers (lib/writer/ask.ts), shaped to pass their validators like a real model. */
+const bestMonths = (prompt, id) => {
+  const line = prompt.split("\n").find((l) => l.startsWith(`${id} |`)) ?? "";
+  const seg = line.includes("Best months:") ? line.slice(line.indexOf("Best months:"), line.indexOf("Harder months")) : line.includes("big moves") ? line.slice(0, line.indexOf("Keep light")) : "";
+  return MONTHS.filter((m) => seg.includes(m));
+};
+export function askAnswer(prompt, scenario = "ok") {
+  const ids = [...prompt.matchAll(/^([A-Za-z0-9_.]+) \|/gm)].map((m) => m[1]);
+  const ev = ids.filter((i) => /^Q\.(e\d|d9|d10|tilt|travel|dasha)$/.test(i)).slice(0, 3);
+  const bad = scenario === "invalid_cite";
+  const best = bestMonths(prompt, "Q.summary");
+  const it = (text, cites) => ({ text, cites: bad ? ["invented.fact"] : cites });
+  return {
+    short: it(`Mostly a tendency, not a promise: this stretch gives real support with some slow patches${named(prompt, "Q.summary")}.`, ["Q.summary"]),
+    why: ev.map((id, i) => it(`${["First", "Next", "Also"][i]}, the planet in this fact${named(prompt, id)} shapes your question clearly. It shows where effort pays off and where to wait.`, [id])),
+    windows: it(`Your best months are ${best.join(" and ") || "spread across the year"}. Go slower in the harder months and keep plans simple.`, ["Q.summary"]),
+    do: [it("Take one clear, small step in your best month and finish it.", ["Q.summary"]), it("Ask someone who has done this before for honest advice.", ["Q.summary"])],
+    avoid: [it("Avoid big, rushed decisions in the slower months.", ["Q.summary"])],
+    caveat: it("This shows the tendency of the time, not a fixed outcome. Your own choices decide the rest.", ["Q.chart"]),
+  };
+}
+export function decideAnswer(prompt, scenario = "ok") {
+  const bad = scenario === "invalid_cite";
+  const must = { career: ["D.career.summary", "D.business.summary"], study: ["D.study.summary"], relationships: ["D.love.summary", "D.marriage.summary"], money: ["D.money.summary"],
+    place: ["D.travel.summary", "D.family.summary"], moves: ["D.moves"], remedies: ["D.remedies"] };
+  const sections = {};
+  for (const [k, ids] of Object.entries(must)) {
+    const best = [...new Set(ids.flatMap((id) => bestMonths(prompt, id)))];
+    sections[k] = {
+      summary: `For ${k}, the planet named in your facts${k === "moves" || k === "remedies" ? "" : named(prompt, ids[0])} sets the pace over these months. It gives a steady tendency, and the timing below matters more than speed.`,
+      points: [`In ${k}, lean on the supportive stretch${k === "moves" || k === "remedies" ? "" : named(prompt, ids[0])} and plan your bigger steps around it.`, `Keep the slower months for preparation in ${k}, not for big launches.`],
+      windows: k === "remedies" ? "Start them on any calm weekend and keep them gentle for a few weeks." : `For ${k}, the best months are ${best.join(" and ") || "spread through the window"}, and the rest suit steady work.`,
+      cites: bad ? ["invented.fact"] : ids,
+    };
+  }
+  return { overview: { text: `Over these months your strongest areas carry clear support${named(prompt, "D.career.summary")}, while a few slower stretches ask for patience. Use the best months for the big moves and the rest for steady preparation and learning.`, cites: ["D.career.summary"] }, sections };
+}
+const isAsk = (P) => !!(P?.short && P?.caveat);
+const isDecide = (P) => !!(P?.overview && P?.sections?.properties?.remedies);
 const isYear = (P) => !!(P && (P.headline || (P.areas && !P.sections) || P.months?.items?.properties?.happening));
 
 function answer(schema, prompt, scenario) {
+  if (isAsk(schema.properties)) return askAnswer(prompt, scenario);
+  if (isDecide(schema.properties)) return decideAnswer(prompt, scenario);
   if (isYear(schema.properties)) return yearAnswer(schema, prompt, scenario);
   const ids = pickIds(prompt);
   const a = ids.find((i) => i.startsWith("chart.a.")) ?? ids[0];

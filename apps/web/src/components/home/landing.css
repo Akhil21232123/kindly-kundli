@@ -224,3 +224,12 @@
   .hf-hero .hf-scroll { justify-self: start; }
   .hf-h1.f-title--l { font-size: clamp(44px, 4.4vw, 64px); }
 }
+
+/* "Facing a big decision?": Ask one question + Big Decisions (16 Dec) */
+.hb-deep { list-style: none; padding: 0; margin: 0; display: grid; gap: 12px; }
+.hb-deep li { display: grid; gap: 10px; align-content: start; padding: 20px 18px; border: 1px solid var(--border-default); border-radius: 6px; background: var(--surface-1); }
+.hb-deep h3 { font-family: var(--font-display); font-weight: 600; font-size: 20px; }
+.hb-deep p { color: var(--text-secondary); font-size: 15.5px; line-height: 1.55; }
+.hb-deep .hb-deep-p { font-size: 14px; color: var(--text-muted); }
+.hb-deep .hb-deep-p b { color: var(--amber-400); font-size: 18px; font-weight: 600; margin-right: 4px; }
+@media (min-width: 760px) { .hb-deep { grid-template-columns: 1fr 1fr; } }

@@ -28,7 +28,7 @@ const CHECK = {
 const post = (api, path, body) => api(path, { method: "POST", body: JSON.stringify(body) });
 const mockPay = (api, orderId) => post(api, "/api/checkout/mock", { orderId });
 
-test("split pay: ₹25 + ₹24 on one check from two browsers; unlocks only when both land; idempotent", { skip }, async () => {
+test("split pay: ₹50 + ₹49 on one check from two browsers; unlocks only when both land; idempotent", { skip }, async () => {
   const riya = client(), arjun = client();
   // invite path so both people have a sky (the bundle is only offered then) and the mid-split bundle guard is what answers
   const aId = (await post(riya, "/api/id", { nick: "Riya", birth_date: "1999-05-14", birth_time: "08:30", place_id: 1273294 })).body.id;
@@ -36,14 +36,14 @@ test("split pay: ₹25 + ₹24 on one check from two browsers; unlocks only when
   const p1 = await post(riya, "/api/checkout", { checkId: id, tier: "match", split: true });
   assert.equal(p1.status, 200, JSON.stringify(p1.body));
   assert.equal(p1.body.split, 1);
-  assert.equal(p1.body.amount, 2500);
+  assert.equal(p1.body.amount, 5000);
   const again = await post(riya, "/api/checkout", { checkId: id, tier: "match", split: true, amount: 1 });
   assert.equal(again.body.orderId, p1.body.orderId, "re-tap reuses part 1; client amount ignored");
   await mockPay(riya, p1.body.orderId);
   await mockPay(riya, p1.body.orderId); // replay: no double effect
 
   let st = await riya(`/api/checkout/state?checkId=${id}`);
-  assert.deepEqual(st.body.split, { paid: [1], next: 2, nextPaise: 2400 });
+  assert.deepEqual(st.body.split, { paid: [1], next: 2, nextPaise: 4900 });
   assert.equal(st.body.unlocked, null, "half paid = still locked");
   assert.equal((await riya(`/api/check/${id}/report`)).status, 402);
   const s1 = await riya(`/api/checkout/status?orderId=${p1.body.orderId}`);
@@ -55,7 +55,7 @@ test("split pay: ₹25 + ₹24 on one check from two browsers; unlocks only when
   assert.equal(bundleBlocked.status, 409, "no overpaying with a bundle mid-split");
   const p2 = await post(arjun, "/api/checkout", { checkId: id, tier: "match" });
   assert.equal(p2.body.split, 2);
-  assert.equal(p2.body.amount, 2400);
+  assert.equal(p2.body.amount, 4900);
   await mockPay(arjun, p2.body.orderId);
   st = await arjun(`/api/checkout/state?checkId=${id}`);
   assert.equal(st.body.unlocked, "match");
@@ -69,7 +69,7 @@ test("3-match pack: credits on this browser only; one credit per check; never sp
   const first = (await post(me, "/api/check", CHECK)).body.id;
   const pack = await post(me, "/api/checkout", { product: "match_pack3", targetId: first });
   assert.equal(pack.status, 200, JSON.stringify(pack.body));
-  assert.equal(pack.body.amount, 9900);
+  assert.equal(pack.body.amount, 19900);
   await mockPay(me, pack.body.orderId);
   await mockPay(me, pack.body.orderId);
   assert.equal((await me(`/api/checkout/state?checkId=${first}`)).body.credits, 3);

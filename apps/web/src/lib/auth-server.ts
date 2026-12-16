@@ -45,6 +45,8 @@ export async function claimForUser(userId: string, anon: string | null) {
   await q(`update squads set user_id=$1 where anon_id=$2 and user_id is null`, [userId, anon]);
   await q(`update cosmic_ids set user_id=$1 where anon_id=$2 and user_id is null`, [userId, anon]);
   await q(`update years set user_id=$1 where anon_id=$2 and user_id is null`, [userId, anon]);
+  await q(`update questions set user_id=$1 where anon_id=$2 and user_id is null`, [userId, anon]);
+  await q(`update decisions set user_id=$1 where anon_id=$2 and user_id is null`, [userId, anon]);
   return { checks: checks.length, orders: orders.length };
 }
 

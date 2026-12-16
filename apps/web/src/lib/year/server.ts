@@ -90,13 +90,13 @@ export function yearView(row: YearRow, nick: string, viewerAnon: string | null):
 
 /**
  * Refund re-lock (QA v4 S4): after a refund, a 2027 stays open only if something paid still covers it: a paid
- * year_full order for that row, or a check with an unlocked bundle that includes this person. Idempotent.
+ * year_full / year_daily order for that row, or a check with an unlocked bundle that includes this person. Idempotent.
  */
 export async function relockYears(targetId: string | null, checkId: string | null): Promise<void> {
   await q(
     `update years y set paid = false
       where y.paid and (y.id = $1 or y.cosmic_id in (select unnest(array[a_cosmic_id, b_cosmic_id]) from scans where id = $2))
-        and not exists (select 1 from orders o where o.status = 'paid' and o.product = 'year_full' and o.target_id = y.id)
+        and not exists (select 1 from orders o where o.status = 'paid' and o.product in ('year_full','year_daily') and o.target_id = y.id)
         and not exists (select 1 from scans s where s.unlocked_tier = 'bundle' and (s.a_cosmic_id = y.cosmic_id or s.b_cosmic_id = y.cosmic_id))`,
     [targetId, checkId]);
 }
