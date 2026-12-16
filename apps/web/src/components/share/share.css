@@ -1,6 +1,6 @@
 /* Share kit, Refer panel, gift and install surfaces (growth, 15 Dec). Tokens only. */
 .sk { display: grid; gap: 10px; }
-.sk-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; align-items: center; }
+.sk-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 16px; align-items: center; }
 .sk-story { grid-column: 1 / -1; }
 .sk-copy { justify-content: center; }
 

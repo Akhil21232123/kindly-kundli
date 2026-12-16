@@ -21,7 +21,7 @@ export default function Page() {
       <ul className="yl-list">
         <li><b>You never need their birth details</b><span>They enter them; you don&apos;t see them</span></li>
         <li><b>One link, one person</b><span>The first 2027 they make opens in full</span></li>
-        <li><b>{PRICE_TEXT.year}, one time</b><span>Same price as their own unlock. 24-hour refund if something&apos;s wrong</span></li>
+        <li><b>{PRICE_TEXT.year}, one time</b><span>Same price as their own unlock. Opens instantly; no refunds once unlocked</span></li>
       </ul>
       <GiftStart />
       <Caption>Want your own instead? <Link href="/2027">Your 2027</Link></Caption>

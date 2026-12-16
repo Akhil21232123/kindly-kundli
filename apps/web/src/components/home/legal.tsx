@@ -1,7 +1,7 @@
 /** Shared legal copy. Prices from lib/pricing.ts; contact from NEXT_PUBLIC_GRIEVANCE_EMAIL (fallback hello@…). */
 import { Icon } from "@/components/ds/Icon";
 import { GRIEVANCE_EMAIL } from "@/lib/site/business";
-import { PRICE_DEEP_TEXT, PRICE_TEXT, REFUND_POLICY_ENABLED } from "@/lib/pricing";
+import { PRICE_DEEP_TEXT, PRICE_TEXT } from "@/lib/pricing";
 
 export const CONTACT = GRIEVANCE_EMAIL;
 export const Mail = () => <a href={`mailto:${CONTACT}`}>{CONTACT}</a>;
@@ -26,21 +26,17 @@ export function PriceList() {
   );
 }
 
+/** No refunds (owner, 16 Dec): digital reports open instantly. Only failed unlocks and duplicate charges are made good. */
 export function RefundPolicy() {
-  if (!REFUND_POLICY_ENABLED) {
-    return (
-      <p>If you paid and your report didn&apos;t unlock, email <Mail /> with your check link and we&apos;ll fix it or refund you in full.</p>
-    );
-  }
   return (
     <>
-      <p className="pz__callout"><Icon name="shield" size={20} /><span><b>24-hour refund, no forms.</b> Not happy with a report? Email us within 24 hours of buying it and we&apos;ll refund the full amount. No questions, no forms.</span></p>
-      <ol>
-        <li><b>Email</b> <Mail /> within 24 hours of your purchase. Include your check link or the Razorpay payment ID from your receipt so we can find the order.</li>
-        <li><b>That&apos;s it.</b> We don&apos;t ask why, and there is nothing to fill in.</li>
-        <li><b>We refund the full amount</b> through Razorpay to the original payment method (the same UPI account or card). We start it within 2 working days of your email, and it reaches your account within 5 to 7 working days after that.</li>
-      </ol>
-      <p>After 24 hours the no-questions refund window closes, since the report has already been generated and delivered. If a report ever fails to unlock after you paid, we always fix it or refund you, whenever you tell us.</p>
+      <p className="pz__callout"><Icon name="shield" size={20} /><span><b>No refunds or cancellations once a report is unlocked.</b> Everything we sell is a digital report that is made and delivered to you the moment you pay, so a purchase can&apos;t be returned or cancelled after that.</span></p>
+      <p>Two things we always put right, whenever you tell us:</p>
+      <ul>
+        <li><b>You were charged but the report didn&apos;t unlock.</b> Email <Mail /> with the page link or the Razorpay payment ID from your receipt. We unlock it, or if we can&apos;t, return the payment in full.</li>
+        <li><b>You were charged twice for the same thing</b>, or a payment failed but money left your account. Email us and we return the extra or failed charge in full.</li>
+      </ul>
+      <p>Money we return goes back through Razorpay to the original payment method (the same UPI account or card) and usually reaches it within 5 to 7 working days. A payment that fails on its own is normally reversed automatically by your bank.</p>
       <p>Payments are one-time. There are no subscriptions and nothing renews automatically, so there is never anything to cancel.</p>
     </>
   );

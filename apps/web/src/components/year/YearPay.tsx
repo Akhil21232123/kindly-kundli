@@ -91,7 +91,7 @@ export function YearPay({ product, targetId, price, title, perks, description, c
       {err && <p className="hf-error" role="alert">{err}</p>}
       <SignupGate gate={gate} />
       <PayTrust opened={null} forBoth={false} />
-      <Caption className="yp-fine">One-time {which === plus?.product ? plus.price : price}. No subscription, no auto-debit. 24-hour refund if something&apos;s wrong.</Caption>
+      <Caption className="yp-fine">One-time {which === plus?.product ? plus.price : price}. No subscription, no auto-debit. Opens instantly; no refunds once unlocked.</Caption>
     </Panel>
   );
 }

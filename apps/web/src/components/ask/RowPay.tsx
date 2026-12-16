@@ -78,7 +78,7 @@ export function RowPay({ product, targetId, price, title, perks, description, ct
       {err && <p className="hf-error" role="alert">{err}</p>}
       <SignupGate gate={gate} />
       <PayTrust opened={null} forBoth={false} />
-      <Caption className="rp-fine">One-time {price}. No subscription. 24-hour refund if something&apos;s wrong.</Caption>
+      <Caption className="rp-fine">One-time {price}. No subscription. Opens instantly; no refunds once unlocked.</Caption>
     </Panel>
   );
 }

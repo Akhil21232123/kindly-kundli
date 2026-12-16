@@ -10,7 +10,7 @@ import { useEffect, useId, useState } from "react";
 import { Btn, Caption, Title } from "@/components/film";
 import { toast } from "@/components/ds";
 import { track } from "@/lib/analytics";
-import { BUNDLE_SEPARATE_PAISE, PRICE_TEXT, REFUND_POLICY_ENABLED, rupees, TIERS } from "@/lib/pricing";
+import { BUNDLE_SEPARATE_PAISE, PRICE_TEXT, rupees, TIERS } from "@/lib/pricing";
 import { SUBJECTS, SUBJECT_ORDER } from "@/lib/copy/pair-marks";
 import { COPY, type Pay } from "./usePay";
 import { PayTrust, SealedScore } from "./PayParts";
@@ -203,7 +203,7 @@ export function Paywall({ checkId, names, pay, viaLink, bundleOk = false, teaser
       </div>
 
       {!half && !busy && !waiting && <Btn variant="text" className="pw-later" onClick={() => { setLater(true); track("paywall_decline", {}, checkId); }}>Not now</Btn>}
-      {REFUND_POLICY_ENABLED && <p className="pw-fine pw-refund">Something wrong with your report? <a href="/refunds">Refunds within 24 hours</a>.</p>}
+      <p className="pw-fine pw-refund">Opens instantly, so no refunds once unlocked. Charged and it didn&apos;t open? <a href="/refunds">We put it right</a>.</p>
       <DevPay pay={pay} />
     </section>
   );

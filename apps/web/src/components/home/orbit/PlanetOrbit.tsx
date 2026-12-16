@@ -13,7 +13,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { OPEN_FORM_EVENT } from "../events";
-import { PriceRows, ServiceDeck, type Service } from "../ServiceDeck";
+import { cardTap, PriceRows, ServiceDeck, type Service } from "../ServiceDeck";
 import { OrbitGL, type PlanetSpec } from "./orbit-gl";
 import { startNav } from "@/components/ux/NavProgress";
 
@@ -202,7 +202,7 @@ export function PlanetOrbit({ services }: { services: OrbitService[] }) {
 
       <div className="po-panels" onFocus={() => { st.current.touched = true; }}>
         {services.map((s, i) => (
-          <article key={s.key} className={`po-panel po-panel--${s.key}`} data-on={i === active || undefined} data-side={i === active ? undefined : ((i - active + 4) % 4) <= 2 ? "next" : "prev"} aria-hidden={i !== active} inert={i !== active}>
+          <article key={s.key} onClick={cardTap} className={`po-panel po-panel--${s.key}`} data-on={i === active || undefined} data-side={i === active ? undefined : ((i - active + 4) % 4) <= 2 ? "next" : "prev"} aria-hidden={i !== active} inert={i !== active}>
             <p className="po-deva" lang="hi">{s.deva}</p>
             <h3 className="po-name">{s.name}</h3>
             <p className="po-line">{s.line}</p>

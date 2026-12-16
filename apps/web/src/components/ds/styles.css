@@ -176,7 +176,7 @@
 .ds-combo__pin { color: var(--text-muted); }
 .ds-combo__opt.is-active .ds-combo__pin { color: var(--lime-400); }
 .ds-combo__city { flex: none; }
-.ds-combo__region { color: var(--text-muted); font-weight: 500; font-size: 14px; overflow: hidden; text-overflow: ellipsis; }
+.ds-combo__region { margin-left: -10px; /* sits right after the city: ", Rajasthan" */ color: var(--text-muted); font-weight: 500; font-size: 14px; overflow: hidden; text-overflow: ellipsis; }
 .ds-combo__empty { margin: 0; padding: 12px 16px; font: 500 13px/1.45 var(--font-body); color: var(--text-secondary); }
 
 /* ---------- Chips + Segmented ---------- */
@@ -198,7 +198,7 @@
 .ds-chip:disabled { color: var(--text-disabled); cursor: not-allowed; }
 
 .ds-segmented {
-  display: flex; gap: 4px; padding: 3px; height: 48px; border-radius: var(--radius-pill);
+  display: flex; gap: 4px; padding: 3px; height: 52px; border-radius: var(--radius-pill);
   background: var(--surface-1); border: 1px solid var(--border-default);
 }
 @media (min-width: 1024px) { .ds-segmented { height: 44px; } }

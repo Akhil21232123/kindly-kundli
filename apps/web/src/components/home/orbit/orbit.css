@@ -38,6 +38,9 @@
   font-weight: 600; font-size: 16px; background: var(--tone); color: var(--text-on-cta); transition: transform .15s var(--ease-out), filter .2s; }
 .po-cta:hover { filter: brightness(1.08); }
 .po-cta:active { transform: scale(.97); }
+/* the whole card opens its flow (PlanetOrbit: a tap anywhere on the active panel = its CTA) */
+.po-panel[data-on]:active { transform: scale(.99); }
+@media (hover: hover) { .po-panel[data-on] { cursor: pointer; } .po-panel[data-on]:hover .po-cta { filter: brightness(1.08); } }
 
 .po-nav { display: flex; align-items: center; justify-content: center; gap: 14px; margin-top: 18px; }
 .po-arrow { width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--border-default); background: transparent; color: var(--text-primary); font-size: 16px; cursor: pointer; }

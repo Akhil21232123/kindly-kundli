@@ -100,7 +100,6 @@ export function HomeFilm() {
   return (
     <div className="f-scene hf-scene" data-phase={phase}>
       <SkyStage scene={scene} onFrame={onFrame} dim={phase === "form" ? 0.35 : phase === "card" ? 0.15 : 0} lift={phase === "card" ? 1 : 0} scrollRewind={phase === "live"} />
-      {!film && <HeroChakra live={phase === "live"} />}
       <Letterbox open={bars} size={56} />
 
       {((phase === "rewind" && !arrived) || (phase === "form" && pending)) && (
@@ -120,6 +119,8 @@ export function HomeFilm() {
 
       {phase === "card" && <div className="hf-card-bg" />}
       <div className="f-scene__ui">
+        {/* phones: the chakra fills exactly the space above the copy (never under the words); desktop: on the right */}
+        {!film && <div className="hc-slot"><HeroChakra live={phase === "live"} /></div>}
         {phase === "live" ? (
           <div className="hf-mid hf-hero" data-in>
             <Caption tone="bright" className="hf-kick">Indian astrology, computed from your real birth sky</Caption>

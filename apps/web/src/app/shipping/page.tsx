@@ -27,7 +27,7 @@ export default function Shipping() {
         <p>Anywhere with an internet connection. Payments are taken in Indian rupees.</p>
       </Sec>
       <Sec title="If it doesn't open">
-        <p>If a report hasn&apos;t opened within 15 minutes of a successful payment, email <Mail /> with your Razorpay payment ID or the page link. We open it or refund you in full. See the <Link href="/refunds">refund policy</Link>.</p>
+        <p>If a report hasn&apos;t opened within 15 minutes of a successful payment, email <Mail /> with your Razorpay payment ID or the page link. We unlock it, or return the payment in full if we can&apos;t. See the <Link href="/refunds">cancellation and refund policy</Link>.</p>
       </Sec>
     </Prose>
   );

@@ -8,7 +8,7 @@ import { q } from "./db";
  * on any page (src/proxy.ts), sets REF_COOKIE. The friend is attributed when they sign up or open a checkout on a device
  * that never paid; their FIRST paid order then gives both people 1 match credit (SQL grant_referral_reward, run from
  * markPaid, so only verified payments count). Abuse guards: no self-referral (same account, same anon id, or a device
- * the referrer ever signed in on), one referral per account and per device, credits held 24h (refund window) and
+ * the referrer ever signed in on), one referral per account and per device, credits held 24h and
  * zeroed if that order is refunded, real purchases only (≥ ₹20), at most REFERRAL_MONTHLY_CAP credits a month.
  */
 export const REF_COOKIE = "aa_ref";

@@ -17,7 +17,7 @@ export const DISCLAIMER = "For entertainment only. Not advice on health, money, 
 const LEGAL = [
   { href: "/privacy", label: "Privacy" },
   { href: "/terms", label: "Terms" },
-  { href: "/refunds", label: "Refunds" },
+  { href: "/refunds", label: "Cancellation & refunds" },
 ];
 
 export function SiteFooter() {

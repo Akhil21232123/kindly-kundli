@@ -16,13 +16,13 @@ export default function About() {
       lede="AstroApocalypse computes your chart from the real sky at your birth, then explains it in plain English: who you are by nakshatra, what 2027 holds, how two kundlis match, and how today looks.">
       <Sec title="What we do">
         <p>Graha positions are computed the Drik Ganita way, from the observed sky, in the sidereal zodiac with the Lahiri ayanamsa (the one India&apos;s Rashtriya Panchang uses). Matching is the classical 36-point Ashtakoota with dosha cancellations; your year is Gochar from your Chandra, weighted by Ashtakavarga, inside your Vimshottari dasha. We show the working: read <Link href="/how-we-calculate">how we calculate</Link>.</p>
-        <p>Your sky, the match receipt, the 2027 preview and the Daily Kalesh are free. Full reports are one-time payments with a 24-hour, no-forms refund.</p>
+        <p>Your sky, the match receipt, the 2027 preview and the Daily Kalesh are free. Full reports are one-time payments, delivered the moment you pay.</p>
       </Sec>
       <Sec title="What we don't do">
         <p>We don&apos;t give advice about health, money, relationships or marriage. We don&apos;t sell personal data, we auto-delete birth details after 30 days, and the AI that helps with wording never sees names or birth details. We don&apos;t do fake timers, fake counters or fake reviews.</p>
       </Sec>
       <Sec title="Who we are">
-        <p>A small team at {BUSINESS_NAME}, {BUSINESS_ADDRESS}. Made in India. Say hi, report a bug or ask for a refund at <Mail />.</p>
+        <p>A small team at {BUSINESS_NAME}, {BUSINESS_ADDRESS}. Made in India. Say hi, report a bug or a payment problem at <Mail />.</p>
       </Sec>
     </Prose>
   );

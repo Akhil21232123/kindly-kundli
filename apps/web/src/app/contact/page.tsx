@@ -6,20 +6,20 @@ import { BUSINESS_ADDRESS, BUSINESS_NAME, GRIEVANCE_OFFICER } from "@/lib/site/b
 
 export const metadata: Metadata = {
   title: "Help and contact",
-  description: "Refunds, a reading that looks wrong, privacy requests or complaints: how to reach Apocalypse, the team behind AstroApocalypse.",
+  description: "Payment problems, a reading that looks wrong, privacy requests or complaints: how to reach Apocalypse, the team behind AstroApocalypse.",
   alternates: { canonical: "/contact" },
 };
 
 export default function Contact() {
   return (
-    <Prose kicker="Help and contact" title="Talk to a human." lede="Refunds, a reading that looks wrong, or anything else: write to us and a person replies." updated="16 December 2026">
+    <Prose kicker="Help and contact" title="Talk to a human." lede="A payment problem, a reading that looks wrong, or anything else: write to us and a person replies." updated="16 December 2026">
       <Sec title="Email">
-        <p><Mail />. We reply within 7 days, and much faster for refunds. Include your page link or Razorpay payment ID so we can find your order.</p>
+        <p><Mail />. We reply within 7 days, and much faster for payment problems. Include your page link or Razorpay payment ID so we can find your order.</p>
       </Sec>
       <Sec title="Quick answers">
         <ul>
-          <li><b>Refund:</b> email us within 24 hours of buying. <Link href="/refunds">Refund policy</Link>.</li>
-          <li><b>Paid but it didn&apos;t open:</b> refresh the page once, then email us; we fix it or refund you.</li>
+          <li><b>Refunds:</b> reports are digital and open instantly, so there are no refunds once unlocked. <Link href="/refunds">Cancellation and refund policy</Link>.</li>
+          <li><b>Paid but it didn&apos;t open:</b> refresh the page once, then email us; we unlock it or return the payment. Charged twice? Email us and we return the extra charge.</li>
           <li><b>Lost a reading:</b> sign up with Google and open <Link href="/me">My skies</Link>; skies made on this phone move into your account.</li>
           <li><b>A reading looks wrong:</b> check the birth time and city first (tap Edit on your sky). <Link href="/how-we-calculate">How we calculate</Link>.</li>
           <li><b>Delete my data:</b> email us from your account&apos;s email. <Link href="/privacy#rights">Your rights</Link>.</li>

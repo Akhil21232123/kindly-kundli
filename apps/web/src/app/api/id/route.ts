@@ -1,3 +1,4 @@
+import { q } from "@/lib/db";
 import { warmUp } from "@/lib/warm";
 import { z } from "zod";
 import { createCosmicId, EngineError, getCosmicId, idView } from "@/lib/cosmic";
@@ -20,7 +21,12 @@ export async function POST(req: Request) {
   const anon = (await anonId(true))!;
   const from = b.from ? (await getCosmicId(b.from))?.id ?? null : null;
   try {
-    const row = await createCosmicId({ birth_date: b.birth_date, birth_time: b.birth_time, place_id: b.place_id, place_name: b.place_name }, b.nick, anon, from);
+    // A phone that lost the reply retries once (lib/net.ts): hand back the sky it already made instead of a duplicate.
+    const again = (await q<{ id: string }>(
+      `select id from cosmic_ids where anon_id=$1 and nick=$2 and input->>'birth_date'=$3 and (input->>'place_id')::int=$4
+         and coalesce(input->>'birth_time','')=coalesce($5,'') and created_at > now() - interval '3 minutes' order by created_at desc limit 1`,
+      [anon, b.nick, b.birth_date, b.place_id, b.birth_time ?? null]))[0];
+    const row = (again && await getCosmicId(again.id)) || await createCosmicId({ birth_date: b.birth_date, birth_time: b.birth_time, place_id: b.place_id, place_name: b.place_name }, b.nick, anon, from);
     await track("id_created", { anon, scanId: row.id, props: { from: !!from, time: !!b.birth_time } });
     return Response.json({ id: row.id, view: await idView(row, anon) });
   } catch (e) {

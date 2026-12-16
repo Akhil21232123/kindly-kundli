@@ -81,11 +81,11 @@
 .ya-peaks b { font-weight: 600; padding: 2px 7px; border-radius: 3px; background: color-mix(in srgb, var(--amber-400) 14%, transparent); color: var(--amber-400); }
 .ya-peaks i { font-style: normal; color: var(--text-muted); }
 .ya-peaks--hard b { background: color-mix(in srgb, var(--pink-300) 12%, transparent); color: var(--pink-300); }
-.ya-why summary { cursor: pointer; font-size: 13px; color: var(--text-muted); padding: 4px 0; }
+.ya-why summary { cursor: pointer; font-size: 13px; color: var(--text-muted); padding: 12px 0; }
 .ya-why[open] summary { color: var(--text-secondary); margin-bottom: 6px; }
 .ya-bars { display: grid; gap: 8px; padding: 4px 0; }
 .ya-bars span { display: block; height: 10px; border-radius: 5px; background: linear-gradient(90deg, color-mix(in srgb, var(--text-secondary) 22%, transparent), color-mix(in srgb, var(--text-secondary) 10%, transparent)); filter: blur(2.5px); }
-.ya-lockline { display: flex; gap: 8px; align-items: flex-start; font-size: 13px; color: var(--amber-400); text-decoration: none; line-height: 1.4; }
+.ya-lockline { display: flex; gap: 8px; align-items: flex-start; min-height: 44px; padding: 4px 0; font-size: 13px; color: var(--amber-400); text-decoration: none; line-height: 1.4; }
 .ya-lockline:hover span { text-decoration: underline; }
 .ya-lockicon { flex: none; margin-top: 2px; }
 @keyframes ya-in { from { opacity: 0; transform: translateY(8px); } }

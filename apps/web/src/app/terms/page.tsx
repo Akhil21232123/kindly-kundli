@@ -7,14 +7,14 @@ import { DAILY_PASS_DAYS } from "@/lib/pricing";
 
 export const metadata: Metadata = {
   title: "Terms of use",
-  description: "The rules for using AstroApocalypse: what is free, what you pay for, accounts, gifts, referrals, the 24-hour refund policy and more.",
+  description: "The rules for using AstroApocalypse: what is free, what you pay for, accounts, gifts, referrals, the no-refund policy for digital reports and more.",
   alternates: { canonical: "/terms" },
 };
 
 export default function Terms() {
   return (
     <Prose kicker="Terms of use" title="Terms of use"
-      lede="Short version: real Indian astrology maths, explained in plain English, for fun. Most of it is free. If you want a full report, pay once, and get a full refund within 24 hours if you don't like it."
+      lede="Short version: real Indian astrology maths, explained in plain English, for fun. Most of it is free. If you want a full report, pay once. Reports are digital and open instantly, so there are no refunds once unlocked."
       updated="16 December 2026">
       <Sec title="Who we are and this agreement">
         <p>AstroApocalypse (the website and its pages) is run by <b>{BUSINESS_NAME}</b>, {BUSINESS_ADDRESS}. By using the site you agree to these terms and to our <Link href="/privacy">privacy policy</Link>. If you don&apos;t agree, please don&apos;t use it.</p>
@@ -36,13 +36,13 @@ export default function Terms() {
         <p>Payments are processed by Razorpay (UPI, cards and other methods it offers). We never see your UPI PIN, card or bank details. A full match can be split into two parts or paid by the other person through a pay link; it opens once the full price is paid.</p>
         <p>Everything we sell is digital and opens on screen as soon as the payment is confirmed. See <Link href="/shipping">shipping and delivery</Link>.</p>
       </Sec>
-      <Sec id="refunds" title="Refunds and cancellations">
+      <Sec id="refunds" title="Cancellation and refunds">
         <RefundPolicy />
       </Sec>
       <Sec title="Gifts, referrals and credits">
         <ul>
           <li><b>Gift a 2027:</b> the friend who opens your gift link gets their next 2027 in full. A gift can be used once, not on the buyer&apos;s own device. If a gift is refunded, the year it opened is locked again.</li>
-          <li><b>Referrals:</b> share your invite link from <Link href="/me#refer">My skies</Link>. When a friend you invited makes their first purchase, you each get one full-match credit. Credits are held for 24 hours (the refund window) and removed if that purchase is refunded. No self-referrals, one referral per person and device, and at most 10 credits a month.</li>
+          <li><b>Referrals:</b> share your invite link from <Link href="/me#refer">My skies</Link>. When a friend you invited makes their first purchase, you each get one full-match credit. Credits are held for 24 hours and removed if that payment is returned. No self-referrals, one referral per person and device, and at most 10 credits a month.</li>
           <li><b>Campus ambassadors</b> (<Link href="/ambassador">apply here</Link>) get a campus link that works exactly like a referral link, with the same rules and caps. Rewards are match credits; there is no cash or commission.</li>
           <li><b>Credits</b> (from referrals or the 3-match pack) unlock a full match. They have no cash value and can&apos;t be exchanged or transferred.</li>
         </ul>
@@ -66,7 +66,7 @@ export default function Terms() {
         <p>We may update these terms; the date below shows the latest version, and purchases are governed by the terms in force when you made them. These terms are governed by the laws of India, and the courts of Bengaluru, Karnataka have jurisdiction.</p>
       </Sec>
       <Sec title="Contact and grievances">
-        <p>Questions, refunds or complaints: <Mail />. We reply within 7 days, and much faster for refunds. See <Link href="/contact">contact</Link>.</p>
+        <p>Questions, payment problems or complaints: <Mail />. We reply within 7 days, and much faster for payment problems. See <Link href="/contact">contact</Link>.</p>
       </Sec>
     </Prose>
   );

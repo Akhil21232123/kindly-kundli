@@ -46,18 +46,19 @@ const STEPS = [
   { t: "You read it in plain English", d: "Your nakshatra, kundli, year or match, explained simply with the Jyotish terms named. Every line comes from the computed chart; nothing is random." },
 ];
 
-const PRICES: { name: string; what: string; price: string; note?: string }[] = [
-  { name: "Your sky", what: "Rashi Patra, full kundli, running dasha", price: "Free" },
-  { name: "Kundli milan receipt", what: "Both charts side by side and your pair type", price: "Free" },
-  { name: "Full match", what: "Score out of 36, all 8 kootas, doshas, red flags, next 12 months. Opens for both people", price: PRICE_TEXT.match, note: `Can be split ${PRICE_TEXT.split[0]} + ${PRICE_TEXT.split[1]}` },
-  { name: "Your 2027, full year", what: "All nine life areas, travel windows, all twelve months with good days", price: PRICE_TEXT.year, note: "The preview is free" },
-  { name: "Match + both people's 2027", what: "The full match, plus each person's full 2027", price: PRICE_TEXT.bundle, note: `${PRICE_TEXT.bundleSeparate} if bought separately` },
-  { name: "Daily Kalesh, full day", what: "Ten sections: hour by hour, do's and don'ts, people, work, love, remedy", price: PRICE_TEXT.dailyDay, note: `Or ${PRICE_TEXT.dailyPass} for 30 days (${PRICE_TEXT.dailyPassSeparate} day by day)` },
-  { name: "Your 2027 + 30-day Daily pass", what: "Your full 2027, plus your full Daily Kalesh report every day for 30 days", price: PRICE_TEXT.yearDaily, note: `${PRICE_TEXT.yearDailySeparate} if bought separately` },
-  { name: "3-match pack", what: "Three full-match credits, offered after your first purchase", price: PRICE_TEXT.pack3, note: `${PRICE_TEXT.pack3Separate} as three single matches` },
-  { name: "Gift a 2027", what: "Their next 2027 opens in full", price: PRICE_TEXT.year },
-  { name: "Ask one question", what: "One area, your own question, answered for the next 12 months: short answer, why, best months, what to do", price: PRICE_DEEP_TEXT.ask, note: "Strength and one line free" },
-  { name: "Big Decisions report", what: "Career and job vs business, studies, marriage timing, money habits, where to live, best months, remedies. Next 24 months", price: PRICE_DEEP_TEXT.decide, note: "What's inside is free to see" },
+/** Every row opens its own flow (owner 16 Dec: "clicking Full match should take you there"); null = the birth form up top. */
+const PRICES: { name: string; what: string; price: string; note?: string; href: string | null }[] = [
+  { name: "Your sky", what: "Rashi Patra, full kundli, running dasha", price: "Free", href: null },
+  { name: "Kundli milan receipt", what: "Both charts side by side and your pair type", price: "Free", href: "/check" },
+  { name: "Full match", what: "Score out of 36, all 8 kootas, doshas, red flags, next 12 months. Opens for both people", price: PRICE_TEXT.match, note: `Can be split ${PRICE_TEXT.split[0]} + ${PRICE_TEXT.split[1]}`, href: "/check" },
+  { name: "Your 2027, full year", what: "All nine life areas, travel windows, all twelve months with good days", price: PRICE_TEXT.year, note: "The preview is free", href: "/2027" },
+  { name: "Match + both people's 2027", what: "The full match, plus each person's full 2027", price: PRICE_TEXT.bundle, note: `${PRICE_TEXT.bundleSeparate} if bought separately`, href: "/check" },
+  { name: "Daily Kalesh, full day", what: "Ten sections: hour by hour, do's and don'ts, people, work, love, remedy", price: PRICE_TEXT.dailyDay, note: `Or ${PRICE_TEXT.dailyPass} for 30 days (${PRICE_TEXT.dailyPassSeparate} day by day)`, href: "/daily" },
+  { name: "Your 2027 + 30-day Daily pass", what: "Your full 2027, plus your full Daily Kalesh report every day for 30 days", price: PRICE_TEXT.yearDaily, note: `${PRICE_TEXT.yearDailySeparate} if bought separately`, href: "/2027" },
+  { name: "3-match pack", what: "Three full-match credits, offered after your first purchase", price: PRICE_TEXT.pack3, note: `${PRICE_TEXT.pack3Separate} as three single matches`, href: "/check" },
+  { name: "Gift a 2027", what: "Their next 2027 opens in full", price: PRICE_TEXT.year, href: "/gift" },
+  { name: "Ask one question", what: "One area, your own question, answered for the next 12 months: short answer, why, best months, what to do", price: PRICE_DEEP_TEXT.ask, note: "Strength and one line free", href: "/ask" },
+  { name: "Big Decisions report", what: "Career and job vs business, studies, marriage timing, money habits, where to live, best months, remedies. Next 24 months", price: PRICE_DEEP_TEXT.decide, note: "What's inside is free to see", href: "/decide" },
 ];
 
 const FAQ: { q: string; a: React.ReactNode }[] = [
@@ -65,7 +66,7 @@ const FAQ: { q: string; a: React.ReactNode }[] = [
   { q: "Is this real astrology or random lines?", a: <>Real. Every position is computed from astronomy for your birth minute and place, and every reading follows classical rules: Ashtakoota for matching, Vimshottari for dasha periods, Gochar and Ashtakavarga for the year. The same details always give the same chart. An AI helps turn the computed facts into plain English, but it never makes up the astrology. See <Link href="/how-we-calculate">how we calculate</Link>.</> },
   { q: "How accurate is it?", a: <>The maths is as exact as a printed panchang. What it means for your life is interpretation, so treat it as guidance and entertainment, not as advice about health, money, marriage or any decision.</> },
   { q: "What do I pay for?", a: <>Your sky, the match receipt, the 2027 preview and the Daily meter are free. You pay once only for a full report you choose. No subscription and no auto-debit. Sign up with Google first, so what you buy opens on any phone. After your first purchase you can get {PACK3_MATCHES} matches for {PRICE_TEXT.pack3}.</> },
-  { q: "Can I get a refund?", a: <>Yes. Email us within 24 hours of buying for a full refund, no forms and no questions. It reaches your UPI or card in 5 to 7 working days. <Link href="/refunds">Refund policy</Link>.</> },
+  { q: "Can I get a refund?", a: <>No. Every report is digital and opens the moment you pay, so there are no refunds or cancellations once it is unlocked. That is why the previews are free: see what you get first. If you were charged and the report didn&apos;t unlock, or you were charged twice, email us and we unlock it or return the extra charge. <Link href="/refunds">Cancellation and refund policy</Link>.</> },
   { q: "Is my data safe?", a: <>Use a nickname. Birth details are deleted automatically after 30 days. The AI never sees names or birth details, only computed chart facts. We never sell your data. <Link href="/privacy">Privacy policy</Link>.</> },
   { q: "Why is my rashi different from my Western sign?", a: <>Indian astrology uses the sidereal zodiac (the stars as they are now), which sits about 24° behind the Western one, and it reads your Chandra (Moon) rashi first, not your Sun sign. So your rashi here is often one sign earlier than the sign you know.</> },
 ];
@@ -99,18 +100,18 @@ export default function Home() {
             <p className="hb-sub">Job or business, study abroad, the right time for marriage talks: ask your chart directly.</p>
           </header>
           <ul className="hb-deep">
-            <li>
+            <li><Link href="/ask" className="hb-deep-card">
               <h3>Ask one question</h3>
               <p>Pick an area, type your question, and get a short answer first, then the house lords, dasha and Gochar behind it, your best months and what to do.</p>
               <p className="hb-deep-p"><b>{PRICE_DEEP_TEXT.ask}</b> · next 12 months · strength free</p>
-              <BtnLink href="/ask" block glyph="→">Ask my question</BtnLink>
-            </li>
-            <li>
+              <span className="f-btn f-btn--solid f-btn--block"><span>Ask my question</span><span aria-hidden="true" className="f-btn__glyph">→</span></span>
+            </Link></li>
+            <li><Link href="/decide" className="hb-deep-card">
               <h3>Big Decisions report</h3>
               <p>Career path and job vs business, studies and abroad, relationships and marriage timing, money habits, where to live, best months for big moves, simple remedies.</p>
               <p className="hb-deep-p"><b>{PRICE_DEEP_TEXT.decide}</b> · next 24 months · what&apos;s inside free to see</p>
-              <BtnLink href="/decide" variant="line" block glyph="→">See the report</BtnLink>
-            </li>
+              <span className="f-btn f-btn--line f-btn--block"><span>See the report</span><span aria-hidden="true" className="f-btn__glyph">→</span></span>
+            </Link></li>
           </ul>
         </section>
 
@@ -135,16 +136,24 @@ export default function Home() {
             <p className="hb-sub">Start free. If you want the full report, pay once.</p>
           </header>
           <ul className="hb-prices">
-            {PRICES.map((p) => (
-              <li key={p.name} data-free={p.price === "Free" || undefined}>
-                <div><h3>{p.name}</h3><p>{p.what}</p></div>
-                <div className="hb-price"><b>{p.price}</b>{p.note && <span>{p.note}</span>}</div>
-              </li>
-            ))}
+            {PRICES.map((p) => {
+              const row = <>
+                <h3 className="hb-pn">{p.name}</h3>
+                <b className="hb-pp">{p.price}</b>
+                <span className="hb-go" aria-hidden="true">→</span>
+                <span className="hb-pw">{p.what}</span>
+                {p.note && <span className="hb-pnote">{p.note}</span>}
+              </>;
+              return (
+                <li key={p.name} data-free={p.price === "Free" || undefined}>
+                  {p.href ? <Link href={p.href} className="hb-prow">{row}</Link> : <OpenFormButton className="hb-prow">{row}</OpenFormButton>}
+                </li>
+              );
+            })}
           </ul>
           <ul className="hb-assure">
             <li><b>One-time payments.</b> UPI or card through Razorpay. No subscription, no auto-debit, nothing to cancel.</li>
-            <li><b>24-hour refund.</b> Not happy? Email us within a day for your money back. No forms.</li>
+            <li><b>See it before you pay.</b> Every report starts free, so you know what you&apos;re buying. Reports open instantly, so there are no refunds once unlocked. <Link href="/refunds">Policy</Link></li>
             <li><b>Kept in your account.</b> Sign up with Google before paying, and your reports open on any phone.</li>
             <li><b>Invite a friend.</b> When they make their first purchase, you both get a free full match. <Link href="/me#refer">Get your link</Link></li>
           </ul>

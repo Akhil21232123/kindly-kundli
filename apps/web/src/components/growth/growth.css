@@ -6,7 +6,7 @@
 .cr-list { display: grid; text-align: left; }
 .cr-row { flex-wrap: wrap; }
 .cr-row span a { color: var(--amber-400); }
-.cr-reveal { background: none; border: 0; padding: 0; color: var(--amber-400); font: inherit; text-decoration: underline; cursor: pointer; }
+.cr-reveal { background: none; border: 0; padding: 11px 4px; margin: -11px -4px; color: var(--amber-400); font: inherit; text-decoration: underline; cursor: pointer; }
 .cr-confirm { display: grid; gap: 10px; }
 .cr-confirm p { margin: 0; color: var(--text-secondary); font-size: 15px; line-height: 1.5; }
 

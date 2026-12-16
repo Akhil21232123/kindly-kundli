@@ -28,7 +28,7 @@
 .pz__table th { color: var(--text-primary); font-weight: 600; }
 .pz__table td.pz__num { font: 700 15px/1.4 var(--font-mono); color: var(--lime-400); white-space: nowrap; }
 .pz__toc { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 8px; padding: 0; list-style: none; }
-.pz__toc a { display: inline-flex; align-items: center; min-height: 40px; padding: 0 14px; border-radius: var(--radius-pill); border: 1px solid var(--border-default); color: var(--text-secondary); text-decoration: none; font: 600 14px/1 var(--font-body); }
+.pz__toc a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; border-radius: var(--radius-pill); border: 1px solid var(--border-default); color: var(--text-secondary); text-decoration: none; font: 600 14px/1 var(--font-body); }
 .pz__toc a:hover { border-color: var(--text-primary); color: var(--text-primary); }
 .pz__disc { margin-top: 24px; padding: 16px; border-radius: var(--radius-md); background: var(--surface-1); color: var(--text-secondary); font: 500 14px/1.5 var(--font-body); }
 @media (min-width: 1024px) {

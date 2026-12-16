@@ -101,7 +101,7 @@ export function DailyPay({ who, sections, prices, until }: { who: string; sectio
       {err && <p className="dk-err" role="alert">{err}</p>}
       <SignupGate gate={gate} />
       <PayTrust opened={null} forBoth={false} />
-      <Caption className="pw-fine">One-time {price}. No subscription, no auto-debit. 24-hour refund if something&apos;s wrong.</Caption>
+      <Caption className="pw-fine">One-time {price}. No subscription, no auto-debit. Opens instantly; no refunds once unlocked.</Caption>
     </Panel>
   );
 }

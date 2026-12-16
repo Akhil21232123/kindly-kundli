@@ -25,7 +25,7 @@
 .pr-hooks { display: grid; gap: 14px; }
 .pr-hook { display: grid; gap: 6px; border-left: 2px solid var(--amber-400); padding-left: 12px; }
 .pr-hook p { font-size: 15.5px; line-height: 1.5; color: var(--text-primary); }
-.pr-hook__lock { display: flex; gap: 8px; align-items: flex-start; font-size: 13px; line-height: 1.4; color: var(--amber-400); text-decoration: none; }
+.pr-hook__lock { display: flex; gap: 8px; align-items: flex-start; min-height: 44px; padding: 4px 0; font-size: 13px; line-height: 1.4; color: var(--amber-400); text-decoration: none; }
 .pr-hook__lock svg { flex: none; margin-top: 2px; }
 .pr-hook__lock:hover span { text-decoration: underline; }
 .pr-share { display: grid; gap: 10px; border-top: 1px solid var(--border-strong); padding-top: 20px; }

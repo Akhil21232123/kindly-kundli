@@ -59,14 +59,14 @@
 .sg-save { display: grid; gap: 10px; padding: 16px; border: 1px solid var(--border-subtle); background: var(--surface-1); text-align: left; width: 100%; }
 .sg-save__t { font-weight: 600; font-size: 16px; color: var(--text-primary); }
 .sg-save__s { font-size: 14px; color: var(--text-muted); margin-top: 2px; }
-.sg-save__x { justify-self: center; min-height: 36px; color: var(--text-faint); }
+.sg-save__x { justify-self: center; min-height: 44px; padding: 0 12px; color: var(--text-faint); }
 .fh-right { display: flex; align-items: center; gap: 14px; }
 .fh-acct { font-family: var(--font-body); font-weight: 600; font-size: 14px; min-height: 36px; padding: 0 14px; border: 1px solid var(--amber-400); background: rgba(216,181,106,.14); color: var(--text-primary); display: inline-flex; align-items: center; position: relative; z-index: 2; }
 .fh-acct:hover { background: rgba(216,181,106,.24); }
 .fh-acct--in { width: 34px; padding: 0; justify-content: center; border-radius: 50%; border-color: var(--amber-400); color: var(--amber-400); }
 
 /* "Whose 2027 / whose day" person chip + picker sheet (PersonSwitch.tsx) */
-.ps-chip { display: inline-flex; align-items: center; gap: 8px; min-height: 36px; padding: 0 12px; border: 1px solid var(--border-strong); font-size: 14px; color: var(--text-primary); max-width: 100%; }
+.ps-chip { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 12px; border: 1px solid var(--border-strong); font-size: 14px; color: var(--text-primary); max-width: 100%; }
 .ps-chip b { font-weight: 600; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ps-chip span { color: var(--amber-400); font-size: 13px; }
 .ps-list { display: grid; padding: 0 20px 8px; }
@@ -77,7 +77,7 @@
 .ps-new { padding: 12px 20px 20px; display: grid; gap: 10px; }
 .ps-back { justify-self: start; font-size: 14px; color: var(--text-muted); min-height: 40px; }
 [data-ready] { outline: 1px solid var(--amber-400); outline-offset: 6px; transition: outline-color .6s; }
-.idc-edit { justify-self: center; min-height: 40px; color: var(--text-faint); text-decoration: underline; text-underline-offset: 3px; }
+.idc-edit { justify-self: center; min-height: 44px; color: var(--text-faint); text-decoration: underline; text-underline-offset: 3px; }
 .add-head { display: grid; gap: 12px; justify-items: start; }
 .add-back { min-height: 32px; display: inline-flex; align-items: center; color: var(--text-muted); }
 .ps-sheet { background: var(--ink-850); }

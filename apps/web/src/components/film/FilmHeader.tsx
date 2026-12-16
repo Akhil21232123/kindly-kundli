@@ -114,7 +114,7 @@ export function FilmHeader() {
 const LEGAL = [
   { href: "/privacy", name: "Privacy policy" },
   { href: "/terms", name: "Terms of use" },
-  { href: "/refunds", name: "Refunds and cancellations" },
+  { href: "/refunds", name: "Cancellation and refunds" },
   { href: "/shipping", name: "Shipping and delivery" },
 ];
 

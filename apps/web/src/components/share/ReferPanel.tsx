@@ -52,7 +52,7 @@ export function ReferPanel({ link, stats, credits }: { link: string | null; stat
           </dl>
           <p className="rf-fine">
             {credits > 0 ? <><b>{credits} match credit{credits === 1 ? "" : "s"} ready.</b> Use {credits === 1 ? "it" : "them"} on any match: &ldquo;Use a match credit&rdquo; shows up where you&apos;d pay. </> : null}
-            {stats.pending > 0 ? <><b>{stats.pending} unlocking</b> within 24 hours (the refund window). </> : null}
+            {stats.pending > 0 ? <><b>{stats.pending} unlocking</b> within 24 hours. </> : null}
             Up to {stats.cap} free matches a month{stats.thisMonth ? ` (${stats.thisMonth} so far)` : ""}. Only a friend&apos;s first purchase counts, never your own, and a refunded purchase doesn&apos;t earn one.
           </p>
         </>

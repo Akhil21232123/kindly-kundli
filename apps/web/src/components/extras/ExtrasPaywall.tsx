@@ -9,7 +9,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Button, Card, Icon, Mascot, StickyBar, toast, type IconName, type MascotHandle } from "@/components/ds";
 import { track } from "@/lib/analytics";
-import { REFUND_POLICY_ENABLED, rupees, TIERS, type TierId } from "@/lib/pricing";
+import { rupees, TIERS, type TierId } from "@/lib/pricing";
 import { useStickyCta } from "./useStickyCta";
 
 declare global {
@@ -165,7 +165,7 @@ export function ExtrasPaywall({ product, tier, targetId, title, lede, perks, pay
   );
 }
 
-/** The three trust lines under Pay (PRD 01 §3.5.5). Refund line only while the policy is adopted. */
+/** The trust lines under Pay (PRD 01 §3.5.5). No refund line: reports are final once unlocked (owner, 16 Dec). */
 export function TrustLines({ className = "" }: { className?: string }) {
   return (
     <ul className={`space-y-2.5 ${className}`}>
@@ -176,11 +176,6 @@ export function TrustLines({ className = "" }: { className?: string }) {
         <PayMark>Razorpay</PayMark><PayMark>UPI</PayMark>
         <span>We never see your UPI PIN</span>
       </li>
-      {REFUND_POLICY_ENABLED && (
-        <li className="t-micro flex items-center gap-2" style={{ color: "var(--trust-300)" }}>
-          <Icon name="shield" size={16} className="shrink-0" /> Not happy? Full refund within 24 hours.
-        </li>
-      )}
     </ul>
   );
 }

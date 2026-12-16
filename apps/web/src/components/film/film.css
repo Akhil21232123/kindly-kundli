@@ -12,15 +12,15 @@
 .f-title--m { font-size: clamp(23px, 6.4vw, 30px); line-height: 1.12; letter-spacing: -.03em; }
 .f-title--s { font-size: 19px; line-height: 1.25; letter-spacing: -.018em; font-weight: 600; }
 
-.f-btn { display: inline-flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 54px; padding: 0 20px;
-  font-family: var(--font-body); font-weight: 600; font-size: 16px; line-height: 1; border-radius: var(--radius-md);
+.f-btn { display: inline-flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 54px; padding: 6px 20px;
+  font-family: var(--font-body); font-weight: 600; font-size: 16px; line-height: 1.25; border-radius: var(--radius-md);
   transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast), border-color var(--dur-fast), transform var(--dur-instant); }
 .f-btn:active { transform: scale(.985); }
 .f-btn--solid { background: var(--cta-fill); color: var(--text-on-cta); }
 .f-btn--solid:hover { background: var(--cta-fill-hover); }
 .f-btn--line { background: transparent; color: var(--text-primary); border: 1px solid var(--border-strong); font-weight: 500; }
 .f-btn--line:hover { border-color: var(--text-primary); }
-.f-btn--text { min-height: 44px; padding: 0; justify-content: flex-start; color: var(--text-secondary); font-weight: 500; text-decoration: underline; text-decoration-color: var(--border-strong); text-underline-offset: 5px; }
+.f-btn--text { min-height: 44px; padding: 1px 0; justify-content: flex-start; color: var(--text-secondary); font-weight: 500; text-decoration: underline; text-decoration-color: var(--border-strong); text-underline-offset: 5px; }
 .f-btn--text:hover { color: var(--text-primary); }
 .f-btn--block { display: flex; width: 100%; }
 .f-btn:disabled { opacity: .45; cursor: not-allowed; transform: none; }
@@ -109,7 +109,7 @@
 .ff-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 24px 16px; }
 .ff-cols h2 { font-size: 13px; font-weight: 600; color: var(--text-muted); margin-bottom: 6px; }
 .ff-cols ul { list-style: none; padding: 0; margin: 0; display: grid; }
-.ff-cols a { display: inline-flex; align-items: center; min-height: 36px; font-size: 14px; color: var(--text-secondary); }
+.ff-cols a { display: inline-flex; align-items: center; min-height: 44px; font-size: 14px; color: var(--text-secondary); }
 .ff-cols a:hover { color: var(--text-primary); }
 .ff-base { display: grid; gap: 6px; padding-top: 18px; border-top: 1px solid var(--border-subtle); font-size: 13px; line-height: 1.5; color: var(--text-faint); }
 .ff-base b { color: var(--text-secondary); font-weight: 600; }

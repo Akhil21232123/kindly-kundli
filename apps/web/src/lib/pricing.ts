@@ -45,8 +45,6 @@ export const DEFAULT_TIER: TierId = "match";
 /** Show "Most picked" only when verified by real data (PRD 02 AC-23). */
 export const MOST_PICKED_VERIFIED = false;
 
-/** 24-hour refund promise: owner approved (Dec 10). */
-export const REFUND_POLICY_ENABLED = true;
 
 export const rupees = (paise: number) => `₹${Math.round(paise / 100)}`;
 export const tierPrice = (t: TierId) => rupees(TIERS[t].paise);

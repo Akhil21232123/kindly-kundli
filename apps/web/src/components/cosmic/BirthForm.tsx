@@ -51,7 +51,7 @@ export function BirthForm({ geo, onDone, onBack, onPending, title = "Your birth 
     if (!dob) return setErr({ field: "dob", msg: "Add your birth date." });
     if (!city) return setErr({ field: "place", msg: "Pick your birth city from the list." });
     setBusy(true); setErr(null); onPending?.(true);
-    const r = await postJSON<{ view: Parameters<typeof onDone>[0] }>("/api/id", { nick: nick.trim(), birth_date: dob, birth_time: time || null, place_id: city.id, place_name: city.label.split(",")[0] });
+    const r = await postJSON<{ view: Parameters<typeof onDone>[0] }>("/api/id", { nick: nick.trim(), birth_date: dob, birth_time: time || null, place_id: city.id, place_name: city.label.split(",")[0] }, undefined, true);
     if (!r.ok) { setErr({ field: typeof r.data.field === "string" ? (r.data.field as "nick") : undefined, msg: r.error }); setBusy(false); onPending?.(false); return; }
     try { sessionStorage.removeItem("aa:birth-draft"); } catch {}
     onDone(r.data.view, { nick: nick.trim(), dob, time, city });

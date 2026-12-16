@@ -1,5 +1,5 @@
 /* Home below the fold (v4): service deck, proof points, closing call. Mobile first. */
-.hb { position: relative; z-index: 2; background: linear-gradient(180deg, rgba(4,5,10,0), var(--bg-canvas) 120px); padding: 72px 0 24px; }
+.hb { position: relative; z-index: 2; overflow-x: clip; /* off-stage orbit panels (3D, translated) must never widen the page on phones */  background: linear-gradient(180deg, rgba(4,5,10,0), var(--bg-canvas) 120px); padding: 72px 0 24px; }
 .hb-wrap { max-width: 1040px; margin: 0 auto; padding: 0 20px; }
 .hb-head { display: grid; gap: 8px; max-width: 560px; }
 .hb-head .f-title { font-size: clamp(30px, 8.4vw, 44px); line-height: 1.05; }
@@ -34,6 +34,7 @@
 .sd-cta { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; border-radius: 999px; font-weight: 600; font-size: 15px;
   background: var(--tone); color: var(--text-on-cta); border: 0; cursor: pointer; white-space: nowrap; }
 .sd-cta:active { transform: scale(.97); }
+.sd-card[data-on] { cursor: pointer; } /* the centred card is one big link (ServiceDeck: tap anywhere = its CTA) */
 
 /* nav */
 .sd-nav { display: flex; align-items: center; justify-content: center; gap: 14px; margin-top: 2px; }
@@ -95,18 +96,19 @@
 @keyframes hf-wait { from { background-position: 150% 0; } to { background-position: -50% 0; } }
 .hf-kick { justify-self: start; }
 @media (prefers-reduced-motion: no-preference) {
-  .hf-mid[data-in] > * { animation: hf-rise .9s var(--ease-out) backwards; }
-  .hf-mid[data-in] > :nth-child(2) { animation-delay: .12s; }
-  .hf-mid[data-in] > :nth-child(3) { animation-delay: .26s; }
-  .hf-mid[data-in] > :nth-child(4) { animation-delay: .4s; }
-  .hf-mid[data-in] > :nth-child(5) { animation-delay: .55s; }
-  .hf-mid[data-in] .f-title em { display: inline-block; animation: hf-glint 1.6s var(--ease-out) .5s both; }
+  /* fast and crisp (owner 16 Dec: no blurred words on load): everything is in place within 0.55 s */
+  .hf-mid[data-in] > * { animation: hf-rise .4s var(--ease-out) backwards; }
+  .hf-mid[data-in] > :nth-child(2) { animation-delay: .03s; }
+  .hf-mid[data-in] > :nth-child(3) { animation-delay: .06s; }
+  .hf-mid[data-in] > :nth-child(4) { animation-delay: .1s; }
+  .hf-mid[data-in] > :nth-child(5) { animation-delay: .14s; }
+  .hf-mid[data-in] .f-title em { display: inline-block; animation: hf-glint .5s var(--ease-out) .05s both; }
   /* the year counter breathes while the sky is being found, before the rewind takes over */
   .hf-center .hf-yr { animation: hf-yr-in .6s var(--ease-out) both; }
 }
-@keyframes hf-rise { from { opacity: 0; transform: translateY(22px); filter: blur(6px); } to { opacity: 1; transform: none; filter: none; } }
-@keyframes hf-glint { from { opacity: 0; transform: translateY(10px) scale(.96); text-shadow: 0 0 0 rgba(216,181,106,0); } 60% { text-shadow: 0 0 24px rgba(216,181,106,.7); } to { opacity: 1; transform: none; text-shadow: 0 0 0 rgba(216,181,106,0); } }
-@keyframes hf-yr-in { from { opacity: 0; transform: scale(1.12); filter: blur(8px); } to { opacity: 1; transform: none; filter: none; } }
+@keyframes hf-rise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+@keyframes hf-glint { from { opacity: .35; transform: translateY(6px); text-shadow: 0 0 0 rgba(216,181,106,0); } 60% { text-shadow: 0 0 24px rgba(216,181,106,.7); } to { opacity: 1; transform: none; text-shadow: 0 0 0 rgba(216,181,106,0); } }
+@keyframes hf-yr-in { from { opacity: 0; transform: scale(1.08); } to { opacity: 1; transform: none; } }
 .hf-center .f-cap--bright:not(:empty) { animation: hf-pulse 1.4s ease-in-out infinite; }
 @keyframes hf-pulse { 50% { opacity: .45; } }
 @media (prefers-reduced-motion: reduce) { .hf-form-wait, .hf-center .f-cap--bright { animation: none; } }

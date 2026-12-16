@@ -15,6 +15,12 @@ export type Service = {
 };
 
 /** What's free and what's paid, as two short lines (both deck and orbit panels). */
+/** A tap anywhere on a service card (not on its own link or button) does what its CTA does: the whole card is the target. */
+export function cardTap(e: React.MouseEvent<HTMLElement>) {
+  if ((e.target as Element).closest("a, button")) return;
+  (e.currentTarget.querySelector(".po-cta, .sd-cta") as HTMLElement | null)?.click();
+}
+
 export function PriceRows({ s, className }: { s: Service; className: string }) {
   return (
     <dl className={className}>
@@ -112,7 +118,7 @@ export function ServiceDeck({ services }: { services: Service[] }) {
     <div className="sd" data-visible={visible || undefined}>
       <div className="sd-rail" ref={rail} role="list" aria-label="What AstroApocalypse does">
         {services.map((s, i) => (
-          <article key={s.key} role="listitem" className={`sd-card sd-card--${s.key}`} data-on={i === active || undefined} aria-label={s.name}>
+          <article key={s.key} onClick={i === active ? cardTap : undefined} role="listitem" className={`sd-card sd-card--${s.key}`} data-on={i === active || undefined} aria-label={s.name}>
             <div className="sd-visual">{ART[s.key]}</div>
             <p className="sd-deva" lang="hi">{s.deva}</p>
             <h3 className="sd-name">{s.name}</h3>
