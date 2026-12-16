@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { redirect } from "next/navigation";
+import { Go } from "@/components/ux/Go";
+import { CosmicLoader } from "@/components/loader/CosmicLoader";
 import { Suspense } from "react";
 import { connection } from "next/server";
 import { BtnLink, Title } from "@/components/film";
@@ -11,7 +12,7 @@ import { anonId } from "@/lib/server";
 export const metadata: Metadata = { title: "Your 2027", description: "Your 2027 by Gochar from your Chandra, Sade Sati / Dhaiya and your dasha periods. Free preview." };
 
 export default function Page() {
-  return <Suspense fallback={null}><Pick /></Suspense>;
+  return <Suspense fallback={<main className="yl f-grain"><CosmicLoader kind="page" overlay={false} label="Finding your 2027" /></main>}><Pick /></Suspense>;
 }
 
 async function Pick() {
@@ -19,9 +20,9 @@ async function Pick() {
   const anon = await anonId(false);
   if (anon) {
     const y = (await q<{ id: string }>(`select id from years where anon_id=$1 order by created_at desc limit 1`, [anon]))[0];
-    if (y) redirect(`/2027/${y.id}`);
+    if (y) return <main className="yl f-grain"><Go to={`/2027/${y.id}`} label="Opening your 2027" /></main>;
     const c = (await q<{ id: string }>(`select id from cosmic_ids where anon_id=$1 and from_id is null order by created_at desc limit 1`, [anon]))[0]; // own sky, not someone they added
-    if (c) redirect(`/2027/new?c=${c.id}`);
+    if (c) return <main className="yl f-grain"><Go to={`/2027/new?c=${c.id}`} label="Opening your 2027" /></main>;
   }
   return (
     <main className="yl f-grain">

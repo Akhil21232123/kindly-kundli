@@ -1,5 +1,7 @@
+import { CosmicLoader } from "@/components/loader/CosmicLoader";
 import type { Metadata } from "next";
-import { notFound, redirect } from "next/navigation";
+import { Go } from "@/components/ux/Go";
+import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { connection } from "next/server";
 import { AddSomeone } from "@/components/cosmic/AddSomeone";
@@ -11,7 +13,7 @@ import { anonId } from "@/lib/server";
 
 export const metadata: Metadata = { title: "Match with someone", robots: { index: false } };
 type P = { params: Promise<{ id: string }> };
-export default function Page({ params }: P) { return <main className="contents"><Suspense fallback={null}><Add params={params} /></Suspense></main>; }
+export default function Page({ params }: P) { return <main className="contents"><Suspense fallback={<CosmicLoader kind="page" overlay={false} />}><Add params={params} /></Suspense></main>; }
 
 async function Add({ params }: P) {
   await connection();
@@ -20,7 +22,7 @@ async function Add({ params }: P) {
   const row = await getCosmicId(id);
   if (!row) notFound();
   const anon = await anonId(false);
-  if (anon !== row.anon_id) redirect(`/v/${id}`);
+  if (anon !== row.anon_id) return <Go to={`/v/${id}`} />;
   // "Matching as Riya · change": match from any sky this person made, or make a new one
   const skies = await listMySkies(anon, (await getServerUser())?.id ?? null);
   const items = skies.map((s) => ({ id: s.id, nick: s.nick, sub: s.rashi, href: `/id/${s.id}/add` }));

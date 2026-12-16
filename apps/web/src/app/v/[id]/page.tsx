@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
+import { Go } from "@/components/ux/Go";
 import { CosmicLoader } from "@/components/loader/CosmicLoader";
-import { notFound, redirect } from "next/navigation";
+import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { connection } from "next/server";
 import { InviteView } from "@/components/cosmic/InviteView";
@@ -26,7 +27,7 @@ async function Invite({ params, searchParams }: P) {
   const row = await getCosmicId(id);
   if (!row) notFound();
   const anon = await anonId(false);
-  if (anon && anon === row.anon_id) redirect(`/id/${id}/add`);
+  if (anon && anon === row.anon_id) return <Go to={`/id/${id}/add`} />;
   await track("invite_opened", { anon, scanId: id, props: { ch: sp.ch ?? null } });
   const v = await idView(row, null);
   // skies already made on this phone: match with one tap instead of typing the details again
