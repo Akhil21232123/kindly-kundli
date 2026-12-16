@@ -79,8 +79,8 @@ export function KundliSection({ k }: { k: KundliData }) {
 
       <div className="kd-block">
         <h3 className="f-title f-title--s">Yogas in your chart</h3>
-        {k.yogas.length ? k.yogas.map((y) => (
-          <div key={y.name} className="kd-yoga">
+        {k.yogas.length ? k.yogas.map((y, i) => (
+          <div key={`${y.name}:${i}`} className="kd-yoga">
             <p><b>{y.name} yoga</b>{y.strength ? <span className="f-cap"> · {y.strength}</span> : null}</p>
             <p className="f-cap">{y.rule}{y.evidence.length ? ` · ${y.evidence.join(", ")}` : ""}</p>
           </div>

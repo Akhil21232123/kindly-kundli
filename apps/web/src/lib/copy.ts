@@ -1,6 +1,6 @@
 /**
  * Copy engine. Every line is chosen from COMPUTED chart facts; nothing here does astrology.
- * Deterministic: the same scan always gets the same lines (seeded by scan id).
+ * Deterministic and unseeded: the same facts always give the same lines (no random or seeded picks).
  * Rules (PRD 5.5): no slurs, caste, religion, body or appearance jokes. Varna koota is
  * shown as "work-ethic vibe" and its traditional labels are never displayed.
  */
@@ -17,7 +17,6 @@ export function rng(seed: string) {
     return ((h ^= h >>> 16) >>> 0) / 4294967296;
   };
 }
-const pick = <T,>(r: () => number, arr: T[]) => arr[Math.floor(r() * arr.length)];
 
 // Western sun sign: the identity Gen Z already posts about
 export const SUN_ROAST: Record<string, string[]> = {
@@ -69,8 +68,7 @@ export const MODE_LABEL: Record<Mode, string> = {
 };
 
 // ---------- FREE HOOK ----------
-export function teaser(m: MatchResult, seed: string) {
-  const r = rng(seed + ":t");
+export function teaser(m: MatchResult) {
   const gm = m.guna_milan;
   const lines: string[] = [];
   if (gm.doshas.nadi) lines.push("Nadi dosha detected 👀 your energies run on the same frequency. That's either soulmates or constant static.");
@@ -85,12 +83,12 @@ export function teaser(m: MatchResult, seed: string) {
     ? "Your Venus placements actually vibe. Romance is not the problem. Communication might be."
     : "Your Venus placements want different things on date night. One wants biryani, one wants 'something light'.");
   if (gm.mangal.a || gm.mangal.b) lines.push("Mangal (Mars) is loud in one chart. Someone argues for sport.");
-  // shuffle deterministically, keep 3
-  return lines.sort(() => r() - 0.5).slice(0, 3);
+  // strongest facts first (doshas, then clashes), keep 3
+  return lines.slice(0, 3);
 }
 
-export function oneLiner(c: Chart, seed: string) {
-  return pick(rng(seed), SUN_ROAST[c.sun_sign_western] ?? ["Unreadable. Even the stars gave up."]);
+export function oneLiner(c: Chart) {
+  return (SUN_ROAST[c.sun_sign_western] ?? ["Unreadable. Even the stars gave up."])[0];
 }
 
 // ---------- PAID REPORT ----------
@@ -125,8 +123,7 @@ function kootaLine(name: string, score: number, max: number, detail: unknown): s
 
 type Section = { title: string; body: string };
 
-export function buildReport(m: MatchResult, mode: Mode, a: string, b: string, seed: string) {
-  const r = rng(seed + ":r");
+export function buildReport(m: MatchResult, mode: Mode, a: string, b: string) {
   const gm = m.guna_milan;
   const k = Object.fromEntries(gm.kootas.map((x) => [x.name, x]));
   const merc = elementVibe(planet(m.a, "Mercury").sign_index, planet(m.b, "Mercury").sign_index);
@@ -158,7 +155,7 @@ export function buildReport(m: MatchResult, mode: Mode, a: string, b: string, se
       body: V(mars,
         "Mars signs are aligned: you fight on the same side (against the waiter who got the order wrong).",
         "Fights are short. Sulking is long.",
-        `Mars clash, level ${Math.round(6 + r() * 3)}/10. Rule: no serious talks after 11pm or before chai.`) + (gm.mangal.a || gm.mangal.b ? " Mangal is strong in one chart, so the volume goes up fast." : "") },
+        "Mars clash. Rule: no serious talks after 11pm or before chai.") + (gm.mangal.a || gm.mangal.b ? " Mangal is strong in one chart, so the volume goes up fast." : "") },
   ];
   if (romantic) sections.push({ title: "Intimacy vibe (PG)",
     body: V(moon, "Moon signs feel safe with each other. Cuddles > plans.", "Emotional pace differs a little. Ask, don't assume.", "Moons in clashing elements: one wants space, one wants a hug, both want it now.") });
@@ -179,12 +176,12 @@ export function buildReport(m: MatchResult, mode: Mode, a: string, b: string, se
   ];
   sections.push({ title: "Survival tips", body: tips.map((t) => "• " + t).join("\n") });
 
-  const verdict = verdictLine(gm.band, mode, r);
+  const verdict = verdictLine(gm.band, mode);
   const kootas = gm.kootas.map((x) => ({ name: x.name, title: KOOTA_TITLE[x.name], score: x.score, max: x.max, line: kootaLine(x.name, x.score, x.max, x.detail) }));
   return { sections, kootas, verdict };
 }
 
-function verdictLine(band: string, mode: Mode, r: () => number) {
+function verdictLine(band: string, mode: Mode) {
   const V: Record<string, Record<string, string[]>> = {
     excellent: {
       romantic: ["Certified Cosmic Couple. The stars basically shipped you.", "Rare match. Screenshot this before one of you ruins it."],
@@ -204,6 +201,6 @@ function verdictLine(band: string, mode: Mode, r: () => number) {
     },
   };
   const key = mode === "partner" || mode === "crush" || mode === "ex" ? "romantic" : "other";
-  if (mode === "ex") return pick(r, ["The stars have reviewed the case. Closure is the real compatibility.", ...V[band].romantic]);
-  return pick(r, V[band][key]);
+  if (mode === "ex") return "The stars have reviewed the case. Closure is the real compatibility.";
+  return V[band][key][0];
 }

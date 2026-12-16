@@ -21,7 +21,7 @@ export function IdCard({ v, actions, className }: { v: IdView; actions?: ReactNo
       <Facts items={facts} className="idc-facts" />
       {v.reading ? <p className="idc-read">{v.reading}</p>
         : v.readingComing ? <p className="idc-read idc-read--wait" role="status"><span className="idc-dots" aria-hidden="true"><i /><i /><i /></span>Writing your reading from these placements…</p>
-        : <dl className="idc-list" aria-label="From your chart">{v.facts.map((f) => <div key={f.k}><dt>{f.k}</dt><dd>{f.v}</dd></div>)}</dl>}
+        : <dl className="idc-list" aria-label="From your chart">{v.facts.map((f, i) => <div key={`${f.k}:${i}`}><dt>{f.k}</dt><dd>{f.v}</dd></div>)}</dl>}
       {v.uncertain && <p className="f-cap">Your Chandra was near a border that day. Add your birth time to be exact.</p>}
       {v.rarity && <p className="f-cap">{v.rarity}</p>}
       {actions && <div className="idc-actions">{actions}</div>}

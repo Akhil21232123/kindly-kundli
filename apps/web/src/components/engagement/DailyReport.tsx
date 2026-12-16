@@ -63,6 +63,34 @@ export function DailyReport({ d, f, copy, pending = false }: { d: DayReport; f: 
   );
   const pe = d.people.by_rashi;
   const pn = d.people.by_nakshatra;
+  // without the AI words (off, failed or partial) each life area still gets its computed facts, never an empty promise
+  const cb = me ? `${ORD(me.chandra_bala.house)} from your ${me.moon_rashi} Chandra: ${me.chandra_bala.quality === "chandrashtama" ? "Chandrashtama" : me.chandra_bala.quality}` : null;
+  const labh = d.choghadiya.day.filter((x) => x.name === "Labh" && !x.overlaps?.length).map(span).join(", ");
+  const keepFree = [`Rahu Kaal ${span(d.kaal.rahu_kaal)}`, `Yamaganda ${span(d.kaal.yamaganda)}`, ...bh.map((b) => `Bhadra (Vishti karana) ${span(b)}`)].join(", ");
+  const areaFacts: Record<"work" | "love" | "money" | "mood", [string, ReactNode][]> = {
+    work: [
+      ["Weekday", `${d.vara.name} (${G(d.vara.lord)}) favours ${d.vara.focus}`],
+      ["Tithi", `${t.name} (${t.class} tithi): ${t.good_for.join(", ")}`],
+      ["Clean windows", d.good_windows.map((w) => `${w.name} ${span(w)}`).join(", ") || null],
+      ["Keep free", keepFree],
+    ],
+    love: [
+      ["Nakshatra", `${n.name} (${n.label}): ${n.good_for.join(", ")}; avoid ${n.avoid.join(", ")}`],
+      ["Go easy on", `${pe[0].chandrashtama} Chandra (their Chandrashtama)`],
+      ["Warmest today", `${pe[0].allies} Chandra (Chandra in their 11th)`],
+      ["Chandrashtama", me?.chandrashtama.today ? "yours today: keep replies short and skip fresh arguments" : null],
+    ],
+    money: [
+      ["Labh choghadiya", labh ? `${labh}: work, trade, deals` : null],
+      ["No signing or big payments", keepFree],
+      ["Tithi says avoid", `${t.avoid.join(", ")} (${t.class} tithi)`],
+    ],
+    mood: [
+      ["Chandra Bala", cb],
+      ["Tara Bala", me?.tara_bala ? `${me.tara_bala.tara} (${me.tara_bala.meaning})` : null],
+      ["Paksha", t.paksha === "Shukla" ? "Shukla: Chandra waxing, better for starting and growing things" : "Krishna: Chandra waning, better for finishing, clearing and reviewing"],
+    ],
+  };
 
   return (
     <div className="dr" id="full-report">
@@ -122,9 +150,9 @@ export function DailyReport({ d, f, copy, pending = false }: { d: DayReport; f: 
         ]} />
       </Sec>
 
-      {(["work", "love", "money", "mood"] as const).map((k) => (c[k] || pending) && (
+      {(["work", "love", "money", "mood"] as const).map((k) => (
         <Sec key={k} id={k} ai={wait(k)} title={{ work: "Work and study", love: "Love and friends", money: "Money habits", mood: "Mood and energy" }[k]}>
-          {c[k] ? <P it={c[k]} /> : <p className="dr-note">Being written from the facts above. It appears here in a moment.</p>}
+          {c[k] ? <P it={c[k]} /> : pending ? <p className="dr-note">Being written from the facts above. It appears here in a moment.</p> : <KV rows={areaFacts[k]} />}
         </Sec>
       ))}
 

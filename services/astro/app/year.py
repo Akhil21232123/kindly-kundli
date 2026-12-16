@@ -70,7 +70,7 @@ def gochar(moon_sign: int, pos: dict[str, tuple[float, float]], av: dict | None 
         blocker = None
         if good and h in VEDHA[g]:
             vh = VEDHA[g][h]
-            blocker = next((o for o in GRAHAS if o != g and houses[o] == vh and frozenset({g, o}) not in NO_VEDHA
+            blocker = next((o for o in GRAHAS if o != g and o not in ("Rahu", "Ketu") and houses[o] == vh and frozenset({g, o}) not in NO_VEDHA  # classical vedha: the seven grahas only
                             and frozenset({g, o}) != frozenset({"Rahu", "Ketu"})), None)
         effect = 0 if blocker else (1 if good else -1)
         rows[g] = {"house": h, "rashi": RASHIS[signs[g]], "sign_index": signs[g], "good": good,

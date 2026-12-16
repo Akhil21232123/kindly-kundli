@@ -38,7 +38,7 @@ export function dailyFacts(f: Forecast): DFact[] {
     F.push({ id: "D.panchang", text: `Panchang at sunrise (${p.city}): ${p.tithi.paksha} ${p.tithi.name} tithi, ${p.vara.name} (ruled by ${indianText(p.vara.lord)}), ${p.nakshatra.name} nakshatra, ${p.yoga.name} yoga${p.yoga.inauspicious ? " (traditionally inauspicious for new starts)" : ""}, ${p.karana} karana${p.karana === "Vishti" ? " (Bhadra: avoid starting things)" : ""}.` });
     if (p.rahu_kaal) F.push({ id: "D.rahu_kaal", text: `Rahu Kaal today is shown on screen with its time: the window to avoid starting new things.` });
   }
-  F.push({ id: "D.meter", text: `Day meter band: ${f.meter.label}. Avoid people with ${f.avoid.rashi} Moons today (their Chandrashtama); vibe with ${f.vibe.rashi} Moons (Chandra in their 11th).` });
+  F.push({ id: "D.meter", text: `Day meter band: ${f.meter.label}. Avoid people with a ${f.avoid.rashi} Chandra today (their Chandrashtama); vibe with people with a ${f.vibe.rashi} Chandra (Chandra in their 11th).` });
   return F;
 }
 

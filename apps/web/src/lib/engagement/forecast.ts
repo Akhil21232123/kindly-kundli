@@ -1,6 +1,6 @@
 /**
  * Daily Kalesh Forecast. Pure + deterministic per (moon rashi, date): the transits are fixed for
- * a date (06:00 IST, sidereal Lahiri) and the only randomness is seeded by `${rashi}:${date}`.
+ * a date (06:00 IST, sidereal Lahiri). No randomness and no seeded picks.
  * Classical rules used (house counted from the natal Moon, i.e. Chandra lagna):
  *  - Transit Moon in 8th = Chandrashtama (tense day); 4th/12th mildly tense; 1/3/6/7/10/11 good.
  *  - Saturn in 12th/1st/2nd = Sade Sati; 8th = Ashtama Shani; 4th = Kantaka Shani.

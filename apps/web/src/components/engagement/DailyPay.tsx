@@ -82,13 +82,13 @@ export function DailyPay({ who, sections, prices, until }: { who: string; sectio
       <fieldset className="pw-opts">
         <legend className="sr-only">Choose what to open</legend>
         <label className={`pw-opt${kind === "day" ? " is-on" : ""}`}>
-          <input type="radio" name={`${gid}-k`} checked={kind === "day"} onChange={() => setKind("day")} />
+          <input type="radio" name={`${gid}-k`} checked={kind === "day"} onChange={() => { setKind("day"); setMock(null); }} />
           <span className="pw-opt__name">Today only</span>
           <span className="pw-opt__price">{prices.day}</span>
           <span className="pw-opt__sub">Today&apos;s full report for {who === "You" ? "you" : who}</span>
         </label>
         <label className={`pw-opt${kind === "pass30" ? " is-on" : ""}`}>
-          <input type="radio" name={`${gid}-k`} checked={kind === "pass30"} onChange={() => setKind("pass30")} />
+          <input type="radio" name={`${gid}-k`} checked={kind === "pass30"} onChange={() => { setKind("pass30"); setMock(null); }} />
           <span className="pw-opt__name">{prices.passDays}-day pass</span>
           <span className="pw-opt__price">{prices.pass}</span>
           <span className="pw-opt__sub">Every day&apos;s full report until {until}, same person. {prices.passDays} single days would be {prices.passSeparate}. Pay once; nothing renews.</span>

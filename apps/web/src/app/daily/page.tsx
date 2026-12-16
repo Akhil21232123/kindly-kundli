@@ -107,8 +107,11 @@ async function Daily({ searchParams }: Props) {
         <div className="dk-num"><CountUp to={f.kalesh} /><small>%</small></div>
         <p className="dk-band">{f.meter.label}</p>
         <div className="dk-bar" role="meter" aria-valuemin={0} aria-valuemax={100} aria-valuenow={f.kalesh} aria-label={`Kalesh meter ${f.kalesh}%: ${f.meter.label}`}><i style={{ width: `${f.kalesh}%` }} /></div>
-        {/* the page never waits on the AI: the computed headline shows first and the AI line streams in over it */}
-        <Suspense fallback={<p className="dk-quote">{f.oneLiner}</p>}><DailyLine f={f} /></Suspense>
+        {/* the page never waits on the AI: the line streams in (a short "reading" status, not a pre-written line that
+            then changes); without AI, or if it fails, the computed headline is the line */}
+        <Suspense fallback={aiAvailable()
+          ? <p className="yh-line yh-line--wait dk-wait" role="status"><span className="idc-dots" aria-hidden="true"><i /><i /><i /></span>Reading today&apos;s sky…</p>
+          : <p className="dk-quote">{f.oneLiner}</p>}><DailyLine f={f} /></Suspense>
         <dl className="dk-facts">
           <div><dt>Go easy on</dt><dd>{f.avoid.rashi} Chandra<small>their Chandrashtama today</small></dd></div>
           <div><dt>Team up with</dt><dd>{f.vibe.rashi} Chandra<small>Chandra in their 11th</small></dd></div>
@@ -158,7 +161,7 @@ async function Daily({ searchParams }: Props) {
           <div><dt>Tithi</dt><dd>{d.tithi.paksha} {d.tithi.name} · {d.tithi.class} tithi{d.tithi.ends ? `, until ${at(d.tithi.ends)}, then ${d.tithi.next?.name}` : ""}</dd></div>
           <div><dt>Nakshatra</dt><dd>{d.nakshatra.name} pada {d.nakshatra.pada} · {d.nakshatra.label}{d.nakshatra.ends && d.nakshatra.next ? `, until ${at(d.nakshatra.ends)}, then ${d.nakshatra.next.name}` : ""}</dd></div>
           <div><dt>Yoga</dt><dd>{d.yoga.name}{d.yoga.inauspicious ? " (inauspicious)" : ""}{d.yoga.ends && d.yoga.next ? `, until ${at(d.yoga.ends)}, then ${d.yoga.next.name}` : ""}</dd></div>
-          <div><dt>Karana</dt><dd>{d.karanas.filter((k) => !k.starts_next_day).map((k) => `${k.name}${k.vishti ? " (Bhadra)" : ""} until ${hm(k.end)}${k.next_day ? " (night)" : ""}`).join(" · ")}</dd></div>
+          <div><dt>Karana</dt><dd>{d.karanas.filter((k) => !k.starts_next_day).map((k) => `${k.name}${k.vishti ? " (Bhadra)" : ""} until ${hm(k.end)}${k.next_day ? " (tomorrow)" : ""}`).join(" · ")}</dd></div>
           <div><dt>Rahu Kaal</dt><dd>{span(d.kaal.rahu_kaal)}</dd></div>
           <div><dt>Yamaganda · Gulika</dt><dd>{span(d.kaal.yamaganda)} · {span(d.kaal.gulika)}</dd></div>
           <div><dt>Abhijit Muhurta</dt><dd>{d.abhijit.valid ? span(d.abhijit) : "not used on Budhavara"}</dd></div>

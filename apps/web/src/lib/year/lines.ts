@@ -38,8 +38,8 @@ export const SHANI_LINE: Record<string, string> = {
   sade_sati_rising: "Sade Sati, first phase: Shani 12th from your Chandra. Classically a phase of letting go, lighter sleep and watching what goes out.",
   sade_sati_peak: "Sade Sati, peak phase: Shani over your Chandra rashi. The heaviest stretch for the mind, and the one where what you build lasts.",
   sade_sati_setting: "Sade Sati, last phase: Shani 2nd from your Chandra. It weighs on family, speech and savings habits, and eases as the phase ends.",
-  kantaka_shani: "Dhaiya (Kantaka Shani): Shani 4th from your Chandra, about two and a half years. Home and peace of mind need protecting.",
-  ashtama_shani: "Dhaiya (Ashtama Shani): Shani 8th from your Chandra, about two and a half years. Sudden changes are the theme; keep a plan B.",
+  kantaka_shani: "Dhaiya (Kantaka Shani): Shani 4th from your Chandra (a full Dhaiya runs about two and a half years; the dates show this year's stretch). Home and peace of mind need protecting.",
+  ashtama_shani: "Dhaiya (Ashtama Shani): Shani 8th from your Chandra (a full Dhaiya runs about two and a half years; the dates show this year's stretch). Sudden changes are the theme; keep a plan B.",
 };
 
 /** Classical reading of each graha turning vakri (retrograde) during the year. */

@@ -18,18 +18,18 @@ export async function getScan(id: string) {
 /** Everything the FREE hook shows. No score data at all before payment (CLAUDE.md rule 2): not even a first digit. */
 export function hookView(s: ScanRow) {
   const m = s.result;
-  const person = (c: typeof m.a, nick: string, k: string) => ({
+  const person = (c: typeof m.a, nick: string) => ({
     nick,
     rashi: c.moon.rashi,
     nakshatra: c.moon.nakshatra,
     lagna: c.lagna?.sign ?? null,
-    roast: MOON_ROAST[c.moon.rashi] ?? oneLiner(c, s.id + k),
+    roast: MOON_ROAST[c.moon.rashi] ?? oneLiner(c),
     moonRoast: MOON_ROAST[c.moon.rashi],
   });
   return {
     id: s.id, mode: s.mode, paid: s.paid,
-    a: person(m.a, s.a_nick, "a"), b: person(m.b, s.b_nick, "b"),
-    teaser: teaser(m, s.id),
+    a: person(m.a, s.a_nick), b: person(m.b, s.b_nick),
+    teaser: teaser(m),
     anyTimeMissing: !m.a.time_known || !m.b.time_known,
   };
 }
@@ -37,7 +37,7 @@ export function hookView(s: ScanRow) {
 /** Full report — only call when paid. Cached in scans.report. */
 export async function fullReport(s: ScanRow) {
   if (s.report) return s.report;
-  const rep = buildReport(s.result, s.mode, s.a_nick, s.b_nick, s.id);
+  const rep = buildReport(s.result, s.mode, s.a_nick, s.b_nick);
   const polished = await polishVerdict({
     a: s.a_nick, b: s.b_nick, mode: s.mode, score36: s.result.guna_milan.total, band: s.result.guna_milan.band, template: rep.verdict,
   });

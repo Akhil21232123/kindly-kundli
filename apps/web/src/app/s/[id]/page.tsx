@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
-import { notFound, redirect } from "next/navigation";
+import { notFound } from "next/navigation";
+import { Go } from "@/components/ux/Go";
+import { CosmicLoader } from "@/components/loader/CosmicLoader";
 import { getCheck } from "@/lib/checks";
 import { Suspense } from "react";
 import Paywall from "@/components/Paywall";
@@ -79,7 +81,7 @@ function revealSteps(s: ScanRow): RevealStep[] {
 
 function Unpaid({ scan, h }: { scan: ScanRow; h: ReturnType<typeof hookView> }) {
   // Section names only (no content) so the preview matches exactly what this mode's report contains.
-  const sectionTitles = buildReport(scan.result, scan.mode, scan.a_nick, scan.b_nick, scan.id).sections.map((x) => x.title);
+  const sectionTitles = buildReport(scan.result, scan.mode, scan.a_nick, scan.b_nick).sections.map((x) => x.title);
   const includes = ["Exact score + Guna Milan /36", "All 8 kootas, explained", ...sectionTitles, "Verdict card", "Story mode + HD share cards"];
   return (
     <>
@@ -197,7 +199,7 @@ async function ScanView({ params }: Props) {
   const { id } = await params;
   // New-shape checks (engine v2, same scans table) live at /check/[id]; v1 scans keep this legacy page.
   const v2 = await getCheck(id).catch(() => null);
-  if (v2 && v2.engine_version >= 2) redirect(`/check/${id}`);
+  if (v2 && v2.engine_version >= 2) return <main><Go to={`/check/${id}`} /></main>; // not redirect(): blank inside streamed Suspense
   const scan = await getScan(id);
   if (!scan) notFound();
   const h = indianDeep(hookView(scan), true, [scan.a_nick, scan.b_nick]);
@@ -216,7 +218,7 @@ async function ScanView({ params }: Props) {
 
 export default function Page(props: Props) {
   return (
-    <Suspense fallback={<main className="mx-auto max-w-md p-8 text-center text-secondary">Reading the stars…</main>}>
+    <Suspense fallback={<main><CosmicLoader kind="page" overlay={false} /></main>}>
       <ScanView {...props} />
     </Suspense>
   );

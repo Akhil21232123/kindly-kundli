@@ -11,9 +11,10 @@ import "@/components/share/share.css";
 const ORD = ["1st", "2nd", "3rd", "4th", "5th", "6th", "7th", "8th", "9th", "10th", "11th", "12th"];
 
 export async function DailyTomorrow({ moon, day }: { moon: number; day: string }) {
-  let t;
-  try { t = await getTransits(addDays(day, 1)); } catch { return null; }
+  let t, now;
+  try { [t, now] = await Promise.all([getTransits(addDays(day, 1)), getTransits(day)]); } catch { return null; }
   const m = t.planets.Moon;
+  const same = now.planets.Moon?.sign_index === m?.sign_index;
   if (!m) return null;
   const house = ((m.sign_index - moon + 12) % 12) + 1;
   const feel = house === 8 ? "Chandrashtama: the one tense stretch of the month for you. Keep plans light and replies short."
@@ -23,7 +24,7 @@ export async function DailyTomorrow({ moon, day }: { moon: number; day: string }
   return (
     <section className="dk-next" aria-label="Tomorrow">
       <p className="f-cap">Tomorrow, 6 am</p>
-      <p>Chandra moves to {m.rashi}{m.nakshatra ? `, ${m.nakshatra}` : ""}: the {ORD[house - 1]} from a {RASHIS[moon]} Chandra. {feel} The full meter opens here at 6.</p>
+      <p>Chandra {same ? "is still in" : "moves to"} {m.rashi}{m.nakshatra ? `, ${m.nakshatra}` : ""}: the {ORD[house - 1]} from a {RASHIS[moon]} Chandra. {feel} Tomorrow&apos;s full meter opens here after midnight.</p>
     </section>
   );
 }

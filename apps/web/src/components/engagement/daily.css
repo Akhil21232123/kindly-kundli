@@ -17,6 +17,7 @@
 .dk-bar i { display: block; height: 100%; border-radius: 5px; background: var(--dk); transform-origin: left; animation: dk-fill 1.1s var(--ease-out) both; }
 @keyframes dk-fill { from { transform: scaleX(0); } }
 @media (prefers-reduced-motion: reduce) { .dk-bar i { animation: none; } }
+.dk-wait { margin-top: 14px; min-height: 29px; }
 .dk-quote { font: 700 22px/1.3 var(--font-display); letter-spacing: -.015em; margin-top: 8px; text-wrap: pretty; animation: dk-in .5s var(--ease-out) both; }
 @keyframes dk-in { from { opacity: 0; transform: translateY(6px); } }
 .dk-move { font-size: 15px; line-height: 1.45; color: var(--text-secondary); animation: dk-in .5s .1s var(--ease-out) both; }

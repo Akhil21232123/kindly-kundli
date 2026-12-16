@@ -17,7 +17,7 @@ export default function Page() {
         <div className="grid gap-3">
           <p className="f-deva" lang="hi">कुंडली मिलान</p>
           <Title size="l">Two birth skies. <em>One receipt.</em></Title>
-          <p className="ck-lede">Both your real Moons on one sky: 36 gunas, Mangal Dosh, Nadi and Bhakoot, roasted for both of you. The score stays sealed until one of you opens it.</p>
+          <p className="ck-lede">Both your real Chandras on one sky: 36 gunas, Mangal Dosh, Nadi and Bhakoot, roasted for both of you. The score stays sealed until one of you opens it.</p>
         </div>
         <Suspense fallback={null}><MySkies /></Suspense>
         <div id="check"><CheckFlow variant="inline" /></div>
