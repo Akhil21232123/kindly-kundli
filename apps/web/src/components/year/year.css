@@ -13,6 +13,10 @@
 .yh-ui { position: relative; z-index: 2; min-height: 100svh; display: flex; flex-direction: column; justify-content: flex-end; max-width: 520px; margin: 0 auto; padding: 0 16px calc(28px + env(safe-area-inset-bottom)); gap: 8px; text-align: center; }
 .yh-word { font-family: var(--font-display); font-weight: 600; font-size: 26px; color: var(--amber-400); }
 .yh-line { color: var(--text-secondary); font-size: 16px; max-width: 34ch; margin: 0 auto; }
+.yh-line--wait { display: inline-flex; align-items: center; gap: 10px; color: var(--text-muted); font-size: 15px; }
+.yv-facts { display: grid; gap: 6px; padding-left: 0; list-style: none; }
+.yv-facts li { font-size: 14.5px; line-height: 1.45; color: var(--text-secondary); padding-left: 14px; position: relative; }
+.yv-facts li::before { content: ""; position: absolute; left: 0; top: .6em; width: 6px; height: 1px; background: var(--amber-400); }
 
 .ys { margin: 0 auto; max-width: 480px; display: grid; gap: 6px; text-align: center; }
 .ys svg { width: 100%; height: auto; overflow: visible; }
@@ -23,6 +27,7 @@
 .yv-g { font-family: var(--font-display); font-size: 21px; color: var(--text-primary); display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
 .yv-g .f-cap[data-good] { color: var(--trust-500); }
 .yv-theme { display: grid; gap: 4px; }
+.yv-area { font-size: 12.5px; color: var(--text-faint); }
 .yv-theme p:last-child, .ym p { color: var(--text-secondary); }
 .yv-dasha li { display: grid; gap: 2px; padding: 6px 0; }
 .yv-shani p { color: var(--text-primary); }

@@ -5,7 +5,7 @@
  */
 import { cleanCopy } from "../features/safety";
 import type { Fact, Labels } from "./facts";
-import { isSpecific, numbersBacked, styleProblems } from "./jyotish";
+import { englishProblems, isSpecific, numbersBacked, styleProblems } from "./jyotish";
 
 export type Para = { text: string; cites: string[] };
 export type FreeCopy = {
@@ -52,7 +52,7 @@ export function citeError(cites: unknown, ids: Set<string>, where: string): stri
  */
 function specificityErrors(text: string, cites: unknown, byId: Map<string, Fact> | undefined, where: string, digits: boolean): string[] {
   // check copy goes through indianText at render (api/check, s/[id]), so Western names are translated there
-  const e = styleProblems(text, false).map((x) => `${where}: ${x}`);
+  const e = [...styleProblems(text, false), ...englishProblems(text)].map((x) => `${where}: ${x}`);
   if (!byId || !Array.isArray(cites)) return e;
   const cited = cites.map((c) => byId.get(String(c))).filter((f): f is Fact => !!f);
   if (!cited.length) return e;
@@ -102,7 +102,7 @@ export function validateFreeCopy(raw: unknown, facts: Fact[], L: Labels, strict 
     if (words(title) > 8 || title.length > 60) errors.push(`teaser ${id}: too long`);
     if (hasDigitsOutsideLabels(title, L)) errors.push(`teaser ${id}: digits`);
     if (!safeText(title)) errors.push(`teaser ${id}: ${UNSAFE}`);
-    errors.push(...styleProblems(title, false).map((x) => `teaser ${id}: ${x}`));
+    errors.push(...[...styleProblems(title, false), ...englishProblems(title)].map((x) => `teaser ${id}: ${x}`));
     teasers.push({ id, title });
   }
   return errors.length ? { ok: false, errors } : { ok: true, copy: { roasts, teasers } };

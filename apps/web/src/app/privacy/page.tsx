@@ -24,7 +24,7 @@ export default function Privacy() {
         <p><b>Birth details are deleted automatically after 30 days.</b> The computed result (signs and score, no birth dates) stays so your share link keeps working, until you delete the check.</p>
       </Sec>
       <Sec id="ai" title="AI">
-        <p>Some joke lines and explanations are written by an AI model. <b>AI providers receive no names and no birth details</b>, only computed chart facts (for example &ldquo;Moon in Karka&rdquo;, &ldquo;Nadi 8 of 8&rdquo;). The AI never computes the astrology itself; our engine does.</p>
+        <p>The readings are written by an AI model from your computed chart. <b>AI providers receive no names and no birth details</b>, only computed chart facts (for example &ldquo;Chandra in Karka&rdquo;, &ldquo;Nadi 8 of 8&rdquo;). The AI never computes the astrology itself; our engine does.</p>
       </Sec>
       <Sec title="Payments">
         <p>Handled by Razorpay. We never see your UPI PIN, card or bank details. We keep the order and payment IDs for accounting and refunds.</p>

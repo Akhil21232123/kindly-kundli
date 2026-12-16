@@ -2,14 +2,15 @@ import "server-only";
 /**
  * Cosmic ID reading written by the AI from the computed chart facts (writer/facts.ts chartFacts) only.
  * The model sees "Person A" and fact ids, never the nickname or any birth data. Validated (cites must exist,
- * no digits, banned topics) and cached in cosmic_ids.copy; the bank reading (lib/cosmic.ts) stands in until then.
+ * no digits, banned topics, English only) and cached in cosmic_ids.copy. Until it lands the page waits behind its
+ * loader; if it can't be written, the chart shows as labelled facts (writer/id-facts.ts).
  */
-import { BANNED, coupletFor } from "../copy/id-lines";
+import { BANNED } from "../copy/id-lines";
 import type { CosmicRow } from "../cosmic";
 import { q } from "../db";
 import { aiAvailable, callJSON } from "./ai";
 import { ANON, chartFacts, type Fact } from "./facts";
-import { GLOSSARY, isSpecific, styleProblems } from "./jyotish";
+import { englishProblems, GLOSSARY, isSpecific, styleProblems } from "./jyotish";
 import { factLines } from "./prompts";
 
 const SCHEMA = {
@@ -35,7 +36,7 @@ Write "reading": 3-4 sentences, 45-95 words, no digits, no dates:
 2. Then the ONE most distinctive thing in the chart, in this priority: a present yoga (name it and, in a few words, the rule that formed it), an exalted or debilitated graha, the lagna lord's placement, the Moon's dispositor, a vargottama graha. Name the graha and its rashi.
 3. Then their current era: the running Mahadasha and Antardasha lords and the theme they bring (no dates).
 4. End on a genuine strength they can use right now, tied to a fact.
-Funny-warm, light Hinglish allowed. Explain any jargon in a few words. If a fact is low confidence (birth time unknown), soften it ("likely").
+Warm and witty, in plain English (Sanskrit only for the Jyotish terms themselves). Explain any jargon in a few words. If a fact is low confidence (birth time unknown), soften it ("likely").
 "cites": 2-5 fact ids you used, copied exactly.
 ${GLOSSARY}
 FACTS (id | title | evidence | topic polarity | why):
@@ -50,7 +51,7 @@ export function validateReading(data: unknown, ids: Set<string>, facts?: Fact[])
   const text = d.reading.trim().replace(/\s+/g, " ");
   const words = text.split(" ").length;
   if (words < 30 || words > 105) return null;
-  if (/\d/.test(text) || BANNED.test(text) || styleProblems(text).length) return null;
+  if (/\d/.test(text) || BANNED.test(text) || styleProblems(text).length || englishProblems(text).length) return null;
   if (!d.cites.length || !d.cites.every((c) => typeof c === "string" && ids.has(c))) return null;
   if (facts) {
     const byId = new Map(facts.map((f) => [f.id, f]));
@@ -59,10 +60,16 @@ export function validateReading(data: unknown, ids: Set<string>, facts?: Fact[])
   return text;
 }
 
+/** A cached AI reading that still meets today's rules (readings cached before the English-only rule are rewritten). */
+export function cachedReading(row: Pick<CosmicRow, "copy">): string | null {
+  const r = row.copy?.ai ? row.copy.reading : null;
+  return r && !englishProblems(r).length ? r : null;
+}
+
 /** Generate (once per ID, concurrent callers share the promise) and cache. Returns the reading or null. */
 export function generateIdReading(row: CosmicRow): Promise<string | null> {
   if (!aiAvailable()) return Promise.resolve(null);
-  if (row.copy?.ai && row.copy.reading) return Promise.resolve(row.copy.reading);
+  if (cachedReading(row)) return Promise.resolve(row.copy!.reading!);
   const hit = inflight.get(row.id);
   if (hit) return hit;
   const p = (async () => {
@@ -70,10 +77,10 @@ export function generateIdReading(row: CosmicRow): Promise<string | null> {
     let why = "";
     for (let attempt = 0; attempt < 2; attempt++) {
       const r = await callJSON({ mode: "free", logKind: "id", checkId: row.id, kind: "fast", prompt, schema: SCHEMA, maxTokens: 450, timeoutMs: 9000,
-        retryNote: attempt ? "keep it 45-95 words, no digits, Indian names only (rashis, grahas), name the nakshatra and graha from the facts you cite, cite real fact ids" : undefined });
+        retryNote: attempt ? "keep it 45-95 words in plain English (no Hinglish), no digits, Indian names only (rashis, grahas), name the nakshatra and graha from the facts you cite, cite real fact ids" : undefined });
       const reading = r.data ? validateReading(r.data, ids, facts) : null;
       if (reading) {
-        await q(`update cosmic_ids set copy = $2 where id = $1`, [row.id, { couplet: coupletFor(row.id, row.chart.moon.nakshatra_index), reading, ai: true }]);
+        await q(`update cosmic_ids set copy = $2 where id = $1`, [row.id, { reading, ai: true }]);
         return reading;
       }
       why = r.skipped ? `skipped:${r.skipped}` : r.error ?? (r.data ? "invalid" : "empty");
@@ -89,6 +96,6 @@ export function generateIdReading(row: CosmicRow): Promise<string | null> {
 
 /** Wait up to `ms` for the AI reading (starting it if needed); null if it isn't ready in time. */
 export async function readingWithin(row: CosmicRow, ms: number): Promise<string | null> {
-  if (row.copy?.ai && row.copy.reading) return row.copy.reading;
+  if (cachedReading(row)) return row.copy!.reading!;
   return Promise.race([generateIdReading(row), new Promise<null>((r) => setTimeout(() => r(null), ms))]);
 }

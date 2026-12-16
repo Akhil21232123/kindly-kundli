@@ -16,7 +16,7 @@ export function SealedScore({ names }: { names?: [string, string] }) {
         <g className="pw-seal__ring">
           <circle cx="100" cy="100" r="90" className="pw-seal__rim" />
           <circle cx="100" cy="100" r="66" className="pw-seal__rim pw-seal__rim--in" />
-          <text className="pw-seal__txt"><textPath href="#pw-seal-arc">GUNA MILAN · 36 MEIN SE · SEALED · GUNA MILAN · 36 MEIN SE · SEALED ·</textPath></text>
+          <text className="pw-seal__txt"><textPath href="#pw-seal-arc">GUNA MILAN · OUT OF 36 · SEALED · GUNA MILAN · OUT OF 36 · SEALED ·</textPath></text>
         </g>
         <circle cx="86" cy="100" r="30" className="pw-seal__a" />
         <circle cx="114" cy="100" r="30" className="pw-seal__b" />

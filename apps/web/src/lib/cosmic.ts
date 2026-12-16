@@ -8,7 +8,11 @@ import { q } from "./db";
 import type { ChartV2 } from "./engine-types";
 import { shortId } from "./server";
 import { PUBLIC_AYANAMSA, publicSky } from "./sky-privacy";
-import { ERA, GANA_HI, GRAHA_HI, NAK_DEVA, NAK_TITLE, YONI_HI, YONI_LINE, coupletFor } from "./copy/id-lines";
+import { ERA, GANA_HI, GRAHA_HI, NAK_DEVA, NAK_TITLE, YONI_HI } from "./copy/id-lines";
+import { idFacts, type IdFact } from "./writer/id-facts";
+import { aiAvailable } from "./writer/ai";
+import { cachedReading } from "./writer/id";
+import { jyotishWords } from "./writer/facts";
 
 const BASE = (process.env.ASTRO_SERVICE_URL?.trim() || (process.env.VERCEL ? "https://kindly-kundli-production.up.railway.app" : "http://127.0.0.1:8000"));
 const SECRET = process.env.ASTRO_SERVICE_SECRET ?? "dev-secret";
@@ -17,7 +21,7 @@ export type BirthIn = { birth_date: string; birth_time: string | null; place_id:
 export type CosmicInput = BirthIn & { place_name?: string };
 export type CosmicRow = {
   id: string; anon_id: string; nick: string; input: CosmicInput | Record<string, never>; chart: ChartV2;
-  copy: { couplet: [string, string]; reading?: string; ai: boolean; aiError?: string } | null; from_id: string | null; created_at: string;
+  copy: { reading?: string; ai: boolean; aiError?: string } | null; from_id: string | null; created_at: string;
 };
 
 export class EngineError extends Error {
@@ -75,12 +79,16 @@ export type KundliData = {
 export type IdView = {
   id: string; nick: string; owner: boolean;
   title: string; nakshatra: string; nakDeva: string; pada: number; rashi: string; uncertain: boolean;
-  /** One short paragraph about the person, written from the computed facts (AI when available, else the bank). */
-  reading: string;
-  yoni: { en: string; hi: string; line: string } | null;
+  /** One short paragraph about the person, written by the AI from the computed facts; null until it lands or if it can't. */
+  reading: string | null;
+  /** The computed chart as labelled facts: shown in place of the reading when the AI reading is unavailable. */
+  facts: IdFact[];
+  /** true while the AI may still write the reading (a provider is configured and no reading is cached yet) */
+  readingComing: boolean;
+  yoni: { en: string; hi: string } | null;
   gana: { name: string; gloss: string } | null;
-  era: { lord: string; hi: string; name: string; line: string; endYear: number | null } | null;
-  couplet: [string, string]; ai: boolean;
+  era: { lord: string; hi: string; name: string; endYear: number | null } | null;
+  ai: boolean;
   rarity: string | null;
   sky: SkyView | null;
   /** owner only */
@@ -92,20 +100,6 @@ export type IdView = {
 };
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-
-export function bankCouplet(row: Pick<CosmicRow, "id" | "chart">): [string, string] {
-  return coupletFor(row.id, row.chart.moon.nakshatra_index);
-}
-
-/** Fallback reading when the AI isn't available: the couplet + the yoni and era lines, all keyed to the chart. */
-export function bankReading(row: Pick<CosmicRow, "id" | "chart">): string {
-  const m = row.chart.moon as CosmicRow["chart"]["moon"] & { yoni?: string };
-  const [l1, l2] = bankCouplet(row);
-  const cur = (row.chart.dasha as { current?: { maha: string; maha_end: string } } | undefined)?.current;
-  const era = cur ? ` ${ERA[cur.maha]?.[1] ?? ""} (${GRAHA_HI[cur.maha] ?? cur.maha} Mahadasha till ${cur.maha_end.slice(0, 4)}.)` : "";
-  const yoni = m.yoni ? ` ${YONI_LINE[m.yoni] ?? ""}` : "";
-  return `${l1.replace(/,$/, "")}, ${l2.replace(/^./, (c) => c.toLowerCase())}${yoni}${era}`.replace(/\s+/g, " ").trim();
-}
 
 export async function idView(row: CosmicRow, viewerAnon: string | null): Promise<IdView> {
   const c = row.chart, m = c.moon as ChartV2["moon"] & { yoni?: string; gana?: string };
@@ -124,12 +118,14 @@ export async function idView(row: CosmicRow, viewerAnon: string | null): Promise
   const v: IdView = {
     id: row.id, nick: row.nick, owner,
     title: NAK_TITLE[m.nakshatra_index] ?? "", nakshatra: m.nakshatra, nakDeva: NAK_DEVA[m.nakshatra_index] ?? "", pada: m.pada, rashi: m.rashi,
-    reading: row.copy?.reading ?? bankReading(row),
+    reading: cachedReading(row),
+    facts: idFacts(c),
+    readingComing: !cachedReading(row) && aiAvailable(),
     uncertain: !!(m.uncertain?.nakshatra || m.uncertain?.rashi),
-    yoni: m.yoni ? { en: m.yoni, hi: YONI_HI[m.yoni] ?? m.yoni, line: YONI_LINE[m.yoni] ?? "" } : null,
+    yoni: m.yoni ? { en: m.yoni, hi: YONI_HI[m.yoni] ?? m.yoni } : null,
     gana: m.gana ? GANA_HI[m.gana] ?? null : null,
-    era: cur ? { lord: cur.maha, hi: GRAHA_HI[cur.maha] ?? cur.maha, name: ERA[cur.maha]?.[0] ?? cur.maha, line: ERA[cur.maha]?.[1] ?? "", endYear: owner ? Number(cur.maha_end.slice(0, 4)) : null } : null, // end year + Moon degree narrows the birth date: owner only
-    couplet: row.copy?.couplet ?? bankCouplet(row), ai: !!row.copy?.ai,
+    era: cur ? { lord: cur.maha, hi: GRAHA_HI[cur.maha] ?? cur.maha, name: ERA[cur.maha] ?? cur.maha, endYear: owner ? Number(cur.maha_end.slice(0, 4)) : null } : null, // end year + Moon degree narrows the birth date: owner only
+    ai: !!row.copy?.ai,
     rarity, sky,
   };
   if (owner) { v.kundli = kundliOf(c); if (row.copy?.aiError) v.aiNote = row.copy.aiError; }
@@ -157,7 +153,7 @@ export function kundliOf(c: ChartV2): KundliData {
     planets: c.planets.map((p) => ({ planet: p.planet, rashi: p.rashi ?? p.sign, signIndex: p.sign_index, degree: p.degree, nakshatra: p.nakshatra,
       pada: (p as { pada?: number }).pada ?? 0, house: p.house ?? null, dignity: (p as { dignity?: string }).dignity ?? "",
       retrograde: !!p.retrograde, combust: !!(p as { combust?: boolean }).combust })),
-    yogas: (x.yogas ?? []).filter((y) => y.present).map((y) => ({ name: y.name, strength: y.strength ?? null, rule: indianText(y.rule), evidence: (y.evidence ?? []).map((e) => indianText(e)) })),
+    yogas: (x.yogas ?? []).filter((y) => y.present).map((y) => ({ name: y.name, strength: y.strength ?? null, rule: indianText(jyotishWords(y.rule)), evidence: (y.evidence ?? []).map((e) => indianText(jyotishWords(e))) })),
     manglik: x.manglik ? { flag: x.manglik.flag, effective: x.manglik.effective ?? x.manglik.flag, cancellations: (x.manglik.cancellations ?? []).map((k) => indianText(String((k as { evidence: unknown }).evidence))) } : null,
     mahadashas: (x.dasha?.mahadashas ?? []).map((m) => ({ lord: m.lord, start: m.start, end: m.end })),
     current: x.dasha?.current ? { maha: x.dasha.current.maha, antar: x.dasha.current.antar, end: x.dasha.current.end } : null,

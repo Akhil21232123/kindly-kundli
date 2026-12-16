@@ -9,10 +9,10 @@ import "server-only";
  */
 import { BANNED } from "../copy/id-lines";
 import { q } from "../db";
-import type { Answers, EngineYear, GrahaRow } from "../year/compose";
-import { FOCUS_LABEL, GRAHA_HI, MONTH_NAMES } from "../year/lines";
+import { driversOf, type Answers, type EngineYear, type GrahaRow } from "../year/compose";
+import { FOCUS_LABEL, GRAHA_HI, HOUSE, MONTH_NAMES, ORD, rowLine as factRow, supportWord } from "../year/lines";
 import { aiAvailable, callJSON } from "./ai";
-import { GLOSSARY, isSpecific, styleProblems } from "./jyotish";
+import { englishProblems, GLOSSARY, isSpecific, styleProblems } from "./jyotish";
 
 export type YearCopy = {
   free?: { headline: string; themes: Record<string, string>; best: string; toughest: string };
@@ -21,32 +21,14 @@ export type YearCopy = {
 type Row = { id: string; data: EngineYear; answers: Answers; copy?: YearCopy | null };
 export type YFact = { id: string; text: string };
 
-const ORD = (n: number) => `${n}${n === 1 ? "st" : n === 2 ? "nd" : n === 3 ? "rd" : "th"}`;
-const HOUSE_EN: Record<number, string> = {
-  1: "self, body-energy and confidence", 2: "family, speech and saving habits", 3: "courage, effort, content and siblings",
-  4: "home, mother and peace of mind", 5: "love, creativity and study", 6: "routine, work grind and competition",
-  7: "partnerships and relationships", 8: "sudden change, secrets and deep research", 9: "luck, teachers, long trips and beliefs",
-  10: "career, work and public image", 11: "friends, network and big wishes", 12: "letting go, sleep, spending and abroad",
-};
+const HOUSE_EN = (h: number) => HOUSE[h].area;
 const STATUS: Record<string, string> = { student: "a student", working: "working", figuring: "figuring things out" };
 const LESSON: Record<string, string> = { patience: "patience", letting_go: "letting go", saying_no: "saying no", trusting_me: "trusting themselves", showing_up: "showing up" };
 
-/** Ashtakavarga support in words (the year copy has no digits): 5+ strong, 4 fair, 3 thin, 0-2 very thin (of 8). */
-function support(r: GrahaRow): string {
-  if (r.bindus == null) return "";
-  const w = r.bindus >= 5 ? "strong" : r.bindus === 4 ? "fair" : r.bindus === 3 ? "thin" : "very thin";
-  return `, ${w} Ashtakavarga support (${r.bindus} bindu${r.bindus === 1 ? "" : "s"})`;
-}
-function rowLine(g: string, r: GrahaRow): string {
-  const verdict = r.vedha_by ? `good house but blocked by ${GRAHA_HI[r.vedha_by]} (vedha)` : r.good ? "good house for it" : "testing house for it";
-  return `${GRAHA_HI[g]} in ${r.rashi}, ${ORD(r.house)} from Chandra (${HOUSE_EN[r.house]}): ${verdict}${support(r)}${r.retrograde ? ", vakri" : ""}`;
-}
 /** A month's drivers, biggest first (Ashtakavarga-weighted effect when present). */
-function drivers(m: EngineYear["months"][number], n = 4): [string, GrahaRow][] {
-  const W: Record<string, number> = { Saturn: 3, Jupiter: 3, Rahu: 2, Ketu: 1.5, Mars: 1.5, Sun: 1, Venus: 1, Mercury: 1 };
-  return (Object.entries(m.grahas) as [string, GrahaRow][])
-    .sort(([a, x], [b, y]) => W[b] * Math.abs(y.av_effect ?? y.effect) - W[a] * Math.abs(x.av_effect ?? x.effect)).slice(0, n);
-}
+const drivers = (m: EngineYear["months"][number], n = 4) => driversOf(m, n);
+const support = (r: GrahaRow) => { const w = supportWord(r.bindus, true); return w ? `, ${w}` : ""; };
+
 const SHANI: Record<string, string> = {
   sade_sati_rising: "Sade Sati, first phase (Shani 12th from Chandra)", sade_sati_peak: "Sade Sati, peak phase (Shani on Chandra)",
   sade_sati_setting: "Sade Sati, last phase (Shani 2nd from Chandra)", kantaka_shani: "Kantaka Shani / Dhaiya (Shani 4th from Chandra)",
@@ -63,14 +45,14 @@ export function yearFacts(y: EngineYear, a: Answers, paid: boolean): YFact[] {
   const ans = [`focus for 2027: ${FOCUS_LABEL[a.focus] ?? a.focus}`, a.status && STATUS[a.status] ? `life stage: ${STATUS[a.status]}` : "",
     a.life && a.life !== "skip" ? `love status: ${a.life}` : "", a.lesson ? `2026 taught them: ${LESSON[a.lesson] ?? a.lesson.replace("_", " ")}` : ""].filter(Boolean);
   F.push({ id: "Y.answers", text: `The reader's own answers: ${ans.join("; ")}.` });
-  const why = (i: number) => drivers(y.months[i], 2).map(([g, r]) => rowLine(g, r)).join("; ");
+  const why = (i: number) => drivers(y.months[i], 2).map(([g, r]) => factRow(g, r, true)).join("; ");
   F.push({ id: "Y.shape", text: `Overall 2027: ${y.year_band}. Best month ${MONTH_NAMES[y.best_month - 1]} (${why(y.best_month - 1)}). Toughest month ${MONTH_NAMES[y.toughest_month - 1]} (${why(y.toughest_month - 1)}).` });
   for (const g of ["Jupiter", "Saturn", "Rahu", "Ketu"]) {
     const d = y.dominant[g];
     const row = y.months.find((m) => m.grahas[g]?.house === d.house)?.grahas[g];
     const moves = y.ingresses.filter((x) => x.graha === g).map((x) => `enters ${x.to} (${ORD(x.house_from_moon)} from Chandra) in ${MONTH_NAMES[Number(x.date.slice(5, 7)) - 1]}`);
-    const rx = y.retrogrades.filter((r) => r.graha === g).map((r) => `vakri from ${MONTH_NAMES[Number(r.start.slice(5, 7)) - 1]}${r.end ? ` to ${MONTH_NAMES[Number(r.end.slice(5, 7)) - 1]}` : ""}`);
-    F.push({ id: `Y.${g.toLowerCase()}`, text: `${GRAHA_HI[g]} spends ${d.months} months ${ORD(d.house)} from Chandra (${HOUSE_EN[d.house]})${row ? ` in ${row.rashi}` : ""}: ${d.good ? "classically favourable" : "classically testing"}${row ? support(row) : ""}.${moves.length ? ` ${GRAHA_HI[g]} ${moves.join("; ")}.` : ""}${rx.length ? ` ${rx.join("; ")}.` : ""}` });
+    const rx = y.retrogrades.filter((r) => r.graha === g).map((r) => `Vakri from ${MONTH_NAMES[Number(r.start.slice(5, 7)) - 1]}${r.end ? ` to ${MONTH_NAMES[Number(r.end.slice(5, 7)) - 1]}` : ""}`);
+    F.push({ id: `Y.${g.toLowerCase()}`, text: `${GRAHA_HI[g]} spends ${d.months} months ${ORD(d.house)} from Chandra (${HOUSE_EN(d.house)})${row ? ` in ${row.rashi}` : ""}: ${d.good ? "classically favourable" : "classically testing"}${row ? support(row) : ""}.${moves.length ? ` ${GRAHA_HI[g]} ${moves.join("; ")}.` : ""}${rx.length ? ` ${rx.join("; ")}.` : ""}` });
   }
   const phases = [...new Set(y.sade_sati.by_month.filter(Boolean) as string[])];
   if (phases.length) {
@@ -79,10 +61,10 @@ export function yearFacts(y: EngineYear, a: Answers, paid: boolean): YFact[] {
   const lords = [...new Set(y.dasha.map((d) => `${GRAHA_HI[d.maha]} Mahadasha with ${GRAHA_HI[d.antar]} Antardasha`))];
   if (lords.length) F.push({ id: "Y.dasha", text: `Vimshottari periods running in 2027 (in order): ${lords.join(", then ")}${y.approximate_dasha ? " (approximate: birth time unknown)" : ""}.` });
   const bud = y.retrogrades.filter((r) => r.graha === "Mercury" || r.graha === "Venus" || r.graha === "Mars")
-    .map((r) => `${GRAHA_HI[r.graha]} vakri ${MONTH_NAMES[Number(r.start.slice(5, 7)) - 1]}${r.end ? `-${MONTH_NAMES[Number(r.end.slice(5, 7)) - 1]}` : ""}`);
+    .map((r) => `${GRAHA_HI[r.graha]} vakri ${MONTH_NAMES[Number(r.start.slice(5, 7)) - 1]}${r.end && r.end.slice(5, 7) !== r.start.slice(5, 7) ? `-${MONTH_NAMES[Number(r.end.slice(5, 7)) - 1]}` : ""}`);
   if (bud.length) F.push({ id: "Y.retro", text: `Fast-graha retrogrades: ${bud.join("; ")}.` });
   if (paid && y.lagna?.double_transit?.length) {
-    F.push({ id: "Y.lagna", text: `Birth time known. Guru+Shani double transit from the LAGNA (an area switches on when both touch it): ${y.lagna.double_transit.slice(0, 4).map((d) => `${ORD(d.house)} house (${HOUSE_EN[d.house]}) in ${d.months.map((m) => MONTH_NAMES[m - 1].slice(0, 3)).join(", ")}`).join("; ")}.` });
+    F.push({ id: "Y.lagna", text: `Birth time known. Guru+Shani double transit from the LAGNA (an area switches on when both touch it): ${y.lagna.double_transit.slice(0, 4).map((d) => `${ORD(d.house)} house (${HOUSE_EN(d.house)}) in ${d.months.map((m) => MONTH_NAMES[m - 1].slice(0, 3)).join(", ")}`).join("; ")}.` });
   }
   y.months.forEach((m, i) => {
     const moves = y.ingresses.filter((x) => Number(x.date.slice(5, 7)) === i + 1).map((x) => `${GRAHA_HI[x.graha]} enters ${x.to} (${ORD(x.house_from_moon)} from Chandra)`);
@@ -92,14 +74,14 @@ export function yearFacts(y: EngineYear, a: Answers, paid: boolean): YFact[] {
       paid && m.dasha ? `running ${GRAHA_HI[m.dasha.maha]}-${GRAHA_HI[m.dasha.antar]} with ${GRAHA_HI[m.dasha.pratyantar]} pratyantardasha` : "",
       paid && m.lagna?.double_transit?.length ? `double transit on ${m.lagna.double_transit.map(ORD).join(", ")} from lagna` : "",
     ].filter(Boolean);
-    F.push({ id: `Y.m${String(i + 1).padStart(2, "0")}`, text: `${MONTH_NAMES[i]}: ${m.band}. Drivers: ${drivers(m).map(([g, r]) => rowLine(g, r)).join("; ")}${extra.length ? `. ${extra.join(". ")}` : ""}.` });
+    F.push({ id: `Y.m${String(i + 1).padStart(2, "0")}`, text: `${MONTH_NAMES[i]}: ${m.band}. Drivers: ${drivers(m).map(([g, r]) => factRow(g, r, true)).join("; ")}${extra.length ? `. ${extra.join(". ")}` : ""}.` });
   });
   return F;
 }
 
 const lines = (F: YFact[]) => F.map((f) => `${f.id} | ${f.text}`).join("\n");
 
-const RULES = `Second person ("you"). Indian names only (grahas, rashis, nakshatras). NO digits, no dates, no Western sign names.
+const RULES = `Second person ("you"). Plain, warm, witty English; Sanskrit or Hindi only for the Jyotish terms themselves (graha and rashi names, Gochar, Sade Sati, Dhaiya, vakri, vedha, dasha names), never Hinglish filler or Hindi sentences. Indian names only (grahas, rashis, nakshatras). NO digits, no dates, no Western sign names.
 No promises or predictions about health, money amounts, marriage, breakups, exam results or jobs: talk about focus, energy, timing and what to lean into.
 Read everything through the reader's own answers (fact Y.answers): their focus area, life stage, love status and what 2026 taught them. Name that link plainly ("for your career focus, ...").
 Each line: name the graha and the house from Chandra (or the dasha / Shani phase) from a cited fact, say in a few words why it matters classically (good or testing house, Ashtakavarga support, vedha, vakri), then what to actually do. Mention Ashtakavarga support in words ("strong support", "thin support"), never the bindu number.`;
@@ -146,7 +128,7 @@ function item(x: unknown, min: number, max: number, byId: Map<string, YFact>, wh
   if (n < min || n > max) { why.push(`${where}: ${n} words (want ${min}-${max})`); return null; }
   if (/\d/.test(t)) { why.push(`${where}: digits`); return null; }
   if (BANNED.test(t)) { why.push(`${where}: banned topic`); return null; }
-  const sp = styleProblems(t);
+  const sp = [...styleProblems(t), ...englishProblems(t)];
   if (sp.length) { why.push(`${where}: ${sp.join(", ")}`); return null; }
   const cites = o.cites.map(String);
   if (!cites.every((c) => byId.has(c))) { why.push(`${where}: unknown cite`); return null; }
@@ -175,6 +157,11 @@ export function validateYearMonths(d: unknown, facts: YFact[]): { ok: true; mont
   return why.length ? { ok: false, errors: why } : { ok: true, months: months as string[] };
 }
 
+/** Cached AI copy that still meets today's rules (copy cached before the English-only rule is written again). */
+const clean = (t: string[]) => !englishProblems(t.join(" ")).length;
+export const freshFree = (c?: YearCopy | null) => !!c?.free && clean([c.free.headline, c.free.best, c.free.toughest, ...Object.values(c.free.themes)]);
+export const freshMonths = (c?: YearCopy | null) => c?.months?.length === 12 && clean(c.months);
+
 const inflight = new Map<string, Promise<unknown>>();
 function once<T>(key: string, fn: () => Promise<T>): Promise<T> {
   const hit = inflight.get(key) as Promise<T> | undefined;
@@ -190,7 +177,7 @@ async function save(id: string, patch: YearCopy) {
 
 export function generateYearFree(row: Row): Promise<YearCopy["free"] | null> {
   if (!aiAvailable()) return Promise.resolve(null);
-  if (row.copy?.free) return Promise.resolve(row.copy.free);
+  if (freshFree(row.copy)) return Promise.resolve(row.copy!.free!);
   return once(`yfree:${row.id}`, async () => {
     const { prompt, facts } = yearFreePrompt(row.data, row.answers);
     let note: string | undefined;
@@ -209,7 +196,7 @@ export function generateYearFree(row: Row): Promise<YearCopy["free"] | null> {
 
 export function generateYearMonths(row: Row): Promise<string[] | null> {
   if (!aiAvailable()) return Promise.resolve(null);
-  if (row.copy?.months?.length === 12) return Promise.resolve(row.copy.months);
+  if (freshMonths(row.copy)) return Promise.resolve(row.copy!.months!);
   return once(`ymonths:${row.id}`, async () => {
     const { prompt, facts } = yearMonthsPrompt(row.data, row.answers);
     let note: string | undefined;

@@ -26,7 +26,7 @@ export default async function Image({ params }: { params: Promise<{ id: string }
         <div style={{ display: "flex", fontSize: 36, color: "#C9C5BC" }}>{m ? `born under ${m.nakshatra}` : "rewound to the night you were born"}</div>
         {m && NAK_TITLE[m.nakshatra_index] && <div style={{ display: "flex", fontSize: 24, color: "#9D998F" }}>{NAK_TITLE[m.nakshatra_index]}</div>}
         {m && <div style={{ display: "flex", gap: 40, marginTop: 24, fontWeight: 700, fontSize: 32 }}>
-          <div style={{ display: "flex", flexDirection: "column" }}><span style={{ fontWeight: 400, fontSize: 18, color: "#7B786F" }}>Moon sign</span>{m.rashi}</div>
+          <div style={{ display: "flex", flexDirection: "column" }}><span style={{ fontWeight: 400, fontSize: 18, color: "#7B786F" }}>Chandra rashi</span>{m.rashi}</div>
           {m.yoni && <div style={{ display: "flex", flexDirection: "column" }}><span style={{ fontWeight: 400, fontSize: 18, color: "#7B786F" }}>Animal</span>{YONI_HI[m.yoni] ?? m.yoni}</div>}
           {m.gana && <div style={{ display: "flex", flexDirection: "column" }}><span style={{ fontWeight: 400, fontSize: 18, color: "#7B786F" }}>Gana</span>{m.gana}</div>}
         </div>}

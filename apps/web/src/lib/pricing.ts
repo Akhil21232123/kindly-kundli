@@ -13,7 +13,12 @@ export const PRICE = {
   year: 4900,
   bundle: 6900,
   pack3: 9900,
+  /** Daily Kalesh full day report: one day, one person (owner, 16 Dec). */
+  dailyDay: 1000,
+  /** 30-day Daily pass: the same person, 30 days from today, one-time, no auto-debit. */
+  dailyPass: 9900,
 } as const;
+export const DAILY_PASS_DAYS = 30;
 
 /**
  * Tiers that unlock a check (orders.tier / scans.unlocked_tier). `single` and `squad` are LEGACY: old paid rows
@@ -60,6 +65,10 @@ export const PRICE_TEXT = {
   bundleSeparate: rupees(BUNDLE_SEPARATE_PAISE),
   pack3: rupees(PRICE.pack3),
   pack3Each: rupees(Math.round(PRICE.pack3 / PACK3_MATCHES)),
+  dailyDay: rupees(PRICE.dailyDay),
+  dailyPass: rupees(PRICE.dailyPass),
+  /** what 30 single days would cost: "30 days for ₹99 instead of ₹300" (real arithmetic, not an anchor) */
+  dailyPassSeparate: rupees(PRICE.dailyDay * DAILY_PASS_DAYS),
   split: splitParts(PRICE.match).map(rupees) as [string, string],
 };
 
@@ -68,5 +77,5 @@ export const MENU = [
   { href: "/", name: "Cosmic ID", price: "Free" },
   { href: "/check", name: "Match", price: `Free · ${PRICE_TEXT.match}` },
   { href: "/2027", name: "Your 2027", price: `Free · ${PRICE_TEXT.year}` },
-  { href: "/daily", name: "Daily Kalesh", price: "Free" },
+  { href: "/daily", name: "Daily Kalesh", price: `Free · ${rupees(PRICE.dailyDay)}` },
 ] as const;

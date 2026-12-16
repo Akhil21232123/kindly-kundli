@@ -31,14 +31,26 @@ function Month({ m, tag }: { m: MonthOut; tag?: ReactNode }) {
   return (
     <article className="ym">
       <div className="ym-h"><Title size="m" as="h3">{m.name}</Title><Caption tone={m.band === "heavy" || m.band === "testing" ? "sindoor" : "bright"}>{tag ?? m.word}</Caption></div>
-      <p>{m.line}</p>
+      {m.line ? <p>{m.line}</p> : <ul className="yv-facts" aria-label={`What drives ${m.name}`}>{m.facts.map((f) => <li key={f}>{f}</li>)}</ul>}
       {m.shani && <p className="ym-shani">{m.shani}</p>}
       {m.dates.length > 0 && <ul className="ym-dates">{m.dates.map((d) => <li key={d} className="f-cap">{d}</li>)}</ul>}
     </article>
   );
 }
 
-export function YearBody({ c, pay }: { c: YearFree | YearFull; pay?: ReactNode }) {
+/** The paid twelve months (AI words, or each month's computed drivers). */
+export function YearMonths({ c }: { c: YearFull }) {
+  return (
+    <section className="yv-sec">
+      <Caption tone="bright">All twelve months</Caption>
+      {!c.monthsAi && <p className="f-cap">Each month lists the grahas driving it: the house from your Chandra, whether classical Gochar favours it, Ashtakavarga support and vedha.</p>}
+      {c.months.map((m) => <Month key={m.month} m={m} />)}
+    </section>
+  );
+}
+
+/** `months`: the page's streamed slot for the paid months (YearMonths behind its own loader). */
+export function YearBody({ c, pay, months }: { c: YearFree | YearFull; pay?: ReactNode; months?: ReactNode }) {
   const full = "months" in c;
   return (
     <div className="yv">
@@ -52,10 +64,12 @@ export function YearBody({ c, pay }: { c: YearFree | YearFull; pay?: ReactNode }
 
       <section className="yv-sec">
         <Caption>Where the slow grahas sit for you · counted from your Chandra ({c.moon.rashi})</Caption>
+        {!c.ai && <p className="f-cap">Straight from your computed Gochar: the house each graha transits from your Chandra, and how classical rules and your Ashtakavarga rate it.</p>}
         {c.themes.map((t) => (
           <div key={t.graha} className="yv-theme">
             <p className="yv-g">{t.hi}<span className="f-cap" data-good={t.good || undefined}>{t.good ? "Favourable" : "Testing"}</span></p>
-            <p>{t.line}</p>
+            <p className="yv-area">{t.area}</p>
+            <p>{t.line ?? t.fact}</p>
           </div>
         ))}
       </section>
@@ -74,12 +88,7 @@ export function YearBody({ c, pay }: { c: YearFree | YearFull; pay?: ReactNode }
         </section>
       )}
 
-      {full ? (
-        <section className="yv-sec">
-          <Caption tone="bright">All twelve months</Caption>
-          {(c as YearFull).months.map((m) => <Month key={m.month} m={m} />)}
-        </section>
-      ) : pay}
+      {full ? months ?? <YearMonths c={c as YearFull} /> : pay}
     </div>
   );
 }

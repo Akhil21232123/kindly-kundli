@@ -74,7 +74,7 @@ export function KundliSection({ k }: { k: KundliData }) {
             </div>
           ))}
         </div>
-        {!k.timeKnown && <p className="f-cap">No birth time, so houses are counted from your Chandra and the Moon&apos;s degree is approximate.</p>}
+        {!k.timeKnown && <p className="f-cap">No birth time, so houses are counted from your Chandra and Chandra&apos;s degree is approximate.</p>}
       </div>
 
       <div className="kd-block">

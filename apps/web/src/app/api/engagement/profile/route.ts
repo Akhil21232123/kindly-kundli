@@ -3,13 +3,14 @@ import { z } from "zod";
 import { getServerUser } from "@/lib/auth-server";
 import { getCosmicId } from "@/lib/cosmic";
 import { q } from "@/lib/db";
-import { DAILY_COOKIE } from "@/lib/engagement/daily-choice";
+import { DAILY_CITY_COOKIE, DAILY_COOKIE } from "@/lib/engagement/daily-choice";
 import { chartFromBirth, saveChartProfile, savePickedRashi } from "@/lib/engagement/server";
 import { ID_RE } from "@/lib/features/input";
 import { anonId, rateLimit } from "@/lib/server";
 
 const Body = z.union([
   z.object({ pick: z.number().int().min(0).max(11) }),
+  z.object({ city: z.number().int().positive().max(999_999_999).nullable() }),
   z.object({ sky: z.string().regex(ID_RE) }),
   z.object({ birth: z.object({
     birth_date: z.iso.date(),
@@ -26,6 +27,13 @@ export async function POST(req: Request) {
   const b = Body.safeParse(await req.json().catch(() => null));
   if (!b.success) return Response.json({ error: "Check the details." }, { status: 400 });
   const remember = async (v: string) => (await cookies()).set(DAILY_COOKIE, v, { httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production", maxAge: 60 * 60 * 24 * 365, path: "/" });
+  if ("city" in b.data) {
+    // which city the day is computed for (sunrise, Rahu Kaal, choghadiya); null = back to the default
+    const jar = await cookies();
+    if (b.data.city === null) jar.delete(DAILY_CITY_COOKIE);
+    else jar.set(DAILY_CITY_COOKIE, String(b.data.city), { httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production", maxAge: 60 * 60 * 24 * 365, path: "/" });
+    return Response.json({ ok: true });
+  }
   if ("pick" in b.data) {
     await remember(`r:${b.data.pick}`);
     return Response.json({ profile: await savePickedRashi(anon, b.data.pick) });

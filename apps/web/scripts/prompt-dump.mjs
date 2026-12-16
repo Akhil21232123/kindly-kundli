@@ -9,6 +9,7 @@ import { FREE_SCHEMA, freePrompt, reportPrompt, STYLE } from "../src/lib/writer/
 import { idPrompt } from "../src/lib/writer/id.ts";
 import { yearFreePrompt, yearMonthsPrompt } from "../src/lib/writer/year.ts";
 import { dailyFacts, dailyPrompt } from "../src/lib/writer/daily-prompt.ts";
+import { REPORT_SCHEMA, reportFacts, reportPrompt as dayReportPrompt } from "../src/lib/writer/daily-report.ts";
 import { forecast } from "../src/lib/engagement/forecast.ts";
 
 const OUT = process.argv[2] ?? "/home/claude/scripts/qa/prompts";
@@ -56,4 +57,12 @@ for (const day of ["2026-12-15", "2027-06-03"]) {
   const t = await get(`/engage/transits?date=${day}`);
   const f = forecast(chart.moon.sign_index, day, t, chart.moon.nakshatra_index, chart.ashtakavarga?.bav?.Moon ?? null);
   write(`daily-${day}`, dailyPrompt(f, dailyFacts(f)), "line/tip: {text, cites}");
+}
+// Daily paid full day report: with a janma nakshatra in Mumbai, and a picked rashi only (no nakshatra) in New Delhi
+for (const [day, place, withNak] of [["2026-12-16", 1275339, true], ["2027-06-03", null, false]]) {
+  const t = await get(`/engage/transits?date=${day}`);
+  const nak = withNak ? chart.moon.nakshatra_index : null;
+  const d = await get(`/engage/day?date=${day}&moon=${chart.moon.sign_index}${nak != null ? `&nak=${nak}` : ""}${place ? `&place_id=${place}` : ""}`);
+  const f = forecast(chart.moon.sign_index, day, t, nak);
+  write(`daily-report-${day}${withNak ? "-nak" : "-rashi"}`, dayReportPrompt(d, f, reportFacts(d, f)), REPORT_SCHEMA);
 }

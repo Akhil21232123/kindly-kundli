@@ -48,8 +48,9 @@ test("Rashi Patra: prompt carries the v5 facts and no birth data; validator want
   const { prompt, ids, facts } = idPrompt({ chart: CHART });
   assert.match(prompt, /deity Aryaman/);
   for (const bad of ["2003", "22:40", "Jaipur", "26.91"]) assert.equal(prompt.includes(bad), false, bad);
-  const good = "Your Chandra sits in Uttara Phalguni, ruled by Surya with Aryaman as its deity, so you are the friend who signs the group contract and actually keeps it. A Raja yoga from Mangal and Guru aspecting each other gives you real backing. Rahu running your era keeps you hungry, so point that hunger at one skill, yaar.";
+  const good = "Your Chandra sits in Uttara Phalguni, ruled by Surya with Aryaman as its deity, so you are the friend who signs the group contract and actually keeps it. A Raja yoga from Mangal and Guru aspecting each other gives you real backing. Rahu running your era keeps you hungry, so point that hunger at one skill.";
   assert.ok(validateReading({ reading: good, cites: ["chart.a.nakshatra", "chart.a.yoga.raja_jupiter_mars"] }, ids, facts));
+  assert.equal(validateReading({ reading: good.replace("one skill.", "one skill, yaar, bas."), cites: ["chart.a.nakshatra", "chart.a.yoga.raja_jupiter_mars"] }, ids, facts), null, "Hinglish filler is rejected");
   const generic = "You have a beautiful soul and a big heart, and the universe has plans for you. Keep shining and keep smiling because good things are coming your way this year, and you deserve every single one of them, truly and fully, yaar.";
   assert.equal(validateReading({ reading: generic, cites: ["chart.a.nakshatra", "chart.a.core"] }, ids, facts), null);
   const unanchored = "You are the friend who signs the group contract and actually keeps it, because loyalty is your whole personality. People trust you with plans and secrets, and you handle both with style, honestly better than most people you know, yaar, every time.";
@@ -63,7 +64,7 @@ test("paid report: numbers must come from cited facts; generic paragraphs are re
   const kootaTotal = facts.find((f) => f.id === "koota.total");
   const total = kootaTotal.title.match(/[\d.]+/)[0];
   const para = (text, cites) => ({ text, cites });
-  const base = { sections: spec.sections.map((s) => ({ id: s.id, paragraphs: [] })), verdict: para(`Guna Milan ${total}/36 says workable, yaar.`, ["koota.total"]) };
+  const base = { sections: spec.sections.map((s) => ({ id: s.id, paragraphs: [] })), verdict: para(`Guna Milan ${total}/36 says workable.`, ["koota.total"]) };
   const one = (p) => validatePart({ sections: [{ id: "chemistry", paragraphs: [p] }] }, { sections: [{ id: "chemistry", min: 1, max: 1 }] }, ids, facts);
   assert.ok(one(para(`Your Guna Milan is ${total} of 36: workable, with effort on the hard kootas and a lot of patience from both of you.`, ["koota.total"])).ok);
   const wrongNum = one(para(`Your Guna Milan is 35 of 36: basically soulmates, no effort needed from anyone at all, ever, honestly.`, ["koota.total"]));

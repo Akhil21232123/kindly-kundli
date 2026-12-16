@@ -30,7 +30,7 @@ export async function generateMetadata({ params }: P): Promise<Metadata> {
 }
 
 export default function Page({ params }: P) {
-  return <Suspense fallback={<CosmicLoader kind="page" overlay={false} label="Opening your sky" />}><IdPage params={params} /></Suspense>;
+  return <Suspense fallback={<CosmicLoader kind="page" overlay={false} label="Reading your chart" />}><IdPage params={params} /></Suspense>;
 }
 
 async function IdPage({ params }: P) {
@@ -39,8 +39,10 @@ async function IdPage({ params }: P) {
   if (!ID_RE.test(id)) notFound();
   const row = await getCosmicId(id);
   if (!row) notFound();
-  const reading = await readingWithin(row, 3000);
-  if (reading) row.copy = { ...(row.copy ?? { couplet: ["", ""] }), reading, ai: true };
+  // the AI reading is written on first open, behind this page's loader (a cached one is instant); a recent failure
+  // gets one short retry, then the chart shows as labelled facts
+  const reading = await readingWithin(row, row.copy?.aiError ? 3000 : 9000);
+  if (reading) row.copy = { ...(row.copy ?? {}), reading, ai: true };
   const v = await idView(row, await anonId(false));
   const inp = "birth_date" in row.input ? row.input : null; // owner only below; purged after 30 days
   return (

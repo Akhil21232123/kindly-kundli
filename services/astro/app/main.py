@@ -161,3 +161,6 @@ app.include_router(_engage_router(auth))
 
 
 app.include_router(extra.router, dependencies=[Depends(auth)])
+
+from .daily import router as _daily_router  # noqa: E402
+app.include_router(_daily_router, dependencies=[Depends(auth)])

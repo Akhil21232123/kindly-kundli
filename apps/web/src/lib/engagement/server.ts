@@ -2,6 +2,7 @@ import "server-only";
 import { q } from "../db";
 import type { ArchChart } from "./archetype";
 import { SIGNS } from "./archetype";
+import type { DayReport } from "./day";
 import type { Transits } from "./forecast";
 import type { QuestChart } from "./quest";
 import { isDay } from "./time";
@@ -38,6 +39,27 @@ export async function getTransits(day: string): Promise<Transits> {
   const data = await astroCall<Transits>(`/engage/transits?date=${day}`);
   await q(`insert into daily_transits(day, data) values ($1,$2) on conflict (day) do nothing`, [day, data]);
   return data;
+}
+
+const dayMem = ((globalThis as unknown as { __dayMem?: Map<string, DayReport> }).__dayMem ??= new Map());
+
+/**
+ * The engine's complete day (panchang, muhurta windows, choghadiya, people, and Chandra / Tara Bala when a rashi is
+ * given) for a city (GeoNames id; null = New Delhi). Pure maths per key, so it is memoised in memory for the day.
+ */
+export async function getDay(day: string, placeId: number | null, moon: number | null, nak: number | null): Promise<DayReport> {
+  if (!isDay(day)) throw new Error("bad day");
+  const key = `${day}:${placeId ?? "d"}:${moon ?? "x"}:${nak ?? "x"}`;
+  const hit = dayMem.get(key);
+  if (hit) return hit;
+  const sp = new URLSearchParams({ date: day });
+  if (placeId != null) sp.set("place_id", String(placeId));
+  if (moon != null) sp.set("moon", String(moon));
+  if (moon != null && nak != null) sp.set("nak", String(nak));
+  const d = await astroCall<DayReport>(`/engage/day?${sp}`, { signal: AbortSignal.timeout(6000) });
+  if (dayMem.size > 3000) dayMem.clear();
+  dayMem.set(key, d);
+  return d;
 }
 
 /** Compute a chart from birth details WITHOUT storing them (only computed indexes are kept). */

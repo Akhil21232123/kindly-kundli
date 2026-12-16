@@ -13,13 +13,14 @@ test("ID prompt has facts only: no name, no birth date/time/place", () => {
   for (const bad of ["Riya", "2003", "22:40", "Jaipur", "1269515"]) assert.equal(prompt.includes(bad), false, bad);
 });
 
-test("reading validation: cites must exist, 25-90 words, no digits, no Western signs, no banned topics", () => {
+test("reading validation: cites must exist, 30-105 words, no digits, no Western signs, no Hinglish, no banned topics", () => {
   const { ids } = idPrompt({ chart });
   const cite = [...ids].slice(0, 2);
-  const good = "Your Chandra sits in Uttara Phalguni, so you are the friend who plans the trip and then carries everyone through it. Rahu running your show keeps you hungry for something big, and your steady Shani patience means you actually get there, yaar.";
+  const good = "Your Chandra sits in Uttara Phalguni, so you are the friend who plans the trip and then carries everyone through it. Rahu running your show keeps you hungry for something big, and your steady Shani patience means you actually get there.";
   assert.ok(validateReading({ reading: good, cites: cite }, ids));
   assert.equal(validateReading({ reading: good, cites: ["chart.a.fake"] }, ids), null);
   assert.equal(validateReading({ reading: good + " Since 2003.", cites: cite }, ids), null);
   assert.equal(validateReading({ reading: good.replace("Uttara Phalguni", "Virgo"), cites: cite }, ids), null);
   assert.equal(validateReading({ reading: "Too short.", cites: cite }, ids), null);
+  assert.equal(validateReading({ reading: good.replace("get there.", "get there, yaar."), cites: cite }, ids), null, "Hinglish");
 });

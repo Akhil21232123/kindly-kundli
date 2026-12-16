@@ -10,10 +10,10 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
   if (!ID_RE.test(id)) return Response.json({ error: "not found" }, { status: 404 });
   const row = await getCosmicId(id);
   if (!row) return Response.json({ error: "not found" }, { status: 404 });
-  // ?wait=1 (the landing film calls it during the rewind): give the AI reading up to 7 s to land
+  // ?wait=1 (the landing film calls it during the rewind): give the AI reading up to 9 s to land
   const wait = new URL(_req.url).searchParams.get("wait") === "1";
-  const reading = await readingWithin(row, wait ? 7000 : 0);
+  const reading = await readingWithin(row, wait ? 9000 : 0);
   const fresh = reading ? null : await getCosmicId(id); // picks up a failure note written by the writer
-  if (reading) row.copy = { ...(row.copy ?? { couplet: ["", ""] }), reading, ai: true };
+  if (reading) row.copy = { ...(row.copy ?? {}), reading, ai: true };
   return Response.json(await idView(fresh ?? row, await anonId(false)));
 }

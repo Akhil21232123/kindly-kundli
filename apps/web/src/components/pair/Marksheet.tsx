@@ -56,7 +56,7 @@ export function Marksheet({ r, report, sheet }: { r: FreeResult; report: Report;
               <p className="ms-marks"><b><Guna n={s.score} /></b>/{s.max}</p>
             </div>
             <div className="ms-bar" aria-hidden="true"><span style={{ width: `${(s.score / s.max) * 100}%` }} /></div>
-            <blockquote className="ms-remark"><p>{s.remark[0]}</p><p>{s.remark[1]}</p></blockquote>
+            <p className="ms-remark">{s.remark}</p>
             <p className="ms-plain">{s.plain}</p>
           </li>
         ))}
@@ -67,7 +67,7 @@ export function Marksheet({ r, report, sheet }: { r: FreeResult; report: Report;
           <p className="ms-subj">Total</p>
           <p className="ms-marks ms-marks--total"><b><Guna n={sheet.total} /></b>/36</p>
         </div>
-        <blockquote className="ms-remark ms-remark--total"><p>{sheet.result[0]}</p><p>{sheet.result[1]}</p></blockquote>
+        <p className="ms-remark ms-remark--total">{sheet.result}</p>
         {sheet.uncertain && <p className="ms-plain">One birth time is missing, so a mark or two could shift.</p>}
       </div>
 
@@ -94,11 +94,12 @@ export function Marksheet({ r, report, sheet }: { r: FreeResult; report: Report;
                 <p className="ms-plain">{d.plain}</p>
                 <p className="ms-plain">{d.cancelled ? `Cancelled: ${d.reason ?? "a classical exception applies"}.` : "No classical cancellation applies. It stays a traditional flag, not a verdict."}</p>
               </>
-            ) : <p className="ms-plain">{d.id === "nadi" ? "Your Moons sit in different energy groups." : "Your Moon signs sit at a comfortable distance."} Nothing to explain here.</p>}
+            ) : <p className="ms-plain">{d.id === "nadi" ? "Your birth nakshatras fall in different Nadis." : "Your Chandra rashis sit at a favourable distance."} Nothing to explain here.</p>}
           </div>
         ))}
       </Block>
 
+      {!report.ai && <p className="ms-plain ms-source">The sections below list the computed contacts, kootas and dasha periods behind your score, each with the classical rule it rests on.</p>}
       {sec("chemistry").length > 0 && <Block id="chem" title="Chemistry"><Paras items={sec("chemistry")} /></Block>}
       {sec("communication").length > 0 && <Block id="comm" title="Communication"><Paras items={sec("communication")} /></Block>}
       {sec("fights").length > 0 && <Block id="fights" title="Fights"><Paras items={sec("fights")} /></Block>}

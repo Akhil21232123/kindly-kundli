@@ -1,37 +1,46 @@
-// Your 2027 composition + Cosmic ID copy: privacy of free views, variety, banned topics.
+// Your 2027 composition + Rashi Patra fallback facts: privacy of free views, fact lines only (no banks), English.
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { composeYear } from "../../src/lib/year/compose.ts";
-import { BANNED, LORD_COUPLETS, YONI_LINE, seeded } from "../../src/lib/copy/id-lines.ts";
-import { MONTH_LINE, THEME, YEAR_LINE, SHANI_LINE } from "../../src/lib/year/lines.ts";
+import { BANNED } from "../../src/lib/copy/id-lines.ts";
+import { SHANI_LINE, RETRO_LINE, HOUSE, BAND_WORD, FOCUS_LABEL } from "../../src/lib/year/lines.ts";
+import { HINGLISH } from "../../src/lib/writer/jyotish.ts";
+import { idFacts } from "../../src/lib/writer/id-facts.ts";
 
 const Y = JSON.parse(readFileSync(new URL("./fixtures/year-2027-riya.json", import.meta.url), "utf8"));
+const CHART = JSON.parse(readFileSync(new URL("./fixtures/chart-riya.json", import.meta.url), "utf8"));
 
-test("free 2027 view never carries the twelve months", () => {
-  const free = composeYear(Y, { focus: "love" }, "abc12345", false);
+test("free 2027 view never carries the twelve months; text slots wait for the AI, fact lines stand in", () => {
+  const free = composeYear(Y, { focus: "love" }, false);
   assert.equal("months" in free, false);
   assert.equal(free.strip.length, 12);
-  assert.ok(free.best.line && free.toughest.line);
+  assert.equal(free.headline, null);
+  assert.ok(free.shape.startsWith("A ") && free.shape.includes("Best month"));
+  assert.ok(free.best.line === null && free.best.facts.length >= 1);
+  for (const t of free.themes) { assert.equal(t.line, null); assert.match(t.fact, /from your Chandra/); }
 });
 
-test("full 2027 months are varied: no identical consecutive lines, Shani note only when a phase starts", () => {
-  const full = composeYear(Y, { focus: "career" }, "abc12345", true);
-  assert.equal(full.months.length, 12);
-  for (let i = 1; i < 12; i++) assert.notEqual(full.months[i].line, full.months[i - 1].line, `month ${i + 1} repeats`);
-  const shani = full.months.filter((m) => m.shani).length;
-  assert.ok(shani <= 2, `shani note shown ${shani} times`);
-  for (const m of full.months) assert.match(m.line, /^[A-Z]/);
+test("same chart → same 2027 (deterministic: no seeded picks); months lead with a fact line; Shani note only when a phase starts", () => {
+  const a = composeYear(Y, { focus: "career" }, true), b = composeYear(Y, { focus: "career" }, true);
+  assert.deepEqual(a, b);
+  assert.equal(a.months.length, 12);
+  for (const m of a.months) assert.match(m.facts[0], /^(Surya|Mangal|Budh|Guru|Shukra|Shani|Rahu|Ketu) in \w+, \d+(st|nd|rd|th) from Chandra/);
+  assert.ok(a.months.filter((m) => m.shani).length <= 2);
 });
 
-test("copy banks are clean (no caste/religion/body/outcome words)", () => {
-  const all = [
-    ...Object.values(LORD_COUPLETS).flat(2), ...Object.values(YONI_LINE), ...Object.values(MONTH_LINE).flat(),
-    ...Object.values(THEME).flat(), ...Object.values(YEAR_LINE).flat(), ...Object.values(SHANI_LINE),
-  ];
-  for (const l of all) assert.equal(BANNED.test(l), false, l);
+test("2027 and Rashi Patra wording is English with Jyotish terms only, and clean", () => {
+  const free = composeYear(Y, { focus: "peace" }, true);
+  const all = [JSON.stringify(free), ...Object.values(SHANI_LINE), ...Object.values(RETRO_LINE), ...Object.values(HOUSE).map((h) => h.area),
+    ...Object.values(BAND_WORD), ...Object.values(FOCUS_LABEL), JSON.stringify(idFacts(CHART))];
+  for (const l of all) { assert.equal(BANNED.test(l), false, l); assert.equal(HINGLISH.test(l), false, `${l.match(HINGLISH)?.[0]} in ${l.slice(0, 80)}`); }
 });
 
-test("seeded picks are deterministic", () => {
-  assert.equal(seeded([1, 2, 3, 4], "X1"), seeded([1, 2, 3, 4], "X1"));
+test("Rashi Patra fallback facts: labelled, Indian names, no digits (public view)", () => {
+  const f = idFacts(CHART);
+  assert.ok(f.length >= 3);
+  assert.equal(f[0].k, "Chandra nakshatra");
+  const json = JSON.stringify(f);
+  assert.equal(/\d/.test(json), false, json.match(/.{20}\d.{20}/)?.[0]);
+  assert.equal(/\b(Moon|Sun|Mars|Venus|Jupiter|Saturn|Mercury|Aries|Taurus|Gemini|Leo|Virgo|Libra|Scorpio|Sagittarius|Capricorn|Aquarius|Pisces)\b/.test(json), false, json);
 });

@@ -134,7 +134,8 @@ export function HomeFilm({ priceLine }: { priceLine: string }) {
           <div className={pending ? "hf-form-box is-pending" : "hf-form-box"}>
           {Form ? <Form geo={geo} onPending={setPending} onBack={() => setPhase("live")} onDone={(v, entered) => { setPending(false); typed.current = entered; flags.current = { arrived: false, card: false }; setArrived(false); setView(v); setSkyView(v);
             // the personal reading is written while the sky rewinds; swap it in when it lands (same layout)
-            fetch(`/api/id/${v.id}?wait=1`).then((r) => (r.ok ? r.json() : null)).then((n: IdView | null) => { if (n?.reading) setView((cur) => (cur && cur.id === n.id ? { ...cur, reading: n.reading } : cur)); }).catch(() => {}); if (v.birth?.jd && v.sky) setPhase("rewind"); else { setPhase("card"); history.replaceState(null, "", `/id/${v.id}`); } }} /> : <div className="hf-form-wait" aria-hidden="true" />}
+            const settle = (n: IdView | null) => setView((cur) => (cur && cur.id === v.id ? { ...cur, reading: n?.reading ?? cur.reading, readingComing: false } : cur));
+            if (v.readingComing) fetch(`/api/id/${v.id}?wait=1`).then((r) => (r.ok ? r.json() : null)).then(settle).catch(() => settle(null)); if (v.birth?.jd && v.sky) setPhase("rewind"); else { setPhase("card"); history.replaceState(null, "", `/id/${v.id}`); } }} /> : <div className="hf-form-wait" aria-hidden="true" />}
           </div>
         ) : phase === "card" && view ? (
           <div className="hf-card f-in">
@@ -163,7 +164,7 @@ export function ShareButton({ id, nick }: { id: string; nick: string }) {
   // Public data only: nickname, rashi, nakshatra, yoni, gana. The link carries the sharer's invite when signed in.
   async function share() {
     const url = withRef(`/id/${id}?ch=share`, ref);
-    const text = "Maine apna birth-night sky dekha. Tum bhi dekho:";
+    const text = "I just saw the sky from the night I was born. See yours:";
     window.dispatchEvent(new CustomEvent("aa:share-id", { detail: { id } }));
     let canFiles = false;
     try { canFiles = !!navigator.canShare?.({ files: [new File([""], "x.png", { type: "image/png" })] }); } catch {}

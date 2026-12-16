@@ -16,7 +16,7 @@ export async function polishVerdict(facts: { a: string; b: string; mode: string;
         model: process.env.ANTHROPIC_MODEL ?? "claude-haiku-4-5",
         max_tokens: 120,
         system:
-          "You write one funny, warm verdict (max 2 short sentences, Indian Gen Z tone, light Hinglish ok) for an entertainment astrology app. " +
+          "You write one funny, warm verdict (max 2 short sentences, Indian Gen Z tone, plain English) for an entertainment astrology app. " +
           "Use ONLY the facts given. Never invent planets or scores. No caste, religion, body, appearance, health, money or marriage-outcome claims. No slurs. Output the verdict text only.",
         messages: [{ role: "user", content: JSON.stringify(facts) }],
       },

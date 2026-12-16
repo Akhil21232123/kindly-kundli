@@ -10,10 +10,10 @@
  *  - Tara Bala (when the birth nakshatra is known): today's Moon nakshatra counted from the janma nakshatra;
  *    Vipat (3), Pratyari (5) and Naidhana (7) are tense, Sampat/Kshema/Sadhaka/Mitra/Parama Mitra supportive.
  *  - Avoid = the Moon sign having Chandrashtama today; Vibe with = the Moon sign for whom today's Moon is 11th (labha).
- * The score itself has no randomness; only the playful one-liner and chai pick are seeded per day.
+ * Nothing is random or pre-printed: the fallback line is the day's strongest computed factor (the AI line, when it
+ * arrives, words the same facts; lib/writer/daily.ts).
  */
 import { indianText } from "../indian";
-import { rng } from "../copy";
 import { NAKSHATRAS, RASHIS, SIGNS } from "./archetype";
 
 export type TransitPlanet = { sign: string; rashi: string; sign_index: number; retrograde: boolean; nakshatra?: string; degree?: number; pada?: number };
@@ -31,40 +31,12 @@ export type Transits = {
 
 export type Factor = { label: string; weight: number; key: string };
 
-const CHAI = [
-  "Adrak chai, extra kadak", "Elaichi chai in a kulhad", "Masala chai, two sugars, no regrets", "Irani chai with bun maska",
-  "Cutting chai, shared with a stranger", "Tulsi chai (healing era)", "Gur wali chai", "Kesar chai, because you deserve it",
-  "Lemongrass chai, calm and classy", "Sulaimani, no milk, no drama", "Kashmiri noon chai (pink, iconic)", "Butter chai, Ladakh style",
-];
-
 const METER = [
   { max: 25, label: "Zen Mode", emoji: "🧘" },
   { max: 50, label: "Mild Masala", emoji: "🌶️" },
   { max: 75, label: "Spicy Kalesh", emoji: "🔥" },
   { max: 101, label: "Full Daily Soap", emoji: "📺" },
 ];
-
-const LINES: Record<string, string[]> = {
-  chandrashtama: ["Chandra is 8th from yours. Everything feels personal today, even the weather app.", "Chandrashtama day: don't start fights, don't start group projects, don't start reading the comments."],
-  sadesati: ["Shani is doing a slow audit of your life. Be on time. Shani notices.", "Sade Sati vibes: lessons today, results later. Very 'character development arc'."],
-  ashtama_shani: ["Shani in your 8th: pressure builds quietly. Do the boring task first."],
-  kantaka: ["Shani in your 4th: home turf feels heavy. Call your mom anyway."],
-  mars: ["Mangal is in a fight-y spot from your Chandra. Type the reply, then don't send it.", "Mangal energy is loud today. Channel it into the gym, the deadline, or the dishes."],
-  nodes: ["Rahu-Ketu are scrambling the signal. Double-check plans before you leave."],
-  merc_rx: ["Budh vakri: your texts will be read in the worst possible tone.", "Budh vakri: your ex has your number and a reason. Stay strong."],
-  venus_rx: ["Shukra vakri (retrograde): old crushes resurface. Old crushes are old for a reason."],
-  mars_rx: ["Mangal vakri (retrograde): anger arrives late and with receipts."],
-  moon_bad: ["Chandra's in a moody spot from yours. Low battery mode is allowed."],
-  jupiter: ["Guru has your back today. Ask for the thing.", "Guru bala is on: good day to apologise first and look mature doing it."],
-  moon_good: ["Chandra is friendly today. Say yes to the plan.", "Good Chandra day: your vibe is contagious. Use it for good."],
-  calm: ["The sky is quiet for you. Suspicious. Enjoy it anyway."],
-  moon_vedha: ["Chandra is in a good house from yours, but another graha is blocking it (vedha). Good mood, slow delivery."],
-  ingress: ["A slow graha changes rashi today. New chapter energy: don't decide everything before lunch."],
-  av_strong: ["Today's Chandra lands where your chart gives it lots of Ashtakavarga support. Easy-mode day, use it."],
-  av_weak: ["Today's Chandra lands where your chart gives it little Ashtakavarga support. Keep plans small and kind."],
-  tara_bad: ["Your tara is off today. Fewer hot takes, more water.", "Tara Bala says: today is for doing, not for debating."],
-  tara_good: ["Your tara is friendly today. Ask for the thing.", "Good tara day: the universe is weirdly on your side. Don't waste it on reels."],
-};
 
 const house = (from: number, to: number) => ((to - from + 12) % 12) + 1;
 
@@ -120,13 +92,13 @@ export function ord(n: number) {
 }
 
 export function forecast(moon: number, day: string, t: Transits, janmaNak: number | null = null, moonBav: number[] | null = null) {
-  const r = rng(`${RASHIS[moon]}:${day}:forecast`);
   const factors = kaleshFactors(moon, t, janmaNak, moonBav);
   const kalesh = Math.max(3, Math.min(97, 30 + factors.reduce((s, x) => s + x.weight, 0)));
   const meter = METER.find((m) => kalesh < m.max)!;
   const top = [...factors].sort((a, b) => Math.abs(b.weight) - Math.abs(a.weight))[0];
-  const pool = LINES[top?.key ?? "calm"];
-  const oneLiner = pool[Math.floor(r() * pool.length)];
+  const hm = house(moon, t.planets.Moon.sign_index);
+  // computed, never canned: the strongest factor in words (shown until / unless the AI line arrives)
+  const oneLiner = top ? `${indianText(top.label)}.` : `Transit Chandra is ${ord(hm)} from your Chandra, and no slow graha is pressing on it today.`;
   // Avoid: people whose Moon sign is in Chandrashtama today (today's Moon is 8th from theirs): touchy all day.
   // Vibe with: people for whom today's Moon is 11th (labha bhava): generous and easy today.
   const tm = t.planets.Moon.sign_index;
@@ -134,7 +106,6 @@ export function forecast(moon: number, day: string, t: Transits, janmaNak: numbe
   const vibeIdx = (tm - 10 + 12) % 12;
   return {
     day, rashi: RASHIS[moon], sign: SIGNS[moon], kalesh, meter, oneLiner,
-    chai: CHAI[Math.floor(r() * CHAI.length)],
     avoid: { rashi: RASHIS[avoidIdx], sign: SIGNS[avoidIdx] },
     vibe: { rashi: RASHIS[vibeIdx], sign: SIGNS[vibeIdx] },
     factors: factors.sort((a, b) => b.weight - a.weight),

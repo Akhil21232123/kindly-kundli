@@ -35,6 +35,8 @@ export async function POST(req: Request) {
       if (rows[0]) await relockYears(rows[0].target_id, rows[0].check_id); // and a refunded 2027 / bundle stops opening the year
       if (rows[0]) await giftsAfterRefund(rows[0]); // a refunded gift re-locks its year; other gifted years stay open
       if (rows[0]) await q(`update match_credits set credits = used where order_id=$1`, [rows[0].id]); // refunded pack: unspent credits go
+      // refunded Daily report / pass: access is read through the paid order, so it is already gone; mark the row too
+      if (rows[0]?.product.startsWith("daily_")) await q(`update daily_passes set paid=false where id=$1`, [rows[0].target_id]);
       if (rows[0]) await track("refund", { scanId: rows[0].scan_id });
       break;
     }

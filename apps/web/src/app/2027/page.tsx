@@ -30,7 +30,7 @@ async function Pick() {
       <div className="yl-body">
         <p className="f-deva" lang="hi">आपका 2027</p>
         <Title size="l">Your 2027, <em>month by month.</em></Title>
-        <p className="yl-sub">Read from where your Moon was the night you were born, and where Shani, Guru, Rahu and Ketu walk across it next year.</p>
+        <p className="yl-sub">Read from where your Chandra was the night you were born, and where Shani, Guru, Rahu and Ketu move across it next year.</p>
         <ul className="yl-list">
           <li><b>Your best and toughest months</b><span>Gochar from your Chandra, with vedha checked</span></li>
           <li><b>Sade Sati or Dhaiya</b><span>Only if it&apos;s actually yours, with the dates</span></li>

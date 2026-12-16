@@ -4,7 +4,7 @@ import { engine, type CosmicRow } from "../cosmic";
 import { shortId } from "../server";
 import { bundleCovers } from "../pair";
 import { composeYear, type Answers, type EngineYear, type YearFree, type YearFull } from "./compose";
-import type { YearCopy } from "../writer/year";
+import { freshFree, freshMonths, type YearCopy } from "../writer/year";
 
 export const YEAR = 2027;
 export type YearRow = { id: string; cosmic_id: string; anon_id: string; year: number; answers: Answers; data: EngineYear; paid: boolean; created_at: string; copy?: YearCopy | null };
@@ -31,16 +31,18 @@ export type YearView = { id: string; cosmicId: string; nick: string; owner: bool
 /** Paid detail (all 12 months) only when unlocked. Public viewers see the free view. */
 export function yearView(row: YearRow, nick: string, viewerAnon: string | null): YearView {
   const owner = !!viewerAnon && viewerAnon === row.anon_id;
-  const content = composeYear(row.data, row.answers, row.id, row.paid && owner); // the 12 months are the buyer's only (QA v4 S2)
-  // AI-written text from the same facts replaces the bank lines when it exists (writer/year.ts)
+  const content = composeYear(row.data, row.answers, row.paid && owner); // the 12 months are the buyer's only (QA v4 S2)
+  // The AI's words from the same facts fill the text slots; without them the page shows the fact lines (compose.ts)
   const ai = row.copy;
-  if (ai?.free) {
-    content.headline = ai.free.headline;
-    content.best = { ...content.best, line: ai.free.best };
-    content.toughest = { ...content.toughest, line: ai.free.toughest };
-    content.themes = content.themes.map((t) => ({ ...t, line: ai.free!.themes[t.graha] ?? t.line }));
+  if (freshFree(ai)) {
+    const f = ai!.free!;
+    content.ai = true;
+    content.headline = f.headline;
+    content.best = { ...content.best, line: f.best };
+    content.toughest = { ...content.toughest, line: f.toughest };
+    content.themes = content.themes.map((t) => ({ ...t, line: f.themes[t.graha] ?? null }));
   }
-  if (ai?.months?.length === 12 && "months" in content) content.months = content.months.map((m, i) => ({ ...m, line: ai.months![i] }));
+  if (freshMonths(ai) && "months" in content) { content.monthsAi = true; content.months = content.months.map((m, i) => ({ ...m, line: ai!.months![i] })); }
   // Exact dasha boundaries + the nakshatra pin the birth Moon to minutes: only the owner sees the dates.
   if (!owner) content.dasha = content.dasha.map((d) => ({ ...d, from: "", to: "" }));
   return { id: row.id, cosmicId: row.cosmic_id, nick, owner, paid: row.paid, content };

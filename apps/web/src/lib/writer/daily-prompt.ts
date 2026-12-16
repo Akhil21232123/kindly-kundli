@@ -5,7 +5,8 @@
  */
 import { indianText } from "../indian";
 import type { Forecast } from "../engagement/forecast";
-import { GLOSSARY, isSpecific, styleProblems } from "./jyotish";
+import { HINGLISH, WESTERN_GRAHA } from "./daily-report";
+import { englishProblems, GLOSSARY, isSpecific, styleProblems } from "./jyotish";
 
 export type DailyCopy = { line: string; tip: string };
 export type DFact = { id: string; text: string };
@@ -37,7 +38,7 @@ export function dailyFacts(f: Forecast): DFact[] {
     F.push({ id: "D.panchang", text: `Panchang at sunrise (${p.city}): ${p.tithi.paksha} ${p.tithi.name} tithi, ${p.vara.name} (ruled by ${indianText(p.vara.lord)}), ${p.nakshatra.name} nakshatra, ${p.yoga.name} yoga${p.yoga.inauspicious ? " (traditionally inauspicious for new starts)" : ""}, ${p.karana} karana${p.karana === "Vishti" ? " (Bhadra: avoid starting things)" : ""}.` });
     if (p.rahu_kaal) F.push({ id: "D.rahu_kaal", text: `Rahu Kaal today is shown on screen with its time: the window to avoid starting new things.` });
   }
-  F.push({ id: "D.meter", text: `Kalesh meter band: ${f.meter.label}. Avoid people with ${f.avoid.rashi} Moons today (their Chandrashtama); vibe with ${f.vibe.rashi} Moons (Chandra in their 11th).` });
+  F.push({ id: "D.meter", text: `Day meter band: ${f.meter.label}. Avoid people with ${f.avoid.rashi} Moons today (their Chandrashtama); vibe with ${f.vibe.rashi} Moons (Chandra in their 11th).` });
   return F;
 }
 
@@ -46,7 +47,8 @@ export function dailyPrompt(f: Forecast, facts: DFact[]): string {
 Write JSON:
 - line: {"text", "cites"}: 2 sentences, 20-45 words. Sentence 1 names the biggest driver of the day (priority: Chandrashtama, Tara Bala, Sade Sati or Dhaiya, Ashtakavarga support, Chandra's house from theirs, vedha, a slow graha changing rashi today, vakri grahas) and explains it in a few words. Sentence 2 is the playful, specific consequence for texts, work, people or plans, ideally tied to the tithi, vara lord or nakshatra from the panchang. Cite 1-3 facts.
 - tip: {"text", "cites"}: one imperative, 6-16 words, a concrete move for today (timing around Rahu Kaal is fine, without the time), citing 1-2 facts.
-No digits, no times. Indian names only. Funny, warm, light Hinglish.
+No digits, no times.
+LANGUAGE (this overrides any style note above): plain, warm, witty English. Hindi or Sanskrit only for proper astrology terms (graha and rashi names, nakshatra, tithi, yoga, karana, vara, Rahu Kaal, Chandrashtama, Tara Bala and the tara names). No Hinglish filler ("yaar", "aur", "bas", "pakka", "matlab", "hai", "nahi"). Indian names only, never Western planet or sign names. Don't use the word "kalesh" (say friction, drama or tension).
 ${GLOSSARY.split("\n").filter((l) => /Chandrashtama|Tara Bala|Gochar|Sade Sati|Ashtakavarga|Panchang|vakri|House n from/i.test(l) || l.startsWith("GLOSSARY")).join("\n")}
 FACTS (id | fact):
 ${facts.map((x) => `${x.id} | ${x.text}`).join("\n")}`;
@@ -63,6 +65,10 @@ export function validateDaily(d: unknown, facts: DFact[], banned: RegExp): { ok:
     if (/\d/.test(t)) errors.push(`${k}: no digits or times`);
     if (banned.test(t)) errors.push(`${k}: banned topic`);
     errors.push(...styleProblems(t).map((x) => `${k}: ${x}`));
+    const eng = englishProblems(t);
+    errors.push(...eng.map((x) => `${k}: ${x}`));
+    if (!eng.length && HINGLISH.test(t)) errors.push(`${k}: Hinglish filler "${t.match(HINGLISH)?.[0]}" (plain English)`);
+    if (WESTERN_GRAHA.test(t)) errors.push(`${k}: Western planet name "${t.match(WESTERN_GRAHA)?.[0]}"`);
     const cites = o.cites.map(String);
     if (!cites.every((c) => byId.has(c))) errors.push(`${k}: unknown cite`);
     else if (k === "line" && !isSpecific(t, cites.map((c) => ({ title: byId.get(c)!.text, evidence: [] })))) errors.push(`line: too generic, name the graha / tara / tithi from the cited fact`);

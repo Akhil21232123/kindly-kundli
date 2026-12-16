@@ -11,7 +11,7 @@ import type { IdView } from "@/lib/cosmic";
 import { emptyPerson, PersonFields, personBody, personError, type PersonState } from "./PersonFields";
 import { viewBodies } from "./sky-view";
 
-const REL_LINE: Record<string, string> = { crush: "crush wala match", partner: "partner check", ex: "ex ka post-mortem", bestie: "bestie test", roommate: "roommate survival check", cofounder: "co-founder compatibility" };
+const REL_LINE: Record<string, string> = { crush: "crush match", partner: "partner check", ex: "ex post-mortem", bestie: "bestie test", roommate: "roommate survival check", cofounder: "co-founder compatibility" };
 
 export function InviteView({ v, rel, skies = [] }: { v: IdView; rel: string; skies?: { id: string; nick: string; rashi: string }[] }) {
   const router = useRouter();

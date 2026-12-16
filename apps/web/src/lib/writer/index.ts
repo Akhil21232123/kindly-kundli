@@ -7,6 +7,7 @@ import { ANON, factPool, labelsFor, personalize, type Labels } from "./facts";
 import { fallbackFree, fallbackMatch, fallbackSingle } from "./fallback";
 import { FREE_SCHEMA, freePrompt, reportPrompt } from "./prompts";
 import { assembleReport, reportCitesValid, type ContentTier, type Report } from "./report";
+import { englishProblems } from "./jyotish";
 import { validateFreeCopy, validatePart, type FreeCopy, type PartOut } from "./validate";
 
 /** In-process de-dupe of running generations (per server instance). */
@@ -20,8 +21,8 @@ function once<T>(key: string, fn: () => Promise<T>): Promise<T> {
   return p;
 }
 
-const FREE_WAIT_MS = 4500;      // AI free copy older than this is not waited for: the rule-based copy shows instantly
-const FREE_AI_TIMEOUT_MS = 8000; // background generation may still finish and be cached for the next view
+const FREE_WAIT_MS = 10_000;    // the match loader waits this long (from creation) for the AI remarks; then the structured facts show
+const FREE_AI_TIMEOUT_MS = 9000; // background generation may still finish and be cached for the next view
 const STALE_GENERATING_MS = 60_000; // > report deadline (22s) + slack
 
 // ---------------------------------------------------------------- free result
@@ -68,15 +69,22 @@ function personalizeFree(copy: FreeCopy, L: Labels): FreeCopy {
 
 /** Cached AI copy if valid; else wait briefly for an in-flight generation; else the deterministic fallback. */
 export async function getFreeCopy(row: CheckRow): Promise<{ copy: FreeCopy; ai: boolean }> {
-  const { L, facts, rel } = freeContext(row);
+  const { L, facts } = freeContext(row);
   const af = anonFacts(row, "free");
+  let since = new Date(row.created_at).getTime();
   if (row.free_copy) {
     const v = validateFreeCopy(row.free_copy, af, ANON, false); // re-validate on read: the engine facts are the truth
     if (v.ok) return { copy: personalizeFree(v.copy, L), ai: true };
+    // copy cached before the language rules (Hinglish) or the current facts: write it again once, waiting as for a new check
+    if (!("failed" in row.free_copy) && aiAvailable()) {
+      await q(`update scans set free_copy=null where id=$1`, [row.id]);
+      row = { ...row, free_copy: null };
+      since = Date.now();
+    }
   }
-  const fallback = { copy: fallbackFree(row.result, facts, L, row.id, rel), ai: false };
+  const fallback = { copy: fallbackFree(row.result, facts, L), ai: false };
   if (!aiAvailable() || row.free_copy) return fallback;
-  const left = FREE_WAIT_MS - (Date.now() - new Date(row.created_at).getTime());
+  const left = FREE_WAIT_MS - (Date.now() - since);
   if (left <= 50) return fallback;
   // Start the free copy here (first view) or join this instance's running job; if it outlives the wait, it keeps
   // running and saves the copy for later views. The DB write is first-wins, so a parallel instance can't clobber it.
@@ -110,7 +118,7 @@ export async function buildReport(row: CheckRow, tier: ContentTier): Promise<Rep
   const L = labelsFor(row);
   const rel = relOf(row.mode);
   const facts = factPool(row.result, L, tier);
-  const rules = () => assembleReport(tier, tier === "single" ? fallbackSingle(row.result, facts, L, row.id) : fallbackMatch(row.result, facts, L, row.id, rel), facts, row.result, false);
+  const rules = () => assembleReport(tier, tier === "single" ? fallbackSingle(row.result, facts, L) : fallbackMatch(row.result, facts, L), facts, row.result, false);
   if (!aiAvailable()) return rules();
 
   const { prompt, schema, spec, facts: af } = reportPrompt(row.result, tier, rel);
@@ -159,7 +167,7 @@ export async function getReport(row: CheckRow, tier: TierId, background: (fn: ()
   if (!claimed.length) return { status: "generating" };
   const run = () => once(`report:${row.id}:${ct}`, async () => {
     try {
-      const rep = await buildReport(row, ct);
+      const rep = { ...(await buildReport(row, ct)), v: REPORT_V };
       await q(`update check_reports set status='ready', content=$3, ai=$4, model=$5, ready_at=now() where check_id=$1 and tier=$2`,
         [row.id, ct, rep, rep.ai, rep.ai ? modelFor("report") : "rules"]);
     } catch (e) {
@@ -182,7 +190,22 @@ async function readReady(id: string, ct: ContentTier, mark: boolean): Promise<Re
      select content, (select count(*) from s) > 0 as first from r`,
     [id, ct, mark],
   );
+  const rep = rows[0]?.content;
+  if (rep && staleReport(rep)) {
+    // written before the 16 Dec language/structure rules (rule-based banks, or Hinglish): write it again once
+    await q(`delete from check_reports where check_id=$1 and tier=$2 and status='ready'`, [id, ct]);
+    return null;
+  }
   return rows[0] ? { status: "ready", report: rows[0].content, firstServe: rows[0].first } : null;
+}
+
+/** Report content version: 2 = English-only, structured fallback (16 Dec). */
+export const REPORT_V = 2;
+function staleReport(r: Report): boolean {
+  if ((r.v ?? 1) >= REPORT_V) return false;
+  if (!r.ai) return true;
+  const text = [r.verdict, ...r.sections.flatMap((s) => s.paragraphs.map((p) => p.text)), ...r.story.map((x) => `${x.title} ${x.body}`)].join(" ");
+  return englishProblems(text).length > 0;
 }
 
 /** Kick off report generation right after payment so it is ready (≤ 8s) by the time the client asks. */

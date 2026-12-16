@@ -6,8 +6,9 @@ import { test } from "node:test";
 import { buildFreeResult, buildMarksheet, timeline } from "../../src/lib/check-view.ts";
 import { factPool } from "../../src/lib/writer/facts.ts";
 import { fallbackFree } from "../../src/lib/writer/fallback.ts";
-import { pairTypeName, receiptLines, RECEIPT_BANKS } from "../../src/lib/copy/pair-receipt.ts";
-import { REMARK_BANKS, remark, SUBJECTS } from "../../src/lib/copy/pair-marks.ts";
+import { pairTypeName, pairTypeRule } from "../../src/lib/copy/pair-receipt.ts";
+import { DOSHA_PLAIN, MEANINGS, remark, resultLine, SUBJECTS } from "../../src/lib/copy/pair-marks.ts";
+import { HINGLISH } from "../../src/lib/writer/jyotish.ts";
 
 const FIX = JSON.parse(readFileSync(new URL("./fixture-matches.json", import.meta.url), "utf8"));
 const L = { a: "Riya", b: "Arjun" };
@@ -23,7 +24,7 @@ const withSky = (m) => {
 };
 const free = (m, id = "abcdefgh", rel = "crush") => {
   const facts = factPool(m, L, "free");
-  return buildFreeResult({ id, relationship: rel, hideNames: false, labels: L, result: m, copy: fallbackFree(m, facts, L, id, rel), facts, unlocked: null, ai: false });
+  return buildFreeResult({ id, relationship: rel, hideNames: false, labels: L, result: m, copy: fallbackFree(m, facts, L), facts, unlocked: null, ai: false });
 };
 
 test("free view JSON has no score digits: nothing outside the id and sky has a digit; no score keys", () => {
@@ -37,8 +38,8 @@ test("free view JSON has no score digits: nothing outside the id and sky has a d
     // the score's own numbers never appear anywhere in the payload, sky included
     const whole = JSON.stringify(fr);
     assert.equal(whole.includes(String(m.guna_milan.score_100)) && !JSON.stringify(sky).includes(String(m.guna_milan.score_100)), false);
-    assert.equal(fr.receipt.lines.length >= 2 && fr.receipt.lines.length <= 3, true);
     assert.match(fr.receipt.pairType, /^The /);
+    assert.ok(fr.receipt.pairRule.length > 10);
   }
 });
 
@@ -52,24 +53,27 @@ test("free sky: positions only, never the birth moment (chart.sky.jd) or dasha b
   assert.equal(free(FIX[0]).sky, null, "older checks without chart.sky fall back (page shows a live sky)");
 });
 
-test("pair copy: same id → same lines; different ids vary; ≥20 variants in the main slots", () => {
-  const m = withSky(FIX[1]);
-  const f = (id) => ({ id, relationship: "crush", a: { label: "Riya", yoni: "Horse", gana: "Deva", rashi: "Mesha" }, b: { label: "Arjun", yoni: "Monkey", gana: "Manushya", rashi: "Dhanu" } });
-  assert.deepEqual(receiptLines(f("aaaaaaaa")), receiptLines(f("aaaaaaaa")));
-  const seen = new Set(Array.from({ length: 40 }, (_, i) => receiptLines(f("id" + i)).map((l) => l.text.join(" ")).join("|")));
-  assert.ok(seen.size > 30, `variety ${seen.size}`);
-  for (const k of ["YONI_MIXED", "GANA_MIXED", "MOON"]) assert.ok(RECEIPT_BANKS[k].length >= 20, k);
-  for (const band of ["full", "good", "half", "zero"]) assert.ok(REMARK_BANKS[band].length >= 20, band);
-  const types = new Set(Array.from({ length: 60 }, (_, i) => pairTypeName(f("t" + i))));
-  assert.ok(types.size >= 20, `pair type variety ${types.size}`);
-  void m;
+test("pair type: a fixed, documented mapping from the two ganas (order-free) + relationship; tattva without ganas", () => {
+  const f = (ga, gb, rel = "crush", ra = "Mesha", rb = "Dhanu") => ({ relationship: rel, a: { gana: ga, rashi: ra }, b: { gana: gb, rashi: rb } });
+  assert.equal(pairTypeName(f("Deva", "Rakshasa")), "The Thunder-and-Rain Situationship");
+  assert.equal(pairTypeName(f("Rakshasa", "Deva")), pairTypeName(f("Deva", "Rakshasa")), "order-free");
+  assert.equal(pairTypeName(f("Manushya", "Manushya", "bestie")), "The Practical Besties");
+  assert.equal(pairTypeName(f(undefined, undefined, "partner", "Mesha", "Simha")), "The Same-Wavelength Duo", "Mesha and Simha: both Agni tattva");
+  assert.equal(pairTypeName(f(undefined, undefined, "partner", "Vrishabha", "Karka")), "The Easy-Flow Duo", "Prithvi + Jala");
+  assert.match(pairTypeRule(f("Deva", "Deva")), /ganas/);
+  const names = new Set();
+  for (const a of ["Deva", "Manushya", "Rakshasa"]) for (const b of ["Deva", "Manushya", "Rakshasa"]) names.add(pairTypeName(f(a, b)));
+  assert.equal(names.size, 6, "six gana pairs, six names");
 });
 
-test("pair copy never touches banned topics and never shows varna labels", () => {
-  const all = JSON.stringify({ RECEIPT_BANKS, REMARK_BANKS, SUBJECTS }).toLowerCase();
-  for (const w of ["caste", "brahmin", "kshatriya", "vaishya", "shudra", "religion", "hindu", "muslim", "fat", "skinny", "ugly", "dark skin", "fair", "height", "marriage will", "divorce", "pregnant", "health", "disease", "kutta", "kamina"]) {
+test("marksheet wording never touches banned topics, never shows varna labels, and is English", () => {
+  const texts = [JSON.stringify({ MEANINGS, SUBJECTS, DOSHA_PLAIN }), ...["low", "average", "good", "excellent"].map(resultLine)];
+  const all = texts.join(" ").toLowerCase();
+  for (const w of ["caste", "brahmin", "kshatriya", "vaishya", "shudra", "religion", "hindu", "muslim", "fat", "skinny", "ugly", "dark skin", "fair", "height", "marriage will", "divorce", "pregnant", "health", "disease"]) {
     assert.equal(new RegExp(`\\b${w}\\b`).test(all), false, w);
   }
+  for (const t of texts) assert.equal(HINGLISH.test(t), false, t.match(HINGLISH)?.[0]);
+  for (const k of Object.keys(SUBJECTS)) for (const band of ["full", "good", "half", "zero"]) assert.ok(MEANINGS[k][band], `${k} ${band}`);
 });
 
 test("marksheet: 8 subjects with marks out of max, total /36, doshas and Mangal; varna detail hidden", () => {
@@ -81,13 +85,14 @@ test("marksheet: 8 subjects with marks out of max, total /36, doshas and Mangal;
     assert.equal(sh.subjects.reduce((s, x) => s + x.max, 0), 36);
     assert.equal(sh.subjects.find((x) => x.id === "varna").detail, null);
     assert.equal(sh.subjects.find((x) => x.id === "nadi").detail, null);
-    for (const x of sh.subjects) assert.equal(x.remark.length, 2);
+    for (const x of sh.subjects) assert.ok(typeof x.remark === "string" && x.remark.length > 10);
     assert.equal(sh.doshas.length, 2);
     assert.equal(sh.mangal.people.length, 2);
     for (const t of sh.timeline) assert.ok(t.date > "2026-12-14" && t.date <= "2027-12-14");
   }
-  assert.deepEqual(remark("x", "yoni", 4, 4).band, "full");
-  assert.deepEqual(remark("x", "nadi", 0, 8).band, "zero");
+  assert.deepEqual(remark("yoni", 4, 4).band, "full");
+  assert.deepEqual(remark("nadi", 0, 8).band, "zero");
+  assert.match(remark("nadi", 0, 8).text, /Nadi dosha/);
 });
 
 test("timeline lists antardasha changes in the next 12 months only", () => {

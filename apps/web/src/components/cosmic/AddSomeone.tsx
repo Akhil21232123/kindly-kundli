@@ -22,7 +22,7 @@ export function AddSomeone({ id, nick, who }: { id: string; nick: string; who?: 
   const [origin, setOrigin] = useState("https://astroapocalypse.com");
   useEffect(() => { setOrigin(location.origin); warm("/api/pair"); }, []);
   const url = `${origin}/v/${id}?r=${rel}`;
-  const msg = `Mera sky vs tera sky. Kundli match karte hain? ${url}`;
+  const msg = `My birth sky vs yours. Want to match kundlis? ${url}`;
 
   async function submit(e: FormEvent) {
     e.preventDefault();

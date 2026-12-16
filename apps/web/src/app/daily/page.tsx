@@ -6,29 +6,48 @@ import { Suspense } from "react";
 import CheckinButton from "@/components/engagement/CheckinButton";
 import RashiSetup from "@/components/engagement/RashiSetup";
 import { DailyTomorrow } from "@/components/engagement/DailyTomorrow";
+import { DailyCity } from "@/components/engagement/DailyCity";
+import { DailyPay } from "@/components/engagement/DailyPay";
+import { DailyReport } from "@/components/engagement/DailyReport";
 import { ShareKit } from "@/components/share/ShareKit";
 import { BtnLink, Title } from "@/components/film";
 import "@/components/engagement/daily.css";
 import { RASHIS } from "@/lib/engagement/archetype";
-import { forecast } from "@/lib/engagement/forecast";
+import { at, hm, ORD, REPORT_SECTIONS, span, subjectOf, type DayReport } from "@/lib/engagement/day";
+import { forecast, type Forecast } from "@/lib/engagement/forecast";
 import { getStreak } from "@/lib/engagement/progress";
-import { getTransits } from "@/lib/engagement/server";
-import { dailyChoice } from "@/lib/engagement/daily-choice";
+import { getDay, getTransits } from "@/lib/engagement/server";
+import { dailyChoice, dailyPlace } from "@/lib/engagement/daily-choice";
+import { dailyEntitlement } from "@/lib/engagement/daily-pass";
 import { DailyWho } from "@/components/engagement/DailyWho";
 import { getServerUser } from "@/lib/auth-server";
 import { listMySkies } from "@/lib/cosmic";
-import { prettyDay, todayIST } from "@/lib/engagement/time";
+import { indianText } from "@/lib/indian";
+import { DAILY_PASS_DAYS, PRICE_TEXT } from "@/lib/pricing";
+import { addDays, prettyDay, todayIST } from "@/lib/engagement/time";
 import { anonId } from "@/lib/server";
-import { dailyCopy } from "@/lib/writer/daily";
+import { aiAvailable } from "@/lib/writer/ai";
+import { dailyCopy, dailyReportCopy } from "@/lib/writer/daily";
+import { reportKey } from "@/lib/writer/daily-report";
 
 type Props = { searchParams: Promise<{ rashi?: string }> };
 
 export const metadata: Metadata = {
   title: "Daily Kalesh Forecast",
-  description: "Free daily forecast from real sidereal transits and your Chandra rashi. Kalesh meter, lucky chai, who to avoid.",
+  description: "Free daily forecast from the real panchang and sidereal transits for your Chandra rashi and city: kalesh meter, Rahu Kaal, the best choghadiya, who to avoid.",
 };
 
 const tone = (k: number) => (k >= 75 ? "var(--pink-500)" : k >= 50 ? "var(--amber-400)" : "var(--trust-500)");
+
+/** The day for this city; an unknown / stale city id falls back to New Delhi instead of breaking the page. */
+async function dayFor(day: string, placeId: number | null, moon: number, nak: number | null): Promise<{ d: DayReport | null; placeId: number | null }> {
+  try { return { d: await getDay(day, placeId, moon, nak), placeId }; }
+  catch (e) {
+    // an engine without /engage/day yet (deploy order) or a hiccup: the free meter still renders, the rest waits
+    if (placeId == null) { console.error("daily day", e); return { d: null, placeId: null }; }
+    return dayFor(day, null, moon, nak);
+  }
+}
 
 async function Daily({ searchParams }: Props) {
   await io();
@@ -48,7 +67,7 @@ async function Daily({ searchParams }: Props) {
         <header className="dk-head">
           <p className="f-deva" lang="hi">रोज़ का कलेश</p>
           <Title size="l">Whose <em>day?</em></Title>
-          <p className="dk-lede">Today&apos;s real sky, counted from a Chandra rashi. One meter, one line, who to avoid. Free, every day.</p>
+          <p className="dk-lede">Today&apos;s real panchang and sky, counted from a Chandra rashi: one meter, one line, Rahu Kaal and who to avoid. Free, every day.</p>
         </header>
         <section className="f-panel dk-setup">
           <h2 className="dk-h2">{skies.length ? "Pick a sky, or a Chandra rashi" : "Pick a Chandra rashi"}</h2>
@@ -59,33 +78,63 @@ async function Daily({ searchParams }: Props) {
     );
   }
 
-  const [t, streak] = await Promise.all([getTransits(day), anon ? getStreak(anon) : null]);
-  const isMine = mine === moon;
-  const f = forecast(moon, day, t, isMine ? choice?.nak ?? null : null, isMine ? choice?.bav ?? null : null);
+  const isMine = mine === moon && !!choice;
+  const nak = isMine ? choice?.nak ?? null : null;
+  const place = await dailyPlace(isMine ? choice : null);
+  const [t, streak, { d, placeId }, ent] = await Promise.all([
+    getTransits(day), anon ? getStreak(anon) : null, dayFor(day, place.placeId, moon, nak),
+    isMine && choice ? dailyEntitlement(anon, user?.id ?? null, subjectOf(choice), day) : null,
+  ]);
+  const f = forecast(moon, day, t, nak, isMine ? choice?.bav ?? null : null);
   const c = tone(f.kalesh);
-  const p = f.panchang;
+  const who = isMine && choice?.who ? choice.who : `${f.rashi} Chandra`;
+  const fallbackCity = isMine && choice?.birthPlace ? "the birth city" : "New Delhi";
+  const me = d?.personal;
 
   return (
     <div className="dk-wrap">
       <header className="dk-head">
         <p className="dk-date">{prettyDay(day)} · Daily Kalesh</p>
         <Title size="l">{f.rashi} <em>Chandra</em></Title>
-        {isMine && <DailyWho label={choice?.who ? `For ${choice.who}` : "Your Chandra rashi"} skies={skies} current={choice?.skyId ?? null} />}
-        <p className="dk-muted">Chandra today in {f.moonTransit.rashi}{f.moonTransit.nakshatra ? `, ${f.moonTransit.nakshatra}` : ""}</p>
+        <div className="dk-chips">
+          {isMine && <DailyWho label={choice?.who ? `For ${choice.who}` : "Your Chandra rashi"} skies={skies} current={choice?.skyId ?? null} />}
+          {d && <DailyCity name={d.city.name} picked={place.source === "picked" && placeId !== null} fallback={fallbackCity} />}
+        </div>
+        <p className="dk-muted">Chandra today in {f.moonTransit.rashi}{f.moonTransit.nakshatra ? `, ${f.moonTransit.nakshatra}` : ""}{d ? ` · ${d.vara.name}, ${d.tithi.paksha} ${d.tithi.name}` : ""}</p>
       </header>
 
       <section className="f-panel dk-meter" style={{ ["--dk" as string]: c }}>
         <div className="dk-num"><CountUp to={f.kalesh} /><small>%</small></div>
         <p className="dk-band">{f.meter.label}</p>
         <div className="dk-bar" role="meter" aria-valuemin={0} aria-valuemax={100} aria-valuenow={f.kalesh} aria-label={`Kalesh meter ${f.kalesh}%: ${f.meter.label}`}><i style={{ width: `${f.kalesh}%` }} /></div>
-        {/* the page never waits on the AI: the computed bank line shows first and the AI line streams in over it */}
-        <Suspense fallback={<p className="dk-quote">&ldquo;{f.oneLiner}&rdquo;</p>}><DailyLine f={f} /></Suspense>
+        {/* the page never waits on the AI: the computed headline shows first and the AI line streams in over it */}
+        <Suspense fallback={<p className="dk-quote">{f.oneLiner}</p>}><DailyLine f={f} /></Suspense>
         <dl className="dk-facts">
-          <div><dt>Lucky chai</dt><dd>{f.chai}</dd></div>
-          <div><dt>Avoid</dt><dd>{f.avoid.rashi} Chandra<small>their Chandrashtama today</small></dd></div>
-          <div><dt>Vibe with</dt><dd>{f.vibe.rashi} Chandra<small>Chandra in their 11th</small></dd></div>
+          <div><dt>Go easy on</dt><dd>{f.avoid.rashi} Chandra<small>their Chandrashtama today</small></dd></div>
+          <div><dt>Team up with</dt><dd>{f.vibe.rashi} Chandra<small>Chandra in their 11th</small></dd></div>
+          {d && <>
+            <div><dt>Rahu Kaal · {d.city.name}</dt><dd>{span(d.kaal.rahu_kaal)}<small>no new starts</small></dd></div>
+            {d.best_window && <div><dt>Best window to start</dt><dd>{span(d.best_window)}<small>{d.best_window.name} choghadiya</small></dd></div>}
+            <div><dt>Colour of the day</dt><dd><span className="dr-swatch"><i style={{ background: d.vara.hex }} aria-hidden="true" />{d.vara.colour}</span><small>{indianText(d.vara.lord)}, lord of {d.vara.name}</small></dd></div>
+            <div><dt>Direction</dt><dd>Avoid {d.disha_shool.direction}<small>Disha Shool · free: {d.disha_shool.free.join(", ")}</small></dd></div>
+          </>}
         </dl>
       </section>
+
+      {!d ? null : ent ? (
+        <section className="dk-full" aria-label="Full day report">
+          <header className="dk-full__head">
+            <p className="f-cap">Full day report · {who}</p>
+            <p className="dk-muted dk-small">{ent.product === "daily_pass30" ? `Pass active until ${prettyDay(ent.until)}.` : "Opened for today."} Computed for {d.city.name}.</p>
+          </header>
+          <Suspense fallback={<DailyReport d={d} f={f} copy={null} pending={aiAvailable()} />}>
+            <ReportAI d={d} f={f} k={reportKey(day, f.rashi, nak, placeId)} />
+          </Suspense>
+        </section>
+      ) : isMine ? (
+        <DailyPay who={who} sections={REPORT_SECTIONS} until={prettyDay(addDays(day, DAILY_PASS_DAYS - 1))}
+          prices={{ day: PRICE_TEXT.dailyDay, pass: PRICE_TEXT.dailyPass, passSeparate: PRICE_TEXT.dailyPassSeparate, passDays: DAILY_PASS_DAYS }} />
+      ) : null}
 
       <section className="dk-actions">
         {isMine ? <CheckinButton done={!!streak?.activeToday} streak={streak?.current ?? 0} /> : <BtnLink href="/daily" block glyph="→">Get my own forecast</BtnLink>}
@@ -96,27 +145,45 @@ async function Daily({ searchParams }: Props) {
       <DailyTomorrow moon={moon} day={day} />
 
       <details className="dk-why">
-        <summary>Why today? The real transits</summary>
+        <summary>Why today? The panchang and transits</summary>
         <ul>
-          {f.factors.length ? f.factors.map((x) => <li key={x.key} data-hot={x.weight > 0 || undefined}>{x.label}</li>) : <li>No major transit pressure on your Chandra today.</li>}
+          {f.factors.length ? f.factors.map((x) => <li key={x.key + x.label} data-hot={x.weight > 0 || undefined}>{x.label}</li>) : <li>No major transit pressure on this Chandra today.</li>}
           {f.retro.length > 0 && <li>Vakri (moving backwards) today: {f.retro.join(", ")}</li>}
-          {p && <li>Panchang: {p.tithi.paksha} {p.tithi.name}, {p.vara.name}, {p.nakshatra.name} nakshatra, {p.yoga.name} yoga, {p.karana} karana</li>}
-          {p?.rahu_kaal && <li>Rahu Kaal ({p.city}): {p.rahu_kaal.start}–{p.rahu_kaal.end}. Don&apos;t start new things in this window.</li>}
+          {me && <li>Chandra Bala: transit Chandra is {ORD(me.chandra_bala.house)} from a {me.moon_rashi} Chandra ({me.chandra_bala.quality === "chandrashtama" ? "Chandrashtama" : me.chandra_bala.quality}){me.chandra_bala_later ? `; from ${at(me.chandra_bala_later.from)} it is ${ORD(me.chandra_bala_later.house)} (${me.chandra_bala_later.quality})` : ""}</li>}
+          {me?.tara_bala && <li>Tara Bala: {me.tara_bala.tara}, the {ORD(me.tara_bala.index + 1)} tara ({me.tara_bala.meaning}){me.tara_bala_later ? `; from ${at(me.tara_bala_later.from)}, ${me.tara_bala_later.tara}` : ""}</li>}
         </ul>
-        <p className="dk-muted dk-small">Positions at 06:00 IST, sidereal (Lahiri), houses counted from your Chandra. Panchang at sunrise.</p>
+        {d && <dl className="dr-kv">
+          <div><dt>Sunrise · sunset</dt><dd>{hm(d.sunrise)} · {hm(d.sunset)} ({d.city.name})</dd></div>
+          <div><dt>Vara</dt><dd>{d.vara.name}, ruled by {indianText(d.vara.lord)} ({d.vara.nature})</dd></div>
+          <div><dt>Tithi</dt><dd>{d.tithi.paksha} {d.tithi.name} · {d.tithi.class} tithi{d.tithi.ends ? `, until ${at(d.tithi.ends)}, then ${d.tithi.next?.name}` : ""}</dd></div>
+          <div><dt>Nakshatra</dt><dd>{d.nakshatra.name} pada {d.nakshatra.pada} · {d.nakshatra.label}{d.nakshatra.ends && d.nakshatra.next ? `, until ${at(d.nakshatra.ends)}, then ${d.nakshatra.next.name}` : ""}</dd></div>
+          <div><dt>Yoga</dt><dd>{d.yoga.name}{d.yoga.inauspicious ? " (inauspicious)" : ""}{d.yoga.ends && d.yoga.next ? `, until ${at(d.yoga.ends)}, then ${d.yoga.next.name}` : ""}</dd></div>
+          <div><dt>Karana</dt><dd>{d.karanas.filter((k) => !k.starts_next_day).map((k) => `${k.name}${k.vishti ? " (Bhadra)" : ""} until ${hm(k.end)}${k.next_day ? " (night)" : ""}`).join(" · ")}</dd></div>
+          <div><dt>Rahu Kaal</dt><dd>{span(d.kaal.rahu_kaal)}</dd></div>
+          <div><dt>Yamaganda · Gulika</dt><dd>{span(d.kaal.yamaganda)} · {span(d.kaal.gulika)}</dd></div>
+          <div><dt>Abhijit Muhurta</dt><dd>{d.abhijit.valid ? span(d.abhijit) : "not used on Budhavara"}</dd></div>
+          <div><dt>Disha Shool</dt><dd>{d.disha_shool.direction} · remedy: {d.disha_shool.remedy}</dd></div>
+          {(d.ingress.length > 0 || d.stations.length > 0) && <div><dt>Slow grahas today</dt><dd>{[...d.ingress.map((x) => `${indianText(x.graha)} enters ${x.to}`), ...d.stations.map((x) => `${indianText(x.graha)} turns ${x.turns === "retrograde" ? "vakri" : "direct"}`)].join(" · ")}</dd></div>}
+        </dl>}
+        <p className="dk-muted dk-small">Panchang at sunrise in {d?.city.name ?? "New Delhi"}, Drik Ganita, sidereal (Lahiri). Transits for the meter at 06:00 IST, houses counted from the Chandra.</p>
       </details>
     </div>
   );
 }
 
-async function DailyLine({ f }: { f: Parameters<typeof dailyCopy>[0] }) {
+async function DailyLine({ f }: { f: Forecast }) {
   const ai = await dailyCopy(f, 6000).catch(() => null);
   return (
     <>
-      <p className="dk-quote">&ldquo;{ai?.line ?? f.oneLiner}&rdquo;</p>
-      {ai?.tip && <p className="dk-muted dk-small">Today&apos;s move: {ai.tip}</p>}
+      <p className="dk-quote">{ai?.line ?? f.oneLiner}</p>
+      {ai?.tip && <p className="dk-move"><b>Today&apos;s move</b> {ai.tip}</p>}
     </>
   );
+}
+
+async function ReportAI({ d, f, k }: { d: DayReport; f: Forecast; k: string }) {
+  const copy = await dailyReportCopy(k, d, f).catch(() => null);
+  return <DailyReport d={d} f={f} copy={copy} />;
 }
 
 export default function DailyPage(props: Props) {
@@ -125,7 +192,7 @@ export default function DailyPage(props: Props) {
       <Suspense fallback={<CosmicLoader kind="daily" overlay={false} />}>
         <Daily {...props} />
       </Suspense>
-      <p className="f-cap f-note">For entertainment only · real Gochar, unserious advice · no health, money or marriage predictions</p>
+      <p className="f-cap f-note">For entertainment only · real panchang and Gochar, unserious advice · no health, money or marriage predictions</p>
     </main>
   );
 }

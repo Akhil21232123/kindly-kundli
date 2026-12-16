@@ -22,7 +22,7 @@ export const metadata: Metadata = {
 
 const SERVICES: OrbitService[] = [
   { key: "id", graha: "Chandra", grahaDeva: "चंद्र", deva: "आपका नक्षत्र", name: "Your sky", line: "The real sky over your birth city, the minute you were born.",
-    points: ["Moon sign, nakshatra, animal and gana", "Your full North Indian kundli", "A sky card made for sharing"], price: "Free", cta: "Rewind my sky", href: null },
+    points: ["Chandra rashi, nakshatra, yoni and gana", "Your full North Indian kundli", "A sky card made for sharing"], price: "Free", cta: "Rewind my sky", href: null },
   { key: "match", graha: "Shukra", grahaDeva: "शुक्र", deva: "कुंडली मिलान", name: "Kundli milan", line: "Both your Moons on one sky. Proper Guna Milan, roasted.",
     points: ["36-point Ashtakoota score", "Mangal Dosh, Nadi and Bhakoot checked", "Send a link, they add their own details"], price: `Free start · ${rupees(PRICE.match)} opens for both`, cta: "Match", href: "/check" },
   { key: "year", graha: "Shani", grahaDeva: "शनि", deva: "आपका 2027", name: "Your 2027", line: "Month by month, from where Shani, Guru and Rahu sit for your Chandra.",

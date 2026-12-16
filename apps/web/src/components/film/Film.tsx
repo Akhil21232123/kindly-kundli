@@ -62,9 +62,9 @@ export function Field({ label, hint, error, children, htmlFor }: { label: string
 
 /**
  * The sealed score: a sindoor wax seal. Carries NO digits, ever (CLAUDE.md rule 2, owner decision 11 Dec).
- * `label` defaults to "36 mein se · sealed".
+ * `label` defaults to "out of 36 · sealed".
  */
-export function Seal({ label = "36 mein se · sealed", size = 132, className }: { label?: string; size?: number; className?: string }) {
+export function Seal({ label = "out of 36 · sealed", size = 132, className }: { label?: string; size?: number; className?: string }) {
   const r = size / 2, id = "seal-path";
   return (
     <svg className={cx("f-seal", className)} width={size} height={size} viewBox={`0 0 ${size} ${size}`} role="img" aria-label="Score sealed until unlocked">

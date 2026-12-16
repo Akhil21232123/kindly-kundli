@@ -11,7 +11,7 @@
 import type { ChartV2, MatchV2 } from "./engine-types";
 import type { TierId } from "./pricing";
 import { cancelRule, DOSHA_PLAIN, remark, resultLine, SUBJECT_ORDER, SUBJECTS, type Band } from "./copy/pair-marks";
-import { pairTypeName, receiptLines, YONI_SANSKRIT, type Couplet } from "./copy/pair-receipt";
+import { GANA_GLOSS, pairTypeName, pairTypeRule, YONI_SANSKRIT } from "./copy/pair-receipt";
 import { chipsFor, fmtDate, type Fact, type Labels } from "./writer/facts";
 import type { Relationship } from "./writer/fallback";
 import type { FreeCopy } from "./writer/validate";
@@ -29,9 +29,11 @@ export type FreeResult = {
   hideNames: boolean;
   people: {
     key: "a" | "b"; label: string; sun: string; moonRashi: string; nakshatra: string;
-    yoni: string | null; yoniSanskrit: string | null; gana: string | null; timeKnown: boolean;
+    yoni: string | null; yoniSanskrit: string | null; gana: string | null; ganaGloss: string | null; timeKnown: boolean;
   }[];
-  receipt: { pairType: string; lines: { key: "yoni" | "gana" | "moon"; text: Couplet }[] };
+  /** pairType: fixed mapping from the two ganas + relationship (lib/copy/pair-receipt.ts); pairRule says so in one line */
+  receipt: { pairType: string; pairRule: string };
+  /** AI remarks (ai: true), or each person's most distinctive computed fact in its own words (ai: false) */
   roasts: { key: "a" | "b"; text: string; chips: string[] }[];
   teasers: { id: string; title: string }[];
   timeUnknown: boolean;
@@ -63,22 +65,19 @@ export function buildFreeResult(o: {
     return {
       key, label: o.labels[key], sun: c.sun_sign_vedic, moonRashi: c.moon.rashi, nakshatra: c.moon.nakshatra,
       yoni: c.moon.yoni ?? null, yoniSanskrit: c.moon.yoni ? YONI_SANSKRIT[c.moon.yoni] ?? null : null, gana: c.moon.gana ?? null,
+      ganaGloss: c.moon.gana ? GANA_GLOSS[c.moon.gana] ?? null : null,
       timeKnown: c.time_known,
     };
   };
   const people = [person("a"), person("b")];
-  const rf = {
-    id: o.id, relationship: o.relationship,
-    a: { label: o.labels.a, yoni: m.a.moon.yoni, gana: m.a.moon.gana, rashi: m.a.moon.rashi },
-    b: { label: o.labels.b, yoni: m.b.moon.yoni, gana: m.b.moon.gana, rashi: m.b.moon.rashi },
-  };
+  const rf = { relationship: o.relationship, a: { gana: m.a.moon.gana, rashi: m.a.moon.rashi }, b: { gana: m.b.moon.gana, rashi: m.b.moon.rashi } };
   const sa = skyChart(m.a), sb = skyChart(m.b);
   return {
     id: o.id,
     relationship: o.relationship,
     hideNames: o.hideNames,
     people,
-    receipt: { pairType: pairTypeName(rf), lines: receiptLines(rf) },
+    receipt: { pairType: pairTypeName(rf), pairRule: pairTypeRule(rf) },
     roasts: o.copy.roasts.map((r) => ({ key: r.key, text: r.text, chips: chipsFor(r.cites, byId, { free: true, text: r.text }) })),
     teasers: o.copy.teasers.map((t) => ({ id: t.id, title: t.title })),
     timeUnknown: !m.a.time_known || !m.b.time_known,
@@ -92,8 +91,8 @@ export function buildFreeResult(o: {
 // ---------------------------------------------------------------- paid: Guna Marksheet
 
 export type Marksheet = {
-  total: number; max: 36; band: MatchV2["guna_milan"]["band"]; result: Couplet; uncertain: boolean;
-  subjects: { id: string; subject: string; sanskrit: string; plain: string; score: number; max: number; band: Band; remark: Couplet; detail: string | null }[];
+  total: number; max: 36; band: MatchV2["guna_milan"]["band"]; result: string; uncertain: boolean;
+  subjects: { id: string; subject: string; sanskrit: string; plain: string; score: number; max: number; band: Band; remark: string; detail: string | null }[];
   mangal: { people: { key: "a" | "b"; label: string; flag: boolean; effective: boolean; cancellations: string[] }[]; mutual: boolean; plain: string };
   doshas: { id: "nadi" | "bhakoot"; present: boolean; cancelled: boolean; reason: string | null; plain: string }[];
   timeline: { date: string; label: string; who: "a" | "b"; text: string; approximate: boolean }[];
@@ -141,7 +140,7 @@ export function buildMarksheet(o: { id: string; result: MatchV2; labels: Labels;
   const byName = new Map(g.kootas.map((k) => [k.name, k]));
   const subjects = SUBJECT_ORDER.filter((k) => byName.has(k)).map((k) => {
     const kv = byName.get(k)!;
-    const r = remark(o.id, k, kv.score, kv.max);
+    const r = remark(k, kv.score, kv.max);
     return { id: k, ...SUBJECTS[k], score: kv.score, max: kv.max, band: r.band, remark: r.text, detail: subjectDetail(k, kv.detail) };
   });
   const mg = (key: "a" | "b") => {
@@ -152,7 +151,7 @@ export function buildMarksheet(o: { id: string; result: MatchV2; labels: Labels;
   const cm = m.compatibility.manglik as { mutual_cancellation?: boolean } | null;
   const dc = m.compatibility.dosha_cancellations;
   return {
-    total: g.total, max: 36, band: g.band, result: resultLine(o.id, g.band), uncertain: g.uncertain,
+    total: g.total, max: 36, band: g.band, result: resultLine(g.band), uncertain: g.uncertain,
     subjects,
     mangal: { people: mangalPeople, mutual: !!cm?.mutual_cancellation || (mangalPeople[0].flag && mangalPeople[1].flag), plain: DOSHA_PLAIN.mangal },
     doshas: (["nadi", "bhakoot"] as const).map((id) => ({

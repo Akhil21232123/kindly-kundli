@@ -62,6 +62,8 @@ export type Report = {
   squad?: { inviteUrl: string; members?: number };
   timeUnknown: boolean;
   ai: boolean;
+  /** content version (writer/index.ts REPORT_V); older cached reports are rewritten once */
+  v?: number;
 };
 
 function kootaLine(name: string, score: number, max: number): string {

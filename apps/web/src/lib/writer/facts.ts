@@ -110,8 +110,8 @@ export function chartFacts(c: ChartV2, side: Side, L: Labels): Fact[] {
     out.push({
       id: `chart.${side}.nakshatra`, scope: side, topic: "identity", polarity: 0, weight: 0.85,
       title: `${n}'s Moon nakshatra ${nk.nakshatra}, pada ${nk.pada}`,
-      evidence: [`ruled by ${nk.lord}, deity ${nk.deity}, symbol ${nk.symbol}`, `theme: ${nk.theme}`, `${nk.gana} gana`,
-        `pada ${nk.pada} falls in ${nk.pada_navamsa} navamsa`],
+      evidence: [`ruled by ${nk.lord}, deity ${nk.deity}, symbol ${nk.symbol}`, `theme: ${nk.theme}`,
+        `${nk.gana} gana${c.moon.yoni ? `, ${c.moon.yoni} yoni` : ""}`, `pada ${nk.pada} falls in ${nk.pada_navamsa} navamsa`],
       confidence: c.moon.uncertain?.nakshatra ? "low" : "high",
     });
   }
@@ -161,7 +161,7 @@ export function chartFacts(c: ChartV2, side: Side, L: Labels): Fact[] {
     out.push({
       id: `chart.${side}.yoga.${slug(label)}`, scope: side, topic: kema ? "emotions" : "strength", polarity: pol, weight: 0.65,
       title: `${label} yoga in ${n}'s chart${y.cancelled ? ", but cancelled" : y.strength ? ` (${y.strength})` : ""}`,
-      evidence: [...y.evidence.slice(0, 3), `rule: ${y.rule}`], confidence: y.needs_birth_time && !c.time_known ? "medium" : conf(),
+      evidence: [...y.evidence.slice(0, 3), `rule: ${y.rule}`].map(jyotishWords), confidence: y.needs_birth_time && !c.time_known ? "medium" : conf(),
     });
   }
 
@@ -214,11 +214,36 @@ export function chartFacts(c: ChartV2, side: Side, L: Labels): Fact[] {
   return out;
 }
 
+/**
+ * The engine names a few chart contacts with general astronomy words; the product speaks classical Jyotish only
+ * (owner, 16 Dec): same-rashi contact = yuti, mutual 7th = samasaptaka, 5th/9th = trikona, 6/8 = shadashtaka,
+ * elements = tattva, cardinal/fixed/mutable = chara/sthira/dvisvabhava. Applied to engine strings before anyone sees them.
+ */
+const JYOTISH_WORDS: [RegExp, string | ((m: string) => string)][] = [
+  [/\bgraha_maitri\b/gi, "Graha Maitri"], [/\b(varna|vashya|tara|yoni|gana|bhakoot|nadi) koota\b/g, (m) => m.charAt(0).toUpperCase() + m.slice(1)],
+  [/\bconjunction by sign\b/gi, "yuti (same rashi)"],
+  [/\bby conjunction, exchange or mutual aspect\b/gi, "by yuti (same rashi), parivartana (sign exchange) or mutual drishti"],
+  [/\bconjunct by sign\b/gi, "together in one rashi"],
+  [/\bopposition \(7th\)/gi, "samasaptaka (7th from each other)"],
+  [/\bSun-Moon opposition\b/g, "Surya-Chandra samasaptaka"],
+  [/\btrine \((\d+)th( from \w+)?\)/gi, "trikona ($1th$2)"],
+  [/\btrine\b/gi, "trikona"],
+  [/\bincompatible elements\b/gi, "unfriendly tattvas"],
+  [/\bcompatible elements\b/gi, "friendly tattvas"],
+  [/\bMoons in same element\b/gi, "both Chandras in the same tattva"],
+  [/\bmovable signs\b/gi, "chara rashis"], [/\bfixed signs\b/gi, "sthira rashis"], [/\bdual signs\b/gi, "dvisvabhava rashis"],
+  [/\bascendants\b/gi, "lagnas"], [/\bascendant\b/gi, "lagna"],
+  [/\b(?:same|matching) element\b/gi, "same tattva"],
+  [/\(fire, /g, "(Agni tattva, "], [/\(earth, /g, "(Prithvi tattva, "], [/\(air, /g, "(Vayu tattva, "], [/\(water, /g, "(Jala tattva, "],
+  [/, movable\)/g, ", chara rashi)"], [/, fixed\)/g, ", sthira rashi)"], [/, dual\)/g, ", dvisvabhava rashi)"],
+];
+export const jyotishWords = (s: string) => JYOTISH_WORDS.reduce((t, [rx, to]) => t.replace(rx, to as string), s);
+
 /** Pair facts: engine findings + koota and dosha facts. Paid content only. */
 export function pairFacts(m: MatchV2, L: Labels): Fact[] {
   const out: Fact[] = m.compatibility.findings.map((f) => ({
     id: f.id, scope: "pair" as const, topic: f.topic, polarity: f.polarity, weight: f.weight,
-    title: subLabels(f.title, L), evidence: f.evidence.map((e) => subLabels(e, L)), confidence: f.confidence,
+    title: jyotishWords(subLabels(f.title, L)), evidence: f.evidence.map((e) => jyotishWords(subLabels(e, L))), confidence: f.confidence,
   }));
   const g = m.guna_milan;
   out.push({

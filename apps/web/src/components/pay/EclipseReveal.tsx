@@ -43,7 +43,7 @@ export function EclipseReveal({ id, total, names, onDone }: { id: string; total:
         <g className="ecl-b-wrap"><circle cx="100" cy="60" r="34" className="ecl-b" /></g>
       </svg>
       <p className="ecl-score ecl-num" style={mode === null ? { opacity: 0 } : undefined}><Guna n={total} /><small>/36</small></p>
-      <Caption className="ecl-cap">Guna Milan · 36 mein se</Caption>
+      <Caption className="ecl-cap">Guna Milan · out of 36</Caption>
     </div>
   );
 }

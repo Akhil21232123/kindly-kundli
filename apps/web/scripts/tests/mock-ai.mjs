@@ -25,10 +25,10 @@ function answer(schema, prompt, scenario) {
   if (P.roasts) {
     const r = {
       roasts: [
-        { key: "a", text: "Person A has the stars on speed dial, yaar: snacks first, feelings later.", cites: [bad ? "chart.a.placement.pluto" : a] },
+        { key: "a", text: "Person A has the stars on speed dial: snacks first, feelings later.", cites: [bad ? "chart.a.placement.pluto" : a] },
         { key: "b", text: "Person B replies with memes and plans with vibes. Classic.", cites: [b] },
       ],
-      teasers: [{ id: "fight_trigger", title: "Who starts the kalesh" }, { id: "red_flag_ranking", title: "Red flags, ranked" }, { id: "survival_tip", title: "How to survive this" }],
+      teasers: [{ id: "fight_trigger", title: "Who starts the fight" }, { id: "red_flag_ranking", title: "Red flags, ranked" }, { id: "survival_tip", title: "How to survive this" }],
     };
     r.roasts = r.roasts.map(tag);
     return r;
@@ -41,7 +41,7 @@ function answer(schema, prompt, scenario) {
       id,
       paragraphs: [
         { text: `For ${id.replace(/_/g, " ").replace(/\d+ ?/g, "")}, Person A and Person B get a calm, funny line grounded in the cited fact.`, cites: cite() },
-        ...(id === "survival_tips" ? [{ text: "Pause before replying when the vibe heats up, yaar. It works.", cites: cite() }] : []),
+        ...(id === "survival_tips" ? [{ text: "Pause before replying when the vibe heats up. It works.", cites: cite() }] : []),
       ],
     }));
   }

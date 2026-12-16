@@ -164,8 +164,9 @@ function PairView({ r }: { r: FreeResult }) {
           <div className="pr-roasts" aria-label="Remarks on file">
             {r.roasts.map((x) => (
               <div key={x.key} className="pr-roast">
-                <Caption>Remark · {r.people.find((p) => p.key === x.key)?.label}</Caption>
+                <Caption>{r.ai ? "Remark" : "Standout in the chart"} · {r.people.find((p) => p.key === x.key)?.label}</Caption>
                 <p>{x.text}</p>
+                {r.ai && x.chips.length > 0 && <p className="pr-roast__chips">{x.chips.join(" · ")}</p>}
               </div>
             ))}
           </div>

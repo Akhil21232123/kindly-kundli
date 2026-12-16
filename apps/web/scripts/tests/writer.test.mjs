@@ -21,7 +21,7 @@ test("labels: A/B replaced, article 'A Venus period' kept", () => {
 test("writer cite validation: invented cite is rejected, missing cites rejected, valid accepted", () => {
   const m = FIX[0], L = LABELS[0];
   const facts = factPool(m, L, "free");
-  const good = fallbackFree(m, facts, L, "seed1234", "partner");
+  const good = fallbackFree(m, facts, L);
   assert.ok(validateFreeCopy(good, facts, L).ok, "fallback free copy validates");
 
   const invented = structuredClone(good);
@@ -40,7 +40,7 @@ test("writer cite validation: invented cite is rejected, missing cites rejected,
 
   const mfacts = factPool(m, L, "match");
   const ids = new Set(mfacts.map((f) => f.id));
-  const parts = fallbackMatch(m, mfacts, L, "seed1234", "partner");
+  const parts = fallbackMatch(m, mfacts, L);
   assert.ok(validatePart(parts[0], SPECS.match[0], ids).ok);
   const bad = structuredClone(parts[0]);
   bad.sections[0].paragraphs[0].cites = ["finding.that.does.not.exist"];
@@ -60,7 +60,7 @@ test("rule-based fallback: every report validates, cites exist, copy is safe (al
   for (const m of FIX) for (const L of LABELS) {
     const mfacts = factPool(m, L, "match");
     const ids = new Set(mfacts.map((f) => f.id));
-    const parts = fallbackMatch(m, mfacts, L, "x" + m.guna_milan.total, "crush");
+    const parts = fallbackMatch(m, mfacts, L);
     parts.forEach((p, i) => {
       const v = validatePart(p, SPECS.match[i], ids);
       assert.ok(v.ok, `match part ${i}: ${v.ok ? "" : v.errors.join("; ")}`);
@@ -75,7 +75,7 @@ test("rule-based fallback: every report validates, cites exist, copy is safe (al
     const sfacts = factPool(m, L, "single");
     const sids = new Set(sfacts.map((f) => f.id));
     assert.ok(sfacts.every((f) => f.scope === "a"), "single pool has only person A's own facts");
-    const sp = fallbackSingle(m, sfacts, L, "y");
+    const sp = fallbackSingle(m, sfacts, L);
     const sv = validatePart(sp[0], SPECS.single[0], sids);
     assert.ok(sv.ok, sv.ok ? "" : sv.errors.join("; "));
     const srep = assembleReport("single", sp, sfacts, m, false);
@@ -92,7 +92,7 @@ test("rule-based match report: each finding used at most once in the body; verdi
   };
   for (const m of FIX) for (const L of LABELS) for (const rel of ["partner", "crush", "bestie"]) {
     const facts = factPool(m, L, "match");
-    const parts = fallbackMatch(m, facts, L, "dd" + m.guna_milan.total + rel, rel);
+    const parts = fallbackMatch(m, facts, L);
     const sections = parts.flatMap((p) => p.sections);
     const seen = new Map();
     for (const s of sections) for (const p of s.paragraphs) for (const c of p.cites) {
@@ -101,7 +101,7 @@ test("rule-based match report: each finding used at most once in the body; verdi
       assert.ok(!seen.has(k), `${k} used in ${seen.get(k)} and ${s.id}`);
       seen.set(k, s.id);
     }
-    const single = fallbackSingle(m, factPool(m, L, "single"), L, "dd" + rel)[0].sections;
+    const single = fallbackSingle(m, factPool(m, L, "single"), L)[0].sections;
     const sc = single.flatMap((s) => s.paragraphs.flatMap((p) => p.cites)).filter((c) => c !== "chart.a.core");
     assert.equal(new Set(sc).size, sc.length, `single report reuses a finding: ${sc}`);
     const body = sections.flatMap((s) => s.paragraphs.map((p) => p.text)).join(" ");
@@ -117,7 +117,7 @@ test("rule-based match report: each finding used at most once in the body; verdi
 test("FreeResult carries no score data at all (sealed: no digit, no digit count)", () => {
   for (const m of FIX) for (const L of LABELS) {
     const facts = factPool(m, L, "free");
-    const copy = fallbackFree(m, facts, L, "seed" + m.guna_milan.total, "partner");
+    const copy = fallbackFree(m, facts, L);
     const fr = buildFreeResult({ id: "abcdefgh", relationship: "partner", hideNames: L.a === "Person A", labels: L, result: m, copy, facts, unlocked: null, ai: false });
     assert.equal("score" in fr, false);
     const { sky, ...rest } = fr;
@@ -141,7 +141,7 @@ test("fuzz: 40 random engine pairs → fallback free + reports validate, no scor
       body: JSON.stringify({ a: person(), b: person() }) }).then((r) => r.json());
     const L = LABELS[i % 2];
     const ff = factPool(m, L, "free");
-    const copy = fallbackFree(m, ff, L, "f" + i, ["partner", "crush", "ex", "bestie", "cofounder", "roommate"][i % 6]);
+    const copy = fallbackFree(m, ff, L);
     assert.ok(validateFreeCopy(copy, ff, L).ok, JSON.stringify(validateFreeCopy(copy, ff, L)));
     const fr = buildFreeResult({ id: "abcdefgh", relationship: "partner", hideNames: false, labels: L, result: m, copy, facts: ff, unlocked: null, ai: false });
     const { sky, ...rest } = fr; // sky = real-sky positions for the pair scene (no score data)
@@ -149,12 +149,12 @@ test("fuzz: 40 random engine pairs → fallback free + reports validate, no scor
     assert.equal("score" in fr, false);
     const mf = factPool(m, L, "match");
     const ids = new Set(mf.map((f) => f.id));
-    fallbackMatch(m, mf, L, "m" + i, "partner").forEach((p, k) => {
+    fallbackMatch(m, mf, L).forEach((p, k) => {
       const v = validatePart(p, SPECS.match[k], ids);
       assert.ok(v.ok, `pair ${i} part ${k}: ${v.ok ? "" : v.errors.join("; ")}`);
     });
     const sf = factPool(m, L, "single");
-    const sv = validatePart(fallbackSingle(m, sf, L, "s" + i)[0], SPECS.single[0], new Set(sf.map((f) => f.id)));
+    const sv = validatePart(fallbackSingle(m, sf, L)[0], SPECS.single[0], new Set(sf.map((f) => f.id)));
     assert.ok(sv.ok, `pair ${i} single: ${sv.ok ? "" : sv.errors.join("; ")}`);
   }
 });
@@ -163,7 +163,7 @@ test("rule-based report for bestie/cofounder/roommate never uses dating language
   const ROMANTIC = /\b(dates?|dating|romance|romantic|spark|attraction)\b/i;
   for (const m of FIX) for (const rel of ["bestie", "cofounder", "roommate"]) for (const seed of ["p1", "p2", "p3"]) {
     const L = LABELS[0];
-    const parts = fallbackMatch(m, factPool(m, L, "match"), L, seed + rel, rel);
+    const parts = fallbackMatch(m, factPool(m, L, "match"), L);
     // Fact titles come from the engine; only our own closing lines/tips/fixes must stay platonic.
     const facts = factPool(m, L, "match");
     for (const p of parts) for (const s of p.sections) for (const para of s.paragraphs) {

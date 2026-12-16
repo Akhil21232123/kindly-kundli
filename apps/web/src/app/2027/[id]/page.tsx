@@ -11,7 +11,7 @@ import type { ReactNode } from "react";
 import { yearPeople } from "@/lib/year/people";
 import { YearOrrery } from "@/components/year/YearOrrery";
 import { YearPay } from "@/components/year/YearPay";
-import { YearBody, YearStrip } from "@/components/year/YearView";
+import { YearBody, YearMonths, YearStrip } from "@/components/year/YearView";
 import { getCosmicId } from "@/lib/cosmic";
 import { ID_RE } from "@/lib/features/input";
 import { PRICE, rupees } from "@/lib/pricing";
@@ -35,54 +35,65 @@ async function Year({ params }: P) {
   const c = await getCosmicId(row.cosmic_id);
   const anon = await anonId(false);
   const nick = c?.nick ?? "";
-  const bank = yearView(row, nick, anon);
+  const base = yearView(row, nick, anon); // computed facts only: the orrery, the band and the 12-month strip show at once
   // owner: "Riya's 2027 · change" → any of their skies, or someone new
-  const who = bank.owner ? <PersonSwitch label={`${nick}'s 2027`} current={row.cosmic_id} items={await yearPeople()} newHref="/2027/new?new=1" title="Whose 2027?" /> : null;
+  const who = base.owner ? <PersonSwitch label={`${nick}'s 2027`} current={row.cosmic_id} items={await yearPeople()} newHref="/2027/new?new=1" title="Whose 2027?" /> : null;
   return (
     <main className="contents">
       <section className="yh">
-        <YearOrrery highlight={bank.content.best.month} />
-        {/* the text streams: backup lines first, then the AI writing from the same computed facts */}
-        <Suspense fallback={<Hero v={bank} who={who} />}><AiHero row={row} nick={nick} anon={anon} who={who} /></Suspense>
+        <YearOrrery highlight={base.content.best.month} />
+        {/* the words wait for the AI reading behind a quiet line (never a pre-written paragraph); without it, the fact lines */}
+        <Suspense fallback={<Hero v={base} who={who} waiting />}><AiHero row={row} nick={nick} anon={anon} who={who} /></Suspense>
       </section>
-      <div className="yv" style={{ paddingBottom: 0 }}><YearStrip c={bank.content} /></div>
-      <Suspense fallback={<Body v={bank} />}><AiBody row={row} nick={nick} anon={anon} /></Suspense>
+      <div className="yv" style={{ paddingBottom: 0 }}><YearStrip c={base.content} /></div>
+      <Suspense fallback={<div className="yv"><CosmicLoader kind="year" overlay={false} /></div>}><AiBody row={row} nick={nick} anon={anon} /></Suspense>
       <EntertainmentNote />
     </main>
   );
 }
 
-async function withAi(row: YearRow, nick: string, anon: string | null, months: boolean): Promise<YearView> {
-  const r: YearRow = { ...row };
-  const free = await within(generateYearFree(r), 9000);
-  if (free) r.copy = { ...(r.copy ?? {}), free };
-  if (months && r.paid && anon === r.anon_id) {
-    const m = await within(generateYearMonths(r), 40000);
-    if (m) r.copy = { ...(r.copy ?? {}), months: m };
-  }
-  return yearView(r, nick, anon);
+const FREE_WAIT_MS = 10_000, MONTHS_WAIT_MS = 40_000;
+async function withFree(row: YearRow): Promise<YearRow> {
+  const free = await within(generateYearFree(row), FREE_WAIT_MS);
+  return free ? { ...row, copy: { ...(row.copy ?? {}), free } } : row;
 }
-async function AiHero({ row, nick, anon, who }: { row: YearRow; nick: string; anon: string | null; who: ReactNode }) { return <Hero v={await withAi(row, nick, anon, false)} who={who} />; }
-async function AiBody({ row, nick, anon }: { row: YearRow; nick: string; anon: string | null }) { return <Body v={await withAi(row, nick, anon, true)} />; }
+async function AiHero({ row, nick, anon, who }: { row: YearRow; nick: string; anon: string | null; who: ReactNode }) {
+  return <Hero v={yearView(await withFree(row), nick, anon)} who={who} />;
+}
+async function AiBody({ row, nick, anon }: { row: YearRow; nick: string; anon: string | null }) {
+  const r = await withFree(row);
+  const v = yearView(r, nick, anon);
+  // the paid twelve months stream on their own (a longer write), behind their own loader
+  const months = "months" in v.content
+    ? <Suspense fallback={<CosmicLoader kind="year" overlay={false} note="Writing your twelve months, each from its own Gochar, dasha and Shani phase." />}><AiMonths row={r} nick={nick} anon={anon} /></Suspense>
+    : null;
+  return <Body v={v} months={months} />;
+}
+async function AiMonths({ row, nick, anon }: { row: YearRow; nick: string; anon: string | null }) {
+  const m = await within(generateYearMonths(row), MONTHS_WAIT_MS);
+  const v = yearView(m ? { ...row, copy: { ...(row.copy ?? {}), months: m } } : row, nick, anon);
+  return "months" in v.content ? <YearMonths c={v.content} /> : null;
+}
 
-function Hero({ v, who }: { v: YearView; who: ReactNode }) {
+function Hero({ v, who, waiting }: { v: YearView; who: ReactNode; waiting?: boolean }) {
   const y = v.content;
   return (
     <div className="yh-ui">
       {who && <div className="yh-who">{who}</div>}
       <Caption tone="bright">{who ? "" : `${v.nick}'s 2027 · `}Chandra {y.moon.rashi} · {y.moon.nakshatra}</Caption>
       <Title size="xl" as="h1">2027</Title>
-      <p className="yh-word">{y.word}</p>
-      <p className="yh-line">{y.headline}</p>
+      <p className="yh-word">{y.word} year</p>
+      {waiting ? <p className="yh-line yh-line--wait" role="status"><span className="idc-dots" aria-hidden="true"><i /><i /><i /></span>Reading your Gochar…</p>
+        : <p className="yh-line">{y.headline ?? y.shape}</p>}
       <Caption>Read through: {y.focus}</Caption>
     </div>
   );
 }
 
-function Body({ v }: { v: YearView }) {
+function Body({ v, months }: { v: YearView; months: ReactNode }) {
   return (
     <>
-      <YearBody c={v.content} pay={v.owner && !v.paid ? (
+      <YearBody c={v.content} months={months} pay={v.owner && !v.paid ? (
         <YearPay product="year_full" targetId={v.id} price={rupees(PRICE.year)} title="All twelve months of your 2027"
           perks={["Each month written for you from your Gochar", "Every Shani, Guru, Rahu-Ketu shift and retrograde, dated", "Read through the lens you picked"]}
           description="Your 2027, full year" />

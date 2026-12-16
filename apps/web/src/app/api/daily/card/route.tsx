@@ -3,7 +3,7 @@ import { ogFonts, skySvg } from "@/lib/og/sky";
 import { SITE_URL } from "@/lib/site/url";
 import { RASHIS } from "@/lib/engagement/archetype";
 import { forecast } from "@/lib/engagement/forecast";
-import { getTransits } from "@/lib/engagement/server";
+import { getDay, getTransits } from "@/lib/engagement/server";
 import { addDays, isDay, prettyDay, todayIST } from "@/lib/engagement/time";
 
 // GET /api/daily/card?rashi=Mesha&date=YYYY-MM-DD -> 9:16 PNG. No personal data: only rashi + date.
@@ -13,7 +13,8 @@ export async function GET(req: Request) {
   const day = sp.get("date") ?? todayIST();
   const today = todayIST();
   if (moon < 0 || !isDay(day) || day < addDays(today, -60) || day > addDays(today, 2)) return new Response("bad request", { status: 400 });
-  const f = forecast(moon, day, await getTransits(day));
+  const [t, d] = await Promise.all([getTransits(day), getDay(day, null, null, null).catch(() => null)]);
+  const f = forecast(moon, day, t);
   const W = 1080, H = 1920;
   const hot = f.kalesh >= 75, warm = f.kalesh >= 50;
   const tone = hot ? "#D9532F" : warm ? "#D8B56A" : "#A9C79B";
@@ -34,7 +35,7 @@ export async function GET(req: Request) {
 
           <div style={{ display: "flex", flexDirection: "column" }}>
             <div style={{ display: "flex", fontSize: 34, color: "#D8B56A" }}>Daily Kalesh forecast</div>
-            <div style={{ display: "flex", fontSize: 110, fontWeight: 700, letterSpacing: -4, lineHeight: 1.02, marginTop: 10 }}>{`${f.rashi} Moon`}</div>
+            <div style={{ display: "flex", fontSize: 110, fontWeight: 700, letterSpacing: -4, lineHeight: 1.02, marginTop: 10 }}>{`${f.rashi} Chandra`}</div>
 
             <div style={{ display: "flex", alignItems: "flex-end", marginTop: 60 }}>
               <div style={{ display: "flex", fontSize: 240, fontWeight: 700, lineHeight: 0.9, letterSpacing: -10, color: tone }}>{f.kalesh}</div>
@@ -47,12 +48,12 @@ export async function GET(req: Request) {
               <div style={{ display: "flex", width: `${f.kalesh}%`, height: 16, borderRadius: 8, background: tone }} />
             </div>
 
-            <div style={{ display: "flex", fontSize: 48, fontWeight: 700, marginTop: 64, lineHeight: 1.25 }}>{`“${f.oneLiner}”`}</div>
+            <div style={{ display: "flex", fontSize: 48, fontWeight: 700, marginTop: 64, lineHeight: 1.25 }}>{f.oneLiner}</div>
 
             <div style={{ display: "flex", flexWrap: "wrap", gap: 18, marginTop: 56 }}>
-              <div style={chip}>{`Lucky chai: ${f.chai}`}</div>
-              <div style={chip}>{`Avoid: ${f.avoid.rashi} Moons`}</div>
-              <div style={chip}>{`Vibe with: ${f.vibe.rashi}`}</div>
+              <div style={chip}>{`Go easy on: ${f.avoid.rashi} Chandra`}</div>
+              <div style={chip}>{`Team up with: ${f.vibe.rashi} Chandra`}</div>
+              {d && <div style={chip}>{`Colour: ${d.vara.colour} (${d.vara.name})`}</div>}
             </div>
           </div>
 

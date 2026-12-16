@@ -15,6 +15,9 @@ export const PRODUCTS = {
   match_pack3:   { paise: PRICE.pack3,  label: "3-match pack", table: null, sold: true },
   // Gift a 2027 (migration 0015): a `gifts` row; the friend's next 2027 opens in full (lib/gift.ts)
   year_gift:     { paise: PRICE.year,   label: "Gift: someone's 2027, full year", table: "gifts", sold: true },
+  // Daily Kalesh (migration 0016): a `daily_passes` row; entitlement is read through the paid order (lib/engagement/daily-pass.ts)
+  daily_day:     { paise: PRICE.dailyDay,  label: "Daily Kalesh: full day report", table: "daily_passes", sold: true },
+  daily_pass30:  { paise: PRICE.dailyPass, label: "Daily Kalesh: 30-day pass", table: "daily_passes", sold: true },
   // legacy, not sold
   single_scan:   { paise: TIERS.single.paise, label: "Single Scan", table: "scans", sold: false },
   roast_pack:    { paise: TIERS.single.paise, label: "Rashi Roast pack", table: "roasts", sold: false },

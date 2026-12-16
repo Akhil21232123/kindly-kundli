@@ -10,10 +10,10 @@ import { Btn, Caption, Title } from "@/components/film";
 
 type Q = { key: "focus" | "status" | "life" | "lesson"; q: string; sub: string; options: [string, string][]; optional?: boolean };
 const QS: Q[] = [
-  { key: "focus", q: "2027 mein sabse zyada kya chahiye?", sub: "We'll read the year through this lens.", options: [["love", "Pyaar"], ["career", "Career / padhai"], ["self", "Khud pe kaam"], ["peace", "Sukoon"], ["people", "Dost & family"]] },
-  { key: "status", q: "Abhi life mein kya scene hai?", sub: "So the advice fits your days.", options: [["student", "Student"], ["working", "Working"], ["figuring", "Figuring it out"]] },
-  { key: "life", q: "Dil ka status?", sub: "Optional. Only used to word the love months.", options: [["single", "Single"], ["situationship", "Situationship"], ["committed", "Committed"], ["complicated", "It's complicated"], ["skip", "Skip"]], optional: true },
-  { key: "lesson", q: "2026 ne sabse zyada kya sikhaya?", sub: "We'll carry it into the year.", options: [["patience", "Patience"], ["letting_go", "Letting go"], ["saying_no", "Saying no"], ["trusting_me", "Trusting myself"], ["showing_up", "Showing up"]] },
+  { key: "focus", q: "What do you want most from 2027?", sub: "We'll read the year through this lens.", options: [["love", "Love"], ["career", "Career / studies"], ["self", "Working on myself"], ["peace", "Peace of mind"], ["people", "Friends & family"]] },
+  { key: "status", q: "Where are you in life right now?", sub: "So the advice fits your days.", options: [["student", "Student"], ["working", "Working"], ["figuring", "Figuring it out"]] },
+  { key: "life", q: "Relationship status?", sub: "Optional. Only used to word the love months.", options: [["single", "Single"], ["situationship", "Situationship"], ["committed", "Committed"], ["complicated", "It's complicated"], ["skip", "Skip"]], optional: true },
+  { key: "lesson", q: "What did 2026 teach you most?", sub: "We'll carry it into the year.", options: [["patience", "Patience"], ["letting_go", "Letting go"], ["saying_no", "Saying no"], ["trusting_me", "Trusting myself"], ["showing_up", "Showing up"]] },
 ];
 
 export function YearQuestions({ cosmicId, nick, person }: { cosmicId: string; nick: string; person?: ReactNode }) {

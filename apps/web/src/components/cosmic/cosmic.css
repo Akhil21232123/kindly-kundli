@@ -4,6 +4,16 @@
 .idc-gana { color: var(--text-muted); font-weight: 400; }
 .idc-facts { margin-top: 10px; }
 .idc-read { margin-top: 10px; font-size: 17px; line-height: 1.5; color: var(--text-secondary); max-width: 40ch; }
+.idc-read--wait { display: flex; align-items: center; gap: 10px; font-size: 15px; color: var(--text-muted); }
+.idc-dots { display: inline-flex; gap: 4px; }
+.idc-dots i { width: 5px; height: 5px; border-radius: 50%; background: var(--amber-400); animation: idc-dot 1.2s var(--ease-film, ease) infinite; }
+.idc-dots i:nth-child(2) { animation-delay: .15s; } .idc-dots i:nth-child(3) { animation-delay: .3s; }
+@keyframes idc-dot { 0%, 100% { opacity: .25; transform: translateY(0); } 40% { opacity: 1; transform: translateY(-3px); } }
+@media (prefers-reduced-motion: reduce) { .idc-dots i { animation: none; opacity: .7; } }
+.idc-list { margin-top: 12px; width: 100%; max-width: 44ch; display: grid; text-align: left; }
+.idc-list > div { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.4fr); gap: 12px; padding: 8px 0; border-top: 1px dashed var(--border-default); }
+.idc-list dt { font-size: 12px; color: var(--text-faint); padding-top: 2px; }
+.idc-list dd { font-size: 14.5px; line-height: 1.4; color: var(--text-secondary); }
 .idc-actions { width: 100%; display: grid; gap: 10px; margin-top: 16px; }
 
 .hf-top { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
