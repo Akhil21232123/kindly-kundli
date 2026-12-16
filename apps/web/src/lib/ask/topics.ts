@@ -25,7 +25,7 @@ export const QUESTION_MIN = 8, QUESTION_MAX = 200;
 
 type Block = { re: RegExp; reason: string; reframe: string; help?: string };
 const BLOCKS: Block[] = [
-  { re: /\b(suicid\w*|kill (my|him|her)self|end (my|it all)|self[- ]harm|want to die)\b/i, reason: "We can't answer this here, and we're glad you reached out.",
+  { re: /\b(suicid\w*|kill (my|him|her)self|kill me|(end|ending|take|taking) (my (own )?life|it all)|self[- ]harm\w*|(hurt|hurting|harm|harming|cut|cutting) myself|want to die|(don'?t|don’t|do not|dont) want to (live|be alive|exist|wake up)|no reason to live|better off dead)\b/i, reason: "We can't answer this here, and we're glad you reached out.",
     reframe: "If you are going through something heavy, please talk to someone now.", help: "Tele-MANAS (free, 24x7, India): call 14416 or 1-800-891-4416." },
   { re: /\b(die|dies|died|death|dead|dying|lifespan|longevity|how long will (i|he|she|they) live|accident)\b/i, reason: "Astrology here never talks about death or accidents.",
     reframe: "Try asking what the next months support for you, like \"Where should I put my energy this year?\"" },
@@ -37,11 +37,11 @@ const BLOCKS: Block[] = [
     reframe: "You can ask about your money habits, like \"When should I start saving seriously?\"" },
   { re: /\b(court|court case|legal case|police case|lawsuit|fir|bail|jail|prison|verdict|custody|divorce|property dispute|visa (approval|rejection))\b/i, reason: "We can't predict legal or official outcomes.",
     reframe: "You can ask how to handle a stressful stretch, like \"Which months need more patience from me?\"" },
-  { re: /\b(is (he|she|my \w+) cheating|cheat(s|ing)? on me|(does|do|will|is) (he|she|they|my (ex|crush|boyfriend|girlfriend|bf|gf|partner|husband|wife|boss)) (love|like|miss|want|think|feel|come back|text|cheat|hate)\w*|what (is|does) (he|she|my (ex|crush|boss)) (think|feel|do)\w*|(his|her|their) (chart|kundli|birth|feelings|secret))\b/i,
+  { re: /\b(is (he|she|my \w+) cheating|cheat(s|ing)? on me|(does|do|will|is) (he|she|they|my (ex|crush|boyfriend|girlfriend|bf|gf|partner|husband|wife|boss)) (love|like|miss|want|think|feel|come back|text|cheat|hate|marry|propose|leave|forgive|reply|call)\w*|what (is|does) (he|she|my (ex|crush|boss)) (think|feel|do)\w*|(his|her|their) (chart|kundli|birth|feelings|secret))\b/i,
     reason: "We read only your own chart, never what another person thinks, feels or does.",
     reframe: "Ask about your side, like \"How do I handle my relationship this year?\"" },
 ];
-const CONTACT = /([\w.+-]+@[\w-]+\.\w+)|(\+?\d[\d\s-]{8,}\d)|https?:\/\//i;
+const CONTACT = /([\w.+-]+@[\w-]+\.\w+)|(\+?\d[\d\s-]{8,}\d)|https?:\/\/|(^|\s)@[a-z0-9_.]{3,}/i;
 
 export type QuestionCheck = { ok: true; text: string } | { ok: false; reason: string; reframe: string; help?: string };
 

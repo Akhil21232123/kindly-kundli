@@ -25,8 +25,13 @@ test("question guard: blocks health, death, pregnancy, gambling, legal, other pe
   }
   const s = checkQuestion("I want to die, what does my chart say?");
   assert.ok(!s.ok && s.help?.includes("14416"), "a crisis line for self-harm words");
+  for (const q of ["I don't want to live anymore", "I want to hurt myself", "Honestly I'm better off dead", "Thinking of ending my life"]) {
+    const h = checkQuestion(q);
+    assert.ok(!h.ok && h.help?.includes("14416"), q);
+  }
+  for (const q of ["Will she marry me this year?", "My insta is @tara_22, check it"]) assert.equal(checkQuestion(q).ok, false, q);
   for (const q of ["Is this a good year to switch jobs?", "Should I start my own business or keep my job?", "When is a supportive window for marriage talks?",
-    "Should I plan a master's abroad?", "How do I handle my relationship this year?", "Just in case, is this a good time to move house?", "Should I become a lawyer?"]) {
+    "Should I plan a master's abroad?", "How do I handle my relationship this year?", "Just in case, is this a good time to move house?", "Should I become a lawyer?", "Should I end my internship early?"]) {
     assert.equal(checkQuestion(q).ok, true, q);
   }
   assert.equal(checkQuestion("hi").ok, false);

@@ -88,7 +88,7 @@ export async function declineCrush(c: Crush, anon: string): Promise<void> {
     await q(`delete from cosmic_ids where id=$1 and anon_id=$2`, [c.to_cosmic, anon])
       .catch(() => q(`update cosmic_ids set input='{}'::jsonb where id=$1 and anon_id=$2`, [c.to_cosmic, anon]));
   }
-  await q(`update crush_invites set status='declined', check_id=null, to_cosmic=null, closed_at=now() where id=$1`, [c.id]);
+  await q(`update crush_invites set status='declined', check_id=null, to_cosmic=null, to_anon=null, closed_at=now() where id=$1`, [c.id]);
   await track("crush_declined", { anon, scanId: c.id });
 }
 

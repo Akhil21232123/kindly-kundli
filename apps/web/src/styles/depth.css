@@ -63,8 +63,9 @@
     .kd-chart .kd-l { stroke-dasharray: 2000; animation: kd-draw linear both; animation-timeline: view(); animation-range: entry 10% cover 40%; }
     @keyframes kd-draw { from { stroke-dashoffset: 2000; } to { stroke-dashoffset: 0; } }
 
-    /* section headings rise out of a mask */
-    main h2.f-title, .hb h2.f-title, .po-name {
+    /* section headings rise out of a mask (never a panel's own title: a pay panel's heading must always be readable,
+       it was blank whenever the panel was captured or entered from below the fold) */
+    main h2.f-title:not(.f-panel *):not(.pw *), .hb h2.f-title, .po-name {
       animation: title-rise linear both; animation-timeline: view(); animation-range: entry 0% entry 70%;
     }
     @keyframes title-rise { from { clip-path: inset(0 0 100% 0); translate: 0 18px; opacity: .2; } to { clip-path: inset(0 0 -10% 0); translate: 0 0; opacity: 1; } }
