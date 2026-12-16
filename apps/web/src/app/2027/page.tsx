@@ -1,13 +1,12 @@
 import type { Metadata } from "next";
-import { Go } from "@/components/ux/Go";
+import { YearWho } from "@/components/year/YearWho";
+import { yearPeople } from "@/lib/year/people";
 import { CosmicLoader } from "@/components/loader/CosmicLoader";
 import { Suspense } from "react";
 import { connection } from "next/server";
 import { BtnLink, Title } from "@/components/film";
 import { YearOrrery } from "@/components/year/YearOrrery";
 import { PRICE_TEXT } from "@/lib/pricing";
-import { q } from "@/lib/db";
-import { anonId } from "@/lib/server";
 
 export const metadata: Metadata = { title: "Your 2027", description: "Your 2027 by Gochar from your Chandra, Sade Sati / Dhaiya and your dasha periods. Free preview." };
 
@@ -17,13 +16,10 @@ export default function Page() {
 
 async function Pick() {
   await connection();
-  const anon = await anonId(false);
-  if (anon) {
-    const y = (await q<{ id: string }>(`select id from years where anon_id=$1 order by created_at desc limit 1`, [anon]))[0];
-    if (y) return <main className="yl f-grain"><Go to={`/2027/${y.id}`} label="Opening your 2027" /></main>;
-    const c = (await q<{ id: string }>(`select id from cosmic_ids where anon_id=$1 and from_id is null order by created_at desc limit 1`, [anon]))[0]; // own sky, not someone they added
-    if (c) return <main className="yl f-grain"><Go to={`/2027/new?c=${c.id}`} label="Opening your 2027" /></main>;
-  }
+  // Never jump straight into someone's 2027 (it picked the newest sky, often a person they added): ask "Whose 2027?"
+  // with their skies one tap away (owner, 16 Dec). First-timers get the intro below.
+  const people = await yearPeople();
+  if (people.length) return <main className="contents"><YearWho items={people} form={false} /></main>;
   return (
     <main className="yl f-grain">
       <div className="yl-orrery"><YearOrrery /></div>
