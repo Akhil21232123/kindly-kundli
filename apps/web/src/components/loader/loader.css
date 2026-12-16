@@ -12,13 +12,6 @@ html[data-cl-lock] { overflow: hidden; }
 @keyframes cl-rise { from { opacity: 0; transform: scale(.86) translateY(14px); } }
 @keyframes cl-up { from { opacity: 0; transform: translateY(10px); } }
 
-/* progress ring: fills step by step (--p, 0..1), closes on the finish */
-.cl-prog { position: absolute; inset: -6%; width: 112%; height: 112%; overflow: visible; transform: rotate(-90deg); pointer-events: none; }
-.cl-prog circle { fill: none; stroke-width: 1.4; }
-.cl-prog__t { stroke: rgba(237, 233, 225, .08); }
-.cl-prog__v { stroke: var(--amber-400); stroke-linecap: round; stroke-dasharray: 100; stroke-dashoffset: calc(100 - var(--p, 0) * 100);
-  filter: drop-shadow(0 0 4px rgba(216, 181, 106, .7)); transition: stroke-dashoffset 1.1s var(--ease-out); }
-.cl--inline .cl-prog { display: none; }
 /* a soft bloom behind the art each time a step lands (re-keyed per step) */
 .cl-glow { position: absolute; inset: 8%; border-radius: 50%; pointer-events: none;
   background: radial-gradient(circle, rgba(216, 181, 106, .22), rgba(216, 181, 106, 0) 65%); animation: cl-glow-in 1.2s var(--ease-out) both; }
@@ -31,7 +24,6 @@ html[data-cl-lock] { overflow: hidden; }
 .cl--leaving { pointer-events: none; animation: cl-out .3s ease-in both; }
 .cl--leaving .cl-stage, .cl--leaving .cl-steps, .cl--leaving .cl-meta { animation: none; }
 .cl--leaving.cl--done { animation: cl-out .45s var(--ease-in-out) .42s both; }
-.cl--done .cl-prog__v { transition-duration: .35s; }
 .cl--done .cl-art { animation: cl-done-art .8s var(--ease-out) both; }
 .cl--done .cl-burst { animation: cl-burst .7s var(--ease-out) .25s both; }
 .cl--done .cl-step--finish { color: var(--amber-400); animation: cl-up .35s var(--ease-out) .1s both; }
@@ -65,58 +57,59 @@ html[data-cl-lock] { overflow: hidden; }
 /* the joke line (a spinner in words), re-keyed per verb so it fades in */
 .cl-verb { margin-top: -8px; font: italic 500 14px/1.3 var(--font-body); color: var(--text-muted); animation: cl-verb .5s var(--ease-out) both; }
 @keyframes cl-verb { from { opacity: 0; transform: translateY(5px); } }
-/* progress bar + step counter */
-.cl-meta { display: grid; justify-items: center; gap: 8px; width: min(72vw, 260px); }
-.cl-bar { display: block; width: 100%; height: 3px; border-radius: 2px; overflow: hidden; background: rgba(237, 233, 225, .14); }
-.cl-bar i { display: block; height: 100%; background: var(--amber-400); transform-origin: left center; transform: scaleX(var(--p, 0));
-  transition: transform .45s linear; box-shadow: 0 0 8px rgba(216, 181, 106, .6); }
+/* step pips: one gold bead per step (the work is a sequence), the current one glowing */
+.cl-meta { display: grid; justify-items: center; gap: 10px; width: min(80vw, 300px); }
+.cl-pips { display: flex; justify-content: center; align-items: center; gap: 7px; height: 10px; }
+.cl-pip { width: 5px; height: 5px; transform: rotate(45deg); background: rgba(237, 233, 225, .16); transition: background .35s, transform .45s var(--ease-out), box-shadow .35s; }
+.cl-pip[data-state="done"] { background: var(--amber-400); }
+.cl-pip[data-state="now"] { background: #FFF3D6; transform: rotate(45deg) scale(1.6); box-shadow: 0 0 8px rgba(216, 181, 106, .9); }
 .cl-count { font: 600 11px/1 var(--font-body); letter-spacing: .12em; text-transform: uppercase; color: var(--text-muted); font-variant-numeric: tabular-nums; }
-.cl--done .cl-bar i { transition-duration: .3s; }
 .cl-note { font-size: 13px; color: var(--text-muted); max-width: 320px; }
 
-/* shared art pieces */
+/* shared art pieces. Moving pieces turn with --p (transform only, eased between ticks) */
+.cl-hair { fill: none; stroke: rgba(216, 181, 106, .22); stroke-width: .8; }
+.cl-hair--dot { stroke: rgba(237, 233, 225, .16); stroke-dasharray: 1 4; }
 .cl-track { fill: none; stroke: rgba(237, 233, 225, .16); stroke-width: 1; stroke-dasharray: 1 4; }
 .cl-moon { filter: drop-shadow(0 0 8px rgba(216, 181, 106, .55)); }
 .cl-moon--a { fill: #F1ECE1; } .cl-moon--b { fill: var(--amber-400); }
-.cl-orb { transform-origin: 100px 100px; }
-
-/* match: two Moons spiral into conjunction while the 8 kootas light up */
-.cl-tick { fill: rgba(237, 233, 225, .18); transform-box: fill-box; transform-origin: center; transition: fill .4s; }
-.cl-tick[data-on] { fill: var(--amber-400); filter: drop-shadow(0 0 4px rgba(216,181,106,.8)); }
-.cl-tick[data-new], .cl-month[data-new] { animation: cl-ping .7s var(--ease-out) both; }
+.cl-orb, .cl-walk { transform-origin: 100px 100px; }
+.cl-walk { transition: transform .9s var(--ease-out); }
+.cl-mid { font: 500 14px var(--nf-deva), var(--font-display); fill: var(--amber-400); opacity: .9; }
+.cl-mid--s { font-size: 10.5px; fill: var(--text-muted); }
+.cl-conj { fill: var(--amber-400); transform-origin: 100px 100px; opacity: calc(var(--p, 0) * .22); transform: scale(calc(.4 + var(--p, 0) * .8)); transition: transform .9s var(--ease-out), opacity .9s; }
+.cl [data-new] { animation: cl-ping .7s var(--ease-out) both; }
 @keyframes cl-ping { 40% { transform: scale(1.9); } }
-.cl-spiral { transform-origin: 100px 100px; animation: cl-spin 5s cubic-bezier(.45, 0, .2, 1) infinite; }
-.cl-spiral .cl-moon { animation: cl-in-a 5s cubic-bezier(.45, 0, .2, 1) infinite; }
-.cl-spiral--b .cl-moon { animation-name: cl-in-b; }
-@keyframes cl-spin { to { transform: rotate(720deg); } }
-@keyframes cl-in-a { 0% { transform: translateY(0); } 82%, 100% { transform: translateY(50px) scale(.8); } }
-@keyframes cl-in-b { 0% { transform: translateY(0); } 82%, 100% { transform: translateY(-50px) scale(.8); } }
-.cl-conj { fill: var(--amber-400); opacity: 0; transform-origin: 100px 100px; animation: cl-conj 5s ease-out infinite; filter: blur(3px); }
-@keyframes cl-conj { 0%, 78% { opacity: 0; transform: scale(.3); } 86% { opacity: .9; transform: scale(1.4); } 100% { opacity: 0; transform: scale(2.6); } }
+.cl-tick, .cl-bead, .cl-petal, .cl-month, .cl-chog { transform-box: fill-box; transform-origin: center; }
+
+/* match: the two Chandras walk the 27-nakshatra ring toward each other; beads light behind them; the 8 kootas fill */
+.cl-bead { fill: rgba(237, 233, 225, .2); transition: fill .4s; }
+.cl-bead[data-on] { fill: var(--amber-400); }
+.cl-tick { fill: rgba(237, 233, 225, .14); transition: fill .4s; }
+.cl-tick[data-on] { fill: var(--amber-400); filter: drop-shadow(0 0 4px rgba(216,181,106,.8)); }
+.cl-walk--a { transform: rotate(calc((1 - var(--p, 0)) * -162deg)); }
+.cl-walk--b { transform: rotate(calc((1 - var(--p, 0)) * 162deg)); }
 .cl-names { font: 600 14px var(--font-body); color: var(--text-secondary); margin: 6px 0 -8px; letter-spacing: .02em; }
 
-/* year: the zodiac wheel turns, months light in order, Shani · Guru · Rahu walk at their own speeds */
-.cl-wheel { transform-origin: 100px 100px; animation: cl-spin 90s linear infinite; }
-.cl-month { stroke: rgba(237, 233, 225, .2); stroke-width: 5; stroke-linecap: round; transform-box: fill-box; transform-origin: center; transition: stroke .5s; }
+/* year: Shani walks the twelve months of 2027; each month lights as he passes, Guru circles faster inside */
+.cl-month { fill: none; stroke: rgba(237, 233, 225, .14); stroke-width: 6; stroke-linecap: butt; transition: stroke .5s; }
 .cl-month[data-on] { stroke: var(--amber-400); }
-.cl-g--shani { fill: #E5CF98; } .cl-g--guru { fill: #F4E2B8; } .cl-g--rahu { fill: #9CA9C9; }
-.cl-ringlet { fill: none; stroke: rgba(229, 207, 152, .7); stroke-width: 1.2; }
-.cl-orb--shani { animation: cl-spin 9s linear infinite; }
-.cl-orb--guru { animation: cl-spin 6s linear infinite; }
-.cl-orb--rahu { animation: cl-spin 7.5s linear infinite reverse; }
+.cl-mlabel { font: 600 8.5px var(--font-body); fill: var(--text-faint); transition: fill .5s; }
+.cl-mlabel[data-on] { fill: var(--amber-400); }
+.cl-walk--shani { transform: rotate(calc(var(--p, 0) * 360deg)); }
+.cl-g--shani { fill: #E5CF98; filter: drop-shadow(0 0 6px rgba(229,207,152,.7)); } .cl-g--guru { fill: #F4E2B8; }
+.cl-ringlet { fill: none; stroke: rgba(229, 207, 152, .8); stroke-width: 1.3; }
+.cl-orb--guru { animation: cl-spin 7s linear infinite; }
+@keyframes cl-spin { to { transform: rotate(360deg); } }
 .cl-yr { font: 700 30px var(--font-display); letter-spacing: -.04em; fill: var(--text-primary); }
 
-/* unlock: the seal opens and breaks into stars */
-.cl-sweep { fill: none; stroke: var(--amber-400); stroke-width: 2; stroke-linecap: round; stroke-dasharray: 100; transform-origin: 100px 100px; transform: rotate(-90deg);
-  animation: cl-sweep 1.6s var(--ease-in-out) infinite; }
-@keyframes cl-sweep { 0% { stroke-dashoffset: 100; } 60%, 100% { stroke-dashoffset: 0; opacity: 1; } 100% { opacity: 0; } }
-.cl-shackle { fill: none; stroke: var(--text-primary); stroke-width: 6; stroke-linecap: round; animation: cl-shackle 1.6s var(--ease-in-out) infinite; }
-@keyframes cl-shackle { 0%, 30% { transform: translateY(0); } 55%, 100% { transform: translateY(-9px) rotate(-12deg); transform-origin: 120px 92px; } }
-.cl-body { fill: var(--amber-400); animation: cl-body 1.6s ease-in-out infinite; }
-@keyframes cl-body { 0%, 55% { opacity: 1; } 75%, 100% { opacity: .25; } }
-.cl-key { fill: #04050A; }
-.cl-shard { fill: var(--amber-400); opacity: 0; animation: cl-shard 1.6s ease-out infinite; }
-@keyframes cl-shard { 0%, 55% { opacity: 0; transform: translate(0, 0); } 65% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(.4); } }
+/* unlock: the seal's twelve petals open one by one, then the seal parts */
+.cl-petal { fill: rgba(216, 181, 106, .08); stroke: rgba(216, 181, 106, .35); stroke-width: .8; transform: scale(.7); transition: fill .45s, transform .6s var(--ease-out), stroke .45s; }
+.cl-petal[data-on] { fill: rgba(216, 181, 106, .5); stroke: var(--amber-400); transform: scale(1); }
+.cl-half { fill: #B8893F; stroke: #F0D696; stroke-width: .8; transition: transform .9s var(--ease-out); }
+.cl-half--l { transform: translateX(calc(var(--p, 0) * var(--p, 0) * -10px)); }
+.cl-half--r { transform: translateX(calc(var(--p, 0) * var(--p, 0) * 10px)); }
+.cl-sigil { fill: none; stroke: rgba(4, 5, 10, .55); stroke-width: 1.6; stroke-linejoin: round; }
+.cl-seal { filter: drop-shadow(0 6px 14px rgba(0,0,0,.5)); }
 
 /* report: a North Indian kundli draws itself and the grahas drop into their houses */
 .cl-draw { fill: none; stroke: rgba(216, 181, 106, .85); stroke-width: 1.6; stroke-linejoin: round; stroke-dasharray: 100; stroke-dashoffset: 100;
@@ -124,16 +117,19 @@ html[data-cl-lock] { overflow: hidden; }
 .cl-draw--2 { animation-delay: .35s, 2.9s; } .cl-draw--3 { animation-delay: .7s, 3.2s; }
 @keyframes cl-draw { to { stroke-dashoffset: 0; } }
 @keyframes cl-glow { 50% { stroke: rgba(240, 214, 150, 1); filter: drop-shadow(0 0 3px rgba(216,181,106,.7)); } }
+.cl-house { font: 600 8px var(--font-body); fill: rgba(237, 233, 225, .18); transition: fill .5s; }
+.cl-house[data-on] { fill: var(--amber-400); }
 .cl-graha { font: 600 13px var(--nf-deva), var(--font-body); fill: var(--text-primary); opacity: 0; transform-origin: center; animation: cl-pop .5s var(--ease-out) forwards; }
 @keyframes cl-pop { from { opacity: 0; transform: translateY(-8px) scale(1.4); } to { opacity: 1; transform: none; } }
 
-/* daily: the Moon crosses the rashi wheel while the meter swings */
-.cl-rashi { fill: rgba(237, 233, 225, .35); }
-.cl-orb--moon { animation: cl-spin 4.5s linear infinite; }
-.cl-meter-track, .cl-meter { fill: none; stroke-width: 8; stroke-linecap: round; }
-.cl-meter-track { stroke: rgba(237, 233, 225, .12); }
-.cl-meter { stroke: var(--amber-400); stroke-dasharray: 100; animation: cl-meter 2.6s var(--ease-in-out) infinite alternate; }
-@keyframes cl-meter { from { stroke-dashoffset: 88; } to { stroke-dashoffset: 18; } }
+/* daily: Surya rises over the horizon and crosses the eight choghadiya of the day */
+.cl-rashi { fill: rgba(237, 233, 225, .3); }
+.cl-chog { fill: none; stroke: rgba(237, 233, 225, .14); stroke-width: 7; transition: stroke .5s; }
+.cl-chog[data-on] { stroke: var(--amber-400); }
+.cl-horizon { stroke: rgba(237, 233, 225, .35); stroke-width: 1; }
+.cl-reflect { stroke: rgba(216, 181, 106, calc(.1 + var(--p, 0) * .25)); stroke-width: 1.2; stroke-linecap: round; }
+.cl-walk--surya { transform-origin: 100px 128px; transform: rotate(calc(var(--p, 0) * 180deg)); }
+.cl-surya { fill: #FFF3D6; }
 
 /* page: the 27 nakshatras with a comet running round */
 .cl-nak { fill: rgba(237, 233, 225, .18); animation: cl-nak 2.4s linear infinite; }
@@ -145,7 +141,7 @@ html[data-cl-lock] { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) {
   .cl *, .cl { animation: none !important; }
   .cl-draw { stroke-dashoffset: 0; } .cl-graha { opacity: 1; }
-  .cl-prog__v, .cl-bar i { transition: none; }
+  .cl-walk, .cl-conj, .cl-half, .cl-petal, .cl-pip { transition: none; }
   .cl:has(.cl-meta) { gap: 12px; }
   .cl:has(.cl-meta) .cl-stage { width: min(30vw, 110px); }
   .cl-steps { display: block; text-align: left; width: min(88vw, 360px); }
@@ -158,5 +154,5 @@ html[data-cl-lock] { overflow: hidden; }
   .cl-step[data-state="next"]::before { content: "· "; }
   .cl-verb { display: none; }
 }
-.cl--done .cl-tick { fill: var(--amber-400); }
-.cl--done .cl-month { stroke: var(--amber-400); }
+.cl--done :is(.cl-tick, .cl-bead, .cl-pip) { fill: var(--amber-400); background: var(--amber-400); }
+.cl--done :is(.cl-month, .cl-chog) { stroke: var(--amber-400); }

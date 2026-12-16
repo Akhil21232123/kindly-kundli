@@ -23,15 +23,15 @@
     .hb-head, .po-panels, .hb-close, .hb-steps li, .smp, .hb-prices li, .hb-assure, .hb-trust li, .hb-faq,
     main:not(.yl) > .f-panel, .dk-meter, .dk-actions, .dk-why, .yl-list li, .me-sec, .me-acct,
     .rc, .kd-block, .ck-lede {
-      animation: d-rise linear both; animation-timeline: view(); animation-range: entry 0% entry 62%;
+      animation: d-rise linear both; animation-timeline: view(); animation-range: entry 0% entry 45%;
     }
   }
 }
 /* individual transform properties, so the hover tilt (transform) still works after the reveal */
 @keyframes d-rise {
-  from { opacity: 0; translate: 0 72px; scale: .92; filter: blur(6px); }
-  60%  { filter: blur(0); }
-  to   { opacity: 1; translate: 0 0; scale: 1; filter: none; }
+  /* no blur: a scroll timeline that stops short (sticky heads, short pages) left headings blurred (owner, 16 Dec) */
+  from { opacity: 0; translate: 0 48px; scale: .96; }
+  to   { opacity: 1; translate: 0 0; scale: 1; }
 }
 
 /* page transitions (React <ViewTransition> in app/template.tsx): the old page sinks back, the new one comes forward */

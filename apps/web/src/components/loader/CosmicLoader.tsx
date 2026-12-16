@@ -113,8 +113,12 @@ function paint(node: HTMLElement, kind: LoaderKind, n: number, p: number, i: num
   if (c && c.textContent !== ct) c.textContent = ct;
   if (verb) { const v = node.querySelector(".cl-verb"); if (v && v.textContent !== `${verb}…`) v.textContent = `${verb}…`; }
   const lit = (sel: string, total: number) => node.querySelectorAll(sel).forEach((x, k) => set(x, "data-on", k < Math.round(p * total) ? "" : null));
-  if (kind === "match") lit(".cl-tick", 8);
-  if (kind === "year") lit(".cl-month", 12);
+  node.querySelectorAll(".cl-pip").forEach((x, k) => set(x, "data-state", k < i ? "done" : k === i ? "now" : "next"));
+  if (kind === "match") { lit(".cl-bead", 27); lit(".cl-tick", 8); }
+  if (kind === "year") { lit(".cl-month", 12); lit(".cl-mlabel", 12); }
+  if (kind === "daily") lit(".cl-chog", 8);
+  if (kind === "unlock") lit(".cl-petal", 12);
+  if (kind === "report") lit(".cl-house", 12);
 }
 
 /**
@@ -188,64 +192,89 @@ function playExit(node: HTMLElement, kind: LoaderKind, success: boolean, pl: Pla
   tick();
 }
 
-const ring = (n: number, r: number, cx = 100, cy = 100, start = -90) =>
-  Array.from({ length: n }, (_, i) => {
-    const a = ((start + (i * 360) / n) * Math.PI) / 180;
-    return [Math.round((cx + r * Math.cos(a)) * 100) / 100, Math.round((cy + r * Math.sin(a)) * 100) / 100] as const;
-  });
+const R2 = (v: number) => Math.round(v * 100) / 100;
+const pt = (r: number, deg: number, cx = 100, cy = 100) => [R2(cx + r * Math.cos((deg * Math.PI) / 180)), R2(cy + r * Math.sin((deg * Math.PI) / 180))] as const;
+const ring = (n: number, r: number, cx = 100, cy = 100, start = -90) => Array.from({ length: n }, (_, i) => pt(r, start + (i * 360) / n, cx, cy));
+/** SVG arc from a0 to a1 (degrees, clockwise, 0 = east). */
+const arc = (r: number, a0: number, a1: number, cx = 100, cy = 100) => {
+  const [x0, y0] = pt(r, a0, cx, cy), [x1, y1] = pt(r, a1, cx, cy);
+  return `M${x0} ${y0}A${r} ${r} 0 ${a1 - a0 > 180 ? 1 : 0} 1 ${x1} ${y1}`;
+};
+/** Match: 27 nakshatra beads light from where the two Chandras start (beads 12 and 15) toward where they meet (bead 0). */
+const BEAD_ORDER = [13, 14, ...Array.from({ length: 13 }, (_, k) => [12 - k, 15 + k]).flat().filter((v) => v <= 26)];
+const MONTHS = ["J", "F", "M", "A", "M", "J", "J", "A", "S", "O", "N", "D"];
+const lit = (p: number, n: number) => Math.round(p * n);
 
+/**
+ * The progress itself is astrological: each kind's art fills as the work runs (CSS var --p plus lit segments, so the
+ * frozen exit copy can be painted the same way). match: two Chandras walk the ring of 27 nakshatras toward each other
+ * and the 8 kootas light. year: Shani walks the twelve months of 2027. daily: Surya rises across the eight
+ * choghadiya of the day. unlock: the twelve petals of a seal open and the seal splits. report: a kundli draws itself
+ * and its twelve houses are numbered in turn. page: a comet runs the 27 nakshatras.
+ */
 function Art({ kind, p }: { kind: LoaderKind; p: number }) {
   if (kind === "match") {
-    const ticks = ring(8, 82), lit = Math.round(p * 8);
+    const beads = ring(27, 84), on = lit(p, 27), kootas = ring(8, 50, 100, 100, -90 + 22.5), k8 = lit(p, 8);
     return (
       <svg viewBox="0 0 200 200" className="cl-art cl-art--match" aria-hidden>
-        <circle cx="100" cy="100" r="82" className="cl-track" />
-        {ticks.map(([x, y], i) => <circle key={i} cx={x} cy={y} r="3.2" className="cl-tick" data-on={i < lit || undefined} data-new={i === lit - 1 || undefined} />)}
-        <g className="cl-spiral cl-spiral--a"><circle cx="100" cy="42" r="9" className="cl-moon cl-moon--a" /></g>
-        <g className="cl-spiral cl-spiral--b"><circle cx="100" cy="158" r="9" className="cl-moon cl-moon--b" /></g>
-        <circle cx="100" cy="100" r="14" className="cl-conj" />
+        <circle cx="100" cy="100" r="84" className="cl-hair" />
+        <circle cx="100" cy="100" r="66" className="cl-hair cl-hair--dot" />
+        {BEAD_ORDER.map((b, r) => { const [x, y] = beads[b]; return <circle key={b} cx={x} cy={y} r={b === 0 ? 3.6 : 2.4} className="cl-bead" data-on={r < on || undefined} data-new={r === on - 1 || undefined} />; })}
+        {kootas.map(([x, y], i) => <path key={i} d={`M${x} ${y - 4.5}L${x + 3} ${y}L${x} ${y + 4.5}L${x - 3} ${y}Z`} className="cl-tick" data-on={i < k8 || undefined} data-new={i === k8 - 1 || undefined} />)}
+        <g className="cl-walk cl-walk--a"><circle cx="100" cy="16" r="7.5" className="cl-moon cl-moon--a" /></g>
+        <g className="cl-walk cl-walk--b"><circle cx="100" cy="16" r="7.5" className="cl-moon cl-moon--b" /></g>
+        <circle cx="100" cy="100" r="22" className="cl-conj" />
+        <text x="100" y="106" textAnchor="middle" className="cl-mid" lang="hi">मिलान</text>
       </svg>
     );
   }
   if (kind === "year") {
-    const lit = Math.round(p * 12);
+    const on = lit(p, 12);
     return (
       <svg viewBox="0 0 200 200" className="cl-art cl-art--year" aria-hidden>
-        <g className="cl-wheel">
-          {ring(12, 80).map(([x, y], i) => {
-            const [x2, y2] = ring(12, 64)[i];
-            return <line key={i} x1={x} y1={y} x2={x2} y2={y2} className="cl-month" data-on={i < lit || undefined} data-new={i === lit - 1 || undefined} />;
-          })}
-          <circle cx="100" cy="100" r="88" className="cl-track" />
+        <circle cx="100" cy="100" r="66" className="cl-hair cl-hair--dot" />
+        {MONTHS.map((m, i) => {
+          const a0 = -90 + i * 30 + 2.5, a1 = a0 + 25, [tx, ty] = pt(95, a0 + 12.5);
+          return <g key={i}>
+            <path d={arc(80, a0, a1)} className="cl-month" data-on={i < on || undefined} data-new={i === on - 1 || undefined} />
+            <text x={tx} y={ty + 3} textAnchor="middle" className="cl-mlabel" data-on={i < on || undefined}>{m}</text>
+          </g>;
+        })}
+        <g className="cl-walk cl-walk--shani">
+          <circle cx="100" cy="20" r="6" className="cl-g cl-g--shani" /><ellipse cx="100" cy="20" rx="11" ry="3" className="cl-ringlet" transform="rotate(-18 100 20)" />
         </g>
-        <g className="cl-orb cl-orb--shani"><circle cx="100" cy="46" r="5.5" className="cl-g cl-g--shani" /><ellipse cx="100" cy="46" rx="9.5" ry="2.6" className="cl-ringlet" /></g>
-        <g className="cl-orb cl-orb--guru"><circle cx="100" cy="30" r="4.5" className="cl-g cl-g--guru" /></g>
-        <g className="cl-orb cl-orb--rahu"><circle cx="100" cy="56" r="3.4" className="cl-g cl-g--rahu" /></g>
-        <text x="100" y="108" textAnchor="middle" className="cl-yr">2027</text>
+        <g className="cl-orb cl-orb--guru"><circle cx="100" cy="46" r="3.6" className="cl-g cl-g--guru" /></g>
+        <text x="100" y="104" textAnchor="middle" className="cl-yr">2027</text>
+        <text x="100" y="122" textAnchor="middle" className="cl-mid cl-mid--s" lang="hi">शनि की चाल</text>
       </svg>
     );
   }
   if (kind === "unlock") {
-    const shards = ring(14, 1);
+    const on = lit(p, 12);
     return (
       <svg viewBox="0 0 200 200" className="cl-art cl-art--unlock" aria-hidden>
-        <circle cx="100" cy="100" r="70" className="cl-track" />
-        <circle cx="100" cy="100" r="70" className="cl-sweep" pathLength={100} />
-        <g className="cl-lock">
-          <path d="M80 92 v-14 a20 20 0 0 1 40 0 v14" className="cl-shackle" />
-          <rect x="72" y="92" width="56" height="44" rx="10" className="cl-body" />
-          <circle cx="100" cy="112" r="5" className="cl-key" />
+        <circle cx="100" cy="100" r="86" className="cl-hair cl-hair--dot" />
+        {Array.from({ length: 12 }, (_, i) => (
+          <g key={i} transform={`rotate(${i * 30} 100 100)`}>
+            <path d="M100 18 C110 32 110 44 100 54 C90 44 90 32 100 18Z" className="cl-petal" data-on={i < on || undefined} data-new={i === on - 1 || undefined} />
+          </g>
+        ))}
+        <g className="cl-seal">
+          <path d={`${arc(38, 90, 270)}Z`} className="cl-half cl-half--l" />
+          <path d={`${arc(38, -90, 90)}Z`} className="cl-half cl-half--r" />
+          <path d="M100 76 L124 100 L100 124 L76 100Z M100 76 V124 M76 100 H124" className="cl-sigil" />
         </g>
-        {shards.map(([dx, dy], i) => <circle key={i} cx="100" cy="114" r="2" className="cl-shard" style={{ ["--dx" as string]: `${dx * 70}px`, ["--dy" as string]: `${dy * 70}px`, animationDelay: `${(i % 7) * 0.05}s` }} />)}
+        <circle cx="100" cy="100" r="16" className="cl-conj" />
       </svg>
     );
   }
   if (kind === "report") {
-    // North Indian kundli: square, both diagonals, inner diamond; grahas drop into houses
+    // North Indian kundli: square, both diagonals, inner diamond; houses fill with progress, grahas drop in
     const H = [[100, 52], [58, 30], [30, 58], [52, 100], [30, 142], [58, 170], [100, 148], [142, 170], [170, 142], [148, 100], [170, 58], [142, 30]];
-    const G = ["सू", "चं", "मं", "बु", "गु", "शु", "श", "रा", "के"];
+    const G = ["सू", "चं", "मं", "बु", "गु", "शु", "श", "रा", "के"], on = lit(p, 12);
     return (
       <svg viewBox="0 0 200 200" className="cl-art cl-art--report" aria-hidden>
+        {H.map(([x, y], i) => <text key={i} x={x} y={y - 12} textAnchor="middle" className="cl-house" data-on={i < on || undefined}>{i + 1}</text>)}
         <path d="M10 10 H190 V190 H10 Z" className="cl-draw" pathLength={100} />
         <path d="M10 10 L190 190 M190 10 L10 190" className="cl-draw cl-draw--2" pathLength={100} />
         <path d="M100 10 L190 100 L100 190 L10 100 Z" className="cl-draw cl-draw--3" pathLength={100} />
@@ -254,12 +283,18 @@ function Art({ kind, p }: { kind: LoaderKind; p: number }) {
     );
   }
   if (kind === "daily") {
+    // the day's eight choghadiya along Surya's arc, sunrise (left) to sunset (right)
+    const on = lit(p, 8);
     return (
       <svg viewBox="0 0 200 200" className="cl-art cl-art--daily" aria-hidden>
-        {ring(12, 84).map(([x, y], i) => <circle key={i} cx={x} cy={y} r="2.4" className="cl-rashi" />)}
-        <g className="cl-orb cl-orb--moon"><circle cx="100" cy="16" r="7" className="cl-moon cl-moon--a" /></g>
-        <path d="M55 128 a50 50 0 0 1 90 0" className="cl-meter-track" />
-        <path d="M55 128 a50 50 0 0 1 90 0" className="cl-meter" pathLength={100} />
+        <defs><radialGradient id="cl-sun"><stop offset="0" stopColor="#FFF3D6" /><stop offset=".45" stopColor="#F2C46D" /><stop offset="1" stopColor="#F2C46D" stopOpacity="0" /></radialGradient></defs>
+        {ring(12, 92).map(([x, y], i) => <circle key={i} cx={x} cy={y} r="1.3" className="cl-rashi" />)}
+        {Array.from({ length: 8 }, (_, i) => <path key={i} d={arc(74, 180 + i * 22.5 + 1.6, 180 + (i + 1) * 22.5 - 1.6, 100, 128)} className="cl-chog" data-on={i < on || undefined} data-new={i === on - 1 || undefined} />)}
+        <path d={arc(58, 180, 360, 100, 128)} className="cl-hair cl-hair--dot" />
+        <line x1="14" y1="128" x2="186" y2="128" className="cl-horizon" />
+        {[0, 1, 2].map((k) => <line key={k} x1={60 + k * 8} y1={140 + k * 9} x2={140 - k * 8} y2={140 + k * 9} className="cl-reflect" />)}
+        <g className="cl-walk cl-walk--surya"><circle cx="26" cy="128" r="22" fill="url(#cl-sun)" /><circle cx="26" cy="128" r="7.5" className="cl-surya" /></g>
+        <text x="100" y="118" textAnchor="middle" className="cl-mid cl-mid--s" lang="hi">चौघड़िया</text>
       </svg>
     );
   }
@@ -340,7 +375,6 @@ export function CosmicLoader({ kind, names, label, overlay = true, note }: {
       <div className="cl-stars" aria-hidden />
       <div className="cl-stage">
         <i key={i} className="cl-glow" aria-hidden />
-        <svg viewBox="0 0 220 220" className="cl-prog" aria-hidden><circle cx="110" cy="110" r="106" pathLength={100} className="cl-prog__t" /><circle cx="110" cy="110" r="106" pathLength={100} className="cl-prog__v" /></svg>
         <Art kind={kind} p={n < 2 ? 0.7 : p} />
         <i className="cl-burst" aria-hidden />
       </div>
@@ -351,7 +385,7 @@ export function CosmicLoader({ kind, names, label, overlay = true, note }: {
       {verbs.length > 0 && <p key={st.v} className="cl-verb" aria-hidden>{verbs[st.v]}…</p>}
       {n > 1 && (
         <div className="cl-meta" aria-hidden>
-          <span className="cl-bar"><i /></span>
+          <span className="cl-pips">{steps.map((s, k) => <i key={s} className="cl-pip" data-state={k < i ? "done" : k === i ? "now" : "next"} />)}</span>
           <span className="cl-count">Step {i + 1} of {n}</span>
         </div>
       )}

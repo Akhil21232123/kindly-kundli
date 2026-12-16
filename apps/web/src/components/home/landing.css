@@ -24,11 +24,25 @@
 
 /* --- sections --- */
 .hb-sec { padding-top: 64px; padding-bottom: 8px; scroll-margin-top: 64px; }
-.hb-sec + .hb-sec, .hb-sec + .hb-wrap { border-top: 1px solid var(--border-subtle); margin-top: 56px; }
+.hb-sec + .hb-sec, .hb-sec + .hb-wrap { margin-top: 56px; position: relative; }
+/* section divider: a brass hairline that fades at both ends, a small diamond at its centre, and one glint of light
+   that runs along it as it scrolls into view (1px of paint; static where scroll timelines aren't supported) */
+.hb-sec + .hb-sec::before, .hb-sec + .hb-wrap::before { content: ""; position: absolute; top: 0; left: 20px; right: 20px; height: 1px; pointer-events: none;
+  background: linear-gradient(90deg, rgba(255,243,214,0) 0 40%, rgba(255,243,214,.95) 50%, rgba(255,243,214,0) 60% 100%) no-repeat -200% 0 / 50% 100%,
+    linear-gradient(90deg, rgba(216,181,106,0), rgba(216,181,106,.42) 22%, rgba(216,181,106,.42) 78%, rgba(216,181,106,0)); }
+.hb-sec + .hb-sec::after, .hb-sec + .hb-wrap::after { content: ""; position: absolute; top: -4px; left: calc(50% - 4px); width: 7px; height: 7px; rotate: 45deg;
+  background: var(--bg-canvas); border: 1px solid rgba(216,181,106,.7); box-shadow: 0 0 10px rgba(216,181,106,.35); pointer-events: none; }
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .hb-sec + .hb-sec::before, .hb-sec + .hb-wrap::before { animation: hb-glint linear both; animation-timeline: view(); animation-range: entry 0% cover 45%; }
+  }
+}
+@keyframes hb-glint { from { background-position: -100% 0, 0 0; } to { background-position: 200% 0, 0 0; } }
 #what.hb-sec { padding-top: 24px; }
-.hb-deva { font-family: var(--nf-deva), var(--font-display); font-size: 19px; line-height: 1.2; color: var(--amber-400); }
-.hb-head { margin-bottom: 28px; }
-.hb-head .f-title { font-size: clamp(28px, 7.6vw, 42px); }
+.hb-deva { font-family: var(--nf-deva), var(--font-display); font-size: 20px; line-height: 1.2; color: var(--amber-400); margin-bottom: 6px; }
+.hb-head { margin-bottom: 32px; }
+.hb-head .f-title { font-size: clamp(30px, 7.8vw, 46px); line-height: 1.04; letter-spacing: -.04em; }
+.hb-sub { max-width: 52ch; margin-top: 10px; font-size: 16.5px; line-height: 1.55; color: var(--text-secondary); }
 .hb-sub b { color: var(--text-primary); font-weight: 600; }
 .hb-wrap h3 { font-family: var(--font-display); font-weight: 600; font-size: 18px; line-height: 1.3; letter-spacing: -.01em; color: var(--text-primary); }
 .hb-wrap a:not(.f-btn) { color: var(--text-primary); text-decoration: underline; text-decoration-color: var(--border-control); text-underline-offset: 3px; }
@@ -98,7 +112,7 @@
 .hb-prices li:last-child { border-bottom: 1px solid var(--border-subtle); }
 .hb-prices p { font-size: 14px; color: var(--text-muted); margin-top: 3px; line-height: 1.45; }
 .hb-price { display: grid; justify-items: end; text-align: right; gap: 2px; max-width: 150px; }
-.hb-price b { font-family: var(--font-display); font-size: 22px; font-weight: 700; color: var(--text-primary); letter-spacing: -.02em; }
+.hb-price b { font-family: var(--font-display); font-size: 22px; font-weight: 700; color: var(--text-primary); letter-spacing: -.02em; font-variant-numeric: lining-nums tabular-nums; }
 .hb-prices li[data-free] .hb-price b { color: var(--trust-300); font-size: 18px; }
 .hb-price span { font-size: 12px; color: var(--text-faint); line-height: 1.35; }
 .hb-assure { list-style: none; padding: 0; margin: 24px 0 0; display: grid; gap: 12px; }
@@ -133,4 +147,80 @@
   .hb-prices li { grid-template-columns: minmax(0, 1fr) 260px; }
   .hb-price { max-width: none; }
   .hb-assure { grid-template-columns: 1fr 1fr; column-gap: 40px; }
+}
+
+/* the hero's sky dissolves into the page instead of ending on a hard edge */
+.hf-scene[data-phase="live"]::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 22svh; z-index: 1; pointer-events: none;
+  background: linear-gradient(to bottom, rgba(4,5,10,0), var(--bg-canvas)); }
+
+/* --- hero rashi chakra (HeroChakra.tsx): gold astrolabe behind the copy. Transform / opacity only once drawn --- */
+.hc { --hc: min(108vw, 56svh, 560px); position: absolute; z-index: 1; left: 50%; top: calc(52px + env(safe-area-inset-top)); width: var(--hc); aspect-ratio: 1;
+  translate: -50% 0; pointer-events: none; transition: opacity .7s var(--ease-out); contain: layout style;
+  /* phones: the chakra sinks into the night behind the headline instead of crossing it */
+  -webkit-mask-image: linear-gradient(to bottom, #000 48%, rgba(0,0,0,.25) 72%, transparent 92%); mask-image: linear-gradient(to bottom, #000 48%, rgba(0,0,0,.25) 72%, transparent 92%); }
+.hc:not([data-live]) { opacity: 0; }
+.hc-fixed { position: absolute; inset: 0; }
+.hc-haze { position: absolute; inset: -22%; border-radius: 50%; opacity: .9;
+  background: radial-gradient(closest-side, rgba(216,181,106,.10), rgba(120,96,180,.07) 45%, rgba(4,5,10,0) 72%); }
+.hc-turn, .hc-spin { position: absolute; inset: 0; }
+/* each orbit is a zero-size pivot at the centre, so its moving layer is only as big as its graha (cheap to composite) */
+.hc-orbit { position: absolute; left: 50%; top: 50%; width: 0; height: 0; }
+.hc-turn { will-change: transform, opacity; }
+.hc-spin { will-change: transform; }
+.hc-svg { width: 100%; height: 100%; overflow: visible; display: block; }
+.hc-ring { fill: none; stroke: rgba(216,181,106,.42); stroke-width: 1; }
+.hc-ring--o { stroke: rgba(216,181,106,.7); stroke-width: 1.4; }
+.hc-ring--dot { stroke: rgba(237,233,225,.18); stroke-dasharray: .004 .01; }
+.hc-tick { stroke: rgba(216,181,106,.35); stroke-width: 1; }
+.hc-tick--l { stroke: rgba(240,214,150,.75); }
+.hc-div { stroke: rgba(216,181,106,.32); stroke-width: 1; }
+.hc-nak { fill: rgba(240,214,150,.55); }
+.hc-deva { font: 500 19px var(--nf-deva), var(--font-display); fill: #E9CD8B; }
+.hc-en { font: 600 8.5px var(--font-body); letter-spacing: .14em; fill: rgba(237,233,225,.5); text-transform: uppercase; }
+.hc-kundli path { fill: none; stroke: rgba(216,181,106,.5); stroke-width: 1.1; stroke-linejoin: round; }
+.hc-g { position: absolute; left: 0; top: calc(var(--hc) * -.305); display: block; width: 0; height: 0; }
+.hc-g--ketu { top: calc(var(--hc) * .305); }
+.hc-g i { position: absolute; left: -4.5px; top: -4.5px; width: 9px; height: 9px; border-radius: 50%; background: var(--c);
+  box-shadow: 0 0 8px var(--c), 0 0 22px color-mix(in srgb, var(--c) 45%, transparent); }
+.hc-g b { position: absolute; left: 9px; top: -11px; font: 600 13px/1 var(--nf-deva), var(--font-display); color: var(--c); text-shadow: 0 0 6px #04050A;
+  rotate: calc(var(--a0) * -1); }
+.hc-orbit { rotate: var(--a0); }
+
+@media (prefers-reduced-motion: no-preference) {
+  /* one orchestrated entrance: rings draw, ticks and nakshatras fade up, rashis arrive in order, kundli draws, grahas rise */
+  .hc-ring { stroke-dasharray: 1; stroke-dashoffset: 1; animation: hc-draw 2.2s var(--ease-out) .1s forwards; }
+  .hc-ring--dot { stroke-dasharray: .004 .01; stroke-dashoffset: 0; animation: hc-fade 1.4s ease 1.2s backwards; }
+  .hc-svg > .hc-ring:nth-of-type(2) { animation-delay: .25s; } .hc-svg > .hc-ring:nth-of-type(3) { animation-delay: .4s; }
+  .hc-svg > .hc-ring:nth-of-type(4) { animation-delay: .55s; } .hc-svg > .hc-ring:nth-of-type(5) { animation-delay: .7s; }
+  .hc-ticks, .hc-naks { animation: hc-fade 1.2s ease .8s backwards; }
+  .hc-rashi { animation: hc-fade .9s ease backwards; animation-delay: calc(1s + var(--i) * 90ms); }
+  .hc-kundli path { stroke-dasharray: 1; stroke-dashoffset: 1; animation: hc-draw 1.8s var(--ease-out) 1.5s forwards; }
+  .hc-kundli path:nth-child(2) { animation-delay: 1.8s; } .hc-kundli path:nth-child(3) { animation-delay: 2.1s; }
+  .hc-orbit > .hc-g { animation: hc-fade 1s ease 2.3s backwards; }
+  .hc:not([data-lite]) .hc-spin { animation: hc-orbit 400s linear infinite; }  /* weak phones: only the grahas move */
+  .hc-orbit { animation: hc-orbit var(--T) linear infinite; }
+  .hc-g b { animation: hc-orbit var(--T) linear infinite reverse; }
+  .hc-orbit--nodes { animation-direction: reverse; }
+  .hc-orbit--nodes .hc-g b { animation-direction: normal; }
+  .hc[data-off] *, .hc[data-off] { animation-play-state: paused !important; }
+  /* scrolling away turns the chakra back and lifts it toward you */
+  @supports (animation-timeline: scroll()) {
+    .hc-turn { animation: hc-scroll linear both; animation-timeline: scroll(root); animation-range: 0 100svh; }
+  }
+}
+@keyframes hc-draw { to { stroke-dashoffset: 0; } }
+@keyframes hc-fade { from { opacity: 0; } }
+@keyframes hc-orbit { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+@keyframes hc-scroll { to { rotate: -40deg; scale: 1.22; opacity: .12; } }
+
+/* desktop: copy on the left, the chakra on the right */
+@media (min-width: 1040px) {
+  .hc { --hc: min(84svh, 46vw, 700px); -webkit-mask-image: none; mask-image: none; left: auto; right: max(2vw, calc(50vw - 660px)); top: 50%; translate: 0 -48%; }
+  .hf-scene .f-scene__ui { max-width: 1240px; padding-left: max(40px, 4vw); padding-right: max(40px, 4vw); }
+  .hf-scene .hf-hero { max-width: 560px; margin-top: auto; margin-bottom: auto; }
+  .hf-hero::before { left: -60px; right: -60px; top: -60px; bottom: -60px; border-radius: 50%;
+    background: radial-gradient(closest-side, rgba(4,5,10,.62), rgba(4,5,10,0)); }
+  .hf-hero .hf-notice { text-align: left; }
+  .hf-hero .hf-scroll { justify-self: start; }
+  .hf-h1.f-title--l { font-size: clamp(44px, 4.4vw, 64px); }
 }

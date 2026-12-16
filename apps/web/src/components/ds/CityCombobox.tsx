@@ -7,7 +7,7 @@
  * Must pick from the list: typing without picking shows "Pick a city from the list so we get the coordinates right."
  * ids are GeoNames ids == the engine's place_id.
  */
-import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type ReactNode, type Ref } from "react";
+import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode, type Ref } from "react";
 import { describedBy, Field, StatusIcon } from "./Field";
 import { Icon } from "./Icon";
 
@@ -63,6 +63,7 @@ export function CityCombobox({ value, onChange, label = "Birth city", id: idProp
   const [err, setErr] = useState<string | null>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
   const listRef = useRef<HTMLUListElement>(null);
+  const popRef = useRef<HTMLDivElement>(null);
 
   // Sync the box with a new selected value during render (React's "adjust state on prop change" pattern).
   const [prevValue, setPrevValue] = useState(value);
@@ -144,6 +145,27 @@ export function CityCombobox({ value, onChange, label = "Birth city", id: idProp
 
   const shown = err ?? extError ?? null;
   const expanded = open && (results.length > 0 || typed);
+  // Keep the suggestions on screen above the keyboard and any bottom bar (owner, 16 Dec: the list ran under the next
+  // button): if there's little room below the box, scroll it up first, then fit the list's height to the space left.
+  useLayoutEffect(() => {
+    const pop = popRef.current, list = listRef.current;
+    if (!expanded || !pop || !list) return;
+    const fit = () => {
+      const vv = window.visualViewport, bottom = vv ? vv.offsetTop + vv.height : window.innerHeight;
+      const bar = [...document.querySelectorAll<HTMLElement>(".ds-sticky")].filter((b) => getComputedStyle(b).visibility === "visible").reduce((m, b) => Math.min(m, b.getBoundingClientRect().top), Infinity);
+      const room = Math.min(bottom, bar) - pop.getBoundingClientRect().top - 12;
+      const head = pop.offsetHeight - list.offsetHeight;
+      list.style.maxHeight = `${Math.max(132, Math.min(288, room - head))}px`;
+      return room;
+    };
+    if (fit() < 200 && inputRef.current) {
+      const r = inputRef.current.getBoundingClientRect();
+      window.scrollBy({ top: Math.max(0, r.top - 88), behavior: "instant" });
+      fit();
+    }
+    window.visualViewport?.addEventListener("resize", fit);
+    return () => window.visualViewport?.removeEventListener("resize", fit);
+  }, [expanded, results.length]);
   return (
     <Field id={id} label={label} helper={shown ? CITY_HINT : helper} error={shown} className={className}>
       <div className="ds-control ds-combo">
@@ -163,7 +185,7 @@ export function CityCombobox({ value, onChange, label = "Birth city", id: idProp
           onBlur={onBlur}
         />
         <StatusIcon valid={!!value && !shown} invalid={!!shown} />
-        <div className={`ds-combo__pop${expanded ? " is-open" : ""}`} hidden={!expanded}>
+        <div ref={popRef} className={`ds-combo__pop${expanded ? " is-open" : ""}`} hidden={!expanded}>
           {!typed && <p className="ds-combo__head" aria-hidden="true">Popular cities</p>}
           <ul ref={listRef} id={listId} role="listbox" tabIndex={-1} aria-label={typed ? "Matching cities" : "Popular cities"} className="ds-combo__list">
             {results.map((c, i) => {

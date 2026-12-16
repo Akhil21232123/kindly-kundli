@@ -3,7 +3,6 @@
 .hb-wrap { max-width: 1040px; margin: 0 auto; padding: 0 20px; }
 .hb-head { display: grid; gap: 8px; max-width: 560px; }
 .hb-head .f-title { font-size: clamp(30px, 8.4vw, 44px); line-height: 1.05; }
-.hb-sub { color: var(--text-secondary); font-size: 16px; line-height: 1.5; }
 
 /* --- deck --- */
 .sd { margin-top: 28px; }

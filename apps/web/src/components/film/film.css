@@ -8,9 +8,9 @@
 .f-title { font-family: var(--font-display); font-weight: 700; letter-spacing: -.035em; color: var(--text-primary); text-wrap: balance; overflow-wrap: anywhere; min-width: 0; }  /* 24-char nicknames with no spaces wrap instead of widening the page */
 .f-title em { font-style: normal; color: var(--amber-400); }
 .f-title--xl { font-size: clamp(56px, 17vw, 88px); line-height: .95; letter-spacing: -.045em; }
-.f-title--l { font-size: clamp(32px, 9.4vw, 50px); line-height: 1.04; }
-.f-title--m { font-size: clamp(22px, 6.2vw, 28px); line-height: 1.15; letter-spacing: -.025em; }
-.f-title--s { font-size: 19px; line-height: 1.25; letter-spacing: -.015em; font-weight: 600; }
+.f-title--l { font-size: clamp(32px, 9.4vw, 50px); line-height: 1.03; letter-spacing: -.042em; }
+.f-title--m { font-size: clamp(23px, 6.4vw, 30px); line-height: 1.12; letter-spacing: -.03em; }
+.f-title--s { font-size: 19px; line-height: 1.25; letter-spacing: -.018em; font-weight: 600; }
 
 .f-btn { display: inline-flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 54px; padding: 0 20px;
   font-family: var(--font-body); font-weight: 600; font-size: 16px; line-height: 1; border-radius: var(--radius-md);
@@ -62,7 +62,7 @@
 
 /* Scene entrances: opacity + 12px rise, slow. Reduced motion collapses these via globals.css. */
 @keyframes f-in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
-.f-in { animation: f-in var(--dur-slow) var(--ease-film) both; }
+.f-in { animation: f-in var(--dur-slow) var(--ease-film) backwards; } /* backwards: no transform left behind (it would trap dropdowns under later buttons) */
 
 /* Header / footer */
 .fh { position: fixed; top: 0; left: 0; right: 0; z-index: 30; display: flex; align-items: center; gap: 16px; padding: env(safe-area-inset-top) 16px 0; height: calc(56px + env(safe-area-inset-top)); pointer-events: none; }

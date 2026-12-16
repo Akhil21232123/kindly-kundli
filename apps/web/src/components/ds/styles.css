@@ -157,11 +157,15 @@
 
 /* ---------- Combobox ---------- */
 .ds-combo__pop {
-  position: absolute; z-index: 35; left: 0; right: 0; top: calc(100% + 6px); padding: 4px 0;
-  background: var(--surface-2); border: 1px solid var(--border-default); border-radius: var(--radius-sm); box-shadow: var(--elev-4);
+  position: absolute; z-index: 60; left: 0; right: 0; top: calc(100% + 6px); padding: 4px 0;
+  /* opaque: the form underneath must never show through the suggestions */
+  background: var(--ink-800); border: 1px solid var(--border-default); border-radius: var(--radius-sm);
+  box-shadow: var(--elev-4), 0 24px 48px -12px rgba(0, 0, 0, .8);
   animation: ds-fade 120ms var(--ease-out);
 }
 .ds-combo__pop[hidden] { display: none; }
+/* lift the whole field while its list is open, so later fields and buttons (which may form their own layers) stay under it */
+.ds-field:has(.ds-combo__pop.is-open) { position: relative; z-index: 60; }
 .ds-combo__head { margin: 0; padding: 10px 16px 4px; font: 700 11px/1.2 var(--font-body); letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-muted); }
 .ds-combo__list { list-style: none; margin: 0; padding: 0; max-height: 288px; overflow-y: auto; overscroll-behavior: contain; }
 .ds-combo__opt {

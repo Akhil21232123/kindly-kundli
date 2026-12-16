@@ -140,6 +140,9 @@ body {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
+/* typography: even rag on paragraphs, balanced headings, no orphans; numbers line up */
+p, li, dd, summary { text-wrap: pretty; }
+h1, h2, h3 { text-wrap: balance; }
 ::selection { background: var(--lime-400); color: var(--text-on-cta); }
 ::-webkit-scrollbar { width: 10px; height: 10px; }
 ::-webkit-scrollbar-track { background: var(--bg-canvas); }

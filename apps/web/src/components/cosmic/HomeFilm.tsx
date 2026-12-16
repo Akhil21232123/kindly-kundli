@@ -15,6 +15,7 @@ import { EditSky } from "./EditSky";
 import type { BirthDraft } from "./BirthForm";
 import { rewindPlace, viewBodies } from "./sky-view";
 import { OPEN_FORM_EVENT } from "@/components/home/events";
+import { HeroChakra } from "@/components/home/HeroChakra";
 import { prefetchCard, shareImage, withRef } from "@/lib/share";
 import { useAccount } from "@/lib/use-signup-gate";
 
@@ -97,8 +98,9 @@ export function HomeFilm() {
   }
 
   return (
-    <div className="f-scene hf-scene">
-      <SkyStage scene={scene} onFrame={onFrame} dim={phase === "form" ? 0.35 : phase === "card" ? 0.15 : 0} lift={phase === "card" ? 1 : 0} />
+    <div className="f-scene hf-scene" data-phase={phase}>
+      <SkyStage scene={scene} onFrame={onFrame} dim={phase === "form" ? 0.35 : phase === "card" ? 0.15 : 0} lift={phase === "card" ? 1 : 0} scrollRewind={phase === "live"} />
+      {!film && <HeroChakra live={phase === "live"} />}
       <Letterbox open={bars} size={56} />
 
       {((phase === "rewind" && !arrived) || (phase === "form" && pending)) && (

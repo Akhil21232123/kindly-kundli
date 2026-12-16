@@ -8,6 +8,8 @@
  *   pair   – two people's bodies on one celestial sphere, framed so both Moons are in shot (pair result).
  * Tiers: static (reduced motion / Save-Data: one frame, no loop), lite (fewer stars, no Milky Way), full.
  * The loop pauses when offscreen or the tab is hidden. Display only: no astrology is computed here.
+ * `scrollRewind` (landing, live scene only): scrolling down the first screen turns the real sky back by up to 8 hours
+ * (sidereal), with short star trails while it moves: the "rewind" in miniature, driven by the visitor's own thumb.
  */
 import { useEffect, useImperativeHandle, useRef, type Ref } from "react";
 import { altaz, clamp, easeInOut, jdFromDate, lstOf, win, RAD } from "./sky-math";
@@ -43,13 +45,15 @@ function aim(b: SkyBody | undefined, lst: number, lat: number, w: number, h: num
  * `lift` (0..1): when a title card covers the middle of the screen, glide the sky up so the focus body sits above it
  * and hide the body labels (QA v4 S5). Changing it does not restart the scene.
  */
-export function SkyStage({ scene, onFrame, className, ref, dim = 0, lift = 0 }: {
-  scene: SkyScene; onFrame?: (i: SkyFrameInfo) => void; className?: string; ref?: Ref<SkyStageHandle>; dim?: number; lift?: number;
+export function SkyStage({ scene, onFrame, className, ref, dim = 0, lift = 0, scrollRewind = false }: {
+  scene: SkyScene; onFrame?: (i: SkyFrameInfo) => void; className?: string; ref?: Ref<SkyStageHandle>; dim?: number; lift?: number; scrollRewind?: boolean;
 }) {
   const host = useRef<HTMLDivElement>(null);
   const R = useRef<SkyRenderer | null>(null);
   const sceneRef = useRef(scene); const frameCb = useRef(onFrame); const dimRef = useRef(dim);
   const liftRef = useRef(lift); const liftNow = useRef(lift);
+  const rewRef = useRef(scrollRewind); const rew = useRef({ want: 0, now: 0 });
+  rewRef.current = scrollRewind;
   const st = useRef({ t0: 0, lst: 0, cam: null as Cam | null, kick: () => {} });
   frameCb.current = onFrame; dimRef.current = dim; liftRef.current = lift;
   useEffect(() => { st.current.kick(); }, [lift]);
@@ -67,6 +71,13 @@ export function SkyStage({ scene, onFrame, className, ref, dim = 0, lift = 0 }: 
     io.observe(el);
     const onVis = () => schedule();
     document.addEventListener("visibilitychange", onVis);
+    const onScroll = () => {
+      if (!rewRef.current || r.tier === "static") return;
+      const f = clamp(window.scrollY / Math.max(1, window.innerHeight), 0, 1);
+      rew.current.want = f * f * (3 - 2 * f);
+      schedule();
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
 
     let lastDraw = 0;
     function frame(now: number) {
@@ -74,13 +85,21 @@ export function SkyStage({ scene, onFrame, className, ref, dim = 0, lift = 0 }: 
       if (dead || !r.data) return;
       // Calm scenes (live drift, still, pair) don't need 60 fps: ~24 fps halves the CPU. Rewinds and lifts run full.
       const sc = sceneRef.current, tt = (now - st.current.t0) / 1000;
-      const busy = (sc.kind === "rewind" && tt < REWIND.panEnd + 1.5) || Math.abs(liftRef.current - liftNow.current) > 0.002;
+      const rw = rew.current, turning = Math.abs(rw.want - rw.now) > 0.0008;
+      const busy = (sc.kind === "rewind" && tt < REWIND.panEnd + 1.5) || Math.abs(liftRef.current - liftNow.current) > 0.002 || turning;
       if (!busy && now - lastDraw < 41) { schedule(); return; }
       lastDraw = now;
       r.governor(now - last); last = now;
       const t = (now - st.current.t0) / 1000;
       const out = compute(sceneRef.current, t, r, st.current);
       out.frame.dim = Math.max(out.frame.dim ?? 0, dimRef.current);
+      if (sc.kind === "live" && rewRef.current && (rw.now > 0.0005 || turning)) {
+        const before = rw.now;
+        rw.now += (rw.want - rw.now) * 0.12;
+        out.frame.lst = (out.frame.lst - rw.now * 120 + 720) % 360;
+        const moving = Math.abs(rw.now - before) > 0.0004;
+        out.frame.trails = moving; out.frame.trailFade = moving ? 0.12 : 0.2;
+      }
       liftNow.current = r.tier === "static" ? liftRef.current : liftNow.current + (liftRef.current - liftNow.current) * 0.06;
       if (liftNow.current > 0.001) {
         const k = liftNow.current;
@@ -100,7 +119,7 @@ export function SkyStage({ scene, onFrame, className, ref, dim = 0, lift = 0 }: 
     }
     st.current.kick = () => { if (r.tier === "static") frame(performance.now()); else schedule(); };
     loadSkyData(tier).then((d) => { if (dead) return; r.data = d; st.current.t0 = performance.now(); st.current.kick(); }).catch(() => {});
-    return () => { dead = true; cancelAnimationFrame(raf); ro.disconnect(); io.disconnect(); document.removeEventListener("visibilitychange", onVis); r.destroy(); R.current = null; };
+    return () => { dead = true; cancelAnimationFrame(raf); ro.disconnect(); io.disconnect(); document.removeEventListener("visibilitychange", onVis); window.removeEventListener("scroll", onScroll); r.destroy(); R.current = null; };
   }, []);
 
   // scene change: restart the clock from the current view (so rewind continues from live)
