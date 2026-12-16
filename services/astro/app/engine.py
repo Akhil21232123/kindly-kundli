@@ -108,11 +108,12 @@ def compute_chart(b: BirthInput) -> dict:
     placements: list[Placement] = []
     for name, body in PLANETS.items():
         lon, speed = _sidereal(jd, body)
+        lon = round(lon, 4) % 360.0  # sign/house from the SAME rounded value v2 re-reads (no 29.99996 -> 30 split)
         si = int(lon // 30)
         house = ((si - lagna_idx) % 12) + 1 if lagna_idx is not None else None
-        placements.append(Placement(name, round(lon, 4), SIGNS[si], RASHIS[si], si, house,
+        placements.append(Placement(name, lon, SIGNS[si], RASHIS[si], si, house,
                                     speed < 0 and name not in ("Sun", "Moon")))
-    ketu_lon = (placements[-1].sidereal_lon + 180) % 360
+    ketu_lon = round((placements[-1].sidereal_lon + 180) % 360, 4)
     ki = int(ketu_lon // 30)
     placements.append(Placement("Ketu", round(ketu_lon, 4), SIGNS[ki], RASHIS[ki], ki,
                                 ((ki - lagna_idx) % 12) + 1 if lagna_idx is not None else None, False))

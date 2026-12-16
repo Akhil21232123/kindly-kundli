@@ -246,9 +246,12 @@ def test_published_yogas_modi():
     Budhaditya: https://www.drikpanchang.com/astrology/horoscope/politician/narendra-modi/2019/narendra-modi-kundali-analysis.html
     Also Manglik by placement (Mars in 1st) but cancelled by Mars in own sign."""
     c = compute_chart_v2(MODI_ASTROSAGE)
-    for name in ("Ruchaka", "Chandra-Mangal", "Gajakesari", "Budhaditya"):
+    for name in ("Ruchaka", "Chandra-Mangal", "Gajakesari"):
         assert yoga(c, name)["present"], name
-    assert yoga(c, "Budhaditya")["strength"] == "weak"  # Mercury combust
+    # Drik lists Budhaditya here, but Mercury is 0.2 deg from the Sun (deeply combust). Our documented convention
+    # (owner/lead, 15 Dec 2026) is the stricter classical one: a combust Budh gives no Budhaditya.
+    b = yoga(c, "Budhaditya")
+    assert not b["present"] and "Mercury combust: yoga void" in b["evidence"]
     assert yoga(c, "Neecha Bhanga", "Moon")["present"]
     for name in ("Hamsa", "Malavya", "Shasha", "Bhadra"):
         assert not yoga(c, name)["present"], name
@@ -323,7 +326,9 @@ def test_budhaditya_variants():
     y = yoga(synth(Sun=lon("Aries", 2), Mercury=lon("Aries", 25)), "Budhaditya")
     assert y["present"] and y["strength"] == "strong"   # 23 deg apart: not combust
     y = yoga(synth(Sun=lon("Aries", 10), Mercury=lon("Aries", 15)), "Budhaditya")
-    assert y["present"] and y["strength"] == "weak"
+    assert not y["present"] and y["strength"] is None   # combust Mercury: void (documented convention)
+    y = yoga(synth(Sun=lon("Pisces", 1), Mercury=lon("Pisces", 25)), "Budhaditya")
+    assert y["present"] and y["strength"] == "weak"     # debilitated Mercury, not combust
     assert not yoga(synth(), "Budhaditya")["present"]
 
 
