@@ -15,6 +15,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     page("/privacy", 0.2, "monthly"),
     page("/terms", 0.2, "monthly"),
     page("/refunds", 0.2, "monthly"),
-    page("/contact", 0.2, "monthly"),
+    page("/contact", 0.3, "monthly"),
+    page("/shipping", 0.2, "monthly"),
   ];
 }

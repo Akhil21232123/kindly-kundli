@@ -11,8 +11,18 @@ import { OPEN_FORM_EVENT } from "./events";
 
 export type Service = {
   key: "id" | "match" | "year" | "daily";
-  deva: string; name: string; line: string; points: string[]; price: string; cta: string; href: string | null;
+  deva: string; name: string; short: string; line: string; points: string[]; free: string; paid: string | null; cta: string; href: string | null;
 };
+
+/** What's free and what's paid, as two short lines (both deck and orbit panels). */
+export function PriceRows({ s, className }: { s: Service; className: string }) {
+  return (
+    <dl className={className}>
+      <div><dt>Free</dt><dd>{s.free}</dd></div>
+      {s.paid && <div><dt>Full</dt><dd>{s.paid}</dd></div>}
+    </dl>
+  );
+}
 
 const r2 = (n: number) => Math.round(n * 100) / 100; // same string on server and client (no hydration drift)
 
@@ -108,8 +118,8 @@ export function ServiceDeck({ services }: { services: Service[] }) {
             <h3 className="sd-name">{s.name}</h3>
             <p className="sd-line">{s.line}</p>
             <ul className="sd-points">{s.points.map((p) => <li key={p}>{p}</li>)}</ul>
+            <PriceRows s={s} className="sd-price" />
             <div className="sd-foot">
-              <span className="sd-price">{s.price}</span>
               {s.href
                 ? <Link href={s.href} className="sd-cta" tabIndex={i === active ? 0 : -1}>{s.cta} <span aria-hidden>→</span></Link>
                 : <button type="button" className="sd-cta" tabIndex={i === active ? 0 : -1} onClick={() => window.dispatchEvent(new Event(OPEN_FORM_EVENT))}>{s.cta} <span aria-hidden>→</span></button>}

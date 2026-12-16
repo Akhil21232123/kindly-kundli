@@ -2,42 +2,66 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Prose, Sec } from "@/components/home/Prose";
 import { Mail, PriceList, RefundPolicy } from "@/components/home/legal";
+import { BUSINESS_ADDRESS, BUSINESS_NAME } from "@/lib/site/business";
+import { DAILY_PASS_DAYS } from "@/lib/pricing";
 
 export const metadata: Metadata = {
-  title: "Terms",
-  description: "The rules for using AstroApocalypse, including what you pay for and the 24-hour refund policy.",
-  alternates: { canonical: "https://astroapocalypse.com/terms" },
+  title: "Terms of use",
+  description: "The rules for using AstroApocalypse: what is free, what you pay for, accounts, gifts, referrals, the 24-hour refund policy and more.",
+  alternates: { canonical: "/terms" },
 };
 
 export default function Terms() {
   return (
-    <Prose kicker="Legal" title="Terms of use" lede="Short version: it's real astrology maths with jokes on top, for adults, for fun. Pay once if you want the full report, and get a full refund within 24 hours if you don't like it." updated="15 December 2026">
+    <Prose kicker="Terms of use" title="Terms of use"
+      lede="Short version: real Indian astrology maths, explained in plain English, for fun. Most of it is free. If you want a full report, pay once, and get a full refund within 24 hours if you don't like it."
+      updated="16 December 2026">
+      <Sec title="Who we are and this agreement">
+        <p>AstroApocalypse (the website and its pages) is run by <b>{BUSINESS_NAME}</b>, {BUSINESS_ADDRESS}. By using the site you agree to these terms and to our <Link href="/privacy">privacy policy</Link>. If you don&apos;t agree, please don&apos;t use it.</p>
+      </Sec>
       <Sec title="Entertainment only">
-        <p>Chart positions are computed with standard astronomical methods (see <Link href="/how-we-calculate">how we calculate</Link>), and the interpretations and roasts are humour. Nothing here is advice about health, money, legal matters, relationships or marriage. Please don&apos;t make real decisions based on it.</p>
+        <p>Chart positions are computed with standard astronomical methods (see <Link href="/how-we-calculate">how we calculate</Link>), and readings follow classical Jyotish rules. They are interpretation, offered for entertainment. Nothing here is advice about health, money, legal matters, relationships or marriage. Please don&apos;t make real decisions based on it.</p>
       </Sec>
       <Sec title="Who can use it">
-        <p>If you're under 18, use AstroApocalypse with a parent or guardian's okay. When you enter someone else&apos;s birth details, you confirm you&apos;re okay using them for a just-for-fun check. Use nicknames if you prefer.</p>
+        <p>The site is made for adults. If you&apos;re under 18, use it only with a parent or guardian&apos;s okay. When you enter someone else&apos;s birth details, you confirm they would be fine with a just-for-fun check. Nicknames are enough.</p>
       </Sec>
-      <Sec title="What you can buy">
-        <p>The compatibility check is free. If you want more, you can unlock one of these, once, for the price shown:</p>
+      <Sec title="What's free and what you can buy">
         <PriceList />
-        <p>Prices are shown before you pay and the amount Razorpay asks for is the same amount. Payments are processed by Razorpay; we never see your UPI PIN, card or bank details. Nothing is a subscription and nothing renews.</p>
-      </Sec>
-      <Sec id="refunds" title="Refunds">
-        <RefundPolicy />
+        <p>Prices are in Indian rupees and are shown before you pay; Razorpay asks for exactly that amount. Every purchase is a one-time payment. Nothing is a subscription and nothing renews or auto-debits, including the {DAILY_PASS_DAYS}-day pass.</p>
       </Sec>
       <Sec title="Accounts">
-        <p>You don&apos;t need an account for the free parts (your sky, the free match receipt, the 2027 preview, Daily Kalesh). To pay, you sign up first with Google, so what you buy stays with you and opens on any phone you sign in on.</p>
+        <p>The free parts need no account. Before paying you sign up with Google, so what you buy is kept in your account and opens on any phone you sign in on. Keep your Google account secure; anything bought while signed in to it is treated as yours. You can ask us to delete your account at any time.</p>
+      </Sec>
+      <Sec title="Payments and delivery">
+        <p>Payments are processed by Razorpay (UPI, cards and other methods it offers). We never see your UPI PIN, card or bank details. A full match can be split into two parts or paid by the other person through a pay link; it opens once the full price is paid.</p>
+        <p>Everything we sell is digital and opens on screen as soon as the payment is confirmed. See <Link href="/shipping">shipping and delivery</Link>.</p>
+      </Sec>
+      <Sec id="refunds" title="Refunds and cancellations">
+        <RefundPolicy />
+      </Sec>
+      <Sec title="Gifts, referrals and credits">
+        <ul>
+          <li><b>Gift a 2027:</b> the friend who opens your gift link gets their next 2027 in full. A gift can be used once, not on the buyer&apos;s own device. If a gift is refunded, the year it opened is locked again.</li>
+          <li><b>Referrals:</b> share your invite link from <Link href="/me#refer">My skies</Link>. When a friend you invited makes their first purchase, you each get one full-match credit. Credits are held for 24 hours (the refund window) and removed if that purchase is refunded. No self-referrals, one referral per person and device, and at most 10 credits a month.</li>
+          <li><b>Credits</b> (from referrals or the 3-match pack) unlock a full match. They have no cash value and can&apos;t be exchanged or transferred.</li>
+        </ul>
+        <p>We may cancel credits or gifts obtained by abusing these rules.</p>
       </Sec>
       <Sec title="Be kind">
-        <p>Don&apos;t use the roast features to harass, shame or threaten anyone, and don&apos;t enter someone&apos;s details to track or monitor them.</p>
+        <p>Don&apos;t use the site to harass, shame or threaten anyone, and don&apos;t enter someone&apos;s details to track or monitor them. Don&apos;t scrape, overload or try to break the site, or resell its readings.</p>
         <p>If a conversation about a relationship ever feels unsafe, please reach out to someone you trust or call Tele-MANAS at 14416 (free, 24×7).</p>
       </Sec>
       <Sec title="The content">
-        <p>Some lines are written by an AI model from computed chart facts only. They can be wrong or not funny; that&apos;s the risk with jokes. The maths is deterministic: the same inputs always give the same score.</p>
+        <p>The maths is deterministic: the same details always give the same chart and score. Some text is written by an AI model from those computed facts only, and checked against them; it can still be imperfect. The site&apos;s design, text and code belong to us. You&apos;re welcome to share your own cards and links.</p>
+      </Sec>
+      <Sec title="Liability">
+        <p>We work hard to keep the site accurate and running, but it is provided as it is. To the extent the law allows, we are not liable for decisions you make based on a reading, and our total liability for any claim is limited to the amount you paid us for the report it concerns. Nothing here limits your rights as a consumer under Indian law.</p>
+      </Sec>
+      <Sec title="Changes, law and disputes">
+        <p>We may update these terms; the date below shows the latest version, and purchases are governed by the terms in force when you made them. These terms are governed by the laws of India, and the courts of Bengaluru, Karnataka have jurisdiction.</p>
       </Sec>
       <Sec title="Contact and grievances">
-        <p>AstroApocalypse is run by Apocalypse, Mesa School of Business, Bengaluru, Karnataka, India. Questions, refunds or complaints: <Mail />. We reply within 7 days, and much faster for refunds. See <Link href="/contact">Contact</Link>.</p>
+        <p>Questions, refunds or complaints: <Mail />. We reply within 7 days, and much faster for refunds. See <Link href="/contact">contact</Link>.</p>
       </Sec>
     </Prose>
   );

@@ -1,18 +1,46 @@
 "use client";
-/** v4 site header: a tracked mono wordmark over the sky, transparent, plus a full-screen film menu. */
+/**
+ * Site header on every page: wordmark, the four readings (desktop), Sign up / account chip and a full-screen menu
+ * (phones: everything; desktop: the rest of the site). Fixed and transparent over the sky; once the page scrolls it
+ * gets a night backing with a light blur. The menu traps focus, closes on Esc and on navigation. Taps get instant
+ * feedback from NavProgress (layout).
+ */
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { MENU } from "@/lib/pricing";
 import { AccountChip } from "@/components/cosmic/SignupGate";
 import { useAccount } from "@/lib/use-signup-gate";
+import { BUSINESS_ADDRESS, BUSINESS_NAME, GRIEVANCE_EMAIL } from "@/lib/site/business";
+
+/** Which reading a path belongs to (for the active state). */
+const SECTION: Record<string, (p: string) => boolean> = {
+  "/": (p) => p === "/" || p.startsWith("/id/"),
+  "/check": (p) => p === "/check" || p.startsWith("/check/") || p.startsWith("/v/"),
+  "/2027": (p) => p === "/2027" || p.startsWith("/2027/") || p.startsWith("/gift"),
+  "/daily": (p) => p.startsWith("/daily"),
+};
+const MORE = [
+  { href: "/me", name: "My skies" },
+  { href: "/me#refer", name: "Refer a friend" },
+  { href: "/gift", name: "Gift a 2027" },
+  { href: "/how-we-calculate", name: "How we calculate" },
+  { href: "/contact", name: "Help and contact" },
+];
 
 export function FilmHeader() {
   const [open, setOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
   const path = usePathname();
   useEffect(() => setOpen(false), [path]);
   const head = useRef<HTMLElement>(null);
   const acct = useAccount();
+  useEffect(() => {
+    const on = () => setScrolled(window.scrollY > 12);
+    on();
+    window.addEventListener("scroll", on, { passive: true });
+    return () => window.removeEventListener("scroll", on);
+  }, []);
   useEffect(() => {
     if (!open) return;
     const root = head.current!;
@@ -32,42 +60,73 @@ export function FilmHeader() {
     root.querySelector<HTMLElement>("#fh-sheet a")?.focus();
     return () => { document.removeEventListener("keydown", k); html.style.overflow = prev[0]; document.body.style.overflow = prev[1]; };
   }, [open]);
+  const here = (href: string) => (SECTION[href]?.(path) ? "page" : undefined);
   return (
-    <header className="fh" ref={head}>
+    <header className="fh" ref={head} data-scrolled={(scrolled && !open) || undefined}>
       <Link href="/" className="fh-mark" aria-label="AstroApocalypse home">Astro<span>Apocalypse</span></Link>
+      <nav className="fh-nav" aria-label="Readings">
+        {MENU.map((m) => <Link key={m.href} href={m.href} aria-current={here(m.href)}>{m.short}</Link>)}
+      </nav>
       <div className="fh-right">
         {!open && <AccountChip />}
         <button type="button" className="fh-menu" aria-expanded={open} aria-controls="fh-sheet" onClick={() => setOpen((o) => !o)}>{open ? "Close" : "Menu"}</button>
       </div>
       {open && (
         <nav id="fh-sheet" className="fh-sheet" aria-label="Main">
-          <ol>
-            {MENU.map((m, i) => (
+          <ul className="fh-main">
+            {MENU.map((m) => (
               <li key={m.href}>
-                <Link href={m.href} aria-current={path === m.href ? "page" : undefined}>
-                  <span className="f-cap">{String(i + 1).padStart(2, "0")}</span>
+                <Link href={m.href} aria-current={here(m.href)}>
                   <span className="fh-name">{m.name}</span>
                   <span className="f-cap">{m.price}</span>
                 </Link>
               </li>
             ))}
-            <li><Link href="/me"><span className="f-cap">05</span><span className="fh-name">My skies</span><span className="f-cap">{acct?.user ? "In your account" : acct?.auth ? "Sign up to keep them" : "Saved on this phone"}</span></Link></li>
-          </ol>
-          <p className="f-cap fh-foot">Drik Ganita maths · Lahiri ayanamsa · For entertainment only</p>
+          </ul>
+          <ul className="fh-more">
+            {MORE.map((m) => (
+              <li key={m.href}>
+                <Link href={m.href} aria-current={path === m.href ? "page" : undefined}>
+                  {m.name}{m.href === "/me" && <span className="f-cap">{acct?.user ? "In your account" : acct?.auth ? "Sign up to keep them" : "Saved on this phone"}</span>}
+                </Link>
+              </li>
+            ))}
+          </ul>
+          <p className="f-cap fh-foot">Drik Ganita maths, Lahiri ayanamsa. For entertainment only. <a href={`mailto:${GRIEVANCE_EMAIL}`}>{GRIEVANCE_EMAIL}</a></p>
         </nav>
       )}
     </header>
   );
 }
 
+const LEGAL = [
+  { href: "/privacy", name: "Privacy policy" },
+  { href: "/terms", name: "Terms of use" },
+  { href: "/refunds", name: "Refunds and cancellations" },
+  { href: "/shipping", name: "Shipping and delivery" },
+];
+
 export function FilmFooter() {
   return (
     <footer className="ff">
-      <p className="f-cap">AstroApocalypse · Indian astrology, done properly · For entertainment only</p>
-      <p className="ff-small">Positions computed with Drik Ganita methods (sidereal, Lahiri ayanamsa). Birth details auto-delete after 30 days.</p>
-      <nav className="ff-links f-cap" aria-label="Legal">
-        <Link href="/how-we-calculate">How we calculate</Link><Link href="/privacy">Privacy</Link><Link href="/terms">Terms</Link><Link href="/refunds">Refunds</Link><Link href="/contact">Contact</Link><Link href="/about">About</Link>
-      </nav>
+      <div className="ff-in">
+        <div className="ff-brand">
+          <Link href="/" className="fh-mark">Astro<span>Apocalypse</span></Link>
+          <p className="ff-small">Real Vedic astrology from your exact birth sky, in plain English. Positions computed with Drik Ganita methods (sidereal, Lahiri ayanamsa). Birth details auto-delete after 30 days.</p>
+        </div>
+        <nav className="ff-cols" aria-label="Footer">
+          <div><h2>Readings</h2><ul>{MENU.map((m) => <li key={m.href}><Link href={m.href}>{m.name}</Link></li>)}</ul></div>
+          <div><h2>Company</h2><ul>
+            <li><Link href="/about">About</Link></li><li><Link href="/how-we-calculate">How we calculate</Link></li>
+            <li><Link href="/me#refer">Refer a friend</Link></li><li><Link href="/gift">Gift a 2027</Link></li><li><Link href="/contact">Help and contact</Link></li>
+          </ul></div>
+          <div><h2>Legal</h2><ul>{LEGAL.map((l) => <li key={l.href}><Link href={l.href}>{l.name}</Link></li>)}</ul></div>
+        </nav>
+        <div className="ff-base">
+          <p><b>For entertainment only.</b> Not advice on health, money, relationships or marriage.</p>
+          <p>AstroApocalypse is run by {BUSINESS_NAME}, {BUSINESS_ADDRESS}. Grievances: <a href={`mailto:${GRIEVANCE_EMAIL}`}>{GRIEVANCE_EMAIL}</a>. Payments by Razorpay.</p>
+        </div>
+      </div>
     </footer>
   );
 }

@@ -72,10 +72,10 @@ export const PRICE_TEXT = {
   split: splitParts(PRICE.match).map(rupees) as [string, string],
 };
 
-/** Products in the menu/nav, single format: Free or ₹ amount (PRD 01 §3.1). v4 keeps four. */
+/** The four readings in the header, menu and footer, single format: Free or ₹ amount (PRD 01 §3.1). `short`: desktop nav. */
 export const MENU = [
-  { href: "/", name: "Cosmic ID", price: "Free" },
-  { href: "/check", name: "Match", price: `Free · ${PRICE_TEXT.match}` },
-  { href: "/2027", name: "Your 2027", price: `Free · ${PRICE_TEXT.year}` },
-  { href: "/daily", name: "Daily Kalesh", price: `Free · ${rupees(PRICE.dailyDay)}` },
+  { href: "/", name: "Your sky", short: "Your sky", price: "Free" },
+  { href: "/check", name: "Kundli milan", short: "Match", price: `Free · ${PRICE_TEXT.match}` },
+  { href: "/2027", name: "Your 2027", short: "2027", price: `Free · ${PRICE_TEXT.year}` },
+  { href: "/daily", name: "Daily Kalesh", short: "Daily", price: `Free · ${rupees(PRICE.dailyDay)}` },
 ] as const;

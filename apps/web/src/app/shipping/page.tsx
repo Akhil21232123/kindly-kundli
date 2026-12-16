@@ -1,0 +1,32 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { Prose, Sec } from "@/components/home/Prose";
+import { Mail } from "@/components/home/legal";
+
+export const metadata: Metadata = {
+  title: "Shipping and delivery",
+  description: "Everything AstroApocalypse sells is digital and opens on screen instantly after payment. Nothing is shipped.",
+  alternates: { canonical: "/shipping" },
+};
+
+export default function Shipping() {
+  return (
+    <Prose kicker="Shipping and delivery" title="Delivered instantly, on screen." lede="Everything we sell is a digital report. Nothing is shipped, and there are no delivery charges." updated="16 December 2026">
+      <Sec title="How you receive it">
+        <p>As soon as Razorpay confirms your payment (usually within seconds), the report opens on the same page. It is also kept in your account under <Link href="/me">My skies</Link>, so you can open it again on any phone you sign in on.</p>
+        <ul>
+          <li><b>Full match:</b> opens for both people on the shared match link.</li>
+          <li><b>Your 2027:</b> opens on your 2027 page.</li>
+          <li><b>Gift a 2027:</b> you get a gift link to send; it opens when your friend makes their 2027.</li>
+          <li><b>Daily Kalesh:</b> the day report opens on the Daily page; a 30-day pass opens each day&apos;s report for that person.</li>
+        </ul>
+      </Sec>
+      <Sec title="Where we deliver">
+        <p>Anywhere with an internet connection. Payments are taken in Indian rupees.</p>
+      </Sec>
+      <Sec title="If it doesn't open">
+        <p>If a report hasn&apos;t opened within 15 minutes of a successful payment, email <Mail /> with your Razorpay payment ID or the page link. We open it or refund you in full. See the <Link href="/refunds">refund policy</Link>.</p>
+      </Sec>
+    </Prose>
+  );
+}

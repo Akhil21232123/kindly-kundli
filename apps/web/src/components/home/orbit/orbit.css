@@ -29,7 +29,11 @@
 .po-points li { display: flex; gap: 10px; align-items: baseline; }
 .po-points li::before { content: ""; flex: none; width: 6px; height: 6px; border-radius: 50%; background: var(--tone); transform: translateY(-2px); }
 .po-foot { margin-top: 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
-.po-price { font-size: 14px; color: var(--text-muted); }
+.po-price, .sd-price { display: grid; gap: 4px; margin: 14px 0 0; padding-top: 12px; border-top: 1px solid var(--border-subtle); font-size: 14px; line-height: 1.4; }
+.po-price > div, .sd-price > div { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 8px; }
+.po-price dt, .sd-price dt { color: var(--text-faint); }
+.po-price dd, .sd-price dd { color: var(--text-secondary); }
+.po-price > div:last-child dd { color: var(--text-primary); }
 .po-cta { display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 22px; border-radius: 999px; border: 0; cursor: pointer;
   font-weight: 600; font-size: 16px; background: var(--tone); color: var(--text-on-cta); transition: transform .15s var(--ease-out), filter .2s; }
 .po-cta:hover { filter: brightness(1.08); }
@@ -39,7 +43,11 @@
 .po-arrow { width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--border-default); background: transparent; color: var(--text-primary); font-size: 16px; cursor: pointer; }
 .po-arrow:hover { border-color: var(--border-control); }
 .po-dots { display: flex; gap: 6px; }
-.po-dot { width: 34px; height: 34px; border: 0; padding: 0; background: transparent; cursor: pointer; display: grid; place-items: center; }
+.po-dot { min-width: 54px; min-height: 48px; border: 0; padding: 4px 4px 0; background: transparent; cursor: pointer; display: grid; justify-items: center; align-content: center; gap: 6px; }
+.po-dot span { font-size: 12px; color: var(--text-faint); transition: color .3s; white-space: nowrap; }
+.po-dot[aria-selected="true"] span { color: var(--text-primary); }
+.po-dot:focus-visible { outline: 1px solid var(--amber-400); outline-offset: 2px; }
+@media (max-width: 599px) { .po-arrow { display: none; } .po-dots { gap: 2px; } }
 .po-dot__g { width: 10px; height: 10px; border-radius: 50%; opacity: .45; transition: transform .35s var(--ease-out), opacity .3s; }
 .po-dot[aria-selected="true"] .po-dot__g { opacity: 1; transform: scale(1.55); }
 .po-dot__g--0 { background: var(--g0); } .po-dot__g--1 { background: var(--g1); } .po-dot__g--2 { background: var(--g2); box-shadow: 0 0 0 2px rgba(216,181,106,.35); } .po-dot__g--3 { background: var(--g3); }

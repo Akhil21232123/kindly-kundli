@@ -10,7 +10,8 @@ import { Icon } from "./Icon";
 import { Mascot } from "./Mascot";
 import { Wordmark } from "./Wordmark";
 
-export const GRIEVANCE_EMAIL = process.env.NEXT_PUBLIC_GRIEVANCE_EMAIL || "hello@astroapocalypse.com";
+import { GRIEVANCE_EMAIL } from "@/lib/site/business";
+export { GRIEVANCE_EMAIL };
 export const DISCLAIMER = "For entertainment only. Not advice on health, money, relationships or marriage.";
 
 const LEGAL = [

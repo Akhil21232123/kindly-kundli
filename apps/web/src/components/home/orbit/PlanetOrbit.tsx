@@ -13,7 +13,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { OPEN_FORM_EVENT } from "../events";
-import { ServiceDeck, type Service } from "../ServiceDeck";
+import { PriceRows, ServiceDeck, type Service } from "../ServiceDeck";
 import { OrbitGL, type PlanetSpec } from "./orbit-gl";
 import { startNav } from "@/components/ux/NavProgress";
 
@@ -86,8 +86,8 @@ export function PlanetOrbit({ services }: { services: OrbitService[] }) {
           s.vel += acc * dt; s.theta += s.vel * dt;
           if (Math.abs(s.theta - s.target) < 1e-4 && Math.abs(s.vel) < 1e-3) { s.theta = s.target; s.vel = 0; }
         }
-        // autoplay: one planet every 4.5 s while on screen and untouched
-        if (!reduce && !s.touched && now - s.lastStep > 4500) step(1, false);
+        // autoplay: one planet every 7 s (time to read a panel) while on screen and untouched
+        if (!reduce && !s.touched && now - s.lastStep > 7000) step(1, false);
       }
       const t = now / 1000;
       const proj = r.render(s.theta, t, reduce);
@@ -207,8 +207,8 @@ export function PlanetOrbit({ services }: { services: OrbitService[] }) {
             <h3 className="po-name">{s.name}</h3>
             <p className="po-line">{s.line}</p>
             <ul className="po-points">{s.points.map((p) => <li key={p}>{p}</li>)}</ul>
+            <PriceRows s={s} className="po-price" />
             <div className="po-foot">
-              <span className="po-price">{s.price}</span>
               {s.href
                 ? <Link href={s.href} className="po-cta">{s.cta} <span aria-hidden>→</span></Link>
                 : <button type="button" className="po-cta" onClick={() => window.dispatchEvent(new Event(OPEN_FORM_EVENT))}>{s.cta} <span aria-hidden>→</span></button>}
@@ -222,7 +222,7 @@ export function PlanetOrbit({ services }: { services: OrbitService[] }) {
         <div className="po-dots" role="tablist" aria-label="Choose">
           {services.map((s, i) => (
             <button key={s.key} type="button" role="tab" aria-selected={i === active} aria-label={`${s.name} (${s.graha})`} className="po-dot" onClick={() => goTo(i)}>
-              <i className={`po-dot__g po-dot__g--${i}`} />
+              <i className={`po-dot__g po-dot__g--${i}`} /><span aria-hidden="true">{s.short}</span>
             </button>
           ))}
         </div>

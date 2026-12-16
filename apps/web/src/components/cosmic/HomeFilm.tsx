@@ -1,12 +1,13 @@
 "use client";
 /**
- * The landing film (owner-approved prototype + solar opening, 14 Dec):
- * opening (solar system → Prithvi) → tonight's sky (a fixed Indian default; no location lookup, owner 15 Dec) → form →
- * rewind to your birth night → Rashi Patra card. The rewind starts on the tap; the sky is fetched behind it.
+ * The landing hero + film: tonight's sky (a fixed Indian default; no location lookup, owner 15 Dec) behind a hero that
+ * says what the site is from the first paint → form → rewind to your birth night → Rashi Patra card. The rewind starts
+ * on the tap; the sky is fetched behind it. The solar-system opening no longer plays on load (owner 16 Dec: a first-time
+ * visitor must understand the page within seconds); the rewind is the film, and it plays after they ask for it.
  * Per-frame captions are written through refs (no React render per frame).
  */
 import { useEffect, useMemo, useRef, useState } from "react";
-import { SkyStage, SolarOpening, dateFromJd, type SkyScene, type SkyFrameInfo } from "@/components/sky";
+import { SkyStage, dateFromJd, type SkyScene, type SkyFrameInfo } from "@/components/sky";
 import { Btn, BtnLink, Caption, Letterbox, Title } from "@/components/film";
 import type { IdView } from "@/lib/cosmic";
 import { IdCard } from "./IdCard";
@@ -23,14 +24,14 @@ let Form: typeof import("./BirthForm").BirthForm | null = null;
 let formLoad: Promise<unknown> | null = null;
 const loadForm = () => (formLoad ??= import("./BirthForm").then((m) => { Form = m.BirthForm; }).catch(() => { formLoad = null; }));
 
-type Phase = "opening" | "live" | "form" | "rewind" | "card";
+type Phase = "live" | "form" | "rewind" | "card";
 export type Geo = { city: string | null; lat: number; lon: number; real: boolean };
 /** The opening sky is drawn over central India by default; we never look up or show the visitor's location. */
 const SKY: Geo = { city: null, lat: 23.2599, lon: 77.4126, real: false };
 const MON = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
 
-export function HomeFilm({ priceLine }: { priceLine: string }) {
-  const [phase, setPhase] = useState<Phase>("opening");
+export function HomeFilm() {
+  const [phase, setPhase] = useState<Phase>("live");
   const geo = SKY;
   const [pending, setPending] = useState(false);
   const [, setFormReady] = useState(0);
@@ -49,7 +50,6 @@ export function HomeFilm({ priceLine }: { priceLine: string }) {
 
   useEffect(() => {
     setNow(new Date());
-    try { if (sessionStorage.getItem("aa:opened")) setPhase((p) => (p === "opening" ? "live" : p)); } catch {} // never undo ?start=1's form (effects can run twice)
     // deep link from other pages ("Start with my sky"): skip the opening, straight to the form
     if (new URLSearchParams(location.search).get("start") === "1") { setPhase("form"); history.replaceState(null, "", "/"); }
     // the form's code is fetched while the visitor watches the sky, so "Rewind" opens it instantly
@@ -61,8 +61,7 @@ export function HomeFilm({ priceLine }: { priceLine: string }) {
   useEffect(() => {
     const open = () => {
       window.scrollTo({ top: 0, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
-      try { sessionStorage.setItem("aa:opened", "1"); } catch {}
-      setPhase((p) => (p === "opening" || p === "live" ? "form" : p));
+      setPhase((p) => (p === "live" ? "form" : p));
     };
     window.addEventListener(OPEN_FORM_EVENT, open);
     return () => window.removeEventListener(OPEN_FORM_EVENT, open);
@@ -97,12 +96,9 @@ export function HomeFilm({ priceLine }: { priceLine: string }) {
     }
   }
 
-  const opened = () => { try { sessionStorage.setItem("aa:opened", "1"); } catch {} setPhase((p) => (p === "opening" ? "live" : p)); };
-
   return (
     <div className="f-scene hf-scene">
       <SkyStage scene={scene} onFrame={onFrame} dim={phase === "form" ? 0.35 : phase === "card" ? 0.15 : 0} lift={phase === "card" ? 1 : 0} />
-      {phase === "opening" && <SolarOpening onDone={opened} />}
       <Letterbox open={bars} size={56} />
 
       {((phase === "rewind" && !arrived) || (phase === "form" && pending)) && (
@@ -122,13 +118,17 @@ export function HomeFilm({ priceLine }: { priceLine: string }) {
 
       {phase === "card" && <div className="hf-card-bg" />}
       <div className="f-scene__ui">
-        {phase === "live" || phase === "opening" ? (
-          <div className="hf-mid" data-in={phase === "live" || undefined} style={{ opacity: phase === "opening" ? 0 : 1, transition: "opacity 1.2s var(--ease-film)" }}>
-            <Caption tone="bright" className="hf-kick">The sky tonight</Caption>
-            <Title size="l">Rewind it to the night you were <em>born.</em></Title>
-            <Btn block glyph="↺" onPointerDown={() => void loadForm()} onClick={() => setPhase("form")}>Rewind my sky</Btn>
-            <Caption className="hf-notice">{priceLine}</Caption>
-            <a href="#services" className="hf-scroll" aria-label="What else it does"><span aria-hidden>↓</span></a>
+        {phase === "live" ? (
+          <div className="hf-mid hf-hero" data-in>
+            <Caption tone="bright" className="hf-kick">Indian astrology, computed from your real birth sky</Caption>
+            <Title size="l" className="hf-h1">Real Vedic astrology, read from the sky you were <em>born under.</em></Title>
+            <p className="hf-sub">Type your birth date and city. We work out where every graha really stood, then explain your nakshatra, your 2027, your match and your day in plain English.</p>
+            <div className="hf-ctas">
+              <Btn block glyph="↺" onPointerDown={() => void loadForm()} onClick={() => setPhase("form")}>Rewind my sky <span className="hf-free">Free</span></Btn>
+              <BtnLink href="/check" variant="line" block glyph="→">Match two kundlis</BtnLink>
+            </div>
+            <Caption className="hf-notice">No sign-up to try. Birth details auto-delete after 30 days.</Caption>
+            <a href="#what" className="hf-scroll" aria-label="See what you get"><span aria-hidden>↓</span></a>
           </div>
         ) : phase === "form" ? (
           <div className={pending ? "hf-form-box is-pending" : "hf-form-box"}>
