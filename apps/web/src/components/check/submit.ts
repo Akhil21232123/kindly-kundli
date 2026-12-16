@@ -1,13 +1,14 @@
 "use client";
 /**
  * Submit the check (PRD 01 §3.5.4, §6.2, §6.3; PRD 02 §6.3). Shared by both CheckFlow variants and the sticky bar.
- * Timeline: 150ms button spinner → 400ms skeleton + reading mascot with real-progress copy → 8s "Taking longer than
+ * Timeline: the match loader at once (real calculation steps, held for its minimum on success) → 8s "Taking longer than
  * usual" → 15s error + Retry (inputs preserved). Offline: message + auto-retry on `online`.
  * On success the FreeResult is cached client-side and the route changes to /check/[id] (prefetched meanwhile).
  */
 import { track } from "@/lib/analytics";
 import { clearSavedFlow, flowStore, setFlow, type FieldKey } from "./flowStore";
 import { cacheResult, saveLocalCheck, type FreeResult } from "./lib";
+import { loaderDone } from "@/components/loader/CosmicLoader";
 
 type Router = { push: (href: string) => void; prefetch: (href: string) => void };
 
@@ -28,10 +29,9 @@ export async function submitCheck(router: Router) {
     return;
   }
   running = true;
-  setFlow({ phase: "computing", stage: 0, progress: 0, slow: false, errorMsg: null, serverErrors: {} });
+  // the match loader comes up on the tap (owner, 16 Dec: instant feedback, the work shown while it runs)
+  setFlow({ phase: "computing", stage: 2, progress: 0, slow: false, errorMsg: null, serverErrors: {} });
   const timers = [
-    window.setTimeout(() => setFlow({ stage: 1 }), 150),
-    window.setTimeout(() => setFlow({ stage: 2 }), 400),
     window.setTimeout(() => setFlow({ slow: true }), 8000),
   ];
   const rot = window.setInterval(() => setFlow((s) => (s.progress < 1 ? { progress: s.progress + 1 } : {})), 1200);
@@ -75,6 +75,7 @@ export async function submitCheck(router: Router) {
     if (fr) { cacheResult(fr); saveLocalCheck(fr); }
     done();
     clearSavedFlow();
+    loaderDone(); // success: the match loader plays its remaining steps for the deliberate minimum, like /id/add
     setFlow({
       phase: "done", resultId: id,
       resultSummary: fr ? { names: [fr.people[0].label, fr.people[1].label] } : null,

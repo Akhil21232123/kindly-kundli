@@ -7,11 +7,12 @@
  */
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type MouseEvent } from "react";
 import { MENU } from "@/lib/pricing";
 import { AccountChip } from "@/components/cosmic/SignupGate";
 import { useAccount } from "@/lib/use-signup-gate";
 import { BUSINESS_ADDRESS, BUSINESS_NAME, GRIEVANCE_EMAIL } from "@/lib/site/business";
+import { OPEN_FORM_EVENT } from "@/components/home/events";
 
 /** Which reading a path belongs to (for the active state). */
 const SECTION: Record<string, (p: string) => boolean> = {
@@ -61,8 +62,16 @@ export function FilmHeader() {
     return () => { document.removeEventListener("keydown", k); html.style.overflow = prev[0]; document.body.style.overflow = prev[1]; };
   }, [open]);
   const here = (href: string) => (SECTION[href]?.(path) ? "page" : undefined);
+  // Any tap on a link closes the menu at once (a link to the page you're on doesn't change the path, so the effect
+  // above wouldn't). "Your sky" on the landing opens the birth form instead of reloading the same page.
+  const onLink = (e: MouseEvent) => {
+    const a = (e.target as HTMLElement).closest("a");
+    if (!a) return;
+    setOpen(false);
+    if (a.getAttribute("href") === "/" && path === "/" && !a.classList.contains("fh-mark")) { e.preventDefault(); window.dispatchEvent(new Event(OPEN_FORM_EVENT)); }
+  };
   return (
-    <header className="fh" ref={head} data-scrolled={(scrolled && !open) || undefined}>
+    <header className="fh" ref={head} data-scrolled={(scrolled && !open) || undefined} onClick={onLink}>
       <Link href="/" className="fh-mark" aria-label="AstroApocalypse home">Astro<span>Apocalypse</span></Link>
       <nav className="fh-nav" aria-label="Readings">
         {MENU.map((m) => <Link key={m.href} href={m.href} aria-current={here(m.href)}>{m.short}</Link>)}

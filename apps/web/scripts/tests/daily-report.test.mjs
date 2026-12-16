@@ -69,6 +69,15 @@ test("facts: every engine section is there, with real clock times and the people
   assert.doesNotMatch(all, /bindu|Ashtakavarga/, "no per-chart facts: the cache key is (day, rashi, nakshatra, city)");
 });
 
+test("privacy: the AI never gets a city name (it may be the birth city); local times carry the place", () => {
+  const city = DAY.city.name;
+  assert.ok(city);
+  assert.ok(!F.some((x) => x.text.includes(city)), "report facts");
+  assert.ok(!reportPrompt(DAY, f, F).includes(city), "report prompt");
+  const fp = forecast(CHART.moon.sign_index, "2026-12-15", TRANSITS, CHART.moon.nakshatra_index);
+  if (fp.panchang) assert.ok(!dailyFacts(fp).some((x) => x.text.includes(fp.panchang.city)), "free line facts");
+});
+
 test("cache key and subject", () => {
   assert.equal(reportKey("2026-12-15", "Kanya", 11, 1275339), "2026-12-15:Kanya:11:1275339");
   assert.equal(reportKey("2026-12-15", "Kanya", null, null), "2026-12-15:Kanya:x:delhi");

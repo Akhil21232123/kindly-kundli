@@ -54,7 +54,7 @@ const STEPS: Record<LoaderKind, string[]> = {
 };
 /** The joke line under the step, like a spinner. Obviously not a claim. */
 const VERBS: Record<LoaderKind, string[]> = {
-  match: ["Introducing two Chandras", "Asking Nadi nicely", "Calming Mangal down", "Bribing Shukra with mithai", "Untangling Rahu", "Counting gunas twice", "Not peeking at the score"],
+  match: ["Introducing two Chandras", "Asking Nadi nicely", "Calming Mangal down", "Bribing Shukra with sweets", "Untangling Rahu", "Counting gunas twice", "Not peeking at the score"],
   year: ["Consulting Shani", "Untangling Rahu", "Bribing Mangal", "Asking Guru for good news", "Reasoning with Ketu", "Flipping through 365 days", "Aligning nakshatras"],
   unlock: ["Knocking on the bank's door", "Finding the key", "Polishing the seal", "Unrolling the scroll"],
   report: ["Consulting Shani", "Arguing with Mangal", "Cross-checking with Guru", "Untangling Rahu", "Cutting the jargon", "Sharpening every line"],
@@ -78,6 +78,9 @@ let holdUntil = 0;
 export const loaderClearIn = () => Math.max(0, holdUntil - Date.now());
 /** Hand-over to an inline loader of the same kind on the next page (it continues the same progress). */
 let carry: { kind: LoaderKind; t0: number; at: number } | null = null;
+/** Last Back / Forward (popstate): leaving a loader that way is the person walking away, never a success to hold. */
+let popAt = 0;
+if (typeof window !== "undefined") window.addEventListener("popstate", () => { popAt = Date.now(); });
 const noop = () => () => {};
 /** true on every client render after hydration, false on the server and while hydrating (no mismatch). */
 const useHydrated = () => useSyncExternalStore(noop, () => true, () => false);
@@ -170,8 +173,11 @@ function playExit(node: HTMLElement, kind: LoaderKind, success: boolean, pl: Pla
   c.classList.add("cl--holding");
   const unlock = lockPage(c);
   const verbs = VERBS[kind];
+  const pop0 = popAt;
   const tick = () => {
     const t = Date.now();
+    // Back / Forward while holding: the person is going elsewhere, so unlock and fade now (no stuck, inert page)
+    if (popAt !== pop0) { clearInterval(iv); unlock(); holdUntil = 0; success = false; finish(); return; }
     // the next page shows its own loader of this kind (it carries on from here): hand over without a finish beat
     if ([...document.querySelectorAll(`.cl--inline[data-kind="${kind}"]`)].some((e) => e.getClientRects().length)) { clearInterval(iv); unlock(); holdUntil = 0; success = false; finish(); return; }
     const { p, i } = progressAt(kind, n, plan, t);
@@ -319,7 +325,7 @@ export function CosmicLoader({ kind, names, label, overlay = true, note }: {
       let k = 0;
       const look = () => {
         if (node.isConnected && getComputedStyle(node).display !== "none") { if (++k < 12) window.setTimeout(look, 50); return; }
-        const ok = doneAt >= pl.t0 - 2000 || location.href !== href;
+        const ok = popAt < pl.t0 && (doneAt >= pl.t0 - 2000 || location.href !== href);
         if (ok) carry = { kind: kindAt, t0: pl.t0, at: Date.now() };
         playExit(node, kindAt, ok, pl);
       };

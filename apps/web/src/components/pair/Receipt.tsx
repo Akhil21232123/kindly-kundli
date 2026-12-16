@@ -22,7 +22,7 @@ export function Receipt({ r, opened }: { r: FreeResult; opened?: ReactNode }) {
   return (
     <section className="rc" aria-labelledby="rc-h">
       <div className="rc-head">
-        <Caption tone="bright" as="h2"><span id="rc-h">Kundli Milan Rasid</span></Caption>
+        <Caption tone="bright" as="h2"><span id="rc-h">Kundli milan receipt</span></Caption>
         <Caption>No. {r.id.toUpperCase()} · {REL[r.relationship]} check</Caption>
       </div>
       <p className="rc-names">{a.label} <span aria-hidden="true">×</span><span className="sr-only">and</span> {b.label}</p>

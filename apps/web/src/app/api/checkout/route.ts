@@ -1,3 +1,4 @@
+import { authAvailable } from "@/lib/auth-server";
 import Razorpay from "razorpay";
 import { cookies } from "next/headers";
 import { z } from "zod";
@@ -25,6 +26,8 @@ const TIER_OF_PRODUCT: Partial<Record<ProductId, TierId>> = { compat_scan: "matc
 const keyId = () => process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID ?? process.env.RAZORPAY_KEY_ID ?? "";
 const notReady = () => Response.json({ error: "UPI payments are opening soon. Everything free works right now." }, { status: 503 });
 const paymentsReady = () => mockPayments() || !!(process.env.RAZORPAY_KEY_ID && process.env.RAZORPAY_KEY_SECRET);
+// Sign-up before paying (owner, 15 Dec) is enforced here too, not only by the browser gate.
+const signupFirst = () => Response.json({ error: "Sign up with Google first, then pay.", signup: true }, { status: 401 });
 const notSold = () => Response.json({ error: "That isn't sold any more." }, { status: 400 });
 
 async function razorpayOrder(amount: number, receipt: string, notes: Record<string, string>) {
@@ -76,6 +79,7 @@ async function checkCheckout(checkId: string, tier: TierId, split: boolean) {
   if (!paymentsReady()) return notReady();
 
   const [anon, user] = await Promise.all([anonId(true), getServerUser()]);
+  if (authAvailable() && !user && !mockPayments()) return signupFirst(); // mock (local tests only) skips
   const product = TIERS[tier].product as ProductId;
   const listPrice = TIERS[tier].paise; // upgrades pay the full tier price; no proration (kept simple)
   const client = await pool.connect();
@@ -143,6 +147,7 @@ async function packCheckout(targetId: string | undefined) {
   if (targetId && !ID.test(targetId)) return Response.json({ error: "bad request" }, { status: 400 });
   if (!paymentsReady()) return notReady();
   const [anon, user] = await Promise.all([anonId(true), getServerUser()]);
+  if (authAvailable() && !user && !mockPayments()) return signupFirst(); // mock (local tests only) skips
   if (!anon) return Response.json({ error: "bad request" }, { status: 400 });
   const spec = PRODUCTS.match_pack3;
   const target = targetId ?? "pack3";
@@ -171,6 +176,7 @@ async function rowCheckout(product: ProductId, targetId: string | undefined) {
   if (!paymentsReady()) return notReady();
 
   const [anon, user] = await Promise.all([anonId(true), getServerUser()]);
+  if (authAvailable() && !user && !mockPayments()) return signupFirst(); // mock (local tests only) skips
   const open = await q<{ razorpay_order_id: string; amount_paise: number; discount_paise: number }>(
     `select razorpay_order_id, amount_paise, discount_paise from orders where product=$1 and target_id=$2 and status in ('created','failed')
        and anon_id is not distinct from $3 order by created_at desc limit 1`, [product, targetId, anon]);

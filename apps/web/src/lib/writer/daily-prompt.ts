@@ -35,7 +35,7 @@ export function dailyFacts(f: Forecast): DFact[] {
   if (ing.length) F.push({ id: "D.ingress", text: ing.join("; ") + "." });
   const p = f.panchang;
   if (p) {
-    F.push({ id: "D.panchang", text: `Panchang at sunrise (${p.city}): ${p.tithi.paksha} ${p.tithi.name} tithi, ${p.vara.name} (ruled by ${indianText(p.vara.lord)}), ${p.nakshatra.name} nakshatra, ${p.yoga.name} yoga${p.yoga.inauspicious ? " (traditionally inauspicious for new starts)" : ""}, ${p.karana} karana${p.karana === "Vishti" ? " (Bhadra: avoid starting things)" : ""}.` });
+    F.push({ id: "D.panchang", text: `Panchang at sunrise in the reader's city: ${p.tithi.paksha} ${p.tithi.name} tithi, ${p.vara.name} (ruled by ${indianText(p.vara.lord)}), ${p.nakshatra.name} nakshatra, ${p.yoga.name} yoga${p.yoga.inauspicious ? " (traditionally inauspicious for new starts)" : ""}, ${p.karana} karana${p.karana === "Vishti" ? " (Bhadra: avoid starting things)" : ""}.` });
     if (p.rahu_kaal) F.push({ id: "D.rahu_kaal", text: `Rahu Kaal today is shown on screen with its time: the window to avoid starting new things.` });
   }
   F.push({ id: "D.meter", text: `Day meter band: ${f.meter.label}. Avoid people with a ${f.avoid.rashi} Chandra today (their Chandrashtama); vibe with people with a ${f.vibe.rashi} Chandra (Chandra in their 11th).` });

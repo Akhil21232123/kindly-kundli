@@ -36,8 +36,8 @@ async function GiftPage({ params }: P) {
       return (
         <>
           <div><Caption tone="bright">Gift a 2027{from ? ` · from ${from}` : ""}</Caption><Title size="l">Almost <em>wrapped</em></Title></div>
-          <YearPay product="year_gift" targetId={g.id} price={PRICE_TEXT.year} title="Pay for the gift" description="Gift: someone's 2027"
-            perks={["A link you send to one person", "Their own birth details, their own chart", "All twelve months open the moment they make it"]} />
+          <YearPay product="year_gift" targetId={g.id} price={PRICE_TEXT.year} title="Pay for the gift" description="Gift: someone's 2027" cta="Pay for the gift"
+            perks={["A link you send to one person", "Their own birth details, their own chart", "All nine life areas and all twelve months open the moment they make it"]} />
           <BtnLink href="/gift" variant="text">Change the name on it</BtnLink>
           <EntertainmentNote />
         </>

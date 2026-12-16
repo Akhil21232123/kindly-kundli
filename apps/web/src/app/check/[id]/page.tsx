@@ -4,7 +4,7 @@ import { PairResult, PairSkeleton } from "@/components/pair/PairResult";
 
 // Static metadata keeps the shell instant (Cache Components). Share previews use /c/[id], which has the card OG image.
 export const metadata: Metadata = {
-  title: "Kundli Milan Rasid",
+  title: "Kundli milan receipt",
   description: "Two birth skies, one receipt. The love calculator with real maths.",
   robots: { index: false },
 };

@@ -75,13 +75,13 @@ export default function Privacy() {
           <li><b>Railway</b>: runs our astrology engine, which receives a birth date, time and place, computes the chart and keeps nothing.</li>
           <li><b>Razorpay</b>: takes payments and refunds. Your card or UPI details go to Razorpay, never to us.</li>
           <li><b>Google</b>: when you choose &ldquo;Continue with Google&rdquo;, Google shares your email and name with us.</li>
-          <li><b>An AI provider</b> (Anthropic&apos;s Claude, reached through OpenRouter): see <a href="#ai">AI</a>. It never receives personal details.</li>
+          <li><b>An AI provider</b> (Anthropic&apos;s Claude, directly or through OpenRouter, with Google&apos;s Gemini as a backup): see <a href="#ai">AI</a>. It never receives personal details.</li>
         </ul>
         <p>Some of these providers may process data outside India, which the DPDP Act allows except to countries the Government restricts. We may also disclose data if Indian law or a lawful order requires it.</p>
       </Sec>
 
       <Sec id="ai" title="AI">
-        <p>Our engine computes the astrology. An AI model only rewrites the computed facts in plain English. <b>The AI never receives names, nicknames, or anyone&apos;s birth date, time or place</b>; people are labelled &ldquo;Person A&rdquo; and &ldquo;Person B&rdquo;. It receives computed chart facts only (for example &ldquo;Chandra in Karka&rdquo;, &ldquo;Nadi 8 of 8&rdquo;), and for Daily Kalesh, the city you picked for today&apos;s panchang. Names are put back on our server after the text comes back.</p>
+        <p>Our engine computes the astrology. An AI model only rewrites the computed facts in plain English. <b>The AI never receives names, nicknames, or anyone&apos;s birth date, time or place</b>; people are labelled &ldquo;Person A&rdquo; and &ldquo;Person B&rdquo;. It receives computed chart facts only (for example &ldquo;Chandra in Karka&rdquo;, &ldquo;Nadi 8 of 8&rdquo;, or for Daily Kalesh today&apos;s tithi and local times), never the name of a city. Names are put back on our server after the text comes back.</p>
       </Sec>
 
       <Sec id="cookies" title="Cookies and storage on your device">

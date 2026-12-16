@@ -46,7 +46,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="min-h-full flex flex-col relative">
         <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[80] focus:bg-lime-400 focus:px-4 focus:py-3 focus:text-on-cta focus:font-bold">Skip to content</a>
         <Suspense fallback={null}><FilmHeader /></Suspense>
-        <div id="main" className="flex flex-1 flex-col">{children}</div>
+        <div id="main" className="flex flex-1 flex-col min-h-svh">{children}</div>
         <FilmFooter />
         <DepthFx />
         <NavProgress />
