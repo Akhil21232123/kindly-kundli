@@ -74,7 +74,7 @@ export function DailyPay({ who, sections, prices, until }: { who: string; sectio
   const price = kind === "day" ? prices.day : prices.pass;
   return (
     <Panel as="section" className="dk-pay" aria-labelledby={`${gid}-t`}>
-      {unlocking && <CosmicLoader kind="unlock" note="Writing your day, hour by hour." />}
+      {unlocking && <CosmicLoader kind="daily" note="Paid. Writing your day, hour by hour." />}
       <Caption tone="bright">Full day report</Caption>
       <Title size="m" as="h2"><span id={`${gid}-t`}>{who}: the whole day, <em>hour by hour</em></span></Title>
       <p className="dk-muted">Everything below is computed for today&apos;s real sky and your city, then written out for {who === "You" ? "you" : who}. What&apos;s inside:</p>

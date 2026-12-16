@@ -63,9 +63,9 @@ function standout(m: MatchV2, side: Side, facts: Fact[], L: Labels): Pick {
     const prio = p.dignity === "debilitated" ? 9 : p.dignity === "exalted" ? 8 : p.dignity === "own" || p.dignity === "moolatrikona" ? 5 : 0;
     if (prio) out.push({ text: `${n}'s ${p.planet} is in ${p.sign}, ${DIGNITY_MEANS[p.dignity]}.`, cites: [id], prio });
     const cid = `chart.${side}.combust.${p.planet.toLowerCase()}`;
-    if (get(cid)) out.push({ text: `${n}'s ${p.planet} in ${p.sign} is combust (asta): so close to Surya that its signal is drowned out.`, cites: [cid], prio: 6 });
+    if (get(cid)) out.push({ text: `${n}'s ${p.planet} in ${p.sign} is combust (asta): so close to Surya that its voice gets drowned out.`, cites: [cid], prio: 6 });
     const rid = `chart.${side}.retro.${p.planet.toLowerCase()}`;
-    if (get(rid)) out.push({ text: `${n}'s ${p.planet} in ${p.sign} was vakri (retrograde) at birth: strong, but it works in a delayed, inward way.`, cites: [rid], prio: 6 });
+    if (get(rid)) out.push({ text: `${n}'s ${p.planet} in ${p.sign} was vakri (retrograde) at birth: strong, but it works slowly and from the inside.`, cites: [rid], prio: 6 });
   }
   for (const f of facts) {
     if (!f.id.startsWith(`chart.${side}.yoga.`) || f.polarity <= 0) continue;
@@ -75,12 +75,12 @@ function standout(m: MatchV2, side: Side, facts: Fact[], L: Labels): Pick {
     out.push({ text: `${noDigits(f.title)}${ok ? `: ${r}` : ""}.`, cites: [f.id], prio: 7 });
   }
   const mg = get(`chart.${side}.manglik`);
-  if (mg && c.manglik?.flag && c.manglik.effective) out.push({ text: `${n} is Manglik: Mangal sits in one of the six Manglik houses, with no classical cancellation.`, cites: [mg.id], prio: 4 });
+  if (mg && c.manglik?.flag && c.manglik.effective) out.push({ text: `${n} is Manglik: Mangal, the planet of energy and temper, sits in one of the six Manglik houses, and no classical rule cancels it.`, cites: [mg.id], prio: 4 });
   const nk = c.moon_nakshatra;
   if (nk && get(`chart.${side}.nakshatra`)) {
-    out.push({ text: `${n}'s Moon is in ${nk.nakshatra} nakshatra: ruled by ${nk.lord}, deity ${nk.deity}, symbol ${nk.symbol}.`, cites: [`chart.${side}.nakshatra`], prio: 3 });
+    out.push({ text: `${n}'s Chandra is in ${nk.nakshatra} nakshatra, ruled by ${nk.lord}. Its deity is ${nk.deity} and its symbol is ${nk.symbol}.`, cites: [`chart.${side}.nakshatra`], prio: 3 });
   }
-  out.push({ text: `${n}: Moon in ${c.moon.sign} (${c.moon.nakshatra} nakshatra), Sun in ${c.sun_sign_vedic}${c.lagna ? `, lagna ${c.lagna.sign}` : ""}.`, cites: [`chart.${side}.core`], prio: 1 });
+  out.push({ text: `${n}: Chandra in ${c.moon.sign} (${c.moon.nakshatra} nakshatra), Surya in ${c.sun_sign_vedic}${c.lagna ? `, lagna (rising rashi) ${c.lagna.sign}` : ""}.`, cites: [`chart.${side}.core`], prio: 1 });
   return out.map((x) => ({ ...x, text: noDigits(x.text) })).sort((x, y) => y.prio - x.prio || x.cites[0].localeCompare(y.cites[0]))[0];
 }
 
@@ -158,14 +158,14 @@ export function fallbackMatch(m: MatchV2, facts: Fact[], L: Labels): PartOut[] {
   const da = m.a.dasha?.current, db = m.b.dasha?.current;
   if (an && bn && da && db) {
     take(an); take(bn);
-    tp.push({ text: `${L.a} is in a ${da.maha} Mahadasha with ${da.antar} Antardasha until ${until(an, 1)}; ${L.b} is in ${db.maha} Mahadasha with ${db.antar} Antardasha until ${until(bn, 1)}.`, cites: [an.id, bn.id] });
+    tp.push({ text: `${L.a} is in a ${da.maha} Mahadasha (the long main chapter) with ${da.antar} Antardasha (the sub-chapter inside it) until ${until(an, 1)}. ${L.b} is in ${db.maha} Mahadasha with ${db.antar} Antardasha until ${until(bn, 1)}.`, cites: [an.id, bn.id] });
   }
   for (const f of topBy(pair, (f) => f.topic === "timing" && fresh(f), 1)) tp.push(P(f));
   const anx = get("chart.a.dasha.next"), bnx = get("chart.b.dasha.next");
   if (anx || bnx) {
     take(anx); take(bnx);
     const bits = [anx && `${L.a} moves to ${anx.evidence[0].replace(" to ", " until ")}`, bnx && `${L.b} moves to ${bnx.evidence[0].replace(" to ", " until ")}`].filter(Boolean);
-    tp.push({ text: `Next sub-periods: ${bits.join("; ")}.`, cites: [anx?.id, bnx?.id].filter((x): x is string => !!x) });
+    tp.push({ text: `Next sub-chapters: ${bits.join("; ")}.`, cites: [anx?.id, bnx?.id].filter((x): x is string => !!x) });
   }
   if (!tp.length) tp.push(kootaPara(get("koota.tara") ? "koota.tara" : "koota.total", "No dasha facts are available for this pair.")!);
   sections.push({ id: "next_12_months", paragraphs: tp.slice(0, 3) });
@@ -188,7 +188,7 @@ export function fallbackMatch(m: MatchV2, facts: Fact[], L: Labels): PartOut[] {
   if (ma && mb) {
     take(ma); take(mb);
     const both = !!(m.a.manglik?.flag && m.b.manglik?.flag);
-    dp.push({ text: `Manglik check: ${ma.title}; ${mb.title}.${both ? " Both charts are Manglik, which classically cancels the dosha for the pair." : ""}`, cites: [ma.id, mb.id] });
+    dp.push({ text: `Manglik check (Mangal, the planet of energy and temper, in one of six touchy houses): ${ma.title}; ${mb.title}.${both ? " Both charts are Manglik, and by the classical rule that cancels the dosha for the pair." : ""}`, cites: [ma.id, mb.id] });
   }
   if (!dp.length) dp.push({ text: "No Nadi or Bhakoot dosha in this match: both kootas scored above zero.", cites: ["koota.nadi", "koota.bhakoot"].filter((id) => get(id)) });
   sections.push({ id: "doshas", paragraphs: dp.slice(0, 2) });
@@ -237,7 +237,7 @@ export function fallbackSingle(m: MatchV2, facts: Fact[], L: Labels): PartOut[] 
   const core = get("chart.a.core")!;
   const sections: SectionOut[] = [];
 
-  const corePs: Para[] = [{ text: `${n}: Sun in ${c.sun_sign_vedic}, Moon in ${c.moon.sign} (${c.moon.nakshatra} nakshatra), lagna ${c.lagna?.sign ?? "unknown without a birth time"}.`, cites: [core.id] }];
+  const corePs: Para[] = [{ text: `${n}: Surya in ${c.sun_sign_vedic}, Chandra in ${c.moon.sign} (${c.moon.nakshatra} nakshatra), lagna (rising rashi) ${c.lagna?.sign ?? "unknown without a birth time"}.`, cites: [core.id] }];
   const nk = get("chart.a.nakshatra");
   if (nk) corePs.push({ text: `${sentence(nk.title)} ${cap(plainEv(nk).slice(0, 2).join("; "))}.`, cites: [nk.id] });
   sections.push({ id: "core", paragraphs: corePs });
@@ -279,7 +279,7 @@ export function fallbackSingle(m: MatchV2, facts: Fact[], L: Labels): PartOut[] 
   const good = [...facts].filter((f) => f.topic !== "identity" && f.polarity > 0 && !used.has(f.id)).sort(byRank).filter((f) => !seen.has(f.topic) && seen.add(f.topic)).slice(0, 3);
   const tips = good.map((f) => ({ text: factText(f, "Lean on this: "), cites: [f.id] }));
   if (tips.length < 2 && nk && !tips.some((t) => t.cites[0] === nk.id)) tips.push({ text: `Lean on your nakshatra: ${sentence(nk.title)}`, cites: [nk.id] });
-  if (tips.length < 2) tips.push({ text: `Lean on the core: Moon in ${c.moon.sign}, ${c.moon.nakshatra} nakshatra.`, cites: [core.id] });
+  if (tips.length < 2) tips.push({ text: `Lean on the core: Chandra in ${c.moon.sign}, ${c.moon.nakshatra} nakshatra.`, cites: [core.id] });
   sections.push({ id: "survival_tips", paragraphs: tips });
 
   const verdict: Para = { text: `${n}'s chart in one line: ${strongest ? `${strongest.planet} is the strongest graha (${strongest.dignity})` : "no graha stands out by dignity"}${now ? `, running ${c.dasha?.current?.maha} Mahadasha with ${c.dasha?.current?.antar} Antardasha` : ""}.`, cites: [core.id, ...(now ? [now.id] : [])] };

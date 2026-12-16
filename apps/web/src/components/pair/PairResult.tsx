@@ -164,7 +164,7 @@ function PairView({ r }: { r: FreeResult }) {
           <div className="pr-roasts" aria-label="Remarks on file">
             {r.roasts.map((x) => (
               <div key={x.key} className="pr-roast">
-                <Caption>{r.ai ? "Remark" : "Standout in the chart"} · {r.people.find((p) => p.key === x.key)?.label}</Caption>
+                <Caption>Free insight · {r.people.find((p) => p.key === x.key)?.label}&apos;s chart</Caption>
                 <p>{x.text}</p>
                 {r.ai && x.chips.length > 0 && <p className="pr-roast__chips">{x.chips.join(" · ")}</p>}
               </div>
@@ -173,7 +173,7 @@ function PairView({ r }: { r: FreeResult }) {
         )}
 
         {!unlocked ? (
-          <Paywall checkId={r.id} names={names} pay={pay} viaLink={viaLink} bundleOk={r.bundleOk} />
+          <Paywall checkId={r.id} names={names} pay={pay} viaLink={viaLink} bundleOk={r.bundleOk} teasers={r.ai ? r.teasers : []} />
         ) : report?.sheet ? (
           <>
             <Marksheet r={r} report={report} sheet={report.sheet} />

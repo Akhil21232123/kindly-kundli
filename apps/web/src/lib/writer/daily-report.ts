@@ -11,7 +11,7 @@
 import { hm, ORD, span as spanText, type Chog, type DayReport, type Span } from "../engagement/day";
 import type { Forecast } from "../engagement/forecast";
 import { indianText } from "../indian";
-import { anchorsIn, englishProblems, numbersBacked, styleProblems } from "./jyotish";
+import { anchorsIn, englishProblems, numbersBacked, plainProblems, styleProblems } from "./jyotish";
 
 export type RFact = { id: string; text: string };
 export type Item = { text: string; cites: string[] };
@@ -117,10 +117,10 @@ export function reportPrompt(d: DayReport, f: Forecast, facts: RFact[]): string 
   const who = d.personal?.janma_nakshatra ? `a ${f.rashi} birth Chandra with janma nakshatra ${d.personal.janma_nakshatra}` : `a ${f.rashi} birth Chandra (janma nakshatra unknown: skip Tara Bala for them)`;
   return `TASK: the paid Daily Kalesh "Full day report" for ${who}, for ${d.date} in ${d.city.name}. They paid for this one day: make it the most specific, useful day plan they have ever read, grounded in the classical panchang and gochar below. It should feel like a sharp Jyotishi friend walked them through the day hour by hour.
 
-LANGUAGE (this overrides any style note above): plain, warm, witty English. Use Hindi or Sanskrit ONLY for proper astrology terms (graha, rashi, nakshatra, tithi, yoga, karana, vara, choghadiya names, Rahu Kaal, Yamaganda, Gulika Kaal, Abhijit, Bhadra, Disha Shool, Chandrashtama, Tara Bala, the tara names, mantra and daana). No Hinglish filler: never "yaar", "aur", "bas", "pakka", "matlab", "accha", "arre", "hai", "kya", "nahi", "bhai", and don't use the word "kalesh" (say friction, drama or tension). Indian names only: Surya, Chandra, Mangal, Budh, Guru, Shukra, Shani, Rahu, Ketu and the rashi names; never Western planet or sign names (no Sun, Moon, Mars, Leo, etc.). Explain a term in a few words the first time you use it.
+LANGUAGE (this overrides any style note above): very simple, normal English, warm and a little funny, that a 15-year-old understands on the first read. Short sentences (most under 15 words, none over 25), everyday words, no fancy or poetic words. Use Hindi or Sanskrit ONLY for proper astrology terms (graha, rashi, nakshatra, tithi, yoga, karana, vara, choghadiya names, Rahu Kaal, Yamaganda, Gulika Kaal, Abhijit, Bhadra, Disha Shool, Chandrashtama, Tara Bala, the tara names, mantra and daana), and explain each in a few plain words in the same sentence the first time (for example "Rahu Kaal, the window kept free of new starts"; "Chandrashtama, the touchy day or two each month when Chandra crosses the 8th house from yours"). No Hinglish filler: never "yaar", "aur", "bas", "pakka", "matlab", "accha", "arre", "hai", "kya", "nahi", "bhai", and don't use the word "kalesh" (say friction, drama or tension). Indian names only: Surya, Chandra, Mangal, Budh, Guru, Shukra, Shani, Rahu, Ketu and the rashi names. Never Western planet or sign names: no Sun, Moon, Moons, Mars, Leo and so on; write "Karka Chandra people", never "Karka Moons".
 
 HOW TO WRITE
-- Every text names the exact tithi, nakshatra, yoga, karana, vara, choghadiya, graha, rashi or tara behind it, as its cited fact states it, then says what to DO about it in concrete everyday terms (classes, office, texts, calls, meetings, errands, workouts, family, friends, dates, purchases). Pattern: "<computed fact> = <what it means for you> + <the move>".
+- Every text names the exact tithi, nakshatra, yoga, karana, vara, choghadiya, graha, rashi or tara behind it, as its cited fact states it, then says what to DO about it in concrete everyday terms (classes, office, texts, calls, meetings, errands, workouts, family, friends, dates, purchases). Pattern: "<what the fact says>. <what it means for you>. <the move>." Example shape (times come from the fact): "Labh choghadiya, a window for gains, runs <time> to <time>. Send the pitch or fill that form now."
 - Times: copy clock times exactly as the facts write them (for example "7:06 am"). Every number you write must appear in a fact you cite.
 - Classical rules to apply, all already computed in the facts: tithi class (Nanda joy, Bhadra wellbeing, Jaya victory, Rikta empty: no new starts, Purna full), paksha (Shukla start and grow, Krishna finish and clear), nakshatra nature (Dhruva fixed, Chara movable, Ugra fierce, Mishra mixed, Kshipra swift, Mridu soft, Tikshna sharp), inauspicious yogas, Bhadra (Vishti karana), Rahu Kaal / Yamaganda / Gulika Kaal, Abhijit (skipped on Budhavara), choghadiya quality, Chandra Bala and Chandrashtama, Tara Bala, Disha Shool, and the slow grahas from the birth Chandra. When two facts pull in different directions (a good choghadiya inside Rahu Kaal, a favourable tithi with a fierce nakshatra), say which wins for which kind of task.
 - When something changes during the day (tithi, nakshatra, yoga, Chandra's rashi, Tara Bala), say when and how the plan shifts.
@@ -176,7 +176,6 @@ export function daySpecific(text: string, cited: string[]): boolean {
 }
 
 export const HINGLISH = /\b(yaar|aur|bas|pakka|matlab|accha|acha|arre|arey|hai|kya|nahi|nahin|bhai|bhaiya|toh|abhi|bilkul|ekdum|jhakaas|haan|chal|chalo)\b/i;
-export const WESTERN_GRAHA = /\b(sun|moon|mars|mercury|jupiter|venus|saturn|uranus|neptune|pluto)\b/i;
 const HEALTH = /\b(ill|illness|disease|sick|sickness|fever|injur\w*|surgery|hospital|medicine|medication|cure[sd]?|healing|heal|diagnos\w*|depression|anxiety disorder|blood pressure)\b/i;
 const MONEY_OUTCOME = /\b(windfall|jackpot|lottery|profit|losses?|you will (?:gain|lose|earn|win|get rich)|money (?:is|will be) coming|financial (?:gain|loss)|get rich|bonus is coming)\b/i;
 const FEAR = /\b(curse[sd]?|evil eye|black magic|nazar|or else|bad luck will|doom\w*)\b/i;
@@ -215,10 +214,11 @@ export function validateReport(d: unknown, facts: RFact[], banned: RegExp): Repo
     const eng = englishProblems(text);
     if (eng.length) return err(eng.join("; "));
     if (HINGLISH.test(text)) return err(`Hinglish filler "${text.match(HINGLISH)?.[0]}" (plain English)`);
-    if (WESTERN_GRAHA.test(text)) return err(`Western planet name "${text.match(WESTERN_GRAHA)?.[0]}" (use the graha name)`);
     const style = styleProblems(text);
     if (style.length) return err(style.join("; "));
     if (!daySpecific(text, cited)) return err("too generic: name the tithi / nakshatra / choghadiya / graha / rashi from the cited fact");
+    const plain = plainProblems(text);
+    if (plain.length) return err(plain.join("; "));
     return { text, cites };
   };
 

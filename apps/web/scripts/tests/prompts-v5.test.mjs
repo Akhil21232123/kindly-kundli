@@ -114,9 +114,11 @@ test("2027: facts cite-able, answers included, no dasha dates; validators good a
   bad.best = it("February works because Guru is in Leo with seven bindus helping you out a lot this time.", ["Y.shape"]);
   const r = validateYearFree(bad, F);
   assert.ok(!r.ok && r.errors.some((e) => /rahu/.test(e)) && r.errors.some((e) => /best/.test(e)));
-  const months = Array.from({ length: 12 }, (_, i) => it(`Month ${i}`, [`Y.m${String(i + 1).padStart(2, "0")}`]));
+  const mo = (happening, i, d = `Keep a fixed study slot in month ${["one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"][i]}.`) =>
+    ({ happening, do: d, avoid: "Avoid saying yes to every extra plan.", cites: [`Y.m${String(i + 1).padStart(2, "0")}`] });
+  const months = Array.from({ length: 12 }, (_, i) => mo(`Month ${i}`, i));
   assert.ok(!validateYearMonths({ months }, yearFacts(YEAR, ANS, true)).ok);
-  const ok = Array.from({ length: 12 }, (_, i) => it("Shani and Guru set the tone here from your Chandra: keep a fixed study slot, finish one pending application, and say no to the third extra plan of the week.", [`Y.m${String(i + 1).padStart(2, "0")}`]));
+  const ok = Array.from({ length: 12 }, (_, i) => mo("Shani and Guru set the tone here from your Chandra. Keep your days simple, finish one pending application, and rest well.", i));
   const vm = validateYearMonths({ months: ok }, yearFacts(YEAR, ANS, true));
   assert.ok(vm.ok, vm.ok ? "" : vm.errors.slice(0, 3).join("; "));
   const missing = structuredClone(ok); missing[3].cites = ["Y.m01"];

@@ -2,6 +2,7 @@
 import type { ReactNode } from "react";
 import { Caption, Title } from "@/components/film";
 import type { MonthOut, YearFree, YearFull } from "@/lib/year/compose";
+import { YearAreas } from "./YearAreas";
 
 const RANK: Record<string, number> = { heavy: 0, testing: 1, mixed: 2, good: 3, strong: 4 };
 const fmt = (iso: string) => { const d = new Date(iso + "T00:00:00Z"); return d.toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }); };
@@ -27,12 +28,18 @@ export function YearStrip({ c }: { c: YearFree }) {
   );
 }
 
-function Month({ m, tag }: { m: MonthOut; tag?: ReactNode }) {
+function Month({ m, tag, full }: { m: MonthOut; tag?: ReactNode; full?: boolean }) {
   return (
     <article className="ym">
       <div className="ym-h"><Title size="m" as="h3">{m.name}</Title><Caption tone={m.band === "heavy" || m.band === "testing" ? "sindoor" : "bright"}>{tag ?? m.word}</Caption></div>
+      {full && <Caption>What&apos;s happening</Caption>}
       {m.line ? <p>{m.line}</p> : <ul className="yv-facts" aria-label={`What drives ${m.name}`}>{m.facts.map((f) => <li key={f}>{f}</li>)}</ul>}
       {m.shani && <p className="ym-shani">{m.shani}</p>}
+      <dl className="ym-do">
+        <div><dt>Do</dt><dd>{m.do}</dd></div>
+        <div><dt>Avoid</dt><dd>{m.avoid}</dd></div>
+        {m.goodDays && <div><dt>Good days</dt><dd>{m.goodDays}<span className="f-cap"> · Chandra in a good house from your Chandra, with a friendly tara (birth-star count)</span></dd></div>}
+      </dl>
       {m.dates.length > 0 && <ul className="ym-dates">{m.dates.map((d) => <li key={d} className="f-cap">{d}</li>)}</ul>}
     </article>
   );
@@ -44,16 +51,18 @@ export function YearMonths({ c }: { c: YearFull }) {
     <section className="yv-sec">
       <Caption tone="bright">All twelve months</Caption>
       {!c.monthsAi && <p className="f-cap">Each month lists the grahas driving it: the house from your Chandra, whether classical Gochar favours it, Ashtakavarga support and vedha.</p>}
-      {c.months.map((m) => <Month key={m.month} m={m} />)}
+      {c.months.map((m) => <Month key={m.month} m={m} full />)}
     </section>
   );
 }
 
-/** `months`: the page's streamed slot for the paid months (YearMonths behind its own loader). */
-export function YearBody({ c, pay, months }: { c: YearFree | YearFull; pay?: ReactNode; months?: ReactNode }) {
+/** `months` / `areas`: the page's streamed slots for the paid parts (each behind its own loader). */
+export function YearBody({ c, pay, months, areas }: { c: YearFree | YearFull; pay?: ReactNode; months?: ReactNode; areas?: ReactNode }) {
   const full = "months" in c;
   return (
     <div className="yv">
+      {areas ?? <YearAreas c={c} />}
+
       <section className="yv-sec">
         <Caption>Your periods (Vimshottari dasha)</Caption>
         <ul className="yv-dasha">

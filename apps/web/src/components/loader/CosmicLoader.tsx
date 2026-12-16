@@ -1,59 +1,185 @@
 "use client";
 /**
- * One loader per kind of wait, each showing what is actually being worked out (the steps are the real calculation
- * steps, not filler). Vector + CSS only, so it stays razor sharp on any screen and costs almost nothing to animate.
+ * One loader per kind of wait, each showing what is actually being worked out: the steps are the real calculation
+ * steps the engine runs (owner, 16 Dec: "show like 10 words with progress, so people see the work"). A playful verb
+ * line under the step is a clearly-a-joke spinner ("Bribing Mangal…"). Vector + CSS only.
  *
  * overlay (default): full screen, and the page behind is locked while it shows (inert + no scroll), so nothing else
  * can be tapped mid-request. inline: sits in place (route fallbacks, the paid report being written).
  *
- * Motion (15 Dec): the overlay is in the DOM on the same render as the tap (no mount round-trip); a brass ring and
- * the art (koota ticks, the 12 months) fill as the steps advance; when the work finishes the overlay leaves with a
- * finish beat (ring closes, burst, "ready" line) played by a non-interactive copy, so the result is usable at once.
- * (After a navigation the router may keep the old page hidden instead of unmounting it; that counts as gone too.)
- * A failure just fades it. Call `loaderDone()` when an unlock succeeds without a navigation.
+ * Progress: eases toward ~90% while the work runs; when the work is done (`loaderDone()`, or the overlay leaving on a
+ * navigation) it runs the remaining steps and closes. Compute flows (match, year, unlock, daily) stay up for a
+ * deliberate minimum (MIN_MS, owner's wish) so the steps can be seen: if the work finishes first, a frozen, locked copy
+ * of the overlay plays the remaining steps until the minimum, then the finish beat. Never longer than the work + the
+ * minimum, and a failure (unmount without done or navigation) just fades at once. If the next page shows an inline
+ * loader of the same kind, it carries on from the same progress instead of starting over.
+ * Reduced motion: the steps show as a static checklist. Animation is transform / opacity only.
  */
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 
 export type LoaderKind = "match" | "year" | "unlock" | "report" | "daily" | "page";
 
+/** What the engine (and the writer) really do, in order, in plain words. */
 const STEPS: Record<LoaderKind, string[]> = {
-  match: ["Placing both Chandras on one sky", "Varna · Vashya · Tara", "Yoni · Graha Maitri", "Gana · Bhakoot · Nadi", "Checking Mangal Dosh both ways", "Adding up the 36 gunas"],
-  year: ["Rewinding to your Chandra", "Walking Shani, Guru and Rahu through 2027", "Checking Sade Sati and Dhaiya", "Lining up your dasha periods", "Writing your year"],
-  unlock: ["Confirming with your bank", "Breaking the seal"],
-  report: ["Reading both kundlis", "Weighing every koota", "Mangal Dosh and its cancellations", "Writing your marksheet"],
-  daily: ["Finding sunrise in your city", "Tithi · nakshatra · yoga · karana", "Rahu Kaal and the choghadiya", "Counting houses from your Chandra", "Setting the kalesh meter"],
+  match: [
+    "Casting both birth charts", "Placing both Chandras in their nakshatras", "Checking work-ethic vibe, the first koota",
+    "Vashya koota: who pulls whom", "Tara koota: counting from one birth star to the other", "Yoni koota: matching your nakshatra animals",
+    "Graha Maitri: are your Chandra lords friends?", "Gana koota: Deva, Manushya or Rakshasa", "Bhakoot: the distance between your Chandra rashis",
+    "Nadi koota: the heaviest of the eight", "Checking Mangal Dosh, both ways", "Looking for dosha cancellations",
+    "Adding up the 36 gunas", "Sealing your score until you open it",
+  ],
+  year: [
+    "Rewinding the sky to your birth night", "Placing Chandra in your nakshatra", "Counting your Vimshottari dasha",
+    "Walking Shani through 2027, day by day", "Checking Sade Sati and Dhaiya", "Tracking Guru across the year",
+    "Marking Rahu–Ketu shifts", "Spotting vakri (retrograde) turns", "Weighing Ashtakavarga support points",
+    "Checking vedha, the blocking houses", "Scoring your twelve months", "Writing your year in plain English",
+  ],
+  unlock: [
+    "Waiting for your bank's reply", "Checking the payment signature", "Matching the amount to your order",
+    "Recording your unlock", "Breaking the seal", "Getting the full report ready",
+  ],
+  report: [
+    "Reading both kundlis", "Picking the strongest facts", "Weighing every koota", "Mangal Dosh and its cancellations",
+    "Reading both running dashas", "Writing chemistry and communication", "Writing fights and red flags",
+    "Writing survival tips", "Checking every line against your charts", "Making your story cards", "Finishing your marksheet",
+  ],
+  daily: [
+    "Finding sunrise in your city", "Reading today's tithi", "Finding today's nakshatra and yoga", "Checking the karana for Bhadra",
+    "Timing Rahu Kaal, Yamaganda and Gulika", "Marking Abhijit, the strong midday window", "Laying out the day's choghadiya",
+    "Checking Disha Shool, the direction to skip", "Counting Chandra from your rashi", "Checking Shani, Guru and Rahu from your Chandra",
+    "Finding who to avoid and who to call", "Writing your day in plain English",
+  ],
   page: ["Opening the sky"],
 };
-const PACE: Record<LoaderKind, number> = { match: 650, year: 1500, unlock: 1600, report: 2600, daily: 700, page: 1200 };
-const FINISH: Record<LoaderKind, string> = { match: "Both skies, matched", year: "Your 2027 is ready", unlock: "Unlocked", report: "Marksheet ready", daily: "Today is in", page: "" };
+/** The joke line under the step, like a spinner. Obviously not a claim. */
+const VERBS: Record<LoaderKind, string[]> = {
+  match: ["Introducing two Chandras", "Asking Nadi nicely", "Calming Mangal down", "Bribing Shukra with mithai", "Untangling Rahu", "Counting gunas twice", "Not peeking at the score"],
+  year: ["Consulting Shani", "Untangling Rahu", "Bribing Mangal", "Asking Guru for good news", "Reasoning with Ketu", "Flipping through 365 days", "Aligning nakshatras"],
+  unlock: ["Knocking on the bank's door", "Finding the key", "Polishing the seal", "Unrolling the scroll"],
+  report: ["Consulting Shani", "Arguing with Mangal", "Cross-checking with Guru", "Untangling Rahu", "Cutting the jargon", "Sharpening every line"],
+  daily: ["Waking up Surya", "Checking on Chandra", "Dodging Rahu Kaal", "Asking the panchang", "Bribing Budh", "Making chai for Shani"],
+  page: [],
+};
+/** Deliberate minimum on screen for the compute flows (owner, 16 Dec), in ms. */
+export const MIN_MS: Record<LoaderKind, number> = { match: 4200, year: 4500, unlock: 3500, daily: 4000, report: 0, page: 0 };
+/** Time scale of the ease while the work runs (about where it reaches two thirds). */
+const EXPECT: Record<LoaderKind, number> = { match: 4200, year: 4500, unlock: 3500, daily: 4000, report: 9000, page: 1500 };
+const FINISH: Record<LoaderKind, string> = { match: "Both skies, matched", year: "Your 2027 is ready", unlock: "Unlocked", report: "Marksheet ready", daily: "Your day is ready", page: "" };
+const VERB_MS = 1700;
 
 let doneAt = 0;
-/** The work behind the current overlay succeeded (used where success doesn't change the URL, e.g. an unlock). */
-export function loaderDone() { doneAt = Date.now(); }
+const doneSubs = new Set<() => void>();
+/** The work behind the current loader succeeded (used where success doesn't change the URL, e.g. an unlock). */
+export function loaderDone() { doneAt = Date.now(); doneSubs.forEach((f) => f()); }
+/** When the frozen copy of a finished overlay will be gone (it may still be holding for the minimum). */
+let holdUntil = 0;
+/** ms until no loader covers the page: a reveal underneath (EclipseReveal) waits this long so it is seen. */
+export const loaderClearIn = () => Math.max(0, holdUntil - Date.now());
+/** Hand-over to an inline loader of the same kind on the next page (it continues the same progress). */
+let carry: { kind: LoaderKind; t0: number; at: number } | null = null;
 const noop = () => () => {};
 /** true on every client render after hydration, false on the server and while hydrating (no mismatch). */
 const useHydrated = () => useSyncExternalStore(noop, () => true, () => false);
 
-/** Plays the exit of an overlay that React just removed: a frozen, inert copy runs the finish beat, then goes. */
-function playExit(node: HTMLElement, kind: LoaderKind, success: boolean) {
-  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+type Plan = { t0: number; done?: { at: number; p: number; i: number; end: number } };
+/** Progress (0..1) and step index at time t. Before done: eases toward 0.9; after: linear to 1 by `end`. */
+function progressAt(kind: LoaderKind, n: number, pl: Plan, t: number): { p: number; i: number } {
+  if (pl.done) {
+    const d = pl.done, u = d.end <= d.at ? 1 : Math.min(1, Math.max(0, (t - d.at) / (d.end - d.at)));
+    return { p: d.p + (1 - d.p) * u, i: Math.min(n - 1, d.i + Math.round((n - 1 - d.i) * u)) };
+  }
+  const f = 1 - Math.exp(-(t - pl.t0) / (EXPECT[kind] * 0.85));
+  return { p: 0.9 * f, i: Math.min(n - 1, Math.floor(f * n)) };
+}
+/** Mark the work done at `now`: the rest of the steps run until the minimum (and for at least a short beat). */
+function finishPlan(kind: LoaderKind, n: number, pl: Plan, now: number): Plan {
+  if (pl.done) return pl;
+  const { p, i } = progressAt(kind, n, pl, now);
+  const steps = n - 1 - i;
+  return { ...pl, done: { at: now, p, i, end: Math.max(pl.t0 + MIN_MS[kind], now + (steps > 0 ? Math.min(900, 160 * steps) : 250)) } };
+}
+
+/** Writes a progress state into a loader's DOM (the live overlay renders it; the frozen copy is driven by this). */
+function paint(node: HTMLElement, kind: LoaderKind, n: number, p: number, i: number, verb?: string) {
+  node.style.setProperty("--p", p.toFixed(3));
+  // only touch what changed: re-writing the same attribute every tick keeps restarting the step transitions
+  const set = (x: Element, a: string, v: string | null) => { if (x.getAttribute(a) !== v) { if (v === null) x.removeAttribute(a); else x.setAttribute(a, v); } };
+  node.querySelectorAll<HTMLElement>(".cl-step:not(.cl-step--finish)").forEach((x, k) => set(x, "data-state", k < i ? "done" : k === i ? "now" : "next"));
+  const c = node.querySelector(".cl-count"), ct = `Step ${i + 1} of ${n}`;
+  if (c && c.textContent !== ct) c.textContent = ct;
+  if (verb) { const v = node.querySelector(".cl-verb"); if (v && v.textContent !== `${verb}…`) v.textContent = `${verb}…`; }
+  const lit = (sel: string, total: number) => node.querySelectorAll(sel).forEach((x, k) => set(x, "data-on", k < Math.round(p * total) ? "" : null));
+  if (kind === "match") lit(".cl-tick", 8);
+  if (kind === "year") lit(".cl-month", 12);
+}
+
+/**
+ * Locks the page behind `keep` (no taps, no focus, no scroll). Returns the unlock. Scroll is locked with an attribute
+ * (counted: the live overlay and its copy can overlap), never by saving and restoring html.style.overflow, which
+ * would fight other locks (a pay sheet closing in the same moment) and could leave the page unscrollable.
+ */
+let locks = 0;
+function lockPage(keep: HTMLElement) {
+  const els = Array.from(document.body.children).filter((e): e is HTMLElement => e instanceof HTMLElement && !e.contains(keep) && !e.hasAttribute("inert"));
+  els.forEach((e) => e.setAttribute("inert", ""));
+  locks++;
+  document.documentElement.setAttribute("data-cl-lock", "");
+  let on = true;
+  return () => {
+    if (!on) return;
+    on = false;
+    els.forEach((e) => e.removeAttribute("inert"));
+    if (--locks <= 0) { locks = 0; document.documentElement.removeAttribute("data-cl-lock"); }
+  };
+}
+
+/**
+ * Plays the exit of an overlay that React just removed, on a frozen copy. Success: if the minimum has not passed,
+ * the copy stays up (and keeps the page locked) running the remaining steps, then the finish beat. Failure: a fade.
+ */
+function playExit(node: HTMLElement, kind: LoaderKind, success: boolean, pl: Plan) {
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const n = STEPS[kind].length;
+  const now = Date.now();
+  const plan = success ? finishPlan(kind, n, pl, now) : pl;
+  const hold = success && n > 1 ? plan.done!.end - now : 0;
+  if (reduced && hold < 250) return;
   const c = node.cloneNode(true) as HTMLElement;
   c.style.removeProperty("display");
   c.removeAttribute("role"); c.removeAttribute("aria-live"); c.removeAttribute("tabindex"); c.setAttribute("aria-hidden", "true");
-  c.classList.add("cl--leaving");
-  if (success) {
+  c.querySelectorAll(".cl-stage, .cl-steps, .cl-meta").forEach((x) => ((x as HTMLElement).style.animation = "none"));
+  document.body.appendChild(c);
+  const finish = () => {
+    c.classList.remove("cl--holding");
+    c.classList.add("cl--leaving");
+    if (!success) { window.setTimeout(() => c.remove(), 320); return; }
+    if (reduced) { c.remove(); return; }
     c.classList.add("cl--done");
-    c.style.setProperty("--p", "1");
-    c.querySelectorAll(".cl-pips i").forEach((i) => i.setAttribute("data-on", ""));
+    paint(c, kind, n, 1, n - 1);
     c.querySelectorAll(".cl-step").forEach((x) => x.setAttribute("data-state", "done"));
     if (FINISH[kind]) {
       const f = document.createElement("p"); f.className = "cl-step cl-step--finish"; f.textContent = FINISH[kind];
       c.querySelector(".cl-steps")?.appendChild(f);
     }
-  }
-  document.body.appendChild(c);
-  window.setTimeout(() => c.remove(), success ? 900 : 320);
+    window.setTimeout(() => c.remove(), 900);
+  };
+  if (hold < 250) { finish(); return; }
+  // still inside the deliberate minimum: keep the page locked and play the remaining steps
+  holdUntil = plan.done!.end + 450;
+  c.classList.add("cl--holding");
+  const unlock = lockPage(c);
+  const verbs = VERBS[kind];
+  const tick = () => {
+    const t = Date.now();
+    // the next page shows its own loader of this kind (it carries on from here): hand over without a finish beat
+    if ([...document.querySelectorAll(`.cl--inline[data-kind="${kind}"]`)].some((e) => e.getClientRects().length)) { clearInterval(iv); unlock(); holdUntil = 0; success = false; finish(); return; }
+    const { p, i } = progressAt(kind, n, plan, t);
+    paint(c, kind, n, p, i, verbs.length ? verbs[Math.floor((t - plan.t0) / VERB_MS) % verbs.length] : undefined);
+    if (t >= plan.done!.end) { clearInterval(iv); unlock(); finish(); }
+  };
+  const iv = window.setInterval(tick, 120);
+  tick();
 }
 
 const ring = (n: number, r: number, cx = 100, cy = 100, start = -90) =>
@@ -143,29 +269,41 @@ export function CosmicLoader({ kind, names, label, overlay = true, note }: {
   kind: LoaderKind; names?: [string, string]; label?: string; overlay?: boolean; note?: ReactNode;
 }) {
   const steps = label ? [label] : STEPS[kind];
-  const [i, setI] = useState(0);
+  const n = steps.length;
+  const verbs = label ? [] : VERBS[kind];
   const hydrated = useHydrated();
-  // walk the steps; hold on the last one until the work is actually done (the component unmounts)
+  // the plan lives in a ref (time-based); React state only changes when the step or the verb changes
+  const plan = useRef<Plan | null>(null);
+  const [st, setSt] = useState({ p: 0, i: 0, v: 0 });
+  const boxRef = useRef<HTMLDivElement | null>(null);
   useEffect(() => {
-    if (steps.length < 2) return;
-    const t = setInterval(() => setI((x) => Math.min(x + 1, steps.length - 1)), PACE[kind]);
-    return () => clearInterval(t);
-  }, [kind, steps.length]);
-  // progress the ring and the art show: each step fills its share; the last share is only filled by the finish
-  const p = steps.length < 2 ? 0.7 : Math.min(0.92, (i + 1) / (steps.length + 0.6));
+    const now = Date.now();
+    // an inline loader right after an overlay of the same kind carries on from the overlay's progress
+    const c = carry && carry.kind === kind && now - carry.at < 4000 ? carry : null;
+    plan.current = { t0: c && !overlay ? c.t0 : now };
+    if (n < 2) return;
+    const tick = () => {
+      const pl = plan.current!;
+      const t = Date.now();
+      const { p, i } = progressAt(kind, n, pl, t);
+      const v = verbs.length ? Math.floor((t - pl.t0) / VERB_MS) % verbs.length : 0;
+      boxRef.current?.style.setProperty("--p", p.toFixed(3));
+      setSt((x) => (x.i === i && x.v === v && Math.abs(x.p - p) < 0.02 ? x : { p, i, v }));
+    };
+    const onDone = () => { if (plan.current) plan.current = finishPlan(kind, n, plan.current, Date.now()); tick(); };
+    doneSubs.add(onDone);
+    tick();
+    const iv = window.setInterval(tick, 120);
+    return () => { clearInterval(iv); doneSubs.delete(onDone); };
+  }, [kind, n, overlay, verbs.length]);
   // lock the page behind a full-screen loader: no taps, no keyboard focus, no scrolling
   const [box, setBox] = useState<HTMLDivElement | null>(null);
-  const boxRef = useRef<HTMLDivElement | null>(null);
-  const attach = useCallback((n: HTMLDivElement | null) => { if (n) boxRef.current = n; setBox(n); }, []);
+  const attach = useCallback((el: HTMLDivElement | null) => { if (el) boxRef.current = el; setBox(el); }, []);
   useEffect(() => {
     if (!overlay || !box) return;
-    // everything on the page except this loader (skip link, header, main, footer, toasts) stops taking taps and focus
-    const els = Array.from(document.body.children).filter((e): e is HTMLElement => e instanceof HTMLElement && !e.contains(box) && !e.hasAttribute("inert"));
-    els.forEach((e) => e.setAttribute("inert", ""));
+    const unlock = lockPage(box);
     box.focus({ preventScroll: true });
-    const html = document.documentElement, prev = html.style.overflow;
-    html.style.overflow = "hidden";
-    return () => { els.forEach((e) => e.removeAttribute("inert")); html.style.overflow = prev; };
+    return unlock;
   }, [overlay, box]);
   // exit: once React has really removed the overlay (not a Strict Mode re-run), play the leave on a copy
   useEffect(() => {
@@ -173,35 +311,44 @@ export function CosmicLoader({ kind, names, label, overlay = true, note }: {
     const href = location.href, kindAt = kind;
     return () => {
       const node = boxRef.current;
+      const pl = plan.current ?? { t0: Date.now() };
       // gone for real: removed from the DOM, or hidden by the router keeping the old page around (<Activity>).
       // Still visible = a Strict Mode re-run, nothing to play.
       if (!node) return;
-      const ok = Date.now() - doneAt < 3000;
       // the router may hide a kept page a little after this cleanup: look for a few frames
-      let n = 0;
+      let k = 0;
       const look = () => {
-        if (node.isConnected && getComputedStyle(node).display !== "none") { if (++n < 12) window.setTimeout(look, 50); return; }
-        playExit(node, kindAt, ok || location.href !== href);
+        if (node.isConnected && getComputedStyle(node).display !== "none") { if (++k < 12) window.setTimeout(look, 50); return; }
+        const ok = doneAt >= pl.t0 - 2000 || location.href !== href;
+        if (ok) carry = { kind: kindAt, t0: pl.t0, at: Date.now() };
+        playExit(node, kindAt, ok, pl);
       };
       look();
     };
   }, [overlay, kind]);
 
+  const { p, i } = st;
   const body = (
     <div ref={attach} className={`cl ${overlay ? "cl--overlay" : "cl--inline"}`} data-kind={kind} role="status" aria-live="polite" aria-busy="true" tabIndex={-1}
-      style={{ ["--p" as string]: p.toFixed(3) }}>
+      style={{ ["--p" as string]: (n < 2 ? 0.7 : p).toFixed(3) }}>
       <div className="cl-stars" aria-hidden />
       <div className="cl-stage">
         <i key={i} className="cl-glow" aria-hidden />
         <svg viewBox="0 0 220 220" className="cl-prog" aria-hidden><circle cx="110" cy="110" r="106" pathLength={100} className="cl-prog__t" /><circle cx="110" cy="110" r="106" pathLength={100} className="cl-prog__v" /></svg>
-        <Art kind={kind} p={p} />
+        <Art kind={kind} p={n < 2 ? 0.7 : p} />
         <i className="cl-burst" aria-hidden />
       </div>
       {kind === "match" && names && <p className="cl-names" aria-hidden>{short(names[0])} × {short(names[1])}</p>}
       <div className="cl-steps">
         {steps.map((s, k) => <p key={s} className="cl-step" data-state={k < i ? "done" : k === i ? "now" : "next"} aria-hidden={k !== i}>{s}</p>)}
       </div>
-      {steps.length > 1 && <div className="cl-pips" aria-hidden>{steps.map((s, k) => <i key={s} data-on={k <= i || undefined} />)}</div>}
+      {verbs.length > 0 && <p key={st.v} className="cl-verb" aria-hidden>{verbs[st.v]}…</p>}
+      {n > 1 && (
+        <div className="cl-meta" aria-hidden>
+          <span className="cl-bar"><i /></span>
+          <span className="cl-count">Step {i + 1} of {n}</span>
+        </div>
+      )}
       {note && <p className="cl-note">{note}</p>}
     </div>
   );

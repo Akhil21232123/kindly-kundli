@@ -13,6 +13,7 @@ from zoneinfo import ZoneInfo
 from .chart2 import antardashas, house_from, mahadashas
 from .deep import ASPECTS, bindu_strength, pratyantardashas
 from .engine import PLANETS, RASHIS, _sidereal, _to_utc_jd
+from .year_areas import AREAS_VERSION, life_areas, travel
 
 IST = ZoneInfo("Asia/Kolkata")
 
@@ -38,6 +39,30 @@ WEIGHT = {"Saturn": 3.0, "Jupiter": 3.0, "Rahu": 2.0, "Ketu": 1.5, "Mars": 1.5, 
 BASE = {g: (2 * len(GOOD[g]) - 12) / 12 for g in GOOD}
 GRAHAS = ["Sun", "Mars", "Mercury", "Jupiter", "Venus", "Saturn", "Rahu", "Ketu"]
 SLOW = ["Saturn", "Jupiter", "Rahu", "Ketu"]
+
+
+def moon_lon(d: date, hour: int) -> float:
+    return _sidereal(_to_utc_jd(datetime.combine(d, time(hour, 0), tzinfo=IST)), PLANETS["Moon"])[0]
+
+
+# Good days of a month (Muhurta: Chandra bala + Tara bala). Transit Chandra in the 1st, 3rd, 6th, 7th, 10th or 11th from
+# the natal Chandra (Muhurta Chintamani), and the day's nakshatra counted from the birth nakshatra a supportive tara
+# (Sampat 2, Kshema 4, Sadhaka 6, Mitra 8, Parama Mitra 9). Checked at 06:00 and 18:00 IST, both must hold.
+CHANDRA_BALA = {11: 3, 10: 3, 3: 2, 6: 2, 1: 1, 7: 1}
+GOOD_TARA = {2: 2, 6: 2, 9: 2, 4: 1, 8: 1}
+TARA = ["Janma", "Sampat", "Vipat", "Kshema", "Pratyari", "Sadhaka", "Naidhana", "Mitra", "Parama Mitra"]
+
+
+def good_day(moon_sign: int, nak: int, lons: tuple[float, float]) -> int:
+    """0 when the day fails Chandra bala or Tara bala at either check, else a rank (higher = better)."""
+    rank = 99
+    for lon in lons:
+        h = house_from(moon_sign, int(lon // 30))
+        t = ((int(lon // (360 / 27)) - nak) % 27) % 9 + 1
+        if h not in CHANDRA_BALA or t not in GOOD_TARA:
+            return 0
+        rank = min(rank, CHANDRA_BALA[h] + GOOD_TARA[t])
+    return rank
 
 
 def positions(d: date) -> dict[str, tuple[float, float]]:
@@ -114,6 +139,8 @@ def year_ahead(chart: dict, year: int) -> dict:
     # day-by-day scan for ingresses and retrograde stations (~3,300 ephemeris calls, a few tens of ms)
     ingresses, stations = [], []
     retro_open: dict[str, str] = {}
+    nak = chart["moon"].get("nakshatra_index")
+    days: dict[int, list[tuple[int, str]]] = {m: [] for m in range(1, 13)}
     prev = positions(start - timedelta(days=1))
     for g in ("Saturn", "Jupiter", "Mercury", "Venus", "Mars"):
         if prev[g][1] < 0:
@@ -132,6 +159,10 @@ def year_ahead(chart: dict, year: int) -> dict:
                 retro_open[g] = d.isoformat()
             elif r0 and not r1 and g in retro_open:
                 stations.append({"graha": g, "start": retro_open.pop(g), "end": d.isoformat()})
+        if nak is not None:
+            r = good_day(moon_sign, nak, (moon_lon(d, 6), moon_lon(d, 18)))
+            if r:
+                days[d.month].append((r, d.isoformat()))
         prev = pos
         d += timedelta(days=1)
     stations += [{"graha": g, "start": s0, "end": None} for g, s0 in retro_open.items()]
@@ -150,6 +181,8 @@ def year_ahead(chart: dict, year: int) -> dict:
                "shani": shani_phase(moon_sign, sat_sign)}
         if lagna is not None:
             row["lagna"] = lagna_transit(lagna, g["grahas"])
+        if nak is not None:  # up to four best days, in date order
+            row["good_days"] = sorted(x[1] for x in sorted(days[m], key=lambda x: (-x[0], x[1]))[:4])
         months.append(row)
 
     # Vimshottari periods overlapping the year
@@ -202,6 +235,11 @@ def year_ahead(chart: dict, year: int) -> dict:
         "sade_sati": {"any": any(s and s.startswith("sade_sati") for s in shani),
                       "phases": sorted({s for s in shani if s}), "by_month": shani},
         "ingresses": ingresses, "retrogrades": stations, "dasha": periods,
+        # engine v6 (additive): life areas and the travel verdict (year_areas.py); good days per month above
+        "areas_version": AREAS_VERSION, "areas": life_areas(chart, months), "travel": travel(chart, months),
+        "good_days_rule": "Chandra bala (transit Chandra 1st, 3rd, 6th, 7th, 10th or 11th from the natal Chandra) and "
+                          "Tara bala (Sampat, Kshema, Sadhaka, Mitra or Parama Mitra from the birth nakshatra)",
+        "approximate_nakshatra": bool((chart["moon"].get("uncertain") or {}).get("nakshatra")),
     }
 
 

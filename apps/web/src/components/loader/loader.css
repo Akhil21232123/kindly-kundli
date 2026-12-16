@@ -1,4 +1,5 @@
 /* ---------- Cosmic loaders (one per kind of wait) ---------- */
+html[data-cl-lock] { overflow: hidden; }
 .cl { display: grid; justify-items: center; align-content: center; gap: 18px; text-align: center; color: var(--text-primary); }
 .cl--overlay { position: fixed; inset: 0; z-index: 200; padding: 24px; overscroll-behavior: contain; touch-action: none;
   background: radial-gradient(120% 80% at 50% 38%, rgba(24, 28, 56, .97), rgba(4, 5, 10, .99) 68%), #04050A;
@@ -7,7 +8,7 @@
 .cl--inline { position: relative; min-height: min(70svh, 560px); padding: 32px 20px; animation: cl-in .4s var(--ease-out) .12s both; }
 @keyframes cl-in { from { opacity: 0; } }
 .cl--overlay .cl-stage { animation: cl-rise .6s var(--ease-out) both; }
-.cl--overlay .cl-steps, .cl--overlay .cl-pips { animation: cl-up .5s var(--ease-out) .12s both; }
+.cl--overlay .cl-steps, .cl--overlay .cl-meta { animation: cl-up .5s var(--ease-out) .12s both; }
 @keyframes cl-rise { from { opacity: 0; transform: scale(.86) translateY(14px); } }
 @keyframes cl-up { from { opacity: 0; transform: translateY(10px); } }
 
@@ -24,9 +25,11 @@
 @keyframes cl-glow-in { from { transform: scale(.6); opacity: 0; } 35% { opacity: 1; } to { transform: scale(1.15); opacity: .35; } }
 .cl-burst { position: absolute; inset: 20%; border-radius: 50%; border: 2px solid var(--amber-400); opacity: 0; pointer-events: none; }
 
+/* the frozen copy still inside the deliberate minimum: stays put (no re-entry), keeps blocking taps */
+.cl--holding { animation: none; }
 /* exit: the copy left behind when the work is done (pointer-events none: the page below is already live) */
 .cl--leaving { pointer-events: none; animation: cl-out .3s ease-in both; }
-.cl--leaving .cl-stage, .cl--leaving .cl-steps, .cl--leaving .cl-pips { animation: none; }
+.cl--leaving .cl-stage, .cl--leaving .cl-steps, .cl--leaving .cl-meta { animation: none; }
 .cl--leaving.cl--done { animation: cl-out .45s var(--ease-in-out) .42s both; }
 .cl--done .cl-prog__v { transition-duration: .35s; }
 .cl--done .cl-art { animation: cl-done-art .8s var(--ease-out) both; }
@@ -55,13 +58,20 @@
 
 /* steps: the current one centre stage, finished ones lift away, next ones wait below */
 .cl-steps { position: relative; display: grid; min-height: 30px; width: min(88vw, 420px); }
-.cl-step { grid-area: 1 / 1; font: 600 17px/1.35 var(--font-body); letter-spacing: -.01em; transition: opacity .45s var(--ease-out), transform .55s var(--ease-out), filter .45s; }
-.cl-step[data-state="done"] { opacity: 0; transform: translateY(-16px); filter: blur(4px); }
-.cl-step[data-state="next"] { opacity: 0; transform: translateY(16px); filter: blur(4px); }
-.cl-pips { display: flex; gap: 6px; }
-.cl-pips i { width: 18px; height: 3px; border-radius: 2px; background: rgba(237, 233, 225, .16); transition: background .5s, width .5s var(--ease-out); }
-.cl-pips i[data-on] { background: var(--amber-400); }
-.cl-pips i[data-on]:last-of-type, .cl-pips i[data-on]:has(+ i:not([data-on])) { width: 30px; }
+/* transform + opacity only (60 fps on weak phones; no blur filter) */
+.cl-step { grid-area: 1 / 1; font: 600 17px/1.35 var(--font-body); letter-spacing: -.01em; transition: opacity .3s var(--ease-out), transform .4s var(--ease-out); }
+.cl-step[data-state="done"] { opacity: 0; transform: translateY(-14px); }
+.cl-step[data-state="next"] { opacity: 0; transform: translateY(14px); }
+/* the joke line (a spinner in words), re-keyed per verb so it fades in */
+.cl-verb { margin-top: -8px; font: italic 500 14px/1.3 var(--font-body); color: var(--text-muted); animation: cl-verb .5s var(--ease-out) both; }
+@keyframes cl-verb { from { opacity: 0; transform: translateY(5px); } }
+/* progress bar + step counter */
+.cl-meta { display: grid; justify-items: center; gap: 8px; width: min(72vw, 260px); }
+.cl-bar { display: block; width: 100%; height: 3px; border-radius: 2px; overflow: hidden; background: rgba(237, 233, 225, .14); }
+.cl-bar i { display: block; height: 100%; background: var(--amber-400); transform-origin: left center; transform: scaleX(var(--p, 0));
+  transition: transform .45s linear; box-shadow: 0 0 8px rgba(216, 181, 106, .6); }
+.cl-count { font: 600 11px/1 var(--font-body); letter-spacing: .12em; text-transform: uppercase; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+.cl--done .cl-bar i { transition-duration: .3s; }
 .cl-note { font-size: 13px; color: var(--text-muted); max-width: 320px; }
 
 /* shared art pieces */
@@ -131,11 +141,22 @@
 .cl-core { fill: var(--amber-400); filter: drop-shadow(0 0 10px rgba(216,181,106,.8)); animation: cl-core 2.4s ease-in-out infinite; transform-origin: 100px 100px; }
 @keyframes cl-core { 50% { transform: scale(1.35); } }
 
+/* reduced motion: no movement; the steps become a static checklist (done ticked, current bold, next dimmed) */
 @media (prefers-reduced-motion: reduce) {
   .cl *, .cl { animation: none !important; }
   .cl-draw { stroke-dashoffset: 0; } .cl-graha { opacity: 1; }
-  .cl-prog__v { transition: none; }
-  .cl-step { transition: opacity .2s; transform: none !important; filter: none !important; }
+  .cl-prog__v, .cl-bar i { transition: none; }
+  .cl:has(.cl-meta) { gap: 12px; }
+  .cl:has(.cl-meta) .cl-stage { width: min(30vw, 110px); }
+  .cl-steps { display: block; text-align: left; width: min(88vw, 360px); }
+  .cl-step { font-size: 14px; line-height: 1.5; transition: none; transform: none !important; }
+  .cl-step[data-state="done"] { opacity: .6; }
+  .cl-step[data-state="done"]::before { content: "✓ "; color: var(--amber-400); }
+  .cl-step[data-state="now"] { opacity: 1; font-weight: 700; }
+  .cl-step[data-state="now"]::before { content: "→ "; color: var(--amber-400); }
+  .cl-step[data-state="next"] { opacity: .35; }
+  .cl-step[data-state="next"]::before { content: "· "; }
+  .cl-verb { display: none; }
 }
 .cl--done .cl-tick { fill: var(--amber-400); }
 .cl--done .cl-month { stroke: var(--amber-400); }

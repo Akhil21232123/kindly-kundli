@@ -14,6 +14,20 @@ import type { DayReport } from "../engagement/day";
 import { aiAvailable, callJSON, noteRejected } from "./ai";
 import { REPORT_SCHEMA, reportComplete, reportFacts, reportPrompt, validateReport, type DailyReportCopy } from "./daily-report";
 import { dailyFacts, dailyKey, dailyPrompt, validateDaily, type DailyCopy } from "./daily-prompt";
+import { englishProblems } from "./jyotish";
+
+/** Cached copy written before a language rule existed (e.g. "Karka Moons") is not shown; it is written again. */
+const clean = (t: string) => !englishProblems(t).length;
+const freshDaily = (c: DailyCopy | null | undefined): c is DailyCopy => !!c && clean(`${c.line} ${c.tip}`);
+/** Drops cached report sections that break today's language rules (the page shows the computed facts for those). */
+function freshReport(c: DailyReportCopy): DailyReportCopy {
+  const out: DailyReportCopy = {};
+  for (const [k, v] of Object.entries(c) as [keyof DailyReportCopy, DailyReportCopy[keyof DailyReportCopy]][]) {
+    if (Array.isArray(v)) { const ok = (v as { text: string }[]).filter((x) => clean(x.text)); if (ok.length >= 3) (out as Record<string, unknown>)[k] = ok; }
+    else if (v && clean((v as { text: string }).text)) (out as Record<string, unknown>)[k] = v;
+  }
+  return out;
+}
 
 export type { DailyCopy };
 const g = globalThis as unknown as { __dailyAi?: Map<string, DailyCopy | null>; __dailyJobs?: Map<string, Promise<DailyCopy | null>> };
@@ -48,9 +62,9 @@ async function generate(f: Forecast, key: string): Promise<DailyCopy | null> {
 export async function dailyCopy(f: Forecast, ms: number): Promise<DailyCopy | null> {
   if (!aiAvailable()) return null;
   const key = dailyKey(f);
-  if (mem.has(key)) return mem.get(key) ?? null;
+  if (mem.has(key) && (mem.get(key) === null || freshDaily(mem.get(key)))) return mem.get(key) ?? null;
   const row = await q<{ c: DailyCopy | null }>(`select data->'ai'->$2 as c from daily_transits where day=$1`, [f.day, key]).catch(() => []);
-  if (row[0]?.c) { mem.set(key, row[0].c); return row[0].c; }
+  if (freshDaily(row[0]?.c)) { mem.set(key, row[0].c); return row[0].c; }
   let job = jobs.get(key);
   if (!job) {
     job = generate(f, key).then(async (c) => {
@@ -103,7 +117,7 @@ async function generateReport(d: DayReport, f: Forecast, key: string): Promise<D
 export async function dailyReportCopy(key: string, d: DayReport, f: Forecast): Promise<DailyReportCopy | null> {
   if (repMem.has(key)) return repMem.get(key)!;
   const row = await q<{ copy: DailyReportCopy }>(`select copy from daily_reports where key=$1`, [key]).catch(() => []);
-  if (row[0]?.copy) { repMem.set(key, row[0].copy); return row[0].copy; }
+  if (row[0]?.copy) { const c = freshReport(row[0].copy); repMem.set(key, c); return c; }
   if (!aiAvailable()) return null;
   let job = repJobs.get(key);
   if (!job) {

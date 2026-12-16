@@ -7,7 +7,7 @@ import { join } from "node:path";
 import { factPool, ANON } from "../src/lib/writer/facts.ts";
 import { FREE_SCHEMA, freePrompt, reportPrompt, STYLE } from "../src/lib/writer/prompts.ts";
 import { idPrompt } from "../src/lib/writer/id.ts";
-import { yearFreePrompt, yearMonthsPrompt } from "../src/lib/writer/year.ts";
+import { areasSchema, freeSchema, MONTHS_SCHEMA as YEAR_MONTHS_SCHEMA, yearAreasPrompt, yearFreePrompt, yearMonthsPrompt } from "../src/lib/writer/year.ts";
 import { dailyFacts, dailyPrompt } from "../src/lib/writer/daily-prompt.ts";
 import { REPORT_SCHEMA, reportFacts, reportPrompt as dayReportPrompt } from "../src/lib/writer/daily-report.ts";
 import { forecast } from "../src/lib/engagement/forecast.ts";
@@ -48,8 +48,11 @@ write("single-paid-unknown-time", sp.prompt, sp.schema);
 // 2027
 for (const k of ["jaipur", "unknown"]) {
   const { year } = await post("/v2/year", { person: P[k], year: 2027 });
-  write(`year-free-${k}`, yearFreePrompt(year, ANSWERS).prompt, "headline/jupiter/saturn/rahu/ketu/best/toughest: {text, cites}");
-  write(`year-months-${k}`, yearMonthsPrompt(year, ANSWERS).prompt, "months: 12 x {text, cites}");
+  const yf = yearFreePrompt(year, ANSWERS);
+  write(`year-free-${k}`, yf.prompt, freeSchema(yf.open));
+  const ya = yearAreasPrompt(year, ANSWERS);
+  write(`year-areas-${k}`, ya.prompt, areasSchema(ya.keys, ya.travel));
+  write(`year-months-${k}`, yearMonthsPrompt(year, ANSWERS).prompt, YEAR_MONTHS_SCHEMA);
 }
 // Daily
 const chart = await post("/v2/chart", P.jaipur);

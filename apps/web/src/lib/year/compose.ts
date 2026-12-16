@@ -4,6 +4,8 @@
  * month's lines); the maths never changes. Every string here is computed-fact wording (lines.ts): the AI reading
  * (writer/year.ts) fills `headline` / `line`; when it can't, the page shows these fact lines instead.
  */
+import { AREA_ABOUT, AREA_DEVA, AREA_ORDER, AREA_TITLE, areaFallback, evidenceLine, goodDaysLine, monthAdvice, monthNames, natalLine, openAreas,
+  STRENGTH_WORD, TRAVEL_WORD, travelEvidence, travelLine, type AreaKey, type EngineArea, type EngineTravel, type Strength } from "./areas";
 import { BAND_WORD, FOCUS_HOUSES, FOCUS_LABEL, GRAHA_HI, HOUSE, MONTH_NAMES, ORD, RETRO_LINE, rowLine, SHANI_LINE, supportWord } from "./lines";
 
 /** bindus / bindu_strength / av_effect: engine v5 Ashtakavarga weighting (absent on years stored before it). */
@@ -13,7 +15,7 @@ export type EngineYear = {
   year: number; moon: { rashi: string; nakshatra: string };
   months: { month: number; score: number; band: string; shani: string | null; grahas: Record<string, GrahaRow>;
     dasha?: { maha: string; antar: string; pratyantar: string } | null;
-    lagna?: { houses: Record<string, number>; double_transit: number[] } }[];
+    lagna?: { houses: Record<string, number>; double_transit: number[] }; good_days?: string[] }[];
   best_month: number; toughest_month: number; year_score: number; year_band: string;
   dominant: Record<string, { house: number; months: number; good: boolean; bindus?: number; rashi?: string }>;
   weighting?: "ashtakavarga" | "house";
@@ -23,6 +25,8 @@ export type EngineYear = {
   retrogrades: { graha: string; start: string; end: string | null }[];
   dasha: { maha: string; antar: string; start: string; end: string }[];
   approximate_dasha: boolean;
+  /** engine v6 (additive): life areas, the travel verdict and good days per month; absent on older rows / engines */
+  areas_version?: number; areas?: EngineArea[]; travel?: EngineTravel;
 };
 export type Answers = { focus: keyof typeof FOCUS_HOUSES; status?: string; life?: string; lesson?: string };
 
@@ -43,8 +47,21 @@ function leadOf(m: EngineYear["months"][number], focus: number[], want: number, 
   return rows[0][0] === prev && alt ? alt : rows[0];
 }
 
-/** line / headline / theme line: the AI's words (null until written, or when it can't be); facts: the computed lines. */
-export type MonthOut = { month: number; name: string; band: string; word: string; line: string | null; facts: string[]; lead: string; area: string; shani: string | null; dates: string[] };
+/**
+ * line / headline / theme line: the AI's words (null until written, or when it can't be); facts: the computed lines.
+ * do / avoid: the AI's words, or the fixed advice for the lead graha's house. goodDays: paid months only.
+ */
+export type MonthOut = { month: number; name: string; band: string; word: string; line: string | null; facts: string[]; lead: string; area: string;
+  shani: string | null; dates: string[]; do: string; avoid: string; goodDays?: string };
+/**
+ * One life area. Locked cards carry ONLY the title, strength and peak-month names: their reading, evidence and hard
+ * months are never sent to the browser before payment (the page draws placeholder bars instead).
+ */
+export type AreaCard = {
+  key: AreaKey; title: string; deva: string; about: string; strength: Strength; word: string; peaks: string[]; open: boolean;
+  possible?: string; succeed?: string; hard?: string[]; evidence?: string[]; natal?: string[];
+  travel?: { word: string; line: string; evidence: string[] }; ai?: boolean;
+};
 export type YearFree = {
   year: number; band: string; word: string; headline: string | null; shape: string; focus: string;
   themes: { graha: string; hi: string; area: string; good: boolean; line: string | null; fact: string }[];
@@ -57,8 +74,29 @@ export type YearFree = {
   approximateDasha: boolean;
   /** true when the AI wrote the free text (set by yearView) */
   ai: boolean;
+  /** life areas (engine v6); null on rows from an older engine */
+  areas: AreaCard[] | null;
+  lockedAreas: number;
 };
-export type YearFull = YearFree & { months: MonthOut[]; monthsAi: boolean };
+export type YearFull = YearFree & { months: MonthOut[]; monthsAi: boolean; areasAi: boolean };
+
+/** The area cards: all open when `full`, else the two `openAreas` picks; locked ones carry no reading at all. */
+export function composeAreas(y: EngineYear, a: Answers, full: boolean): AreaCard[] | null {
+  if (!y.areas?.length) return null;
+  const open = new Set(full ? AREA_ORDER : openAreas(y.areas, a.focus, a.status));
+  return AREA_ORDER.map((k) => y.areas!.find((x) => x.key === k)).filter((x): x is EngineArea => !!x).map((x) => {
+    const card: AreaCard = { key: x.key, title: AREA_TITLE[x.key], deva: AREA_DEVA[x.key], about: AREA_ABOUT[x.key], strength: x.strength,
+      word: STRENGTH_WORD[x.strength], peaks: monthNames(x.peak_months), open: open.has(x.key) };
+    if (!card.open) return card;
+    const tl = x.key === "travel" && y.travel ? travelLine(y.travel) : undefined;
+    const fb = areaFallback(x, tl, full);
+    const named = new Set<string>();
+    return { ...card, possible: fb.possible, succeed: fb.succeed, hard: monthNames(x.hard_months), ai: false,
+      evidence: x.evidence.slice(0, 6).map((e) => evidenceLine(e, named, full)),
+      natal: x.natal.map(natalLine).filter((l): l is string => !!l).slice(0, 4),
+      ...(x.key === "travel" && y.travel ? { travel: { word: TRAVEL_WORD[y.travel.verdict], line: tl!, evidence: travelEvidence(y.travel) } } : {}) };
+  });
+}
 
 /** A month's drivers, biggest weighted effect first (Ashtakavarga-weighted when the engine gave bindus). */
 export function driversOf(m: EngineYear["months"][number], n = 3): [string, GrahaRow][] {
@@ -83,10 +121,12 @@ export function composeYear(y: EngineYear, a: Answers, full: boolean): YearFree 
       dates.push(`${fmt(g.date)}: ${GRAHA_HI[g.graha]} enters ${g.to} (${ORD(g.house_from_moon)} from Chandra: ${HOUSE[g.house_from_moon].short})`);
     for (const r of y.retrogrades) if (Number(r.start.slice(5, 7)) === i + 1 && r.start.startsWith(String(y.year)) && RETRO_LINE[r.graha])
       dates.push(`${fmt(r.start)}${r.end ? `–${fmt(r.end)}` : ""}: ${RETRO_LINE[r.graha]}`);
+    const adv = monthAdvice(row.house, (row.av_effect ?? row.effect) > 0);
     return {
       month: i + 1, name: MONTH_NAMES[i], band: m.band, word: BAND_WORD[m.band], line: null,
       facts: [rowLine(lead, row), ...others.map(([g, r]) => rowLine(g, r))],
       lead: GRAHA_HI[lead], area: HOUSE[row.house].area, shani: m.shani && (!seq || shaniFirst.has(i)) ? SHANI_LINE[m.shani] : null, dates,
+      do: adv.do, avoid: adv.avoid, ...(full && m.good_days?.length ? { goodDays: goodDaysLine(m.good_days) } : {}),
     };
   };
   const themes = (["Jupiter", "Saturn", "Rahu", "Ketu"] as const).map((g) => {
@@ -114,6 +154,8 @@ export function composeYear(y: EngineYear, a: Answers, full: boolean): YearFree 
     dasha: y.dasha.map((d) => ({ maha: GRAHA_HI[d.maha], antar: GRAHA_HI[d.antar], from: d.start, to: d.end })),
     keyDates, strip: y.months.map((m) => ({ month: m.month, band: m.band })),
     moon: y.moon, approximateDasha: y.approximate_dasha, ai: false,
+    areas: composeAreas(y, a, full), lockedAreas: 0,
   };
-  return full ? { ...free, months: y.months.map((_, i) => month(i, true)), monthsAi: false } : free;
+  free.lockedAreas = free.areas?.filter((x) => !x.open).length ?? 0;
+  return full ? { ...free, months: y.months.map((_, i) => month(i, true)), monthsAi: false, areasAi: false } : free;
 }

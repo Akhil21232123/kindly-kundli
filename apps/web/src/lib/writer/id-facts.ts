@@ -10,8 +10,8 @@ import { jyotishWords } from "./facts";
 export type IdFact = { k: string; v: string };
 
 const DIGNITY: Record<string, string> = {
-  exalted: "exalted (uchcha), at peak strength", debilitated: "debilitated (neecha), at its weakest",
-  own: "in its own sign, steady", moolatrikona: "in its moolatrikona sign, very strong",
+  exalted: "exalted (uchcha): at its very strongest", debilitated: "debilitated (neecha): at its weakest",
+  own: "in its own rashi: at home and steady", moolatrikona: "in its moolatrikona, its favourite rashi to work from: very strong",
 };
 /** House lists in classical rules, in words (free/public views carry no digits): kendra, trikona, dusthana… */
 const HOUSE_WORDS: [RegExp, string][] = [
@@ -27,18 +27,18 @@ export const noDigits = (s: string) => ruleWords(jyotishWords(s)).replace(/\s*\(
 export function idFacts(c: ChartV2): IdFact[] {
   const out: IdFact[] = [];
   const nk = c.moon_nakshatra;
-  out.push({ k: "Chandra nakshatra", v: nk ? `${nk.nakshatra}, ruled by ${nk.lord}; deity ${nk.deity}, symbol ${nk.symbol}` : `${c.moon.nakshatra}, in ${c.moon.rashi}` });
+  out.push({ k: "Chandra nakshatra", v: nk ? `${nk.nakshatra}, your birth star. Ruled by ${nk.lord}; its deity is ${nk.deity} and its symbol is ${nk.symbol}` : `${c.moon.nakshatra} (your birth star), in ${c.moon.rashi}` });
   if (nk?.theme) out.push({ k: "Nakshatra theme", v: nk.theme });
-  if (c.lagna && c.lagna_lord) out.push({ k: "Lagna", v: `${c.lagna.rashi ?? c.lagna.sign}, its lord ${c.lagna_lord.planet} in ${c.lagna_lord.rashi ?? c.lagna_lord.sign}` });
+  if (c.lagna && c.lagna_lord) out.push({ k: "Lagna (rising rashi)", v: `${c.lagna.rashi ?? c.lagna.sign}. Its owner, ${c.lagna_lord.planet}, sits in ${c.lagna_lord.rashi ?? c.lagna_lord.sign}` });
   for (const y of (c.yogas ?? []).filter((y) => y.present && y.evaluated && !y.cancelled && !/^kemadruma/i.test(y.name)).slice(0, 2)) {
     const rule = noDigits(y.rule);
-    out.push({ k: `${y.name} yoga`, v: rule && !/\d/.test(rule) ? rule : noDigits(y.evidence[0] ?? "present") });
+    out.push({ k: `${y.name} yoga (a special combination)`, v: rule && !/\d/.test(rule) ? rule : noDigits(y.evidence[0] ?? "present") });
   }
   const strong = c.planets.filter((p) => DIGNITY[p.dignity] && !["Rahu", "Ketu"].includes(p.planet));
   for (const p of strong.slice(0, 3)) out.push({ k: p.planet, v: `${p.rashi ?? p.sign}, ${DIGNITY[p.dignity]}` });
   const d = c.dasha?.current;
-  if (d) out.push({ k: "Running dasha", v: `${d.maha} Mahadasha, ${d.antar} Antardasha${d.approximate ? " (approximate without a birth time)" : ""}` });
+  if (d) out.push({ k: "Life chapter now (dasha)", v: `${d.maha} Mahadasha (the long main chapter), ${d.antar} Antardasha (the sub-chapter inside it)${d.approximate ? ". Approximate without a birth time" : ""}` });
   const m = c.manglik;
-  if (m) out.push({ k: "Manglik", v: !m.flag ? "No" : m.effective ? "Yes" : "Yes, but cancelled by a classical exception" });
+  if (m) out.push({ k: "Manglik (Mangal in a touchy house)", v: !m.flag ? "No" : m.effective ? "Yes" : "Yes, but a classical rule cancels it" });
   return out.map((f) => ({ k: indianText(f.k), v: indianText(f.v) }));
 }

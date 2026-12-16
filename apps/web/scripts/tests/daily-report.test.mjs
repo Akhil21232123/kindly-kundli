@@ -85,7 +85,8 @@ test("IST day boundary: 23:59 IST is still today, 00:00 IST is tomorrow", () => 
 test("prompt: rules, language, every fact, schema with all sections", () => {
   const p = reportPrompt(DAY, f, F);
   for (const x of F) assert.ok(p.includes(`${x.id} | `), x.id);
-  assert.match(p, /plain, warm, witty English/);
+  assert.match(p, /very simple, normal English/);
+  assert.match(p, /never "Karka Moons"/);
   assert.match(p, /No Hinglish filler/);
   assert.match(p, /Money habits only/);
   assert.match(p, /janma nakshatra Uttara Phalguni/);
@@ -135,6 +136,18 @@ test("free line: Hinglish filler is rejected now too", () => {
   const v = validateDaily({ line: { text: "Vipat tara today, yaar, the danger star, so your Chandra is on edge. Mangalavara plus Mangal in your twelfth means double-check every text before sending it.", cites: ["D.tara", "D.panchang", "D.mangal"] },
     tip: { text: "Reply to the tricky message after lunch, not before.", cites: ["D.tara"] } }, DF, BANNED);
   assert.ok(!v.ok && v.errors.some((e) => /Hinglish/.test(e)));
+});
+
+test("free line: Western planet names (also plural, 'Karka Moons') and hard English are rejected", () => {
+  const ff = forecast(CHART.moon.sign_index, "2026-12-15", TRANSITS, CHART.moon.nakshatra_index, CHART.ashtakavarga.bav.Moon);
+  const DF = dailyFacts(ff);
+  const tip = { text: "Reply to the tricky message after lunch, not before.", cites: ["D.tara"] };
+  const moons = validateDaily({ line: { text: "Vipat tara today, the danger star, puts your Chandra on edge. Dodge spicy debates with your Karka Moon buddies and hang with Mesha Moons instead.", cites: ["D.tara", "D.meter"] }, tip }, DF, BANNED);
+  assert.ok(!moons.ok && moons.errors.some((e) => /Western planet name "Moon/.test(e) && /Chandra/.test(e)), moons.ok ? "accepted" : moons.errors.join(" | "));
+  const fancy = validateDaily({ line: { text: "Vipat tara today, the danger star, asks you to navigate a tapestry of tense feelings. Keep texts short and kind with everyone today.", cites: ["D.tara"] }, tip }, DF, BANNED);
+  assert.ok(!fancy.ok && fancy.errors.some((e) => /fancy word/.test(e)));
+  const plain = validateDaily({ line: { text: "Vipat tara today, the danger star, puts your Chandra on edge. Keep texts short and double-check plans with Karka Chandra people.", cites: ["D.tara", "D.meter"] }, tip }, DF, BANNED);
+  assert.ok(plain.ok, plain.ok ? "" : plain.errors.join(" | "));
 });
 
 test("forecast has no canned or random lines left", () => {

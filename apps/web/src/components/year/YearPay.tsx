@@ -24,7 +24,7 @@ function loadRazorpay(): Promise<boolean> {
 
 const MONTHS = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
 
-export function YearPay({ product, targetId, price, title, perks, description }: { product: string; targetId: string; price: string; title: string; perks: string[]; description: string }) {
+export function YearPay({ product, targetId, price, title, perks, description, cta = "Open all 12 months" }: { product: string; targetId: string; price: string; title: string; perks: string[]; description: string; cta?: string }) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
@@ -65,7 +65,7 @@ export function YearPay({ product, targetId, price, title, perks, description }:
 
   return (
     <Panel as="section" className="yp" aria-labelledby="yp-t">
-      {unlocking && <CosmicLoader kind="unlock" note="Your twelve months are being opened." />}
+      {unlocking && <CosmicLoader kind="unlock" note="Your full 2027 is being opened: nine life areas and twelve months." />}
       <Caption tone="bright">One-time unlock</Caption>
       <Title size="m" as="h2"><span id="yp-t">{title}</span></Title>
       <ul className="yp-months" aria-label="Sealed until you unlock: all twelve months of 2027">
@@ -73,7 +73,7 @@ export function YearPay({ product, targetId, price, title, perks, description }:
       </ul>
       <ul className="yp-perks">{perks.map((p) => <li key={p}>{p}</li>)}</ul>
       {mock ? <Btn block glyph="✓" busy={busy} onClick={simulate}>Simulate UPI payment (test mode)</Btn>
-        : <Btn block className="pw-cta" glyph={price} busy={busy} onClick={() => { let ran = false; setBusy(true); void gate.run(() => { ran = true; return start(); }).then(() => { if (!ran) setBusy(false); }); }}>{busy ? "Opening UPI…" : "Open all 12 months"}</Btn>}
+        : <Btn block className="pw-cta" glyph={price} busy={busy} onClick={() => { let ran = false; setBusy(true); void gate.run(() => { ran = true; return start(); }).then(() => { if (!ran) setBusy(false); }); }}>{busy ? "Opening UPI…" : cta}</Btn>}
       {err && <p className="hf-error" role="alert">{err}</p>}
       <SignupGate gate={gate} />
       <PayTrust opened={null} forBoth={false} />

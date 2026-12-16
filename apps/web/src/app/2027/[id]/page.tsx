@@ -12,12 +12,13 @@ import { yearPeople } from "@/lib/year/people";
 import { YearOrrery } from "@/components/year/YearOrrery";
 import { YearPay } from "@/components/year/YearPay";
 import { YearBody, YearMonths, YearStrip } from "@/components/year/YearView";
+import { YearAreas } from "@/components/year/YearAreas";
 import { getCosmicId } from "@/lib/cosmic";
 import { ID_RE } from "@/lib/features/input";
 import { PRICE, rupees } from "@/lib/pricing";
 import { anonId } from "@/lib/server";
-import { generateYearFree, generateYearMonths, within } from "@/lib/writer/year";
-import { getYear, yearView, type YearRow, type YearView } from "@/lib/year/server";
+import { generateYearAreas, generateYearFree, generateYearMonths, within } from "@/lib/writer/year";
+import { getYear, withAreas, yearView, type YearRow, type YearView } from "@/lib/year/server";
 
 type P = { params: Promise<{ id: string }> };
 export const metadata: Metadata = { title: "Your 2027", robots: { index: false } };
@@ -30,8 +31,9 @@ async function Year({ params }: P) {
   await connection();
   const { id } = await params;
   if (!ID_RE.test(id)) notFound();
-  const row = await getYear(id);
-  if (!row) notFound();
+  const found = await getYear(id);
+  if (!found) notFound();
+  const row = await withAreas(found); // rows from before engine v6 get their life areas once
   const c = await getCosmicId(row.cosmic_id);
   const anon = await anonId(false);
   const nick = c?.nick ?? "";
@@ -52,7 +54,7 @@ async function Year({ params }: P) {
   );
 }
 
-const FREE_WAIT_MS = 10_000, MONTHS_WAIT_MS = 40_000;
+const FREE_WAIT_MS = 12_000, MONTHS_WAIT_MS = 50_000;
 async function withFree(row: YearRow): Promise<YearRow> {
   const free = await within(generateYearFree(row), FREE_WAIT_MS);
   return free ? { ...row, copy: { ...(row.copy ?? {}), free } } : row;
@@ -63,11 +65,20 @@ async function AiHero({ row, nick, anon, who }: { row: YearRow; nick: string; an
 async function AiBody({ row, nick, anon }: { row: YearRow; nick: string; anon: string | null }) {
   const r = await withFree(row);
   const v = yearView(r, nick, anon);
-  // the paid twelve months stream on their own (a longer write), behind their own loader
-  const months = "months" in v.content
+  // the paid parts stream on their own (longer writes), each behind its own loader
+  const paid = "months" in v.content;
+  const months = paid
     ? <Suspense fallback={<CosmicLoader kind="year" overlay={false} note="Writing your twelve months, each from its own Gochar, dasha and Shani phase." />}><AiMonths row={r} nick={nick} anon={anon} /></Suspense>
     : null;
-  return <Body v={v} months={months} />;
+  const areas = paid && v.content.areas
+    ? <Suspense fallback={<CosmicLoader kind="year" overlay={false} note="Reading all nine areas of your life, from your Gochar, dasha and birth chart." />}><AiAreas row={r} nick={nick} anon={anon} /></Suspense>
+    : undefined;
+  return <Body v={v} months={months} areas={areas} />;
+}
+async function AiAreas({ row, nick, anon }: { row: YearRow; nick: string; anon: string | null }) {
+  const a = await within(generateYearAreas(row), MONTHS_WAIT_MS);
+  const v = yearView(a ? { ...row, copy: { ...(row.copy ?? {}), areas: a.areas, ...(a.travel ? { travel: a.travel } : {}) } } : row, nick, anon);
+  return <YearAreas c={v.content} />;
 }
 async function AiMonths({ row, nick, anon }: { row: YearRow; nick: string; anon: string | null }) {
   const m = await within(generateYearMonths(row), MONTHS_WAIT_MS);
@@ -90,15 +101,22 @@ function Hero({ v, who, waiting }: { v: YearView; who: ReactNode; waiting?: bool
   );
 }
 
-function Body({ v, months }: { v: YearView; months: ReactNode }) {
+function Body({ v, months, areas }: { v: YearView; months: ReactNode; areas?: ReactNode }) {
+  const locked = v.content.lockedAreas;
+  const perks = [
+    ...(locked ? [`All nine life areas in full (${locked} more open): what's possible and where you can succeed`] : []),
+    ...(v.content.areas ? ["Travel: whether 2027 shows a window to go abroad, a long trip or short trips, and when"] : []),
+    "All twelve months: what's happening, what to do, what to avoid",
+    ...(v.content.areas ? ["Your good days in every month, from your Chandra and birth star"] : []),
+    "Every Shani, Guru, Rahu-Ketu shift and retrograde, dated",
+  ];
   return (
     <>
-      <YearBody c={v.content} months={months} pay={v.owner && !v.paid ? (
-        <YearPay product="year_full" targetId={v.id} price={rupees(PRICE.year)} title="All twelve months of your 2027"
-          perks={["Each month written for you from your Gochar", "Every Shani, Guru, Rahu-Ketu shift and retrograde, dated", "Read through the lens you picked"]}
-          description="Your 2027, full year" />
+      <YearBody c={v.content} months={months} areas={areas} pay={v.owner && !v.paid ? (
+        <div id="unlock"><YearPay product="year_full" targetId={v.id} price={rupees(PRICE.year)} title="Your full 2027"
+          perks={perks} description="Your 2027, full year" cta="Open my full 2027" /></div>
       ) : !v.owner ? (
-        <section className="yv-sec"><Caption>This is {v.nick}&apos;s year.</Caption><BtnLink href="/2027" block glyph="↺">Read my own 2027</BtnLink></section>
+        <section className="yv-sec" id="unlock"><Caption>This is {v.nick}&apos;s year.</Caption><BtnLink href="/2027" block glyph="↺">Read my own 2027</BtnLink></section>
       ) : null} />
       <div className="y-end">
         {v.owner && <ShareButton id={v.cosmicId} nick={v.nick} />}

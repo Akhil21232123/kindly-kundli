@@ -205,7 +205,7 @@ function staleReport(r: Report): boolean {
   if ((r.v ?? 1) >= REPORT_V) return false;
   if (!r.ai) return true;
   const text = [r.verdict, ...r.sections.flatMap((s) => s.paragraphs.map((p) => p.text)), ...r.story.map((x) => `${x.title} ${x.body}`)].join(" ");
-  return englishProblems(text).length > 0;
+  return englishProblems(text, false).length > 0;
 }
 
 /** Kick off report generation right after payment so it is ready (≤ 8s) by the time the client asks. */

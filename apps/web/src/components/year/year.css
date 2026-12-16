@@ -54,3 +54,46 @@
 .yl-fine { font-size: 13px; color: var(--text-muted); text-align: center; }
 .yq-who { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
 .yh-who { display: flex; justify-content: center; margin-bottom: 6px; }
+
+/* life areas (engine v6). Locked cards: empty placeholder bars only, never real text. */
+.ya-sec { gap: 16px; }
+.ya-grid { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px; }
+.ya-grid li { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; padding: 8px 10px; border: 1px solid var(--border-subtle); border-radius: 4px; background: var(--surface-1); font-size: 13px; color: var(--text-secondary); }
+.ya-grid b { font-weight: 600; font-size: 12px; color: var(--text-muted); white-space: nowrap; }
+.ya-grid li[data-s="strong"] b { color: var(--amber-400); }
+.ya-grid li[data-s="good"] b { color: var(--trust-300); }
+.ya-grid li[data-s="demanding"] b { color: var(--pink-300); }
+.ya { display: grid; gap: 10px; padding: 16px; border: 1px solid var(--border-subtle); border-radius: 6px; background: var(--surface-1); animation: ya-in .5s var(--ease-out) both; }
+.ya[data-open] { border-color: var(--border-default); }
+.ya-h { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.ya-deva { font-size: 13px; line-height: 1; margin-bottom: 4px; }
+.ya-chip { flex: none; font-size: 12px; font-weight: 600; letter-spacing: .02em; padding: 4px 9px; border-radius: 3px; border: 1px solid var(--border-default); color: var(--text-secondary); }
+.ya-chip[data-s="strong"] { color: var(--amber-400); border-color: color-mix(in srgb, var(--amber-400) 50%, transparent); }
+.ya-chip[data-s="good"] { color: var(--trust-300); border-color: color-mix(in srgb, var(--trust-300) 45%, transparent); }
+.ya-chip[data-s="demanding"] { color: var(--pink-300); border-color: color-mix(in srgb, var(--pink-300) 45%, transparent); }
+.ya-chip[data-s="travel"] { color: var(--amber-400); margin-right: 8px; }
+.ya-about { font-size: 13px; color: var(--text-faint); }
+.ya-block { display: grid; gap: 4px; }
+.ya-block p { color: var(--text-secondary); line-height: 1.55; }
+.ya-travel { color: var(--text-primary); line-height: 1.5; padding: 10px 12px; border-left: 2px solid var(--amber-400); background: var(--surface-2); }
+.ya-peaks { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 13px; }
+.ya-peaks .f-cap { margin-right: 2px; }
+.ya-peaks b { font-weight: 600; padding: 2px 7px; border-radius: 3px; background: color-mix(in srgb, var(--amber-400) 14%, transparent); color: var(--amber-400); }
+.ya-peaks i { font-style: normal; color: var(--text-muted); }
+.ya-peaks--hard b { background: color-mix(in srgb, var(--pink-300) 12%, transparent); color: var(--pink-300); }
+.ya-why summary { cursor: pointer; font-size: 13px; color: var(--text-muted); padding: 4px 0; }
+.ya-why[open] summary { color: var(--text-secondary); margin-bottom: 6px; }
+.ya-bars { display: grid; gap: 8px; padding: 4px 0; }
+.ya-bars span { display: block; height: 10px; border-radius: 5px; background: linear-gradient(90deg, color-mix(in srgb, var(--text-secondary) 22%, transparent), color-mix(in srgb, var(--text-secondary) 10%, transparent)); filter: blur(2.5px); }
+.ya-lockline { display: flex; gap: 8px; align-items: flex-start; font-size: 13px; color: var(--amber-400); text-decoration: none; line-height: 1.4; }
+.ya-lockline:hover span { text-decoration: underline; }
+.ya-lockicon { flex: none; margin-top: 2px; }
+@keyframes ya-in { from { opacity: 0; transform: translateY(8px); } }
+@media (prefers-reduced-motion: reduce) { .ya { animation: none; } }
+.ym-do { display: grid; gap: 6px; margin: 4px 0 0; }
+.ym-do div { display: grid; grid-template-columns: 76px 1fr; gap: 10px; font-size: 14.5px; line-height: 1.45; }
+.ym-do dt { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: var(--text-muted); padding-top: 2px; }
+.ym-do div:first-child dt { color: var(--trust-300); }
+.ym-do div:nth-child(2) dt { color: var(--pink-300); }
+.ym-do div:nth-child(3) dt { color: var(--amber-400); }
+.ym-do dd { margin: 0; color: var(--text-secondary); }

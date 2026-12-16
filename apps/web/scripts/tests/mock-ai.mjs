@@ -15,7 +15,44 @@ function named(prompt, id) {
 const pickIds = (prompt) => [...prompt.matchAll(/^([a-z0-9_.]+) \|/gm)].map((m) => m[1]);
 const lower = (t) => (typeof t === "string" ? t.toLowerCase() : t);
 
+const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+/** "Your 2027" answers (free / paid areas / paid months), shaped to pass the year validators like a real model. */
+export function yearAnswer(schema, prompt, scenario = "ok") {
+  const P = schema.properties;
+  const it = (text, cites) => ({ text: `${text}${named(prompt, cites[0])}.`, cites });
+  const tv = prompt.split("\n").find((l) => l.startsWith("A.travel_verdict |")) ?? "";
+  const seg = tv.match(/(ABROAD|LONG JOURNEY|SHORT TRIPS)[^.]*/)?.[0] ?? "";
+  const tvMonths = MONTHS.filter((m) => seg.includes(m));
+  const tvWord = /ABROAD/.test(tv) ? "a real window to go abroad" : /LONG JOURNEY/.test(tv) ? "a window for a long trip" : /SHORT TRIPS/.test(tv) ? "mostly short trips" : "no clear travel window, a quiet year";
+  const travel = `For travel, the year shows ${tvWord}${tvMonths.length ? `, best in ${tvMonths[0]}` : ""}`;
+  const area = (k) => {
+    const c = [`A.${k}`, ...(k === "travel" && tv ? ["A.travel_verdict"] : [])];
+    return {
+      possible: `Your ${k} area moves with the planet named here${named(prompt, c[0])}. It sets the pace for the year. Use the good months fully and rest in the slow ones. ${k === "travel" ? travel : "Keep plans simple and steady"}.`,
+      succeed: `You can grow in ${k} with small, steady steps in the strong months, and by asking people who know more.`,
+      cites: scenario === "invalid_cite" ? ["invented.fact"] : c,
+    };
+  };
+  const out = {};
+  if (P.headline) {
+    Object.assign(out, { headline: it("For your focus, this year asks for steady work and clear plans", ["Y.shape", "Y.answers"]) });
+    for (const g of ["jupiter", "saturn", "rahu", "ketu"]) out[g] = it(`This planet sits where it shapes a big part of your year, so plan your moves around it calmly`, [`Y.${g}`]);
+    out.best = it("Your best month has the strongest support, so start the important things then", ["Y.shape"]);
+    out.toughest = it("Your toughest month needs patience, so keep your plans light and sleep well", ["Y.shape"]);
+  }
+  if (P.areas) { out.areas = {}; for (const k of Object.keys(P.areas.properties)) out.areas[k] = area(k); }
+  if (P.travel) out.travel = it(`${travel}, and the planet behind it is named here`, ["A.travel_verdict"]);
+  if (P.months) out.months = MONTHS.map((m, i) => {
+    const id = `Y.m${String(i + 1).padStart(2, "0")}`;
+    return { happening: `In ${m} the planet in this month's fact sets the tone${named(prompt, id)}. Move with it and keep your plans simple.`,
+      do: `In ${m}, finish one focused task you have been putting off.`, avoid: `In ${m}, avoid saying yes to everything.`, cites: [id] };
+  });
+  return out;
+}
+const isYear = (P) => !!(P && (P.headline || (P.areas && !P.sections) || P.months?.items?.properties?.happening));
+
 function answer(schema, prompt, scenario) {
+  if (isYear(schema.properties)) return yearAnswer(schema, prompt, scenario);
   const ids = pickIds(prompt);
   const a = ids.find((i) => i.startsWith("chart.a.")) ?? ids[0];
   const b = ids.find((i) => i.startsWith("chart.b.")) ?? ids[0];

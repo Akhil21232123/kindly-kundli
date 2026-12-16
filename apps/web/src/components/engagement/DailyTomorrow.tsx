@@ -17,14 +17,14 @@ export async function DailyTomorrow({ moon, day }: { moon: number; day: string }
   const same = now.planets.Moon?.sign_index === m?.sign_index;
   if (!m) return null;
   const house = ((m.sign_index - moon + 12) % 12) + 1;
-  const feel = house === 8 ? "Chandrashtama: the one tense stretch of the month for you. Keep plans light and replies short."
-    : house === 4 || house === 12 ? "A slightly heavier day by the classical rules. Nothing dramatic."
-    : [1, 3, 6, 7, 10, 11].includes(house) ? "A lighter day by the classical rules."
-    : "A middling day by the classical rules.";
+  const feel = house === 8 ? "That is Chandrashtama, the one touchy stretch each month for you. Keep plans light and replies short."
+    : house === 4 || house === 12 ? "That makes it a slightly heavier day by the old rules. Nothing dramatic."
+    : [1, 3, 6, 7, 10, 11].includes(house) ? "That makes it a lighter day by the old rules."
+    : "That makes it an in-between day by the old rules.";
   return (
     <section className="dk-next" aria-label="Tomorrow">
-      <p className="f-cap">Tomorrow, 6 am</p>
-      <p>Chandra {same ? "is still in" : "moves to"} {m.rashi}{m.nakshatra ? `, ${m.nakshatra}` : ""}: the {ORD[house - 1]} from a {RASHIS[moon]} Chandra. {feel} Tomorrow&apos;s full meter opens here after midnight.</p>
+      <p className="f-cap">Tomorrow</p>
+      <p>In the morning Chandra {same ? "is still in" : "moves to"} {m.rashi}{m.nakshatra ? ` (${m.nakshatra} nakshatra)` : ""}, the {ORD[house - 1]} house from your {RASHIS[moon]} Chandra. {feel} Tomorrow&apos;s full meter opens here after midnight.</p>
     </section>
   );
 }

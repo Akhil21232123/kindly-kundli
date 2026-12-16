@@ -40,7 +40,7 @@ export function DailyReport({ d, f, copy, pending = false }: { d: DayReport; f: 
     [`${n.name} (${n.label})`, n.good_for.join(", ")],
     [`${d.vara.name} (${G(d.vara.lord)})`, d.vara.focus],
     ...(d.best_window ? [[`${d.best_window.name} choghadiya`, `start the important thing at ${span(d.best_window)}`] as [string, string]] : []),
-    ...(d.abhijit.valid ? [["Abhijit Muhurta", `a strong midday window, ${span(d.abhijit)}`] as [string, string]] : []),
+    ...(d.abhijit.valid ? [["Abhijit Muhurta", `the strong midday window for important starts, ${span(d.abhijit)}`] as [string, string]] : []),
   ];
   const avoidList: [string, string][] = [
     ["Rahu Kaal", `no new starts ${span(d.kaal.rahu_kaal)}`],
@@ -86,9 +86,9 @@ export function DailyReport({ d, f, copy, pending = false }: { d: DayReport; f: 
       ["Tithi says avoid", `${t.avoid.join(", ")} (${t.class} tithi)`],
     ],
     mood: [
-      ["Chandra Bala", cb],
+      ["Chandra Bala (Chandra's support)", cb],
       ["Tara Bala", me?.tara_bala ? `${me.tara_bala.tara} (${me.tara_bala.meaning})` : null],
-      ["Paksha", t.paksha === "Shukla" ? "Shukla: Chandra waxing, better for starting and growing things" : "Krishna: Chandra waning, better for finishing, clearing and reviewing"],
+      ["Paksha (half of the lunar month)", t.paksha === "Shukla" ? "Shukla: Chandra waxing, better for starting and growing things" : "Krishna: Chandra waning, better for finishing, clearing and reviewing"],
     ],
   };
 
@@ -103,7 +103,7 @@ export function DailyReport({ d, f, copy, pending = false }: { d: DayReport; f: 
           ["Yoga", `${d.yoga.name}${d.yoga.inauspicious ? " (inauspicious)" : ""}${d.yoga.ends && d.yoga.next ? ` until ${at(d.yoga.ends)}, then ${d.yoga.next.name}` : ""}`],
           ["Karana", `${d.karana.name}${d.karana.vishti ? " (Bhadra)" : ""}`],
           ["Chandra", d.moon_sign.next && d.moon_sign.changes ? `${d.moon_sign.rashi} until ${at(d.moon_sign.changes)}, then ${d.moon_sign.next.rashi}` : `${d.moon_sign.rashi} all day`],
-          ["Chandra Bala", me ? `${ORD(me.chandra_bala.house)} from your ${me.moon_rashi} Chandra: ${me.chandra_bala.quality === "chandrashtama" ? "Chandrashtama" : me.chandra_bala.quality}${me.chandra_bala_later ? `; from ${at(me.chandra_bala_later.from)}, ${ORD(me.chandra_bala_later.house)} (${me.chandra_bala_later.quality})` : ""}` : null],
+          ["Chandra Bala (Chandra's support)", me ? `${ORD(me.chandra_bala.house)} from your ${me.moon_rashi} Chandra: ${me.chandra_bala.quality === "chandrashtama" ? "Chandrashtama" : me.chandra_bala.quality}${me.chandra_bala_later ? `; from ${at(me.chandra_bala_later.from)}, ${ORD(me.chandra_bala_later.house)} (${me.chandra_bala_later.quality})` : ""}` : null],
           ["Tara Bala", me?.tara_bala ? `${me.tara_bala.tara} (${me.tara_bala.meaning})${me.tara_bala_later ? `; from ${at(me.tara_bala_later.from)}, ${me.tara_bala_later.tara}` : ""}` : null],
           ["Slow grahas", f.factors.filter((x) => ["sadesati", "ashtama_shani", "kantaka", "jupiter", "mars", "nodes"].includes(x.key)).map((x) => G(x.label)).join(" · ") || null],
         ]} />

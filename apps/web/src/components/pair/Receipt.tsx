@@ -42,7 +42,7 @@ export function Receipt({ r, opened }: { r: FreeResult; opened?: ReactNode }) {
         </div>
         <div className="rc-seal">{opened ?? <><Seal size={112} /><Caption>Score sealed</Caption></>}</div>
       </div>
-      {r.timeUnknown && <p className="rc-note">One birth time is missing, so we used noon. The Chandra facts above rarely change; a few marks inside can.</p>}
+      {r.timeUnknown && <p className="rc-note">One birth time is missing, so we used 12 noon. The Chandra details above almost never change because of that, but a few marks inside can.</p>}
     </section>
   );
 }

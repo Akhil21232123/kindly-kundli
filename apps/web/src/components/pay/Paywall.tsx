@@ -16,12 +16,24 @@ import { COPY, type Pay } from "./usePay";
 import { PayTrust, SealedScore } from "./PayParts";
 import "./pay.css";
 
-/* What the payment opens, by the report's real section names (Marksheet.tsx). */
-const INCLUDED = [
-  "Mangal Dosh, checked both ways, with cancellations",
-  "Nadi and Bhakoot, explained plainly",
-  "Fights, red flags and survival tips",
-  "The next 12 months for you two",
+/* The question each koota answers (plain words). The marks stay sealed: nothing here depends on this pair. */
+const ASKS: Record<string, string> = {
+  varna: "Same attitude to work and duty?", vashya: "Who pulls, who follows?", tara: "Is your timing lucky together?",
+  yoni: "Do your instincts click?", graha_maitri: "Do you think alike?", gana: "Do your tempers mix?",
+  bhakoot: "Do your plans pull the same way?", nadi: "Are your energy types different enough?",
+};
+/* What the payment opens: the report's real chapters, in order (Marksheet.tsx). `t` = the AI teaser line for it. */
+const CHAPTERS: { title: string; sub: string; t?: string }[] = [
+  { title: "Guna Marksheet", sub: "Your score out of 36, and every one of the 8 marks explained in plain English" },
+  { title: "Doshas, explained plainly", sub: "Mangal Dosh checked both ways, Nadi and Bhakoot, and any cancellations" },
+  { title: "Chemistry", sub: "Who pulls whom, from both charts" },
+  { title: "Communication", sub: "How you two text, talk and argue" },
+  { title: "Fights", sub: "What starts them and how they play out", t: "fight_trigger" },
+  { title: "Red flags + fixes", sub: "Ranked, each with a kind fix", t: "red_flag_ranking" },
+  { title: "Survival tips", sub: "Habits that fit your two charts", t: "survival_tip" },
+  { title: "Plans together", sub: "Spending styles and planning, from the charts" },
+  { title: "The next 12 months", sub: "Both of your running dashas and when they change" },
+  { title: "Verdict", sub: "The whole match in one honest paragraph" },
 ];
 
 export function payLink(checkId: string) {
@@ -39,7 +51,9 @@ async function sharePayLink(checkId: string, text: string) {
   catch { toast(url); }
 }
 
-export function Paywall({ checkId, names, pay, viaLink, bundleOk = false }: { checkId: string; names: [string, string]; pay: Pay; viaLink: boolean; bundleOk?: boolean }) {
+export function Paywall({ checkId, names, pay, viaLink, bundleOk = false, teasers = [] }: {
+  checkId: string; names: [string, string]; pay: Pay; viaLink: boolean; bundleOk?: boolean; teasers?: { id: string; title: string }[];
+}) {
   const [tier, setTier] = useState<"match" | "bundle">("match");
   const [later, setLater] = useState(false);
   const [useCredit, setUseCredit] = useState(true);
@@ -108,12 +122,20 @@ export function Paywall({ checkId, names, pay, viaLink, bundleOk = false }: { ch
           <p className="pw-inside__h"><span>Inside the marksheet</span><span>8 kootas · 36 gunas</span></p>
           <ul className="pw-kootas">
             {SUBJECT_ORDER.map((k, i) => (
-              <li key={k} style={{ ["--i" as string]: i }}><b>{SUBJECTS[k].subject}</b><span>{SUBJECTS[k].sanskrit}</span></li>
+              <li key={k} style={{ ["--i" as string]: i }}>
+                <b>{SUBJECTS[k].subject}</b><span>{SUBJECTS[k].sanskrit}</span>
+                <span className="pw-kootas__ask">{ASKS[k]}</span>
+                <span className="pw-kootas__mark" aria-label="Mark sealed"><i aria-hidden="true" />Sealed</span>
+              </li>
             ))}
           </ul>
-          <ul className="pw-list">
-            {INCLUDED.map((x) => <li key={x}>{x}</li>)}
-          </ul>
+          <p className="pw-inside__h"><span>Chapters in the full report</span><span>for both of you</span></p>
+          <ol className="pw-chapters">
+            {CHAPTERS.map((c) => {
+              const t = c.t ? teasers.find((x) => x.id === c.t)?.title : undefined;
+              return <li key={c.title}><b>{c.title}</b><span>{c.sub}</span>{t && t.toLowerCase() !== c.title.toLowerCase() && <em>“{t}”</em>}</li>;
+            })}
+          </ol>
         </div>
       )}
 

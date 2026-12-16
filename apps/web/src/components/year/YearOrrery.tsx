@@ -46,6 +46,8 @@ export function YearOrrery({ highlight }: { highlight?: number }) {
       g.addColorStop(0, "rgba(255,214,150,.35)"); g.addColorStop(1, "rgba(255,214,150,0)");
       ctx.fillStyle = g; ctx.beginPath(); ctx.arc(sun[0], sun[1], 26, 0, 7); ctx.fill();
       ctx.fillStyle = "#FFE9C4"; ctx.beginPath(); ctx.arc(sun[0], sun[1], 5, 0, 7); ctx.fill();
+      const boxes: [number, number, number, number][] = []; // label rects this frame: Mangal sits next to Prithvi often
+      const hit = (r: [number, number, number, number]) => boxes.some((q) => r[0] < q[2] && r[2] > q[0] && r[1] < q[3] && r[3] > q[1]);
       for (const n of SOLAR_ORDER) {
         const s = P(disp(helio(n, jd)));
         const tr = (trails[n] ??= []);
@@ -56,11 +58,18 @@ export function YearOrrery({ highlight }: { highlight?: number }) {
         if (n === "Saturn") { ctx.strokeStyle = `rgba(${TONE.Saturn},.6)`; ctx.beginPath(); ctx.ellipse(s[0], s[1], 9, 3, -0.3, 0, 7); ctx.stroke(); }
         if (LABEL.has(n)) {
           const sub = n === "Earth" ? "YOU" : siderealFromEarth(n, jd).rashi.toUpperCase();
-          const right = s[0] < w - 110;
+          const W = 72, rect = (rt: boolean, dy: number): [number, number, number, number] =>
+            rt ? [s[0] + 9, s[1] - 16 + dy, s[0] + 9 + W, s[1] + 13 + dy] : [s[0] - 9 - W, s[1] - 16 + dy, s[0] - 9, s[1] + 13 + dy];
+          let right = s[0] < w - 110, dy = 0;
+          if (hit(rect(right, 0))) {
+            if (!hit(rect(!right, 0))) right = !right;
+            else dy = hit(rect(right, 30)) ? -30 : 30;
+          }
+          boxes.push(rect(right, dy));
           ctx.textAlign = right ? "left" : "right";
           const x = s[0] + (right ? 9 : -9);
-          ctx.fillStyle = "#EDE9E1"; ctx.font = `400 14px ${fD}`; ctx.fillText(SOLAR_HINDI[n], x, s[1] - 2);
-          ctx.fillStyle = "rgba(237,233,225,.7)"; ctx.font = `500 8.5px ${fM}`; ctx.fillText(sub, x, s[1] + 10);
+          ctx.fillStyle = "#EDE9E1"; ctx.font = `400 14px ${fD}`; ctx.fillText(SOLAR_HINDI[n], x, s[1] - 2 + dy);
+          ctx.fillStyle = "rgba(237,233,225,.7)"; ctx.font = `500 8.5px ${fM}`; ctx.fillText(sub, x, s[1] + 10 + dy);
         }
       }
       if (mon.current) {

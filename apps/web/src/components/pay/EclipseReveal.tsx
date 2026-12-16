@@ -6,6 +6,7 @@
  */
 import { useEffect, useState } from "react";
 import { Caption } from "@/components/film";
+import { loaderClearIn } from "@/components/loader/CosmicLoader";
 
 /** 27.5 → "27½" (gunas come in halves). */
 export const gunaText = (n: number) => {
@@ -26,12 +27,15 @@ export function EclipseReveal({ id, total, names, onDone }: { id: string; total:
   useEffect(() => {
     let seen = false;
     try { seen = !!localStorage.getItem(key); localStorage.setItem(key, "1"); } catch { /* private mode */ }
-    setMode(seen ? "still" : "play");
-    if (seen) onDone?.();
-    else {
-      const t = window.setTimeout(() => onDone?.(), matchMedia("(prefers-reduced-motion: reduce)").matches ? 500 : 3700);
-      return () => clearTimeout(t);
-    }
+    if (seen) { setMode("still"); onDone?.(); return; }
+    // the unlock loader may still be up for its minimum: start the eclipse once it has gone, so it is actually seen
+    const wait = loaderClearIn();
+    let t = 0;
+    const s = window.setTimeout(() => {
+      setMode("play");
+      t = window.setTimeout(() => onDone?.(), matchMedia("(prefers-reduced-motion: reduce)").matches ? 500 : 3700);
+    }, wait);
+    return () => { clearTimeout(s); clearTimeout(t); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key]);
   const label = `${names[0]} and ${names[1]}: ${gunaText(total)} out of 36`;

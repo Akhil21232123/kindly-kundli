@@ -48,7 +48,7 @@ export default function InstallPrompt({ delayMs = 9000 }: { delayMs?: number }) 
   useEffect(() => {
     if (show || visits.current < 2 || !QUIET_PATHS.includes(path) || get(DONE)) return;
     const t = window.setTimeout(() => {
-      if (document.querySelector("[role=dialog], .cl-overlay")) return; // a sheet or loader is open: not now
+      if (document.querySelector("[role=dialog], .cl--overlay")) return; // a sheet or loader is open: not now
       setShow(true);
     }, delayMs);
     return () => clearTimeout(t);

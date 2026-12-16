@@ -100,7 +100,7 @@ async function Daily({ searchParams }: Props) {
           {isMine && <DailyWho label={choice?.who ? `For ${choice.who}` : "Your Chandra rashi"} skies={skies} current={choice?.skyId ?? null} />}
           {d && <DailyCity name={d.city.name} picked={place.source === "picked" && placeId !== null} fallback={fallbackCity} />}
         </div>
-        <p className="dk-muted">Chandra today in {f.moonTransit.rashi}{f.moonTransit.nakshatra ? `, ${f.moonTransit.nakshatra}` : ""}{d ? ` · ${d.vara.name}, ${d.tithi.paksha} ${d.tithi.name}` : ""}</p>
+        <p className="dk-muted">Chandra is in {f.moonTransit.rashi} today{f.moonTransit.nakshatra ? ` (${f.moonTransit.nakshatra} nakshatra)` : ""}{d ? ` · ${d.vara.name}, ${d.tithi.paksha} ${d.tithi.name}` : ""}</p>
       </header>
 
       <section className="f-panel dk-meter" style={{ ["--dk" as string]: c }}>
@@ -113,13 +113,13 @@ async function Daily({ searchParams }: Props) {
           ? <p className="yh-line yh-line--wait dk-wait" role="status"><span className="idc-dots" aria-hidden="true"><i /><i /><i /></span>Reading today&apos;s sky…</p>
           : <p className="dk-quote">{f.oneLiner}</p>}><DailyLine f={f} /></Suspense>
         <dl className="dk-facts">
-          <div><dt>Go easy on</dt><dd>{f.avoid.rashi} Chandra<small>their Chandrashtama today</small></dd></div>
-          <div><dt>Team up with</dt><dd>{f.vibe.rashi} Chandra<small>Chandra in their 11th</small></dd></div>
+          <div><dt>Go easy on</dt><dd>{f.avoid.rashi} Chandra people<small>their touchy day (Chandrashtama)</small></dd></div>
+          <div><dt>Team up with</dt><dd>{f.vibe.rashi} Chandra people<small>Chandra in their 11th: a giving day</small></dd></div>
           {d && <>
-            <div><dt>Rahu Kaal · {d.city.name}</dt><dd>{span(d.kaal.rahu_kaal)}<small>no new starts</small></dd></div>
-            {d.best_window && <div><dt>Best window to start</dt><dd>{span(d.best_window)}<small>{d.best_window.name} choghadiya</small></dd></div>}
+            <div><dt>Rahu Kaal · {d.city.name}</dt><dd>{span(d.kaal.rahu_kaal)}<small>don&apos;t start new things</small></dd></div>
+            {d.best_window && <div><dt>Best window to start</dt><dd>{span(d.best_window)}<small>{d.best_window.name} choghadiya, a good time slot</small></dd></div>}
             <div><dt>Colour of the day</dt><dd><span className="dr-swatch"><i style={{ background: d.vara.hex }} aria-hidden="true" />{d.vara.colour}</span><small>{indianText(d.vara.lord)}, lord of {d.vara.name}</small></dd></div>
-            <div><dt>Direction</dt><dd>Avoid {d.disha_shool.direction}<small>Disha Shool · free: {d.disha_shool.free.join(", ")}</small></dd></div>
+            <div><dt>Direction</dt><dd>Don&apos;t set out {d.disha_shool.direction.toLowerCase()}<small>Disha Shool · fine: {d.disha_shool.free.join(", ")}</small></dd></div>
           </>}
         </dl>
       </section>
@@ -152,8 +152,8 @@ async function Daily({ searchParams }: Props) {
         <ul>
           {f.factors.length ? f.factors.map((x) => <li key={x.key + x.label} data-hot={x.weight > 0 || undefined}>{x.label}</li>) : <li>No major transit pressure on this Chandra today.</li>}
           {f.retro.length > 0 && <li>Vakri (moving backwards) today: {f.retro.join(", ")}</li>}
-          {me && <li>Chandra Bala: transit Chandra is {ORD(me.chandra_bala.house)} from a {me.moon_rashi} Chandra ({me.chandra_bala.quality === "chandrashtama" ? "Chandrashtama" : me.chandra_bala.quality}){me.chandra_bala_later ? `; from ${at(me.chandra_bala_later.from)} it is ${ORD(me.chandra_bala_later.house)} (${me.chandra_bala_later.quality})` : ""}</li>}
-          {me?.tara_bala && <li>Tara Bala: {me.tara_bala.tara}, the {ORD(me.tara_bala.index + 1)} tara ({me.tara_bala.meaning}){me.tara_bala_later ? `; from ${at(me.tara_bala_later.from)}, ${me.tara_bala_later.tara}` : ""}</li>}
+          {me && <li>Chandra Bala (how much today&apos;s Chandra backs you): today&apos;s Chandra is {ORD(me.chandra_bala.house)} from a {me.moon_rashi} Chandra ({me.chandra_bala.quality === "chandrashtama" ? "Chandrashtama" : me.chandra_bala.quality}){me.chandra_bala_later ? `; from ${at(me.chandra_bala_later.from)} it is ${ORD(me.chandra_bala_later.house)} (${me.chandra_bala_later.quality})` : ""}</li>}
+          {me?.tara_bala && <li>Tara Bala (today&apos;s star counted from your birth star): {me.tara_bala.tara}, the {ORD(me.tara_bala.index + 1)} tara ({me.tara_bala.meaning}){me.tara_bala_later ? `; from ${at(me.tara_bala_later.from)}, ${me.tara_bala_later.tara}` : ""}</li>}
         </ul>
         {d && <dl className="dr-kv">
           <div><dt>Sunrise · sunset</dt><dd>{hm(d.sunrise)} · {hm(d.sunset)} ({d.city.name})</dd></div>
