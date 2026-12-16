@@ -21,7 +21,8 @@ export async function GET() {
   const user = await list("/v1/models/user");
   const ids = user.map((m) => m.id);
   const want = [/claude.*(opus|sonnet)/, /^openai\/gpt-5(?!.*(mini|nano))/, /^openai\/o\d/, /gemini.*pro/, /^x-ai\/grok-[45]/, /^deepseek\/.*(r1|reasoner|v3)/, /^qwen\/.*(max|235b|plus)/, /gemini.*flash/, /^openai\/gpt-5.*mini/];
-  const cands = [...new Set(want.flatMap((re) => ids.filter((i) => re.test(i)).slice(0, 3)))].slice(0, 14);
+  void want;
+  const cands = ids.filter((i) => !/:batch|:free|image|lyria|banana|lite|omni|gemma|2\.5|3\.5|3\.6|3\.7/.test(i)).slice(0, 16);
   const ping = await Promise.all(cands.map(async (model) => {
     const t0 = Date.now();
     const r = await fetch("https://openrouter.ai/api/v1/chat/completions", {
@@ -32,6 +33,6 @@ export async function GET() {
     const j = await r.json().catch(() => ({})) as { error?: { message?: string } };
     return { model, ok: r.ok && !j.error, ms: Date.now() - t0, err: j.error?.message?.slice(0, 90) };
   }));
-  const info = (id: string) => { const m = user.find((x) => x.id === id); return m ? { ctx: m.context_length, in: m.pricing?.prompt, out: m.pricing?.completion, reasoning: m.supported_parameters?.includes("reasoning"), structured: m.supported_parameters?.includes("structured_outputs") } : null; };
+  const info = (id: string) => { const m = user.find((x) => x.id === id) as { name?: string; context_length?: number; pricing?: { prompt?: string; completion?: string }; supported_parameters?: string[] } | undefined; return m ? { name: m.name, ctx: m.context_length, in: m.pricing?.prompt, out: m.pricing?.completion, reasoning: m.supported_parameters?.includes("reasoning"), structured: m.supported_parameters?.includes("structured_outputs") } : null; };
   return Response.json({ total: ids.length, ids, ping: ping.map((p) => ({ ...p, ...info(p.model) })) });
 }
