@@ -94,7 +94,7 @@ async function generateReport(d: DayReport, f: Forecast, key: string): Promise<D
   let best: DailyReportCopy | null = null;
   const deadline = Date.now() + 75_000;
   for (let attempt = 0; attempt < 2; attempt++) {
-    const r = await callJSON({ mode: "report", logKind: "daily_report", checkId: key.slice(0, 40), kind: "report", prompt, schema: REPORT_SCHEMA,
+    const r = await callJSON({ mode: "report", logKind: "daily_report", checkId: key.slice(0, 40), kind: "fast", effort: "medium", prompt, schema: REPORT_SCHEMA,
       maxTokens: 4500, timeoutMs: 60_000, deadline, retryNote: note });
     if (r.data) {
       const v = validateReport(r.data, facts, BANNED);

@@ -76,7 +76,7 @@ export function generateIdReading(row: CosmicRow): Promise<string | null> {
     const { prompt, ids, facts } = idPrompt(row);
     let why = "";
     for (let attempt = 0; attempt < 2; attempt++) {
-      const r = await callJSON({ mode: "free", logKind: "id", checkId: row.id, kind: "fast", prompt, schema: SCHEMA, maxTokens: 450, timeoutMs: 9000,
+      const r = await callJSON({ mode: "free", logKind: "id", checkId: row.id, kind: "fast", prompt, schema: SCHEMA, maxTokens: 450, timeoutMs: 14000,
         retryNote: attempt ? "keep it 45-95 words in simple English with short sentences (no Hinglish, no fancy words), no digits, Chandra never Moon, Indian names only (rashis, grahas), name the nakshatra and graha from the facts you cite, cite real fact ids" : undefined });
       const reading = r.data ? validateReading(r.data, ids, facts) : null;
       if (reading) {

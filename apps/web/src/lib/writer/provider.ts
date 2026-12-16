@@ -25,13 +25,17 @@ export function activeProvider(): ProviderId | null {
 export function modelFor(kind: ModelKind, p = activeProvider()): string {
   const env = (k: string) => process.env[k]?.trim() || undefined;
   if (p === "gemini") return (kind === "fast" ? env("GEMINI_MODEL_FAST") : env("GEMINI_MODEL_REPORT")) ?? "gemini-2.5-flash";
-  if (p === "openrouter") return (kind === "fast" ? env("OPENROUTER_MODEL_FREE") : env("OPENROUTER_MODEL_REPORT")) ?? (kind === "fast" ? "anthropic/claude-haiku-5.5" : "anthropic/claude-sonnet-5.5");
+  // Defaults = the best models the current key actually allows (checked 16 Dec: Google only; Claude/GPT blocked;
+  // Gemini 4 Carbon and Neon banned): Gemini 4 Hydrogen for free readings, Gemini 4 Argon (frontier reasoning) for paid.
+  if (p === "openrouter") return (kind === "fast" ? env("OPENROUTER_MODEL_FREE") : env("OPENROUTER_MODEL_REPORT")) ?? (kind === "fast" ? "google/gemini-4-hydrogen" : "google/gemini-4-argon");
   return kind === "fast"
     ? env("ANTHROPIC_MODEL_FREE") ?? env("ANTHROPIC_MODEL") ?? "claude-haiku-5-5"
     : env("ANTHROPIC_MODEL_REPORT") ?? "claude-sonnet-5-5";
 }
 
-export type GenRequest = { kind: ModelKind; prompt: string; schema: object; maxTokens: number; timeoutMs: number; retryNote?: string };
+export type GenRequest = { kind: ModelKind; prompt: string; schema: object; maxTokens: number; timeoutMs: number; retryNote?: string;
+  /** Thinking depth for reasoning models. Default: "low" for fast (latency), "medium" for paid; "high" for single deep reports. */
+  effort?: "low" | "medium" | "high" };
 export type GenResult = {
   provider: ProviderId; model: string; data: unknown | null; tokensIn: number; tokensOut: number; ms: number;
   error?: string; rateLimited?: boolean; retryable?: boolean;
@@ -109,7 +113,7 @@ function orPick(kind: ModelKind): string {
     .then((r) => (r.ok ? r.json() : null))
     .then((j: { data?: { id?: string }[] } | null) => { orList = j?.data?.map((m) => m.id ?? "").filter(Boolean) ?? null; if (!orList) setTimeout(() => { orModels = null; }, 60_000); return orList; })
     .catch(() => { setTimeout(() => { orModels = null; }, 60_000); return null; });
-  if (envPinned || !orList || orList.includes(pinned)) return pinned;
+  if (envPinned || !orList || orList.includes(pinned) || !pinned.startsWith("anthropic/")) return pinned;
   const family = kind === "fast" ? "haiku" : "sonnet";
   const ver = (id: string) => Number((id.match(/(\d+(?:\.\d+)?)/g) ?? ["0"]).at(-1));
   const cands = orList.filter((id) => id.startsWith("anthropic/") && id.includes(family) && !/:|beta|thinking/.test(id)).sort((a, b) => ver(b) - ver(a));
@@ -130,8 +134,8 @@ function orAllowed(): Promise<string[] | null> {
   return orUser;
 }
 const OR_PREF: Record<ModelKind, RegExp[]> = {
-  fast: [/^anthropic\/claude[^/]*haiku/, /^anthropic\/claude/, /^google\/gemini[^/]*flash/, /^openai\/gpt[^/]*mini/, /^openai\/gpt/, /^google\/gemini/, /^x-ai\/grok/, /^deepseek\//, /^qwen\//, /^meta-llama\/llama[^/]*(70b|405b|maverick)/, /^mistralai\//],
-  report: [/^anthropic\/claude[^/]*sonnet/, /^anthropic\/claude[^/]*opus/, /^anthropic\/claude/, /^openai\/gpt-5(?!.*(mini|nano))/, /^google\/gemini[^/]*pro/, /^openai\/gpt/, /^google\/gemini/, /^x-ai\/grok/, /^deepseek\//, /^qwen\//, /^meta-llama\//, /^mistralai\//],
+  fast: [/^google\/gemini-4-hydrogen$/, /^google\/gemini-3\.8-flash$/, /^anthropic\/claude[^/]*haiku/, /^anthropic\/claude/, /^google\/gemini[^/]*flash/, /^openai\/gpt[^/]*mini/, /^openai\/gpt/, /^google\/gemini/, /^x-ai\/grok/, /^deepseek\//, /^qwen\//, /^meta-llama\/llama[^/]*(70b|405b|maverick)/, /^mistralai\//],
+  report: [/^google\/gemini-4-argon$/, /^~google\/gemini-pro-latest$/, /^google\/gemini-3\.1-pro-preview$/, /^google\/gemini-4-hydrogen$/, /^anthropic\/claude[^/]*sonnet/, /^anthropic\/claude[^/]*opus/, /^anthropic\/claude/, /^openai\/gpt-5(?!.*(mini|nano))/, /^google\/gemini[^/]*pro/, /^openai\/gpt/, /^google\/gemini/, /^x-ai\/grok/, /^deepseek\//, /^qwen\//, /^meta-llama\//, /^mistralai\//],
 };
 const orChosen: Partial<Record<ModelKind, string>> = {};
 const orDenied = new Set<string>();
@@ -175,6 +179,9 @@ async function openrouterGenerate(req: GenRequest): Promise<GenResult> {
   return r;
 }
 
+const effortOf = (r: GenRequest) => r.effort ?? (r.kind === "report" ? "medium" : "low");
+const THINK_ROOM = { low: 2048, medium: 6000, high: 14000 } as const;
+
 async function orCall(req: GenRequest, model: string, structured: boolean, lean = orLean.has(model)): Promise<GenResult> {
   const t0 = Date.now();
   const turns = userTurns(req);
@@ -197,8 +204,8 @@ async function orCall(req: GenRequest, model: string, structured: boolean, lean 
       body: JSON.stringify({
         // Thinking models (Gemini Flash, GPT-5 mini…) spend output tokens on reasoning first: keep it low and give headroom
         // so the actual JSON isn't cut off. Non-reasoning models ignore both.
-        model, max_tokens: req.maxTokens + (lean ? 0 : 2048), messages, temperature: 0.9,
-        ...(lean ? {} : { reasoning: { effort: "low", exclude: true } }),
+        model, max_tokens: req.maxTokens + (lean ? 0 : THINK_ROOM[effortOf(req)]), messages, temperature: 0.7,
+        ...(lean ? {} : { reasoning: { effort: effortOf(req), exclude: true } }),
         ...(structured ? { response_format: { type: "json_schema", json_schema: { name: "copy", strict: true, schema: req.schema } } } : {}),
       }),
       signal: AbortSignal.timeout(req.timeoutMs), cache: "no-store",

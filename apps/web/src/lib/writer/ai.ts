@@ -13,17 +13,25 @@ const PRICE: Record<string, [number, number]> = {
   "claude-haiku-4-5": [1, 5],
   "claude-opus-5-5": [4, 20],
   "gemini-2.5-flash": [0.3, 2.5],
+  "gemini-3.8-flash": [0.75, 3.75],
+  "gemini-4-hydrogen": [1.5, 7.5],
+  "gemini-4-argon": [4, 20],
+  "gemini-pro-latest": [4, 20],
+  "gemini-3.1-pro-preview": [2, 12],
   "gemini-2.5-flash-lite": [0.1, 0.4],
 };
 const USD_INR = Number(process.env.USD_INR ?? 86);
 export function costInr(model: string, tin: number, tout: number) {
+  const g = model.replace(/^~?google\//, "");
   const bare = model.replace(/^anthropic\//, "").replace(/\./g, "-");
+  if (PRICE[g]) return ((tin * PRICE[g][0] + tout * PRICE[g][1]) / 1e6) * USD_INR;
   const [i, o] = PRICE[model] ?? PRICE[bare]
     ?? (model.includes("gemini") ? PRICE["gemini-2.5-flash"] : /haiku/.test(model) ? PRICE["claude-haiku-5-5"] : PRICE["claude-sonnet-5-5"]);
   return ((tin * i + tout * o) / 1e6) * USD_INR;
 }
 /** Budgets from the brief: ≤ ₹0.15 per free check, ≤ ₹2 per paid report (list prices). */
-export const BUDGET_INR = { free: 0.3, report: 2 };  // free prompts grew with the v5 Jyotishi persona: keep room for one retry
+// Gemini 4 Hydrogen free readings cost about ₹0.5-1.5 each and Argon paid reports ₹10-30 (16 Dec): room for one retry.
+export const BUDGET_INR = { free: 3, report: 40 };
 
 // ------------------------------------------------------------- limits
 const num = (k: string, d: number) => { const v = Number(process.env[k]); return Number.isFinite(v) && v > 0 ? v : d; };
@@ -98,6 +106,7 @@ export type CallResult = GenResult & { costInr: number; skipped?: "rpm" | "daily
  */
 export async function callJSON(o: {
   mode: "free" | "report"; checkId: string; kind: ModelKind; prompt: string; schema: object; maxTokens: number; timeoutMs: number;
+  effort?: GenRequest["effort"];
   retryNote?: string; deadline?: number; logKind: string;
 }): Promise<CallResult> {
   const provider = activeProvider();
@@ -113,7 +122,7 @@ export async function callJSON(o: {
   let delay = 1000;
   for (let attempt = 0; ; attempt++) {
     if (o.mode === "report" && !(await take(deadline))) return logged(o, blank("rpm"));
-    const req: GenRequest = { kind: o.kind, prompt: o.prompt, schema: o.schema, maxTokens: o.maxTokens, timeoutMs: Math.max(2000, Math.min(o.timeoutMs, deadline - Date.now())), retryNote: o.retryNote };
+    const req: GenRequest = { kind: o.kind, prompt: o.prompt, schema: o.schema, maxTokens: o.maxTokens, timeoutMs: Math.max(2000, Math.min(o.timeoutMs, deadline - Date.now())), retryNote: o.retryNote, effort: o.effort };
     const r = await generate(req);
     await countRequest(provider, o.mode, !!r.rateLimited).catch((e) => console.error("ai count", e));
     const res: CallResult = { ...r, costInr: costInr(r.model, r.tokensIn, r.tokensOut) };

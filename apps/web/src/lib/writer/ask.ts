@@ -235,9 +235,9 @@ export function generateAskAnswer(row: { id: string; paid: boolean; question: st
   return once(`ask:${row.id}`, async () => {
     const { prompt, facts } = askPrompt(row.data, row.question);
     let note: string | undefined;
-    const deadline = Date.now() + 50_000;
+    const deadline = Date.now() + 75_000;
     for (let attempt = 0; attempt < 2; attempt++) {
-      const r = await callJSON({ mode: "report", logKind: "ask_answer", checkId: row.id, kind: "report", prompt, schema: ASK_SCHEMA, maxTokens: 2600, timeoutMs: 40_000, deadline, retryNote: note });
+      const r = await callJSON({ mode: "report", logKind: "ask_answer", checkId: row.id, kind: "report", effort: "high", prompt, schema: ASK_SCHEMA, maxTokens: 2600, timeoutMs: 65_000, deadline, retryNote: note });
       if (r.data) {
         const v = validateAsk(r.data, facts, row.data);
         if (v.ok) { await q(`update questions set copy = coalesce(copy, '{}'::jsonb) || $2::jsonb where id = $1`, [row.id, JSON.stringify({ answer: v.answer })]); return v.answer; }
@@ -256,9 +256,9 @@ export function generateDecideCopy(row: { id: string; paid: boolean; data: Engin
   return once(`decide:${row.id}`, async () => {
     const { prompt, facts } = decidePrompt(row.data);
     let note: string | undefined;
-    const deadline = Date.now() + 80_000;
+    const deadline = Date.now() + 110_000;
     for (let attempt = 0; attempt < 2; attempt++) {
-      const r = await callJSON({ mode: "report", logKind: "decide_report", checkId: row.id, kind: "report", prompt, schema: DECIDE_SCHEMA, maxTokens: 7000, timeoutMs: 70_000, deadline, retryNote: note });
+      const r = await callJSON({ mode: "report", logKind: "decide_report", checkId: row.id, kind: "report", effort: "high", prompt, schema: DECIDE_SCHEMA, maxTokens: 7000, timeoutMs: 100_000, deadline, retryNote: note });
       if (r.data) {
         const v = validateDecide(r.data, facts, row.data);
         if (v.ok) { await q(`update decisions set copy = $2::jsonb where id = $1`, [row.id, JSON.stringify(v.copy)]); return v.copy; }

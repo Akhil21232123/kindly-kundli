@@ -101,7 +101,7 @@ export async function getFreeCopy(row: CheckRow): Promise<{ copy: FreeCopy; ai: 
 // ---------------------------------------------------------------- paid report
 /** max_tokens for the single report request. Worst case stays under the ₹2 budget at Claude list prices. */
 const REPORT_TOKENS: Record<ContentTier, number> = { match: 2600, single: 2000 }; // deeper paragraphs (15 Dec); Gemini Flash list price keeps this well under ₹2
-const REPORT_DEADLINE_MS = Number(process.env.WRITER_REPORT_DEADLINE_MS ?? 22_000); // 429 backoff + one validation retry must fit; then the rule-based report
+const REPORT_DEADLINE_MS = Number(process.env.WRITER_REPORT_DEADLINE_MS ?? 55_000); // 429 backoff + one validation retry must fit; then the rule-based report
 
 /** Put real labels back into a validated report part. */
 function personalizePart(p: PartOut, L: Labels): PartOut {
@@ -126,7 +126,7 @@ export async function buildReport(row: CheckRow, tier: ContentTier): Promise<Rep
   const deadline = Date.now() + REPORT_DEADLINE_MS;
   const base = {
     mode: "report" as const, logKind: `report_${tier}`, checkId: row.id, kind: "report" as const, deadline,
-    prompt, schema, maxTokens: REPORT_TOKENS[tier], timeoutMs: 15_000,
+    prompt, schema, maxTokens: REPORT_TOKENS[tier], timeoutMs: 40_000, effort: "medium" as const,
   };
   let r = await callJSON(base);
   let v = r.data ? validatePart(r.data, spec, ids, af) : null;

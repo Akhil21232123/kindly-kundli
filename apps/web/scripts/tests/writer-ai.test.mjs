@@ -157,6 +157,7 @@ test("free: Gemini 5xx overload falls through to the next available model, same 
 
 test("OpenRouter provider (Claude via OpenRouter) when OPENROUTER_API_KEY is set: JSON schema, no names, no training", { skip }, async () => {
   process.env.OPENROUTER_API_KEY = "test-openrouter";
+  process.env.OPENROUTER_MODEL_FREE = "anthropic/claude-haiku-5.5"; // defaults are now the Gemini 4 models the uni key allows
   try {
     const copy = await W.generateFreeCopy(row(uid()));
     assert.ok(copy, "AI copy accepted");
@@ -169,11 +170,13 @@ test("OpenRouter provider (Claude via OpenRouter) when OPENROUTER_API_KEY is set
     assert.ok(!JSON.stringify(call.body).includes("Riya"), "no nicknames sent");
   } finally {
     delete process.env.OPENROUTER_API_KEY;
+    delete process.env.OPENROUTER_MODEL_FREE;
   }
 });
 
 test("OpenRouter org key with guardrails: Claude refused → switches to a model the key may use", { skip }, async () => {
   process.env.OPENROUTER_API_KEY = "test-uni-key";
+  process.env.OPENROUTER_MODEL_FREE = "anthropic/claude-haiku-5.5";
   try {
     mock.queue.push("guardrail");
     const before = mock.log.length;
@@ -184,5 +187,6 @@ test("OpenRouter org key with guardrails: Claude refused → switches to a model
     assert.equal(calls.at(-1).body.model, "google/gemini-9-flash", "then the best allowed fast model (Flash ranks above GPT mini; never an embedding model)");
   } finally {
     delete process.env.OPENROUTER_API_KEY;
+    delete process.env.OPENROUTER_MODEL_FREE;
   }
 });
