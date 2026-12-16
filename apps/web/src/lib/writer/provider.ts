@@ -26,8 +26,8 @@ export function modelFor(kind: ModelKind, p = activeProvider()): string {
   const env = (k: string) => process.env[k]?.trim() || undefined;
   if (p === "gemini") return (kind === "fast" ? env("GEMINI_MODEL_FAST") : env("GEMINI_MODEL_REPORT")) ?? "gemini-2.5-flash";
   // Defaults = the best models the current key actually allows (checked 16 Dec: Google only; Claude/GPT blocked;
-  // Gemini 4 Carbon and Neon banned): Gemini 4 Hydrogen for free readings, Gemini 4 Argon (frontier reasoning) for paid.
-  if (p === "openrouter") return (kind === "fast" ? env("OPENROUTER_MODEL_FREE") : env("OPENROUTER_MODEL_REPORT")) ?? (kind === "fast" ? "google/gemini-4-hydrogen" : "google/gemini-4-argon");
+  // Gemini 4 Carbon and Neon banned): Gemini 3.8 Flash for free readings (Hydrogen took 11 s: too slow for the free hook), Gemini 4 Argon for paid.
+  if (p === "openrouter") return (kind === "fast" ? env("OPENROUTER_MODEL_FREE") : env("OPENROUTER_MODEL_REPORT")) ?? (kind === "fast" ? "google/gemini-3.8-flash" : "google/gemini-4-argon");
   return kind === "fast"
     ? env("ANTHROPIC_MODEL_FREE") ?? env("ANTHROPIC_MODEL") ?? "claude-haiku-5-5"
     : env("ANTHROPIC_MODEL_REPORT") ?? "claude-sonnet-5-5";
@@ -134,7 +134,7 @@ function orAllowed(): Promise<string[] | null> {
   return orUser;
 }
 const OR_PREF: Record<ModelKind, RegExp[]> = {
-  fast: [/^google\/gemini-4-hydrogen$/, /^google\/gemini-3\.8-flash$/, /^anthropic\/claude[^/]*haiku/, /^anthropic\/claude/, /^google\/gemini[^/]*flash/, /^openai\/gpt[^/]*mini/, /^openai\/gpt/, /^google\/gemini/, /^x-ai\/grok/, /^deepseek\//, /^qwen\//, /^meta-llama\/llama[^/]*(70b|405b|maverick)/, /^mistralai\//],
+  fast: [/^google\/gemini-3\.8-flash$/, /^google\/gemini-4-hydrogen$/, /^anthropic\/claude[^/]*haiku/, /^anthropic\/claude/, /^google\/gemini[^/]*flash/, /^openai\/gpt[^/]*mini/, /^openai\/gpt/, /^google\/gemini/, /^x-ai\/grok/, /^deepseek\//, /^qwen\//, /^meta-llama\/llama[^/]*(70b|405b|maverick)/, /^mistralai\//],
   report: [/^google\/gemini-4-argon$/, /^~google\/gemini-pro-latest$/, /^google\/gemini-3\.1-pro-preview$/, /^google\/gemini-4-hydrogen$/, /^anthropic\/claude[^/]*sonnet/, /^anthropic\/claude[^/]*opus/, /^anthropic\/claude/, /^openai\/gpt-5(?!.*(mini|nano))/, /^google\/gemini[^/]*pro/, /^openai\/gpt/, /^google\/gemini/, /^x-ai\/grok/, /^deepseek\//, /^qwen\//, /^meta-llama\//, /^mistralai\//],
 };
 const orChosen: Partial<Record<ModelKind, string>> = {};

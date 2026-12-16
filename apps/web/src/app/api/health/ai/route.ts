@@ -9,7 +9,11 @@ export async function GET(req: Request) {
   await connection();
   if (process.env.VERCEL_ENV === "production") return Response.json({ error: "off" }, { status: 404 });
   const u = new URL(req.url);
-  if (u.searchParams.get("sample") === "ask") return sampleAsk(u.searchParams.get("effort") as "low" | "medium" | "high" | null);
+  if (u.searchParams.get("sample") === "ask") {
+    const m = u.searchParams.get("model");
+    if (m) process.env.OPENROUTER_MODEL_REPORT = m; else delete process.env.OPENROUTER_MODEL_REPORT;
+    return sampleAsk(u.searchParams.get("effort") as "low" | "medium" | "high" | null);
+  }
   if (Date.now() - last < 30_000) return Response.json({ error: "wait 30s" }, { status: 429 });
   last = Date.now();
   const key = process.env.OPENROUTER_API_KEY?.trim();
