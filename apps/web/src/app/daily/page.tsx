@@ -135,8 +135,11 @@ async function Daily({ searchParams }: Props) {
           </Suspense>
         </section>
       ) : isMine ? (
+        <>
+        <DailyHooks d={d} />
         <DailyPay who={who} sections={REPORT_SECTIONS} until={prettyDay(addDays(day, DAILY_PASS_DAYS - 1))}
           prices={{ day: PRICE_TEXT.dailyDay, pass: PRICE_TEXT.dailyPass, passSeparate: PRICE_TEXT.dailyPassSeparate, passDays: DAILY_PASS_DAYS }} />
+        </>
       ) : null}
 
       <section className="dk-actions">
@@ -171,6 +174,27 @@ async function Daily({ searchParams }: Props) {
         <p className="dk-muted dk-small">Panchang at sunrise in {d?.city.name ?? "New Delhi"}, Drik Ganita, sidereal (Lahiri). Transits for the meter at 06:00 IST, houses counted from the Chandra.</p>
       </details>
     </div>
+  );
+}
+
+const COUNT = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight"];
+/**
+ * Free teasers for the paid day report, from the same computed day: the other clean choghadiya windows (names only;
+ * their times and what each suits are in the report) and what today's nakshatra is classically good for.
+ */
+function DailyHooks({ d }: { d: DayReport }) {
+  const others = d.good_windows.filter((w) => !d.best_window || w.start !== d.best_window.start);
+  const names = [...new Set(others.map((w) => w.name))];
+  const n = d.nakshatra;
+  const hooks = [
+    others.length ? `Besides the best window, today has ${COUNT[others.length] ?? others.length} more clean choghadiya slot${others.length === 1 ? "" : "s"} (${names.join(", ")}). The hour-by-hour plan gives each one's time and what it suits${names.includes("Labh") ? ": Labh is the one for deals and money talks" : ""}.` : null,
+    n.good_for.length ? `Today's nakshatra, ${n.name}, is a ${n.label} star, classically good for ${n.good_for[0]}. Your Do and Avoid lists fit the rest of it to your hours and your Chandra.` : null,
+  ].filter((x): x is string => !!x);
+  if (!hooks.length) return null;
+  return (
+    <section className="dk-hooks" aria-label="In today's full report">
+      {hooks.map((h) => <p key={h}>{h}</p>)}
+    </section>
   );
 }
 

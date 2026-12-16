@@ -172,6 +172,18 @@ function PairView({ r }: { r: FreeResult }) {
           </div>
         )}
 
+        {!unlocked && !!r.hooks?.length && (
+          <section className="pr-hooks" aria-labelledby="pr-hooks-h">
+            <Caption tone="bright" as="h2"><span id="pr-hooks-h">Read in your two kundlis</span></Caption>
+            {r.hooks.map((h) => (
+              <div key={h.text} className="pr-hook">
+                <p>{h.text}</p>
+                <a className="pr-hook__lock" href="#paywall"><LockIcon /><span>What this means for you two is in the {h.chapter} chapter of the full report</span></a>
+              </div>
+            ))}
+          </section>
+        )}
+
         {!unlocked ? (
           <Paywall checkId={r.id} names={names} pay={pay} viaLink={viaLink} bundleOk={r.bundleOk} teasers={r.ai ? r.teasers : []} />
         ) : report?.sheet ? (
@@ -193,6 +205,10 @@ function PairView({ r }: { r: FreeResult }) {
       <EntertainmentNote />
     </div>
   );
+}
+
+function LockIcon() {
+  return <svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><rect x="3" y="7" width="10" height="7" rx="1.2" fill="none" stroke="currentColor" strokeWidth="1.3" /><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2" fill="none" stroke="currentColor" strokeWidth="1.3" /></svg>;
 }
 
 function OpenedStamp({ total }: { total: number }) {

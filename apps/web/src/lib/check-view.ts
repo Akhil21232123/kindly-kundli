@@ -43,6 +43,8 @@ export type FreeResult = {
   sky: { a: SkyChart; b: SkyChart; ayanamsa: number | null } | null;
   /** The ₹69 bundle ("both 2027s") is only offered when both people have their own Cosmic ID (QA v4 S3). */
   bundleOk: boolean;
+  /** Up to three true teasers from cross-chart contacts (pairHooks): no score, no koota, no digits. */
+  hooks: { text: string; chapter: string }[];
 };
 
 function skyChart(c: ChartV2): SkyChart | null {
@@ -85,7 +87,65 @@ export function buildFreeResult(o: {
     ai: o.ai,
     sky: sa && sb ? { a: sa, b: sb, ayanamsa: PUBLIC_AYANAMSA } : null,
     bundleOk: !!o.bundleOk,
+    hooks: pairHooks(m, o.labels),
   };
+}
+
+// ---------------------------------------------------------------- free: contact hooks
+const GH: Record<string, string> = { Sun: "Surya", Moon: "Chandra", Mars: "Mangal", Venus: "Shukra", Jupiter: "Guru", Saturn: "Shani", Rahu: "Rahu" };
+const ROLE: Record<string, string> = { Sun: "their core self", Moon: "their mind and feelings", Mars: "their drive", Venus: "what they love",
+  Jupiter: "growth and protection", Saturn: "duty and patience", Rahu: "big wants" };
+/**
+ * Free teasers for the paid chapters, from the engine's cross-chart contacts (contact.* findings: Shukra-Mangal,
+ * Surya-Chandra, and Guru / Shani / Mangal / Rahu falling on the other's Chandra or Shukra). Classical sign-based
+ * contacts only: never a guna, koota, dosha or the score (CLAUDE.md 2), no digits (ordinals in words), no outcome
+ * claims. Each names the chapter of the paid report that reads it. Strongest first, one per chapter, at most one
+ * hard contact, at most three.
+ */
+export function pairHooks(m: MatchV2, L: Labels): { text: string; chapter: string }[] {
+  const who = (k: string) => (k === "a" ? L.a : L.b);
+  const rashi = (k: string, g: string) => { const p = m[k as "a" | "b"].planets.find((x) => x.planet === g); return p?.rashi ?? p?.sign ?? ""; };
+  const out: { text: string; chapter: string; w: number; hard: boolean }[] = [];
+  for (const f of m.compatibility?.findings ?? []) {
+    let r: RegExpMatchArray | null, text = "", chapter = "";
+    if ((r = f.id.match(/^contact\.(a|b)_venus_(conj|opp|trine|6_8)_(a|b)_mars$/))) {
+      const [, x, k, y] = r;
+      text = k === "conj" ? `${who(x)}'s Shukra (what they love) and ${who(y)}'s Mangal (their drive) sit in the same rashi, ${rashi(x, "Venus")}: the classic Jyotish spark between two people.`
+        : k === "opp" ? `${who(x)}'s Shukra and ${who(y)}'s Mangal sit opposite each other, each in the other's seventh: the classic "opposites attract" pull.`
+          : k === "trine" ? `${who(x)}'s Shukra sits in an easy trine to ${who(y)}'s Mangal: attraction that flows without much effort.`
+            : `${who(x)}'s Shukra and ${who(y)}'s Mangal sit sixth and eighth from each other: desire and irritation can get mixed up.`;
+      chapter = k === "6_8" ? "Fights" : "Chemistry";
+    } else if ((r = f.id.match(/^contact\.(b|a)_mars_aspects_(a|b)_venus$/))) {
+      text = `${who(r[1])}'s Mangal (their drive) casts its look on ${who(r[2])}'s Shukra (what they love): real heat, with a little friction.`; chapter = "Chemistry";
+    } else if ((r = f.id.match(/^contact\.(a|b)_sun_(conj|opp|trine)_(a|b)_moon$/))) {
+      const [, x, k, y] = r;
+      text = k === "conj" ? `${who(x)}'s Surya sits in the same rashi as ${who(y)}'s Chandra, ${rashi(y, "Moon")}: one of the classic couple signatures in Jyotish.`
+        : k === "opp" ? `${who(x)}'s Surya sits opposite ${who(y)}'s Chandra: Jyotish reads this as two people who complete each other.`
+          : `${who(x)}'s Surya sits in an easy trine to ${who(y)}'s Chandra: ego and feelings flow together here.`;
+      chapter = "Chemistry";
+    } else if ((r = f.id.match(/^contact\.(a|b)_(jupiter|saturn|mars|rahu)_(conj|aspect)_(a|b)_(moon|venus)$/))) {
+      const [, x, src, k, y, tgt] = r;
+      const S = src[0].toUpperCase() + src.slice(1), T = tgt === "moon" ? "Moon" : "Venus";
+      const on = `${who(x)}'s ${GH[S]} (${ROLE[S]}) ${k === "conj" ? "sits on" : "casts its look on"} ${who(y)}'s ${GH[T]} (${ROLE[T]})`;
+      const tail: Record<string, string> = {
+        jupiter_moon: `: in Jyotish, ${who(x)} is the one who steadies ${who(y)}.`, jupiter_venus: `: a classic blessing on ${who(y)}'s love life.`,
+        saturn_moon: `: ${who(y)} can feel weighed down by ${who(x)} at times.`, saturn_venus: ": love here runs steady and dutiful, slow to show.",
+        mars_moon: `: ${who(x)} can set off ${who(y)}'s temper without trying.`, mars_venus: "",
+        rahu_moon: ": a strong, hard-to-quit emotional pull.", rahu_venus: ": a strong, hard-to-quit attraction.",
+      };
+      const t = tail[`${src}_${tgt}`];
+      if (!t) continue;
+      text = on + t;
+      chapter = src === "jupiter" ? (tgt === "moon" ? "Communication" : "Chemistry") : src === "mars" ? "Fights" : "Red flags + fixes";
+    }
+    if (text) out.push({ text, chapter, w: f.weight, hard: f.polarity < 0 });
+  }
+  const pick: typeof out = [];
+  for (const h of out.sort((p, q) => Number(p.hard) - Number(q.hard) || q.w - p.w)) {
+    if (pick.length >= 3 || pick.some((x) => x.chapter === h.chapter) || (h.hard && pick.some((x) => x.hard))) continue;
+    pick.push(h);
+  }
+  return pick.map(({ text, chapter }) => ({ text, chapter }));
 }
 
 // ---------------------------------------------------------------- paid: Guna Marksheet

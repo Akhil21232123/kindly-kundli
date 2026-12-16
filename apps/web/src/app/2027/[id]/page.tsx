@@ -106,7 +106,7 @@ function Body({ v, months, areas }: { v: YearView; months: ReactNode; areas?: Re
   const perks = [
     ...(locked ? [`All nine life areas in full (${locked} more open): what's possible and where you can succeed`] : []),
     ...(v.content.areas ? ["Travel: whether 2027 shows a window to go abroad, a long trip or short trips, and when"] : []),
-    "All twelve months: what's happening, what to do, what to avoid",
+    "All twelve months in detail: what's happening, what to do and avoid, the area each month lights up, and the periods running",
     ...(v.content.areas ? ["Your good days in every month, from your Chandra and birth star"] : []),
     "Every Shani, Guru, Rahu-Ketu shift and retrograde, dated",
   ];

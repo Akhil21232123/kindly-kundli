@@ -1,14 +1,15 @@
 /**
  * "Your 2027, area by area" (server-safe). Open cards: what's possible, where you can succeed, the months and the why.
- * Locked cards get ONLY the title, strength and peak-month names from the server (compose.ts never sends their text):
- * the blurred-looking lines are empty placeholder bars of fixed widths, hidden from screen readers.
+ * Locked cards get ONLY the title, strength, peak-month names and one true hook sentence (computed from the area's
+ * strongest evidence, or the AI's wording of that same single fact) from the server: compose.ts never sends their
+ * reading. The lines under the hook are empty placeholder bars of fixed widths, hidden from screen readers.
  */
 import { Caption, Title } from "@/components/film";
 import type { AreaCard, YearFree } from "@/lib/year/compose";
 
 const BARS = [[94, 81, 88, 57], [86, 92, 70], [90, 76, 84, 62], [83, 95, 66], [91, 72, 87, 49]];
 
-function Lock() {
+export function Lock() {
   return <svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true" className="ya-lockicon"><rect x="3" y="7" width="10" height="7" rx="1.2" fill="none" stroke="currentColor" strokeWidth="1.3" /><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2" fill="none" stroke="currentColor" strokeWidth="1.3" /></svg>;
 }
 
@@ -63,9 +64,10 @@ export function AreaLocked({ a, i }: { a: AreaCard; i: number }) {
     <article className="ya" data-locked>
       <Head a={a} />
       <p className="ya-about">{a.about}</p>
+      {a.hook && <p className="ya-hook">{a.hook}</p>}
       <div className="ya-bars" aria-hidden="true">{bars.map((w, k) => <span key={k} style={{ width: `${w}%` }} />)}</div>
       <Peaks a={a} />
-      <a className="ya-lockline" href="#unlock"><Lock /><span>In the full report: what&apos;s possible, where you can succeed{a.key === "travel" ? ", and whether 2027 shows a window to go abroad" : ""}, the slow months and the why</span></a>
+      <a className="ya-lockline" href="#unlock"><Lock /><span>{a.hook ? "Read the rest in the full report: what this opens for you" : "In the full report: what's possible"}, where you can succeed{a.key === "travel" ? (a.hook ? ", the exact months" : ", and whether 2027 shows a window to go abroad") : ""}, the slow months and every planet behind it</span></a>
     </article>
   );
 }

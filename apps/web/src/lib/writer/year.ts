@@ -3,8 +3,9 @@ import "server-only";
  * "Your 2027" written by the AI from the computed year (engine /v2/year) + the user's own answers (focus, status, love,
  * lesson). No name, no birth data: only transit houses counted from the Moon (with Ashtakavarga support and vedha),
  * Shani phases, ingresses, retrogrades, dasha lords and (engine v6) the nine life areas and the travel verdict.
- *  - Free (fast model): headline, 4 slow-graha themes, best / toughest month, and the two OPEN life areas
- *    ("What's possible" + "Where you can succeed"). Locked areas are never sent to the model or the browser.
+ *  - Free (fast model): headline, 4 slow-graha themes, best / toughest month, the two OPEN life areas
+ *    ("What's possible" + "Where you can succeed") and one teaser hook per LOCKED area, written from that area's single
+ *    hook fact (H.<area>, the computed hook line). The rest of a locked area is never sent to the model or the browser.
  *  - Paid areas (report model, owner only): all nine areas + the travel verdict sentence.
  *  - Paid months (report model): twelve months, each {happening, do, avoid}.
  * Every field cites fact ids (Y.*, A.*), is validated (cites, must name a graha / house / phase from its cited fact,
@@ -14,7 +15,7 @@ import { BANNED } from "../copy/id-lines";
 import { q } from "../db";
 import { driversOf, type Answers, type EngineYear, type GrahaRow } from "../year/compose";
 import { FOCUS_LABEL, GRAHA_HI, HOUSE, MONTH_NAMES, ORD, rowLine as factRow, supportWord } from "../year/lines";
-import { AREA_ORDER, AREA_TITLE, evidenceLine, monthSpan, natalLine, openAreas, STRENGTH_WORD, travelEvidence, type EngineArea } from "../year/areas";
+import { AREA_ORDER, AREA_TITLE, areaHook, evidenceLine, monthSpan, natalLine, openAreas, STRENGTH_WORD, travelEvidence, travelHook, type EngineArea } from "../year/areas";
 import { aiAvailable, callJSON } from "./ai";
 import { englishProblems, GLOSSARY, isSpecific, styleProblems } from "./jyotish";
 
@@ -25,7 +26,7 @@ export type MonthText = { happening: string; do: string; avoid: string };
  * months: paid, twelve {happening, do, avoid} (older rows cached plain strings: those are rewritten).
  */
 export type YearCopy = {
-  free?: { headline: string; themes: Record<string, string>; best: string; toughest: string; areas?: Record<string, AreaText> };
+  free?: { headline: string; themes: Record<string, string>; best: string; toughest: string; areas?: Record<string, AreaText>; hooks?: Record<string, string> };
   areas?: Record<string, AreaText>;
   travel?: string;
   months?: (MonthText | string)[];
@@ -133,10 +134,11 @@ const AREA_ITEM = { type: "object", additionalProperties: false, required: ["pos
 const MONTH_ITEM = { type: "object", additionalProperties: false, required: ["happening", "do", "avoid", "cites"],
   properties: { happening: { type: "string" }, do: { type: "string" }, avoid: { type: "string" }, cites: { type: "array", items: { type: "string" } } } } as const;
 const areaProps = (keys: readonly string[]) => Object.fromEntries(keys.map((k) => [k, AREA_ITEM]));
-export const freeSchema = (open: readonly string[]) => ({
-  type: "object", additionalProperties: false, required: ["headline", "jupiter", "saturn", "rahu", "ketu", "best", "toughest", ...(open.length ? ["areas"] : [])],
+export const freeSchema = (open: readonly string[], locked: readonly string[] = []) => ({
+  type: "object", additionalProperties: false, required: ["headline", "jupiter", "saturn", "rahu", "ketu", "best", "toughest", ...(open.length ? ["areas"] : []), ...(locked.length ? ["hooks"] : [])],
   properties: { headline: ITEM, jupiter: ITEM, saturn: ITEM, rahu: ITEM, ketu: ITEM, best: ITEM, toughest: ITEM,
-    ...(open.length ? { areas: { type: "object", additionalProperties: false, required: [...open], properties: areaProps(open) } } : {}) },
+    ...(open.length ? { areas: { type: "object", additionalProperties: false, required: [...open], properties: areaProps(open) } } : {}),
+    ...(locked.length ? { hooks: { type: "object", additionalProperties: false, required: [...locked], properties: Object.fromEntries(locked.map((k) => [k, ITEM])) } } : {}) },
 });
 export const areasSchema = (keys: readonly string[], travel: boolean) => ({
   type: "object", additionalProperties: false, required: ["areas", ...(travel ? ["travel"] : [])],
@@ -153,17 +155,40 @@ const AREA_HOW = `For each life area write:
   cites: the area's own id (A.<area>), plus Y.answers or any Y.* fact you use.`;
 
 export const openFor = (y: EngineYear, a: Answers): string[] => (y.areas?.length ? openAreas(y.areas, a.focus, a.status) : []);
-
-export function yearFreePrompt(y: EngineYear, a: Answers): { prompt: string; facts: YFact[]; open: string[] } {
+/** The locked areas of the free view that have a hook fact. */
+export const lockedFor = (y: EngineYear, a: Answers): string[] => {
   const open = openFor(y, a);
-  const facts = [...yearFacts(y, a, false), ...areaFacts(y, open)];
-  return { facts, open, prompt: `TASK: the free part of someone's "Your 2027", from Vedic Gochar (transits counted from their birth Chandra). ${RULES}
+  return AREA_ORDER.filter((k) => !open.includes(k) && y.areas?.some((x) => x.key === k) && !!hookFact(y, k, open));
+};
+/**
+ * A locked area's single hook fact: the computed hook line (travel: the window line when there is one), the same line
+ * the free view shows (compose.ts: same order, same de-duplication). Nothing else.
+ */
+function hookFact(y: EngineYear, k: string, open: readonly string[]): string | null {
+  const used = new Set<string>();
+  for (const key of AREA_ORDER) {
+    const a = y.areas?.find((x) => x.key === key);
+    if (!a || open.includes(key)) continue;
+    const t = (key === "travel" && y.travel ? travelHook(y.travel) : null) ?? areaHook(a, used);
+    if (key === k) return t;
+  }
+  return null;
+}
+export function hookFacts(y: EngineYear, keys: readonly string[], open: readonly string[]): YFact[] {
+  return keys.map((k) => ({ id: `H.${k}`, text: `${AREA_TITLE[k as keyof typeof AREA_TITLE]} (locked in the free view; this is the ONLY fact you may use): ${hookFact(y, k, open)}` }));
+}
+
+export function yearFreePrompt(y: EngineYear, a: Answers): { prompt: string; facts: YFact[]; open: string[]; locked: string[] } {
+  const open = openFor(y, a), locked = lockedFor(y, a);
+  const facts = [...yearFacts(y, a, false), ...areaFacts(y, open), ...hookFacts(y, locked, open)];
+  return { facts, open, locked, prompt: `TASK: the free part of someone's "Your 2027", from Vedic Gochar (transits counted from their birth Chandra). ${RULES}
 Write JSON, each field = {"text", "cites"} with 1-3 fact ids:
 - headline: one sentence, ten to twenty-two words: the feel of their whole year for THEIR focus, naming the one graha or Shani phase that defines it (cite Y.shape or the graha fact, plus Y.answers).
 - jupiter, saturn, rahu, ketu: one or two short sentences each, fourteen to thirty-two words: where that graha sits from Chandra most of the year, what that house is about in life, how strong it is there (support / vedha / vakri), and one move for their focus. Cite Y.jupiter, Y.saturn, Y.rahu, Y.ketu (plus Y.shani_phase for Shani when present).
 - best: fourteen to thirty-two words: why the best month is good (its drivers in Y.shape) and what to do with it.
 - toughest: fourteen to thirty-two words: why the toughest month is hard and how to handle it, kindly.
 ${open.length ? `- areas: an object with exactly these life areas: ${open.join(", ")}. ${AREA_HOW}${open.includes("travel") ? `\n  For travel, say plainly what A.travel_verdict says (a real window to go abroad, a long trip, or mostly short trips) and when; cite A.travel_verdict too.` : ""}` : ""}
+${locked.length ? `- hooks: an object with exactly these locked life areas: ${locked.join(", ")}. Each = {"text", "cites"}: ONE sentence, twelve to thirty-two words, that makes the reader curious to read the rest. It must say only what its H.<area> fact says (the graha, the house and what that house is about, the months), in vivid but plain words, and explain any Jyotish word. Do NOT say what it means for them, do NOT give advice, and do NOT add anything that is not in the H fact: that is the paid part. No questions, no "unlock", no hype, no fear. cites: exactly ["H.<area>"].` : ""}
 ${GLOSSARY}
 FACTS (id | fact):
 ${lines(facts)}` };
@@ -261,7 +286,7 @@ function travelOk(t: string, y: EngineYear, why: string[], where: string): boole
 }
 
 /** Pure validators (unit-tested). `y` lets the travel area be checked against the computed verdict. */
-export function validateYearFree(d: unknown, facts: YFact[], open: readonly string[] = [], y?: EngineYear): { ok: true; free: NonNullable<YearCopy["free"]> } | { ok: false; errors: string[] } {
+export function validateYearFree(d: unknown, facts: YFact[], open: readonly string[] = [], y?: EngineYear, locked: readonly string[] = []): { ok: true; free: NonNullable<YearCopy["free"]> } | { ok: false; errors: string[] } {
   const byId = new Map(facts.map((f) => [f.id, f])), why: string[] = [];
   const o = (d ?? {}) as Record<string, unknown>;
   const headline = item(o.headline, 8, 26, byId, why, "headline"), best = item(o.best, 10, 36, byId, why, "best"), toughest = item(o.toughest, 10, 36, byId, why, "toughest");
@@ -274,8 +299,21 @@ export function validateYearFree(d: unknown, facts: YFact[], open: readonly stri
     if (t && k === "travel" && y && !travelOk(`${t.possible} ${t.succeed}`, y, why, "travel")) continue;
     if (t) areas[k] = t;
   }
+  // locked-area hooks: one sentence each, citing ONLY that area's hook fact, never a travel window the facts lack
+  const hooks: Record<string, string> = {};
+  const ho = (o.hooks ?? {}) as Record<string, { cites?: unknown }>;
+  for (const k of locked) {
+    const x = ho[k];
+    if (Array.isArray(x?.cites) && x.cites.some((c) => c !== `H.${k}`)) { why.push(`hook.${k}: cite only H.${k}`); continue; }
+    const t = item(x, 10, 34, byId, why, `hook.${k}`, `H.${k}`);
+    if (!t) continue;
+    if (t.split(/(?<=[.!?])\s+/).length > 1) { why.push(`hook.${k}: one sentence only`); continue; }
+    if (/\?|\bunlock\b/i.test(t)) { why.push(`hook.${k}: no questions, no "unlock"`); continue; }
+    if (k === "travel" && y?.travel && y.travel.verdict !== "abroad" && /\b(abroad|foreign|overseas|another country)\b/i.test(t)) { why.push("hook.travel: no abroad window in the facts"); continue; }
+    hooks[k] = t;
+  }
   if (why.length || !headline || !best || !toughest || !Object.values(themes).every(Boolean)) return { ok: false, errors: why };
-  return { ok: true, free: { headline, best, toughest, themes: themes as Record<string, string>, ...(open.length ? { areas } : {}) } };
+  return { ok: true, free: { headline, best, toughest, themes: themes as Record<string, string>, ...(open.length ? { areas } : {}), ...(locked.length ? { hooks } : {}) } };
 }
 
 export function validateYearAreas(d: unknown, facts: YFact[], keys: readonly string[], y: EngineYear): { ok: true; areas: Record<string, AreaText>; travel?: string } | { ok: false; errors: string[] } {
@@ -316,9 +354,10 @@ export function validateYearMonths(d: unknown, facts: YFact[]): { ok: true; mont
 /** Cached AI copy that still meets today's rules (English-only, and the v6 shapes: open areas, month objects). */
 const clean = (t: string[]) => !englishProblems(t.join(" ")).length;
 const areaTexts = (r?: Record<string, AreaText>) => Object.values(r ?? {}).flatMap((x) => [x.possible, x.succeed]);
-export function freshFree(c?: YearCopy | null, open: readonly string[] = []): boolean {
+export function freshFree(c?: YearCopy | null, open: readonly string[] = [], locked: readonly string[] = []): boolean {
   const f = c?.free;
-  return !!f && clean([f.headline, f.best, f.toughest, ...Object.values(f.themes), ...areaTexts(f.areas)]) && open.every((k) => !!f.areas?.[k]);
+  return !!f && clean([f.headline, f.best, f.toughest, ...Object.values(f.themes), ...areaTexts(f.areas), ...Object.values(f.hooks ?? {})])
+    && open.every((k) => !!f.areas?.[k]) && locked.every((k) => !!f.hooks?.[k]);
 }
 export const freshAreas = (c: YearCopy | null | undefined, keys: readonly string[], travel: boolean) =>
   !!c?.areas && keys.every((k) => !!c.areas![k]) && (!travel || !!c.travel) && clean([...areaTexts(c.areas), c.travel ?? ""]);
@@ -340,15 +379,15 @@ async function save(id: string, patch: YearCopy) {
 
 export function generateYearFree(row: Row): Promise<YearCopy["free"] | null> {
   if (!aiAvailable()) return Promise.resolve(null);
-  const open = openFor(row.data, row.answers);
-  if (freshFree(row.copy, open)) return Promise.resolve(row.copy!.free!);
+  const open = openFor(row.data, row.answers), locked = lockedFor(row.data, row.answers);
+  if (freshFree(row.copy, open, locked)) return Promise.resolve(row.copy!.free!);
   return once(`yfree:${row.id}`, async () => {
     const { prompt, facts } = yearFreePrompt(row.data, row.answers);
     let note: string | undefined;
     for (let attempt = 0; attempt < 2; attempt++) {
-      const r = await callJSON({ mode: "free", logKind: "year_free", checkId: row.id, kind: "fast", prompt, schema: freeSchema(open), maxTokens: 1600, timeoutMs: 14000, retryNote: note });
+      const r = await callJSON({ mode: "free", logKind: "year_free", checkId: row.id, kind: "fast", prompt, schema: freeSchema(open, locked), maxTokens: 2400, timeoutMs: 14000, retryNote: note });
       if (r.data) {
-        const v = validateYearFree(r.data, facts, open, row.data);
+        const v = validateYearFree(r.data, facts, open, row.data, locked);
         if (v.ok) { await save(row.id, { free: v.free }); return v.free; }
         note = v.errors.slice(0, 8).join("; ");
       }

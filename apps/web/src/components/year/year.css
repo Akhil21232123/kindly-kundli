@@ -97,3 +97,9 @@
 .ym-do div:nth-child(2) dt { color: var(--pink-300); }
 .ym-do div:nth-child(3) dt { color: var(--amber-400); }
 .ym-do dd { margin: 0; color: var(--text-secondary); }
+/* free teasers: one true line per locked area / month, then the lock */
+.ya-hook { color: var(--text-primary) !important; font-size: 15.5px; line-height: 1.5; padding-left: 12px; border-left: 2px solid var(--amber-400); }
+.ym--peek p { color: var(--text-primary); }
+.ym-focus { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; font-size: 14px; }
+.ym-focus .f-cap { color: var(--amber-400); text-transform: uppercase; letter-spacing: .06em; font-size: 11px; }
+.ym-period { color: var(--text-muted); }

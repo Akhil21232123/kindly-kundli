@@ -41,6 +41,7 @@ export function yearAnswer(schema, prompt, scenario = "ok") {
     out.toughest = it("Your toughest month needs patience, so keep your plans light and sleep well", ["Y.shape"]);
   }
   if (P.areas) { out.areas = {}; for (const k of Object.keys(P.areas.properties)) out.areas[k] = area(k); }
+  if (P.hooks) { out.hooks = {}; for (const k of Object.keys(P.hooks.properties)) out.hooks[k] = it(`A slow planet crosses the house that runs your ${k} this year, and the full reading says what it opens`, [`H.${k}`]); }
   if (P.travel) out.travel = it(`${travel}, and the planet behind it is named here`, ["A.travel_verdict"]);
   if (P.months) out.months = MONTHS.map((m, i) => {
     const id = `Y.m${String(i + 1).padStart(2, "0")}`;

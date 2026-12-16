@@ -27,8 +27,17 @@ test("free view: all nine areas with strength + peak months; two open in full; l
     assert.ok(open.some((a) => a.key === "study"), "a student with a career focus gets Study open");
     assert.equal(v.lockedAreas, 7);
     for (const a of v.areas.filter((x) => !x.open)) {
-      assert.deepEqual(Object.keys(a).sort(), ["about", "deva", "key", "open", "peaks", "strength", "title", "word"]);
+      // a locked card: title, strength, peaks and ONE computed hook sentence (no reading, evidence or hard months)
+      assert.deepEqual(Object.keys(a).filter((k) => k !== "hook").sort(), ["about", "deva", "key", "open", "peaks", "strength", "title", "word"]);
+      assert.ok(a.hook, `${a.key} has a hook`);
+      assert.equal(a.hook.split(/(?<=[.!?])\s+/).length, 1, a.hook);
+      assert.ok(a.hook.split(" ").length <= 40, a.hook);
+      assert.match(a.hook, /Surya|Chandra|Mangal|Budh|Guru|Shukra|Shani|Rahu|Ketu/, a.hook);
+      assert.doesNotMatch(a.hook, /\b(Mahadasha|Antardasha|Pratyantardasha) \([^)]*\) runs/);
     }
+    // months: the free view carries only hooks (this month / next / best / toughest), never do / avoid / facts
+    assert.ok(v.peek.length >= 2 && v.peek.every((m) => m.line && m.tags.length));
+    for (const m of [v.best, v.toughest]) assert.ok(!m.do && !m.avoid && !m.facts.length && !m.period, m.name);
     for (const a of open) assert.ok(a.possible.length > 60 && a.succeed.length > 20 && a.evidence.length >= 1, a.key);
     const json = JSON.stringify(v);
     assert.equal("months" in v, false);
@@ -89,6 +98,8 @@ test("prompts: free gets only the open areas; paid areas gets all nine + travel;
   assert.equal(f.open.length, 2);
   const ids = f.facts.map((x) => x.id);
   for (const k of AREA_ORDER) assert.equal(ids.includes(`A.${k}`), f.open.includes(k), k);
+  // locked areas reach the model only as their single hook fact
+  for (const k of f.locked) assert.ok(ids.includes(`H.${k}`) && !f.open.includes(k), k);
   assert.match(f.prompt, /very simple, normal English/);
   const a = yearAreasPrompt(Y, ANS);
   assert.deepEqual(a.keys, AREA_ORDER);
@@ -100,9 +111,19 @@ test("prompts: free gets only the open areas; paid areas gets all nine + travel;
 
 test("validators accept the mock model's answers and reject bad ones", () => {
   const f = yearFreePrompt(Y, ANS);
-  const vf = validateYearFree(yearAnswer(freeSchema(f.open), f.prompt), f.facts, f.open, Y);
+  const fa = yearAnswer(freeSchema(f.open, f.locked), f.prompt);
+  const vf = validateYearFree(fa, f.facts, f.open, Y, f.locked);
   assert.ok(vf.ok, vf.ok ? "" : vf.errors.join("; "));
   assert.deepEqual(Object.keys(vf.free.areas).sort(), [...f.open].sort());
+  assert.deepEqual(Object.keys(vf.free.hooks).sort(), [...f.locked].sort());
+  // a hook may cite only its own H fact, in one sentence, without "unlock" or questions
+  const bh = structuredClone(fa), k0 = f.locked[0], k1 = f.locked[1], k2 = f.locked[2];
+  bh.hooks[k0].cites = [`H.${k0}`, "Y.shape"];
+  bh.hooks[k1].text = `${bh.hooks[k1].text} Unlock it now to see more?`;
+  bh.hooks[k2].text = "Something big happens here.";
+  const rh = validateYearFree(bh, f.facts, f.open, Y, f.locked);
+  assert.ok(!rh.ok);
+  for (const k of [k0, k1, k2]) assert.ok(rh.errors.some((e) => e.startsWith(`hook.${k}`)), `${k}: ${rh.errors.join(" | ")}`);
   const a = yearAreasPrompt(Y, ANS);
   const good = yearAnswer(areasSchema(a.keys, a.travel), a.prompt);
   const va = validateYearAreas(good, a.facts, a.keys, Y);
@@ -131,4 +152,14 @@ test("free (public) copy never carries dasha month spans; the owner's paid view 
   const f = yearFreePrompt(Y, ANS);
   assert.doesNotMatch(f.facts.filter((x) => x.id.startsWith("A.") && x.id !== "A.travel_verdict").map((x) => x.text).join(" "), /dasha \([^)]*\) runs/);
   assert.match(JSON.stringify(composeYear(Y, ANS, true).areas), /\(sub-period\) runs/);
+});
+
+test("hooks: locked cards get different lines where the facts allow, and the AI's H facts are the very same lines", () => {
+  for (const y of [Y, YN]) {
+    const v = composeYear(y, ANS, false);
+    const hooks = v.areas.filter((a) => !a.open).map((a) => a.hook);
+    assert.equal(new Set(hooks).size, hooks.length, hooks.join("\n"));
+    const f = yearFreePrompt(y, ANS);
+    for (const a of v.areas.filter((x) => !x.open)) assert.ok(f.facts.find((x) => x.id === `H.${a.key}`).text.endsWith(a.hook), a.key);
+  }
 });

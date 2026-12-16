@@ -17,7 +17,7 @@ test("free 2027 view never carries the twelve months; text slots wait for the AI
   assert.equal(free.strip.length, 12);
   assert.equal(free.headline, null);
   assert.ok(free.shape.startsWith("A ") && free.shape.includes("Best month"));
-  assert.ok(free.best.line === null && free.best.facts.length >= 1);
+  assert.ok(free.best.line === null && free.best.facts.length === 0 && /^\w+ is a \w+ month\. /.test(free.best.hook)); // free months: hook only
   for (const t of free.themes) { assert.equal(t.line, null); assert.match(t.fact, /from your Chandra/); }
 });
 

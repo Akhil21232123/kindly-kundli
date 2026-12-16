@@ -61,7 +61,8 @@
 .sg-save__s { font-size: 14px; color: var(--text-muted); margin-top: 2px; }
 .sg-save__x { justify-self: center; min-height: 36px; color: var(--text-faint); }
 .fh-right { display: flex; align-items: center; gap: 14px; }
-.fh-acct { font-family: var(--font-body); font-weight: 600; font-size: 14px; min-height: 34px; padding: 0 12px; border: 1px solid var(--border-strong); color: var(--text-primary); display: inline-flex; align-items: center; position: relative; z-index: 2; }
+.fh-acct { font-family: var(--font-body); font-weight: 600; font-size: 14px; min-height: 36px; padding: 0 14px; border: 1px solid var(--amber-400); background: rgba(216,181,106,.14); color: var(--text-primary); display: inline-flex; align-items: center; position: relative; z-index: 2; }
+.fh-acct:hover { background: rgba(216,181,106,.24); }
 .fh-acct--in { width: 34px; padding: 0; justify-content: center; border-radius: 50%; border-color: var(--amber-400); color: var(--amber-400); }
 
 /* "Whose 2027 / whose day" person chip + picker sheet (PersonSwitch.tsx) */

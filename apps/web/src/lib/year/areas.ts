@@ -256,3 +256,75 @@ export function goodDaysLine(days: string[]): string {
   const m = MONTH_NAMES[Number(days[0].slice(5, 7)) - 1];
   return `${n.length > 1 ? `${n.slice(0, -1).join(", ")} and ${n[n.length - 1]}` : n[0]} ${m}`;
 }
+
+// ------------------------------------------------------------------------------------------ hooks (free teasers)
+/** Classical Gochar: the houses from Chandra where each graha is counted good. */
+const GOOD_HOUSES: Record<string, number[]> = { Sun: [3, 6, 10, 11], Moon: [1, 3, 6, 7, 10, 11], Mars: [3, 6, 11], Mercury: [2, 4, 6, 8, 10, 11],
+  Jupiter: [2, 5, 7, 9, 11], Venus: [1, 2, 3, 4, 5, 8, 9, 11, 12], Saturn: [3, 6, 11], Rahu: [3, 6, 11], Ketu: [3, 6, 11] };
+const SHORT_PLAIN: Record<string, string> = {
+  Sun: "Surya, the planet of confidence", Moon: "Chandra, the planet of the mind", Mars: "Mangal, the planet of drive",
+  Mercury: "Budh, the planet of thinking", Jupiter: "Guru, the planet of growth", Venus: "Shukra, the planet of love",
+  Saturn: "Shani, the planet of hard work", Rahu: "Rahu, the planet of big wants", Ketu: "Ketu, the planet of letting go",
+};
+const fromShort = (f?: string) => (f === "lagna" ? "your lagna" : "your Chandra");
+const when = (ms: number[]) => (ms.length === 12 ? "all through 2027" : `in ${monthSpan(ms)}`);
+
+/** Evidence a hook can be built from, best first: pointing the area's way, time-bound moves before the dasha. */
+function hookEvidence(a: EngineArea): AreaEvidence[] {
+  const want = a.strength === "demanding" ? "tests" : a.strength === "mixed" ? null : "supports";
+  const fits = a.evidence.filter((e) => !want || e.effect === want || (want === "tests" && e.effect === "blocked"));
+  const rest = a.evidence.filter((e) => !fits.includes(e));
+  const order = (xs: AreaEvidence[]) => [...xs.filter((e) => e.kind !== "dasha" && e.house), ...xs.filter((e) => !(e.kind !== "dasha" && e.house))];
+  return [...order(fits), ...order(rest)];
+}
+
+/**
+ * One true, curious sentence for a LOCKED area, from its strongest evidence (engine facts only). It names the graha,
+ * the house and the months of a transit (or the dasha lord, never its dates: public view) and stops there: what it
+ * means for them, the other evidence and the advice stay in the paid reading. No outcome claims.
+ */
+export function areaHook(a: EngineArea, used: Set<string> = new Set()): string | null {
+  // two areas often share their strongest planet: each locked card gets a different line where the facts allow
+  const all = hookEvidence(a).map(hookLine);
+  const pick = all.find((t) => !used.has(t)) ?? all[0] ?? null;
+  if (pick) used.add(pick);
+  return pick;
+}
+function hookLine(e: AreaEvidence): string {
+  const g = e.graha ? SHORT_PLAIN[e.graha] : "";
+  const h = e.house ? `your ${ORD(e.house)} house from ${fromShort(e.from)} (${HOUSE[e.house].area})` : "";
+  const sup = e.bindus == null ? "" : e.bindus >= 5 ? ", with strong support in your chart" : e.bindus <= 3 ? ", with thin support in your chart" : "";
+  switch (e.kind) {
+    case "gochar":
+      if (e.effect === "blocked") return `${cap(when(e.months))}, ${g}, crosses ${h}: a good spot for it, but another planet blocks it (vedha).`;
+      if (e.classically_good && e.graha && GOOD_HOUSES[e.graha]?.length <= 4) return `${cap(when(e.months))}, ${g}, crosses ${h}, one of the few spots classical astrology counts as good for it${sup}.`;
+      if (e.classically_good) return `${cap(when(e.months))}, ${g}, crosses ${h}, a spot classical astrology counts as good for it${sup}.`;
+      return `${cap(when(e.months))}, ${g}, sits on ${h}${sup}: a stretch that asks for patience and a clear plan.`;
+    case "inward": return `${cap(when(e.months))}, ${g}, moves through ${h}, the classic sign of ${e.house === 12 ? "ties to faraway places" : "long journeys and new teachers"}.`;
+    case "drishti": return `${cap(when(e.months))}, Guru, the planet of growth, turns its protective look on ${h}.`;
+    case "karaka": return `${cap(when(e.months))}, ${g} and the natural guide of this area, sits in ${h}, ${e.classically_good ? "a good place for it" : "a place that tests it"}.`;
+    case "dasha": return `Your ${GRAHA_HI[e.graha!]} ${LEVEL[e.level!]} is running in 2027, and ${GRAHA_HI[e.graha!]} ${andList((e.links ?? []).map(linkWords))}, so this area stays switched on.`;
+    case "double": return `${cap(when(e.months))}, Guru and Shani both touch ${h}: the "double transit", the classic signal that an area switches on.`;
+  }
+}
+const cap = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
+
+/** Travel teaser: only a real abroad or long-journey window is named (with what drives it); months stay paid. */
+export function travelHook(t: EngineTravel): string | null {
+  if (t.verdict !== "abroad" && t.verdict !== "long") return null;
+  const ms = t.verdict === "abroad" ? t.abroad_months : t.long_months;
+  const row = t.by_month.find((r) => r.month === ms[0]);
+  const part = row ? (t.verdict === "abroad" ? row.abroad : row.long) : null;
+  const d = part?.dasha[0], tr = part?.transit[0];
+  const why = d?.graha ? `your ${GRAHA_HI[d.graha]} ${LEVEL[d.level!] ?? "period"}`
+    : tr?.double ? `Guru and Shani both touching your ${ORD(tr.double)} house`
+      : tr?.graha ? `${GRAHA_HI[tr.graha]} moving through your ${ORD(tr.house!)} house from ${fromShort(tr.from)}` : "";
+  const what = t.verdict === "abroad" ? "a real window to travel abroad" : "a window for a long journey";
+  return `Your 2027 does show ${what}${why ? `, and ${why} is what opens it` : ""}${t.approximate ? " (read from your Chandra, as the birth time is unknown)" : ""}.`;
+}
+
+/** Month teaser: the band and the graha that leads the month, with its house from Chandra (fact only). */
+export function monthHook(name: string, word: string, lead: string, house: number, good: boolean, bindus?: number): string {
+  const sup = bindus == null ? "" : bindus >= 5 ? " with strong chart support" : bindus <= 3 ? " with thin chart support" : "";
+  return `${name} is a ${word.toLowerCase()} month. ${SHORT_PLAIN[lead] ? `${SHORT_PLAIN[lead]},` : lead} leads it from your ${ORD(house)} house from Chandra (${HOUSE[house].area}), ${good ? "a good place for it" : "a testing place for it"}${sup}.`;
+}

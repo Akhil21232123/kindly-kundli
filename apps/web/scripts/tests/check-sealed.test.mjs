@@ -43,6 +43,27 @@ test("free view JSON has no score digits: nothing outside the id and sky has a d
   }
 });
 
+test("free hooks: up to three true cross-chart contacts, each naming its paid chapter; never a koota, dosha or score", () => {
+  let any = 0;
+  for (const raw of FIX) {
+    const fr = free(withSky(raw));
+    assert.ok(Array.isArray(fr.hooks) && fr.hooks.length <= 3);
+    any += fr.hooks.length;
+    const chapters = fr.hooks.map((h) => h.chapter);
+    assert.equal(new Set(chapters).size, chapters.length, "one hook per chapter");
+    for (const h of fr.hooks) {
+      assert.match(h.chapter, /^(Chemistry|Communication|Fights|Red flags \+ fixes)$/);
+      assert.match(h.text, /(Riya|Arjun)'s (Shukra|Mangal|Surya|Guru|Shani|Rahu)/, h.text);
+      assert.doesNotMatch(h.text, /\d|koota|guna|dosha|nadi|bhakoot|score|Venus|Mars|Jupiter|Saturn|Moon\b|Sun\b/i, h.text);
+      assert.doesNotMatch(h.text, HINGLISH);
+    }
+    // every hook comes from an engine contact finding of THIS pair
+    const ids = raw.compatibility.findings.map((f) => f.id).filter((x) => x.startsWith("contact."));
+    if (!ids.some((x) => /venus|_moon$|sun_/.test(x))) assert.equal(fr.hooks.length, 0);
+  }
+  assert.ok(any > 0, "the fixtures produce hooks");
+});
+
 test("free sky: positions only, never the birth moment (chart.sky.jd) or dasha birth time", () => {
   const fr = free(withSky(FIX[0]));
   assert.ok(fr.sky);

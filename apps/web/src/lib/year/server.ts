@@ -4,7 +4,7 @@ import { engine, getCosmicId, type CosmicRow } from "../cosmic";
 import { shortId } from "../server";
 import { bundleCovers } from "../pair";
 import { composeYear, type Answers, type EngineYear, type YearFree, type YearFull } from "./compose";
-import { freshAreas, freshFree, freshMonths, openFor, type MonthText, type YearCopy } from "../writer/year";
+import { freshAreas, freshFree, freshMonths, lockedFor, openFor, type MonthText, type YearCopy } from "../writer/year";
 import { AREA_ORDER } from "./areas";
 
 export const YEAR = 2027;
@@ -56,8 +56,9 @@ export function yearView(row: YearRow, nick: string, viewerAnon: string | null):
   const content = composeYear(row.data, row.answers, row.paid && owner); // the 12 months are the buyer's only (QA v4 S2)
   // The AI's words from the same facts fill the text slots; without them the page shows the fact lines (compose.ts)
   const ai = row.copy;
-  const open = openFor(row.data, row.answers);
-  if (freshFree(ai, open)) {
+  const open = openFor(row.data, row.answers), locked = lockedFor(row.data, row.answers);
+  const freeOk = freshFree(ai, open, locked);
+  if (freeOk) {
     const f = ai!.free!;
     content.ai = true;
     content.headline = f.headline;
@@ -68,7 +69,10 @@ export function yearView(row: YearRow, nick: string, viewerAnon: string | null):
   // area words: the paid reading for all nine when bought, else the free reading of the two open ones
   const keys = AREA_ORDER.filter((k) => row.data.areas?.some((x) => x.key === k));
   const paidAreas = "months" in content && freshAreas(ai, keys, !!row.data.travel) ? ai! : null;
-  const words = paidAreas?.areas ?? (freshFree(ai, open) ? ai!.free!.areas : undefined);
+  const words = paidAreas?.areas ?? (freeOk ? ai!.free!.areas : undefined);
+  // locked cards: the AI's teaser sentence (written from the same single hook fact) replaces the computed one
+  const hooks = freeOk ? ai!.free!.hooks : undefined;
+  if (content.areas && hooks) content.areas = content.areas.map((c) => (!c.open && c.hook && hooks[c.key] ? { ...c, hook: hooks[c.key] } : c));
   if (content.areas && words) {
     content.areas = content.areas.map((c) => (c.open && words[c.key] ? { ...c, possible: words[c.key].possible, succeed: words[c.key].succeed, ai: true,
       ...(c.travel && paidAreas?.travel ? { travel: { ...c.travel, line: paidAreas.travel } } : {}) } : c));

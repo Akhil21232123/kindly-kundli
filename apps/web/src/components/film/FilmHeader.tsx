@@ -1,8 +1,8 @@
 "use client";
 /**
  * Site header on every page: wordmark, the four readings (desktop), Sign up / account chip and a full-screen menu
- * (phones: everything; desktop: the rest of the site). Fixed and transparent over the sky; once the page scrolls it
- * gets a night backing with a light blur. The menu traps focus, closes on Esc and on navigation. Taps get instant
+ * (phones: everything; desktop: the rest of the site). Fixed, with a dark glass backing from the first frame (owner,
+ * 16 Dec: more visible) that goes near-solid once the page scrolls; the active reading is gold. The menu traps focus, closes on Esc and on navigation. Taps get instant
  * feedback from NavProgress (layout).
  */
 import Link from "next/link";

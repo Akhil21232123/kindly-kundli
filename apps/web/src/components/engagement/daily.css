@@ -61,6 +61,9 @@
 .dk-chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .dk-citysheet { display: grid; gap: 14px; padding: 0 20px 20px; }
 .dk-err { color: var(--error-400); font-size: 14px; }
+/* free teasers for the paid day report: true lines from today's computed panchang */
+.dk-hooks { display: grid; gap: 10px; }
+.dk-hooks p { font-size: 15px; line-height: 1.5; color: var(--text-primary); border-left: 2px solid var(--amber-400); padding-left: 12px; }
 .dk-pay { display: grid; gap: 14px; }
 .dk-pay em { font-style: normal; color: var(--amber-400); }
 .dk-pay[data-ready] { outline: 1px solid var(--amber-400); outline-offset: 6px; }
