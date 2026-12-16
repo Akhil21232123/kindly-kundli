@@ -30,7 +30,7 @@ test("Squad, Roast and Decoder are no longer sold; the menu keeps four products"
   for (const p of ["single_scan", "roast_pack", "kalesh_decode", "squad_small"]) assert.equal(isProduct(p), false, p);
   for (const p of ["compat_scan", "match_bundle", "year_full", "match_pack3"]) assert.equal(isProduct(p), true, p);
   assert.equal(TIERS.single.sold || TIERS.squad.sold, false);
-  assert.deepEqual(MENU.map((m) => m.name), ["Cosmic ID", "Match", "Your 2027", "Daily Kalesh"]);
+  assert.deepEqual(MENU.map((m) => m.name), ["Your sky", "Kundli milan", "Your 2027", "Daily Kalesh"]);
 });
 
 const SCRIPT = fileURLToPath(new URL("../check-prices.mjs", import.meta.url));
