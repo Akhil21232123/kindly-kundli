@@ -17,7 +17,7 @@ import { at, hm, ORD, REPORT_SECTIONS, span, subjectOf, type DayReport } from "@
 import { forecast, type Forecast } from "@/lib/engagement/forecast";
 import { getStreak } from "@/lib/engagement/progress";
 import { getDay, getTransits } from "@/lib/engagement/server";
-import { dailyChoice, dailyPlace, skyChoice } from "@/lib/engagement/daily-choice";
+import { dailyPlace, shownDailyChoice } from "@/lib/engagement/daily-choice";
 import { dailyEntitlement } from "@/lib/engagement/daily-pass";
 import { DailyWho } from "@/components/engagement/DailyWho";
 import { getServerUser } from "@/lib/auth-server";
@@ -53,13 +53,11 @@ async function Daily({ searchParams }: Props) {
   await io();
   const sp = await searchParams;
   const anon = await anonId(false);
-  const [picked, user] = await Promise.all([dailyChoice(anon), getServerUser()]);
+  const user = await getServerUser();
   const skies = (await listMySkies(anon, user?.id ?? null)).map((k) => ({ id: k.id, nick: k.nick, rashi: k.rashi }));
   // returning visitor with saved skies but no explicit choice: straight to a day, from their first sky (usually their own;
-  // newer ones are often people they added). The pill at the top switches.
-  const first = skies[skies.length - 1];
-  // (a saved sky beats the old cookie-less profile fallback, so the pill can show whose day it is)
-  const choice = picked && !(picked.fromProfile && first) ? picked : first ? (await skyChoice(first.id)) ?? picked : picked;
+  // newer ones are often people they added). The pill at the top switches. Same rule as the pay route.
+  const choice = await shownDailyChoice(anon, user?.id ?? null, skies);
   const day = todayIST();
   const shared = sp.rashi && RASHIS.includes(sp.rashi) ? RASHIS.indexOf(sp.rashi) : null;
   const mine = choice?.moon ?? null;

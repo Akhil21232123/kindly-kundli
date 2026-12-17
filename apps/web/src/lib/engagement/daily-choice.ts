@@ -1,6 +1,6 @@
 import "server-only";
 import { cookies } from "next/headers";
-import { getCosmicId } from "../cosmic";
+import { getCosmicId, listMySkies } from "../cosmic";
 import { getProfile } from "./server";
 
 /** Daily Kalesh "whose day" cookie: `c:<skyId>` (one of my skies) or `r:<moon>[:<nakshatra>]` (picked / worked out). */
@@ -25,6 +25,17 @@ export async function dailyChoice(anon: string | null): Promise<DailyChoice | nu
   const p = anon ? await getProfile(anon, false) : null;
   if (p && p.moon_sign_index !== null && (p.source === "pick" || p.source === "birth")) return { moon: p.moon_sign_index, nak: p.nakshatra_index, who: null, skyId: null, fromProfile: true };
   return null;
+}
+
+/** Whose day /daily shows, and so whose day the ₹10 report or 30-day pass pays for: the explicit choice, else (a
+ *  returning visitor who never picked) their first saved sky. A saved sky beats the old cookie-less profile fallback.
+ *  The page and /api/daily/pass must agree, or the paywall shows a day the pay route refuses. */
+export async function shownDailyChoice(anon: string | null, userId: string | null, skies?: { id: string }[]): Promise<DailyChoice | null> {
+  const picked = await dailyChoice(anon);
+  const list = skies ?? await listMySkies(anon, userId);
+  const first = list[list.length - 1];
+  if (picked && !(picked.fromProfile && first)) return picked;
+  return first ? (await skyChoice(first.id)) ?? picked : picked;
 }
 
 /** The Daily for one of this person's skies (the caller checks it is theirs). Returning visitors with skies but no
