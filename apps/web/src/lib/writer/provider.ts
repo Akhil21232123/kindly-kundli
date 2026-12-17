@@ -35,7 +35,9 @@ export function modelFor(kind: ModelKind, p = activeProvider()): string {
 
 export type GenRequest = { kind: ModelKind; prompt: string; schema: object; maxTokens: number; timeoutMs: number; retryNote?: string;
   /** Thinking depth for reasoning models. Default: "low" for fast (latency), "medium" for paid; "high" for single deep reports. */
-  effort?: "low" | "medium" | "high" };
+  effort?: "low" | "medium" | "high";
+  /** Price tier of the product (OpenRouter only): picks a model whose cost fits that price (see TIER_MODEL). */
+  tier?: "mid" };
 export type GenResult = {
   provider: ProviderId; model: string; data: unknown | null; tokensIn: number; tokensOut: number; ms: number;
   error?: string; rateLimited?: boolean; retryable?: boolean;
@@ -154,8 +156,16 @@ async function orAlternative(kind: ModelKind): Promise<string | null> {
 }
 export const openrouterChoice = () => ({ ...orChosen, denied: [...orDenied] });
 
+/**
+ * Margins (owner, 17 Dec: 70-80% after AI costs): the ₹99 match report and full 2027 use the mid model (Gemini 4
+ * Hydrogen, ~₹1.5/₹7.5 per M tokens) instead of Argon (~₹4/₹20), which is kept for Ask (₹49, short) and Big Decisions
+ * (₹199). Override with OPENROUTER_MODEL_MID.
+ */
+const TIER_MODEL = { mid: () => process.env.OPENROUTER_MODEL_MID?.trim() || "google/gemini-4-hydrogen" };
+
 async function openrouterGenerate(req: GenRequest): Promise<GenResult> {
-  let model = orChosen[req.kind] ?? orPick(req.kind);
+  const tierModel = req.tier ? TIER_MODEL[req.tier]() : null;
+  let model = (tierModel && !orDenied.has(tierModel) ? tierModel : null) ?? orChosen[req.kind] ?? orPick(req.kind);
   let r = await orCall(req, model, !orNoSchema.has(model));
   for (let hop = 0; hop < 4 && !r.data; hop++) {
     const msg = r.error ?? "";

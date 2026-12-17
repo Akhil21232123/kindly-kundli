@@ -405,7 +405,7 @@ export function generateYearAreas(row: Row): Promise<{ areas: Record<string, Are
     let note: string | undefined;
     const deadline = Date.now() + 90_000;
     for (let attempt = 0; attempt < 2; attempt++) {
-      const r = await callJSON({ mode: "report", logKind: "year_areas", checkId: row.id, kind: "report", prompt, schema: areasSchema(keys, travel), maxTokens: 4000, timeoutMs: 45000, deadline, retryNote: note });
+      const r = await callJSON({ mode: "report", logKind: "year_areas", checkId: row.id, kind: "report", tier: "mid", effort: "low", prompt, schema: areasSchema(keys, travel), maxTokens: 4000, timeoutMs: 45000, deadline, retryNote: note });
       if (r.data) {
         const v = validateYearAreas(r.data, facts, keys, row.data);
         if (v.ok) { await save(row.id, { areas: v.areas, ...(v.travel ? { travel: v.travel } : {}) }); return { areas: v.areas, travel: v.travel }; }
@@ -425,7 +425,7 @@ export function generateYearMonths(row: Row): Promise<MonthText[] | null> {
     let note: string | undefined;
     const deadline = Date.now() + 90_000;
     for (let attempt = 0; attempt < 2; attempt++) {
-      const r = await callJSON({ mode: "report", logKind: "year_months", checkId: row.id, kind: "report", prompt, schema: MONTHS_SCHEMA, maxTokens: 4200, timeoutMs: 45000, deadline, retryNote: note });
+      const r = await callJSON({ mode: "report", logKind: "year_months", checkId: row.id, kind: "report", tier: "mid", effort: "low", prompt, schema: MONTHS_SCHEMA, maxTokens: 4200, timeoutMs: 45000, deadline, retryNote: note });
       if (r.data) {
         const v = validateYearMonths(r.data, facts);
         if (v.ok) { await save(row.id, { months: v.months }); return v.months; }

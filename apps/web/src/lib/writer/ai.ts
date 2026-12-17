@@ -106,7 +106,7 @@ export type CallResult = GenResult & { costInr: number; skipped?: "rpm" | "daily
  */
 export async function callJSON(o: {
   mode: "free" | "report"; checkId: string; kind: ModelKind; prompt: string; schema: object; maxTokens: number; timeoutMs: number;
-  effort?: GenRequest["effort"];
+  effort?: GenRequest["effort"]; tier?: GenRequest["tier"];
   retryNote?: string; deadline?: number; logKind: string;
 }): Promise<CallResult> {
   const provider = activeProvider();
@@ -122,7 +122,7 @@ export async function callJSON(o: {
   let delay = 1000;
   for (let attempt = 0; ; attempt++) {
     if (o.mode === "report" && !(await take(deadline))) return logged(o, blank("rpm"));
-    const req: GenRequest = { kind: o.kind, prompt: o.prompt, schema: o.schema, maxTokens: o.maxTokens, timeoutMs: Math.max(2000, Math.min(o.timeoutMs, deadline - Date.now())), retryNote: o.retryNote, effort: o.effort };
+    const req: GenRequest = { kind: o.kind, prompt: o.prompt, schema: o.schema, maxTokens: o.maxTokens, timeoutMs: Math.max(2000, Math.min(o.timeoutMs, deadline - Date.now())), retryNote: o.retryNote, effort: o.effort, tier: o.tier };
     const r = await generate(req);
     await countRequest(provider, o.mode, !!r.rateLimited).catch((e) => console.error("ai count", e));
     const res: CallResult = { ...r, costInr: costInr(r.model, r.tokensIn, r.tokensOut) };

@@ -126,7 +126,7 @@ export async function buildReport(row: CheckRow, tier: ContentTier): Promise<Rep
   const deadline = Date.now() + REPORT_DEADLINE_MS;
   const base = {
     mode: "report" as const, logKind: `report_${tier}`, checkId: row.id, kind: "report" as const, deadline,
-    prompt, schema, maxTokens: REPORT_TOKENS[tier], timeoutMs: 40_000, effort: "medium" as const,
+    prompt, schema, maxTokens: REPORT_TOKENS[tier], timeoutMs: 40_000, effort: "low" as const, tier: "mid" as const,
   };
   let r = await callJSON(base);
   let v = r.data ? validatePart(r.data, spec, ids, af) : null;
