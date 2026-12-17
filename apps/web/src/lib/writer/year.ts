@@ -222,7 +222,7 @@ FACTS (id | fact):
 ${lines(facts)}` };
 }
 
-const GUARANTEE = /(?<!\b(?:not|never|no|nothing is|isn't|is not|aren't|without)\s)\b(will definitely|definitely will|guarantee\w*|for sure|certainly will|no doubt you will|bound to)\b/i; // "nothing is guaranteed" is the honest caveat, not a promise
+const GUARANTEE = /(?<!\b(?:not|never|no|nothing is|isn't|is not|aren't|without|not a|never a|no single|not any)\s)\b(will definitely|definitely will|guarantee\w*|for sure|certainly will|no doubt you will|bound to)\b/i; // "nothing is guaranteed" is the honest caveat, not a promise
 /** Plain English: no sentence over thirty words (owner: short sentences, everyday words). */
 function plainProblems(t: string): string[] {
   const long = t.split(/(?<=[.!?])\s+/).find((x) => x.split(/\s+/).length > 30);

@@ -17,7 +17,7 @@ import { aiAvailable, callJSON } from "./ai";
 import { englishProblems, GLOSSARY, isSpecific, numbersBacked, plainProblems, styleProblems } from "./jyotish";
 
 // ------------------------------------------------------------------------------------------ rules
-const GUARANTEE = /(?<!\b(?:not|never|no|nothing is|isn't|is not|aren't|without)\s)\b(will definitely|definitely will|guarantee\w*|for sure|certainly will|no doubt|bound to|100 ?%|destined)\b/i; // "nothing is guaranteed" is the honest caveat, not a promise
+const GUARANTEE = /(?<!\b(?:not|never|no|nothing is|isn't|is not|aren't|without|not a|never a|no single|not any)\s)\b(will definitely|definitely will|guarantee\w*|for sure|certainly will|no doubt|bound to|100 ?%|destined)\b/i; // "nothing is guaranteed" is the honest caveat, not a promise
 const FEAR = /\b(doom\w*|disaster\w*|curse[ds]?|dangerous|danger|terrible|ruin\w*|destroy\w*|catastroph\w*|beware|bad luck|tragic|nightmare|scary|frightening|worst year)\b/i;
 /** Outcome claims about health, money gained or lost, marriage, exams or jobs (CLAUDE.md 7). Tendencies are fine. */
 const OUTCOME = new RegExp([
