@@ -59,6 +59,7 @@ export const GLOSSARY = `GLOSSARY (plain meanings to reuse in your own simple wo
 - Tara Bala: today's nakshatra counted from your birth nakshatra. Janma is sensitive; Vipat, Pratyari and Naidhana are tense; Sampat, Kshema, Sadhaka, Mitra and Parama Mitra are supportive.
 - Mahadasha / Antardasha / Pratyantardasha: in the Vimshottari dasha system, your long main chapter, the sub-chapter inside it, and the smaller part inside that. The ruling graha sets the theme of that time.
 - Double transit: Guru and Shani both touching (sitting in or looking at) a house from the lagna, the classic sign that that part of life gets busy.
+- Karaka: the graha that naturally stands for a topic (Shukra for love, Guru for teachers and growth, Budh for study, Shani for work and discipline, Surya for authority).
 - Yogakaraka: a graha that owns both a pillar house (1, 4, 7, 10) and a lucky house (5, 9) from the lagna: the chart's best friend.
 - Raja yoga: a pillar-house lord joined with a lucky-house lord (status and success). Dhana yoga: wealth-house lords (2, 11) joined with lords of 1, 5 or 9. Viparita Raja yoga: a hard-house lord (6, 8, 12) sitting in a hard house, winning through trouble. Parivartana: two grahas sitting in each other's rashis, swapping homes.
 - Neecha Bhanga: a weak (debilitated) graha whose weakness gets cancelled, a comeback story. Gajakesari: Guru in a pillar house from Chandra (wisdom and respect). Budhaditya: Surya with Budh that is not combust (a sharp mind).

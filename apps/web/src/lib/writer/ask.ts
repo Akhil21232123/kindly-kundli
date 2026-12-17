@@ -108,6 +108,7 @@ Write JSON, each item {"text", "cites"} with 1-5 fact ids copied exactly:
 - do: two or three items, six to thirty words each: concrete things to do, tied to a month or a fact.
 - avoid: one or two items, five to twenty-eight words each: concrete things to avoid, tied to a slower month or a testing graha.
 - Every sentence under 25 words: split long ones. Use two short sentences rather than one long one.
+- FINAL CHECK before you answer: (1) the first time you use Mahadasha, Antardasha, Pratyantardasha, Gochar, Navamsa, Dashamsha, Ashtakavarga, vedha, drishti, karaka, double transit, vargottama, Sade Sati, Dhaiya, lagna or Neecha Bhanga, explain it in the same sentence after a comma ("Ashtakavarga, the support points a sign gives a graha, …"); (2) no Western sign or planet names anywhere, not even in brackets; (3) no sentence over 25 words; (4) no promises: say "tends to", "supports", "is a good window for".
 - caveat: ten to forty words: one honest limit (a tendency, not a promise; their choices matter; birth time unknown if Q.chart says so).
 ${GLOSSARY}
 FACTS (id | fact):
