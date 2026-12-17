@@ -83,10 +83,6 @@
 .hb-close { margin: 72px auto 8px; max-width: 520px; text-align: center; display: grid; gap: 16px; justify-items: center; }
 .hb-close .f-title { font-size: clamp(30px, 8vw, 42px); line-height: 1.06; }
 .hb-fine { font-size: 13px; color: var(--text-faint); text-align: center; margin-top: 4px; }
-.hf-scroll { display: inline-flex; align-items: center; gap: 8px; justify-self: center; font-size: 14px; color: var(--text-secondary); padding: 6px 10px; }
-.hf-scroll span { display: inline-block; animation: hf-bob 1.8s ease-in-out infinite; }
-@keyframes hf-bob { 50% { transform: translateY(4px); } }
-@media (prefers-reduced-motion: reduce) { .hf-scroll span { animation: none; } }
 
 /* ---------- Home hero choreography (HomeFilm) ---------- */
 .hf-form-box { margin-top: auto; transition: opacity .3s var(--ease-out), transform .4s var(--ease-out); }
@@ -94,7 +90,6 @@
 .hf-form-wait { margin-top: auto; min-height: 420px; border: 1px solid var(--border-subtle); background: rgba(10, 12, 24, .5);
   background-image: linear-gradient(100deg, transparent 30%, rgba(237,233,225,.06) 50%, transparent 70%); background-size: 200% 100%; animation: hf-wait 1.2s linear infinite; }
 @keyframes hf-wait { from { background-position: 150% 0; } to { background-position: -50% 0; } }
-.hf-kick { justify-self: start; }
 @media (prefers-reduced-motion: no-preference) {
   /* fast and crisp (owner 16 Dec: no blurred words on load): everything is in place within 0.55 s */
   .hf-mid[data-in] > * { animation: hf-rise .4s var(--ease-out) backwards; }
@@ -112,4 +107,3 @@
 .hf-center .f-cap--bright:not(:empty) { animation: hf-pulse 1.4s ease-in-out infinite; }
 @keyframes hf-pulse { 50% { opacity: .45; } }
 @media (prefers-reduced-motion: reduce) { .hf-form-wait, .hf-center .f-cap--bright { animation: none; } }
-.hf-scroll { width: 44px; height: 44px; justify-content: center; border-radius: 50%; border: 1px solid var(--border-subtle); padding: 0; }

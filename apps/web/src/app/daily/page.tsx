@@ -17,7 +17,7 @@ import { at, hm, ORD, REPORT_SECTIONS, span, subjectOf, type DayReport } from "@
 import { forecast, type Forecast } from "@/lib/engagement/forecast";
 import { getStreak } from "@/lib/engagement/progress";
 import { getDay, getTransits } from "@/lib/engagement/server";
-import { dailyChoice, dailyPlace } from "@/lib/engagement/daily-choice";
+import { dailyChoice, dailyPlace, skyChoice } from "@/lib/engagement/daily-choice";
 import { dailyEntitlement } from "@/lib/engagement/daily-pass";
 import { DailyWho } from "@/components/engagement/DailyWho";
 import { getServerUser } from "@/lib/auth-server";
@@ -53,26 +53,29 @@ async function Daily({ searchParams }: Props) {
   await io();
   const sp = await searchParams;
   const anon = await anonId(false);
-  const [choice, user] = await Promise.all([dailyChoice(anon), getServerUser()]);
+  const [picked, user] = await Promise.all([dailyChoice(anon), getServerUser()]);
   const skies = (await listMySkies(anon, user?.id ?? null)).map((k) => ({ id: k.id, nick: k.nick, rashi: k.rashi }));
+  // returning visitor with saved skies but no explicit choice: straight to a day, from their first sky (usually their own;
+  // newer ones are often people they added). The pill at the top switches.
+  const first = skies[skies.length - 1];
+  // (a saved sky beats the old cookie-less profile fallback, so the pill can show whose day it is)
+  const choice = picked && !(picked.fromProfile && first) ? picked : first ? (await skyChoice(first.id)) ?? picked : picked;
   const day = todayIST();
   const shared = sp.rashi && RASHIS.includes(sp.rashi) ? RASHIS.indexOf(sp.rashi) : null;
   const mine = choice?.moon ?? null;
   const moon = shared ?? mine;
 
-  // Ask first (owner, 15 Dec): no forecast until the person says whose day it is.
+  // First visit (no saved sky, no choice): birth details → "Decode my day"; never a forecast for a rashi nobody chose.
   if (moon === null) {
     return (
       <div className="dk-wrap">
         <header className="dk-head">
           <p className="f-deva" lang="hi">रोज़ का कलेश</p>
-          <Title size="l">Whose <em>day?</em></Title>
-          <p className="dk-lede">Today&apos;s real panchang and sky, counted from a Chandra rashi: one meter, one line, Rahu Kaal and who to avoid. Free, every day.</p>
+          <Title size="l">Decode <em>your day.</em></Title>
+          <p className="dk-lede">Today&apos;s real panchang and sky, read from your Chandra: one meter, one line, Rahu Kaal, your best window and who to avoid. Free, every day.</p>
         </header>
-        <section className="f-panel dk-setup">
-          <h2 className="dk-h2">{skies.length ? "Pick a sky, or a Chandra rashi" : "Pick a Chandra rashi"}</h2>
-          <p className="dk-muted">Indian astrology runs on the Chandra rashi, not the sun sign from Instagram. We remember your pick on this phone; change it any time.</p>
-          <RashiSetup compact skies={skies} />
+        <section className="f-panel dk-setup" aria-label="Your birth details">
+          <RashiSetup />
         </section>
         <a href="/daily/exam" className="me-row dk-exam"><b>Exam coming up? Find your best time</b><span>Free · any date, your city →</span></a>
       </div>
@@ -95,12 +98,10 @@ async function Daily({ searchParams }: Props) {
   return (
     <div className="dk-wrap">
       <header className="dk-head">
-        <p className="dk-date">{prettyDay(day)} · Daily Kalesh</p>
+        {isMine && <DailyWho label={choice?.who ? `${choice.who} (${f.rashi})` : `${f.rashi} Chandra`} skies={skies} current={choice?.skyId ?? null} />}
+        <p className="dk-date"><span className="f-deva" lang="hi">रोज़ का कलेश</span> · {prettyDay(day)}</p>
         <Title size="l">{f.rashi} <em>Chandra</em></Title>
-        <div className="dk-chips">
-          {isMine && <DailyWho label={choice?.who ? `For ${choice.who}` : "Your Chandra rashi"} skies={skies} current={choice?.skyId ?? null} />}
-          {d && <DailyCity name={d.city.name} picked={place.source === "picked" && placeId !== null} fallback={fallbackCity} />}
-        </div>
+        {d && <div className="dk-chips"><DailyCity name={d.city.name} picked={place.source === "picked" && placeId !== null} fallback={fallbackCity} /></div>}
         <p className="dk-muted">Chandra is in {f.moonTransit.rashi} today{f.moonTransit.nakshatra ? ` (${f.moonTransit.nakshatra} nakshatra)` : ""}{d ? ` · ${d.vara.name}, ${d.tithi.paksha} ${d.tithi.name}` : ""}</p>
       </header>
 

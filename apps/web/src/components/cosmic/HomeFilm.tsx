@@ -1,7 +1,7 @@
 "use client";
 /**
- * The landing hero + film: tonight's sky (a fixed Indian default; no location lookup, owner 15 Dec) behind a hero that
- * says what the site is from the first paint → form → rewind to your birth night → Rashi Patra card. The rewind starts
+ * The landing hero + film: tonight's sky (a fixed Indian default; no location lookup, owner 15 Dec) behind the hero
+ * (owner redesign spec 17 Dec: copy + CTAs, and a revolving deck of sample readings, HeroDeck). "My Chart" opens → form → rewind to your birth night → Rashi Patra card. The rewind starts
  * on the tap; the sky is fetched behind it. The solar-system opening no longer plays on load (owner 16 Dec: a first-time
  * visitor must understand the page within seconds); the rewind is the film, and it plays after they ask for it.
  * Per-frame captions are written through refs (no React render per frame).
@@ -15,7 +15,7 @@ import { EditSky } from "./EditSky";
 import type { BirthDraft } from "./BirthForm";
 import { rewindPlace, viewBodies } from "./sky-view";
 import { OPEN_FORM_EVENT } from "@/components/home/events";
-import { HeroChakra } from "@/components/home/HeroChakra";
+import { HeroDeck } from "@/components/home/HeroDeck";
 import { prefetchCard, shareImage, withRef } from "@/lib/share";
 import { useAccount } from "@/lib/use-signup-gate";
 
@@ -47,10 +47,14 @@ export function HomeFilm() {
   const typed = useRef<BirthDraft | null>(null); // the details behind the card, for "Edit"
 
   const [now, setNow] = useState<Date | null>(null);
+  // Traffic-based CTA order (owner spec 17 Dec): relationship campaigns land with "Check my match" as the primary button
+  const [matchFirst, setMatchFirst] = useState(false);
   const [below, setBelow] = useState(false);
 
   useEffect(() => {
     setNow(new Date());
+    const q = new URLSearchParams(location.search);
+    if (q.get("cta") === "match" || /match|relationship|love/i.test(`${q.get("utm_campaign") ?? ""} ${q.get("utm_content") ?? ""}`)) setMatchFirst(true);
     // deep link from other pages ("Start with my sky"): skip the opening, straight to the form
     if (new URLSearchParams(location.search).get("start") === "1") { setPhase("form"); history.replaceState(null, "", "/"); }
     // the form's code is fetched while the visitor watches the sky, so "Rewind" opens it instantly
@@ -119,19 +123,21 @@ export function HomeFilm() {
 
       {phase === "card" && <div className="hf-card-bg" />}
       <div className="f-scene__ui">
-        {/* phones: the chakra fills exactly the space above the copy (never under the words); desktop: on the right */}
-        {!film && <div className="hc-slot"><HeroChakra live={phase === "live"} /></div>}
         {phase === "live" ? (
-          <div className="hf-mid hf-hero" data-in>
-            <Caption tone="bright" className="hf-kick">Indian astrology, computed from your real birth sky</Caption>
-            <Title size="l" className="hf-h1">Real Vedic astrology, read from the sky you were <em>born under.</em></Title>
-            <p className="hf-sub">Type your birth date and city. We work out where every graha really stood, then explain your nakshatra, your 2027, your match and your day in plain English.</p>
-            <div className="hf-ctas">
-              <Btn block glyph="↺" onPointerDown={() => void loadForm()} onClick={() => setPhase("form")}>Rewind my sky <span className="hf-free">Free</span></Btn>
-              <BtnLink href="/check" variant="line" block glyph="→">Match two kundlis</BtnLink>
+          <div className="hx" data-match-first={matchFirst || undefined}>
+            <div className="hx-head">
+              <p className="hx-eyebrow">Precision Vedic Astrology • Computed from Your Exact Birth Sky</p>
+              <h1 className="hx-h1">Decode the apocalypse in your life, <em>before it hits.</em></h1>
             </div>
-            <Caption className="hf-notice">No sign-up to try. Birth details auto-delete after 30 days.</Caption>
-            <a href="#what" className="hf-scroll" aria-label="See what you get"><span aria-hidden>↓</span></a>
+            <section className="hx-deck" aria-label="Sample readings"><HeroDeck /></section>
+            <p className="hx-sub">Stop guessing through life&apos;s worst storms. From brutal compatibility checks and daily cosmic decoding to predicting your exact 2027, AstroApocalypse is your one-stop Vedic radar for what&apos;s coming next.</p>
+            <div className="hx-act">
+              <div className="hx-ctas">
+                <BtnLink href="/2027" variant={matchFirst ? "line" : "solid"} glyph="→">Reveal my 2027 <span className="hf-free">Free</span></BtnLink>
+                <BtnLink href="/check" variant={matchFirst ? "solid" : "line"} glyph="→">Check my match</BtnLink>
+              </div>
+              <p className="hx-trust">No sign-up to try. Birth details auto-delete after 30 days.</p>
+            </div>
           </div>
         ) : phase === "form" ? (
           <div className={pending ? "hf-form-box is-pending" : "hf-form-box"}>

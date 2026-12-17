@@ -5,7 +5,7 @@
    "pink" = sindoor (the one warm accent: seals, stamps, warnings). No raw hex in components. */
 :root {
   /* Night scale */
-  --ink-950: #020203; --ink-900: #04050A; --ink-850: #090A10; --ink-800: #0E1017;
+  --ink-950: #020203; --ink-900: #060609; --ink-850: #090A10; --ink-800: #0E1017;
   --ink-700: #161821; --ink-600: #22252F;
   --bg-canvas: var(--ink-900);
   --surface-1: var(--ink-850);
@@ -29,6 +29,10 @@
   --lime-300: #F6F3EC; --lime-400: #EDE9E1; --lime-500: #D9D4C9; --lime-shadow: transparent;
   --pink-300: #F08A6E; --pink-400: #E86A4C; --pink-500: #D9532F; --pink-600: #BF4424; --pink-700: #8F2F17;
   --amber-400: #D8B56A;        /* brass */
+  /* Redesign spec (owner, 17 Dec): gold for borders / icons, brighter gold for headline highlights, glass cards */
+  --gold-500: #D4AF37; --gold-300: #E2B857;
+  --glass: rgba(14, 14, 20, 0.85); --glass-line: rgba(212, 175, 55, 0.25); --glass-line-hot: rgba(212, 175, 55, 0.6);
+  --hairline: rgba(255, 255, 255, 0.10);
 
   /* Trust / payment zone: muted sage ticks; the pay button itself is bone */
   --trust-900: #0F1712; --trust-500: #9CC5A4; --trust-300: #C4DEC9; --trust-shadow: transparent;

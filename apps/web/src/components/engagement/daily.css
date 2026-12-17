@@ -107,3 +107,20 @@
 .dr-swatch i { width: 14px; height: 14px; border: 1px solid var(--border-strong); flex: none; }
 @media (prefers-reduced-motion: reduce) { .dr-sec, .dr-wait { animation: none; } }
 @media (min-width: 900px) { .dk-wrap:has(.dk-full) { max-width: 760px; } }
+
+/* 2-state "whose day" (owner spec, 17 Dec): birth form first, rashi grid behind a quiet link, a profile pill on the reading */
+.rs { display: grid; gap: 14px; }
+.rs-form { display: grid; gap: 16px; }
+.rs-form .f-btn--solid { background: #fff; }
+.rs-grid { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+@media (min-width: 520px) { .rs-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.rs-pickwrap { display: grid; gap: 12px; }
+.rs-alt { justify-self: center; min-height: 44px; padding: 0 4px; font-size: 14px; color: var(--text-muted); text-decoration: underline; text-decoration-color: var(--border-strong); text-underline-offset: 4px; }
+.rs-alt:hover { color: var(--text-primary); }
+.rs .ps-list { padding: 0; }
+.dk-who { justify-self: start; display: inline-flex; align-items: center; gap: 8px; max-width: 100%; min-height: 40px; padding: 0 14px 0 16px; border-radius: 999px;
+  border: 1px solid var(--glass-line); background: var(--glass); color: #fff; font-size: 14px; transition: border-color var(--dur-fast); }
+.dk-who:hover { border-color: var(--glass-line-hot); }
+.dk-who b { font-weight: 600; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dk-who svg { flex: none; color: var(--gold-300); }
+.dk-date .f-deva { font-size: 15px; }

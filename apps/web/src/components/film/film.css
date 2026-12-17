@@ -65,42 +65,60 @@
 .f-in { animation: f-in var(--dur-slow) var(--ease-film) backwards; } /* backwards: no transform left behind (it would trap dropdowns under later buttons) */
 
 /* Header / footer */
-.fh { position: fixed; top: 0; left: 0; right: 0; z-index: 30; display: flex; align-items: center; gap: 16px; padding: env(safe-area-inset-top) 16px 0; height: calc(56px + env(safe-area-inset-top)); pointer-events: none; }
-.fh > * { pointer-events: auto; }
-/* the backing lives on a pseudo-element: a backdrop-filter on .fh itself would trap the fixed menu sheet inside it */
-.fh::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(rgba(4,5,10,.82), rgba(4,5,10,.62)); -webkit-backdrop-filter: blur(12px) saturate(1.2); backdrop-filter: blur(12px) saturate(1.2);
-  border-bottom: 1px solid rgba(216,181,106,.16); transition: background var(--dur-base) var(--ease-out), border-color var(--dur-base) var(--ease-out); pointer-events: none; }
-/* visible from the first frame (owner 16 Dec: "make the nav bar more visible"); after scrolling it goes near-solid */
-.fh { pointer-events: auto; }
-.fh[data-scrolled]::before { background: rgba(4,5,10,.92); border-bottom-color: rgba(216,181,106,.26); }
-.fh-mark { font-family: var(--font-display); font-weight: 700; font-size: 17px; letter-spacing: -.02em; color: var(--text-primary); min-height: 44px; display: flex; align-items: center; position: relative; z-index: 2; }
-.fh-mark span { color: var(--text-primary); }
+.fh { position: fixed; top: 0; left: 0; right: 0; z-index: 30; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 16px;
+  padding: env(safe-area-inset-top) 12px 0 16px; height: calc(56px + env(safe-area-inset-top)); }
+/* the backing lives on a pseudo-element: a backdrop-filter on .fh itself would trap the fixed drawer inside it */
+.fh::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(rgba(6,6,9,.86), rgba(6,6,9,.7)); -webkit-backdrop-filter: blur(14px) saturate(1.2); backdrop-filter: blur(14px) saturate(1.2);
+  border-bottom: 1px solid var(--hairline); transition: background var(--dur-base) var(--ease-out); pointer-events: none; }
+.fh[data-scrolled]::before { background: rgba(6,6,9,.93); }
+.fh-mark { justify-self: start; font-family: var(--font-display); font-weight: 700; font-size: 17px; letter-spacing: -.02em; color: #fff; min-height: 44px; display: flex; align-items: center; position: relative; z-index: 2; }
+.fh-mark span { color: inherit; }
 .fh-nav { display: none; }
-.fh-right { margin-left: auto; }
-.fh-menu { font-family: var(--font-body); font-weight: 600; font-size: 15px; color: var(--text-primary); min-height: 44px; min-width: 44px; text-align: right; position: relative; z-index: 2; }
-@media (min-width: 760px) {
-  .fh { padding-left: 24px; padding-right: 24px; gap: 28px; }
-  .fh-nav { display: flex; gap: 4px; }
-  .fh-nav a { position: relative; display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px; font-size: 16px; font-weight: 500; color: rgba(237,233,225,.84); transition: color var(--dur-fast); }
-  .fh-nav a:hover { color: var(--text-primary); }
-  .fh-nav a[aria-current="page"] { color: var(--amber-400); font-weight: 600; }
-  .fh-nav a::after { content: ""; position: absolute; left: 12px; right: 12px; bottom: 7px; height: 2px; background: var(--amber-400); transform: scaleX(0); transform-origin: left; transition: transform var(--dur-base) var(--ease-out); }
+.fh-right { justify-self: end; display: flex; align-items: center; gap: 8px; }
+.fh-menu { display: inline-flex; align-items: center; gap: 8px; font-family: var(--font-body); font-weight: 600; font-size: 15px; color: var(--text-primary); min-height: 44px; min-width: 44px; padding: 0 6px; justify-content: center; }
+.fh-menu span { display: none; }
+/* phones: Sign in lives in the drawer; a signed-in account chip stays in the bar */
+.fh-right .fh-acct:not(.fh-acct--in) { display: none; }
+.fh-dot { display: inline-block; width: 6px; height: 6px; margin-left: 6px; vertical-align: 4px; border-radius: 50%; background: var(--gold-300); box-shadow: 0 0 8px 2px rgba(226,184,87,.6); }
+@media (prefers-reduced-motion: no-preference) { .fh-dot { animation: fh-glow 2.4s ease-in-out infinite; } }
+@keyframes fh-glow { 50% { box-shadow: 0 0 3px 1px rgba(226,184,87,.35); } }
+@media (min-width: 640px) { .fh-menu span { display: inline; } }
+@media (min-width: 1024px) {
+  .fh { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); padding-left: 40px; padding-right: 40px; gap: 24px; }
+  .fh-mark { font-size: 19px; }
+  .fh-nav { display: flex; gap: 2px; }
+  .fh-right .fh-acct:not(.fh-acct--in) { display: inline-flex; }
+  .fh-nav a { position: relative; display: inline-flex; align-items: center; white-space: nowrap; min-height: 44px; padding: 0 12px; font-size: 15px; font-weight: 500; color: rgba(255,255,255,.72); transition: color var(--dur-fast); }
+  .fh-nav a:hover { color: #fff; }
+  .fh-nav a[aria-current="page"] { color: var(--gold-300); }
+  .fh-nav a::after { content: ""; position: absolute; left: 12px; right: 12px; bottom: 7px; height: 1px; background: var(--gold-500); transform: scaleX(0); transform-origin: left; transition: transform var(--dur-base) var(--ease-out); }
   .fh-nav a[aria-current="page"]::after, .fh-nav a:hover::after { transform: scaleX(1); }
-  .fh-nav a[data-navving] { color: var(--text-primary); }
+  .fh-nav a[data-navving] { color: #fff; }
 }
-.fh a:focus-visible, .fh button:focus-visible { outline: 1px solid var(--amber-400); outline-offset: 2px; }
-.fh-sheet { position: fixed; inset: 0; z-index: 1; background: var(--ink-950); padding: calc(80px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 28px; overflow-y: auto; animation: f-in var(--dur-base) var(--ease-film) both; }
-.fh-sheet ul { display: grid; max-width: 520px; width: 100%; margin: 0 auto; list-style: none; padding: 0; }
-.fh-main a { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 16px 0; border-top: 1px solid var(--border-default); }
-.fh-main li:last-child a { border-bottom: 1px solid var(--border-default); }
-.fh-name { font-family: var(--font-display); font-weight: 700; font-size: 30px; letter-spacing: -.03em; line-height: 1; color: var(--text-primary); }
-.fh-sheet a[aria-current="page"] .fh-name, .fh-more a[aria-current="page"] { color: var(--amber-400); }
-.fh-more { grid-template-columns: 1fr 1fr; gap: 0 16px; }
-.fh-more a { display: grid; gap: 2px; min-height: 48px; align-content: center; padding: 8px 0; font-size: 16px; font-weight: 500; color: var(--text-primary); }
+@media (min-width: 1024px) and (max-width: 1199px) { .fh-nav a { padding: 0 9px; } .fh-nav a::after { left: 9px; right: 9px; } .fh-menu span { display: none; } }
+@media (min-width: 1280px) { .fh-nav { gap: 10px; } }
+.fh a:focus-visible, .fh button:focus-visible { outline: 2px solid var(--gold-300); outline-offset: 2px; }
+/* the drawer: from the right, 80% wide on phones (max 400px), over a dimmed backdrop that closes it */
+.fh-scrim { position: fixed; inset: 0; z-index: 3; background: rgba(0,0,0,.6); animation: fh-fade var(--dur-base) var(--ease-out) both; cursor: default; }
+.fh-sheet { position: fixed; top: 0; right: 0; bottom: 0; z-index: 4; width: min(80vw, 400px); display: flex; flex-direction: column; gap: 22px; overflow-y: auto; overscroll-behavior: contain;
+  padding: calc(12px + env(safe-area-inset-top)) 20px calc(20px + env(safe-area-inset-bottom)); background: rgba(10,10,15,.95); -webkit-backdrop-filter: blur(24px); backdrop-filter: blur(24px);
+  border-left: 1px solid var(--hairline); animation: fh-slide .32s var(--ease-out) both; }
+@keyframes fh-slide { from { transform: translateX(100%); } }
+@keyframes fh-fade { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .fh-sheet, .fh-scrim, .fh-dot { animation: none; } .fh::before, .fh-nav a::after { transition: none; } }
+.fh-x { align-self: flex-end; display: grid; place-items: center; width: 44px; height: 44px; margin-right: -10px; color: var(--text-primary); }
+.fh-sheet ul { display: grid; list-style: none; padding: 0; margin: 0; }
+.fh-main a { display: flex; align-items: center; padding: 12px 0; font-size: 19px; font-weight: 600; letter-spacing: -.01em; color: #fff; border-bottom: 1px solid var(--hairline); }
+.fh-main li:first-child a { border-top: 1px solid var(--hairline); }
+.fh-sheet a[aria-current="page"] { color: var(--gold-300); }
+.fh-more a { display: grid; gap: 2px; min-height: 44px; align-content: center; padding: 6px 0; font-size: 15px; font-weight: 500; color: var(--text-secondary); }
+.fh-more a:hover { color: #fff; }
 .fh-more .f-cap { font-size: 12px; font-weight: 400; }
-.fh-foot { margin-top: auto; text-align: center; color: var(--text-faint); }
+.fh-cta { margin-top: auto; display: grid; gap: 10px; }
+.fh-cta .f-btn--solid { background: #fff; }
+.fh-cta .f-btn--line { justify-content: center; border-color: rgba(255,255,255,.22); }
+.fh-foot { text-align: center; color: var(--text-faint); font-size: 12px; margin-top: 4px; }
 .fh-foot a { color: var(--text-muted); text-decoration: underline; text-underline-offset: 3px; }
-@media (prefers-reduced-motion: reduce) { .fh::before, .fh-nav a::after { transition: none; } }
 
 .ff { border-top: 1px solid var(--border-subtle); padding: 40px 20px calc(32px + env(safe-area-inset-bottom)); }
 .ff-in { max-width: 1040px; margin: 0 auto; display: grid; gap: 28px; }

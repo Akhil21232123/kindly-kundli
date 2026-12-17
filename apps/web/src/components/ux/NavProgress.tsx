@@ -9,6 +9,8 @@
 import { useEffect } from "react";
 
 const EVT = "aa:nav-start";
+/** Fired when a tapped link was handled in place after all (no navigation): the pending feedback ends at once. */
+export const NAV_CANCEL = "aa:nav-cancel";
 const here = () => location.pathname + location.search;
 
 /** Call right before router.push/replace so the tap gets the same instant feedback as a link. */
@@ -57,12 +59,14 @@ export function NavProgress() {
     const reset = () => end();
     document.addEventListener("click", click, true);
     window.addEventListener(EVT, onStart);
+    window.addEventListener(NAV_CANCEL, reset);
     window.addEventListener("pageshow", reset);
     window.addEventListener("popstate", reset);
     return () => {
       end();
       document.removeEventListener("click", click, true);
       window.removeEventListener(EVT, onStart);
+      window.removeEventListener(NAV_CANCEL, reset);
       window.removeEventListener("pageshow", reset);
       window.removeEventListener("popstate", reset);
     };

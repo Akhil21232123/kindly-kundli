@@ -25,10 +25,15 @@ const nextConfig: NextConfig = {
     const parked = ["/orbit", "/quest", "/leaderboard", "/roast", "/decode", "/squad"];
     // internal pages (sky lab, styleguide) stay on previews only
     const internal = process.env.VERCEL_ENV === "production" ? ["/lab", "/styleguide"] : [];
-    return [...parked, ...internal].flatMap((p) => [
-      { source: p, destination: "/", permanent: false },
-      { source: `${p}/:path*`, destination: "/", permanent: false },
-    ]);
+    return [
+      ...[...parked, ...internal].flatMap((p) => [
+        { source: p, destination: "/", permanent: false },
+        { source: `${p}/:path*`, destination: "/", permanent: false },
+      ]),
+      // the redesign spec's route names (owner, 17 Dec) → the real flows (/chart is a page: it depends on the visitor)
+      { source: "/match", destination: "/check", permanent: false },
+      { source: "/auth", destination: "/me", permanent: false },
+    ];
   },
   partialPrefetching: true,
   turbopack: {

@@ -4,7 +4,7 @@
  * change both together. Legacy key names are kept: lime = bone primary, pink = sindoor accent, mint = sage.
  */
 export const P = {
-  canvas: "#04050A", ink950: "#020203", surface1: "#090A10", surface2: "#0E1017", surface3: "#161821", surface4: "#22252F",
+  canvas: "#060609", ink950: "#020203", surface1: "#090A10", surface2: "#0E1017", surface3: "#161821", surface4: "#22252F",
   bone: "#EDE9E1", bone100: "#DDD8CD", secondary: "#C9C5BC", muted: "#9D998F", faint: "#7B786F",
   lime: "#EDE9E1", limeHover: "#FFFFFF", limeShadow: "#000000",
   pink: "#D9532F", pinkDeep: "#8F2F17",

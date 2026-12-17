@@ -3,11 +3,11 @@
  * Sign-up surfaces (Google via Supabase; the phone's skies, 2027s and matches move into the account on return):
  *   <SignupGate gate={useSignupGate()} />  the step before any payment ("Sign up to unlock")
  *   <SavePrompt />                         a quiet "Save this to your account" line under a first result
- *   <AccountChip />                        header entry: "Sign up" when signed out, the account when signed in
+ *   <AccountChip />                        header entry: "Sign in" when signed out, the account when signed in
  * All three render nothing when sign-in isn't configured here (useAccount().auth false), so dev and tests run as before.
  */
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { BottomSheet } from "@/components/ds/BottomSheet";
 import { Btn, Caption } from "@/components/film";
 import { CosmicLoader } from "@/components/loader/CosmicLoader";
@@ -71,11 +71,19 @@ export function SavePrompt({ what = "this" }: { what?: string }) {
   );
 }
 
-/** Header entry, every page. Signed out: "Sign up" (opens a small sheet). Signed in: the account initial → My skies. */
+/** Opens the header's sign-in sheet from anywhere (the menu drawer's "Sign in"). */
+export const SIGNIN_EVENT = "aa:signin";
+
+/** Header entry, every page. Signed out: "Sign in" (opens a small sheet). Signed in: the account initial → My skies. */
 export function AccountChip() {
   const a = useAccount();
   const [open, setOpen] = useState(false);
   const [err, setErr] = useState("");
+  useEffect(() => {
+    const on = () => setOpen(true);
+    window.addEventListener(SIGNIN_EVENT, on);
+    return () => window.removeEventListener(SIGNIN_EVENT, on);
+  }, []);
   if (!a || !a.auth) return null;
   if (a.user) {
     const initial = (a.user.email ?? "?").slice(0, 1).toUpperCase();
@@ -83,8 +91,8 @@ export function AccountChip() {
   }
   return (
     <>
-      <button type="button" className="fh-acct" onClick={() => setOpen(true)}>Sign up</button>
-      <BottomSheet open={open} onClose={() => setOpen(false)} title="Sign up" maxHeight="70svh" className="ps-sheet">
+      <button type="button" className="fh-acct" onClick={() => setOpen(true)}>Sign in</button>
+      <BottomSheet open={open} onClose={() => setOpen(false)} title="Sign in" maxHeight="70svh" className="ps-sheet">
         <div className="sg">
           <p className="sg-lede">Keep your skies, your 2027 and your matches on every phone. Free.</p>
           <GoogleButton returnTo={here} onError={setErr} />
