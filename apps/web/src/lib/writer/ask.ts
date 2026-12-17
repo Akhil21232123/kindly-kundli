@@ -17,7 +17,7 @@ import { aiAvailable, callJSON } from "./ai";
 import { englishProblems, GLOSSARY, isSpecific, numbersBacked, plainProblems, styleProblems } from "./jyotish";
 
 // ------------------------------------------------------------------------------------------ rules
-const GUARANTEE = /\b(will definitely|definitely will|guarantee\w*|for sure|certainly will|no doubt|bound to|100 ?%|destined)\b/i;
+const GUARANTEE = /(?<!\b(?:not|never|no|nothing is|isn't|is not|aren't|without)\s)\b(will definitely|definitely will|guarantee\w*|for sure|certainly will|no doubt|bound to|100 ?%|destined)\b/i; // "nothing is guaranteed" is the honest caveat, not a promise
 const FEAR = /\b(doom\w*|disaster\w*|curse[ds]?|dangerous|danger|terrible|ruin\w*|destroy\w*|catastroph\w*|beware|bad luck|tragic|nightmare|scary|frightening|worst year)\b/i;
 /** Outcome claims about health, money gained or lost, marriage, exams or jobs (CLAUDE.md 7). Tendencies are fine. */
 const OUTCOME = new RegExp([
@@ -107,6 +107,7 @@ Write JSON, each item {"text", "cites"} with 1-5 fact ids copied exactly:
 - windows: twelve to fifty words: the best months by name (from Q.summary: ${peaks}) and the slower ones, and why in a few words. Cite Q.summary.
 - do: two or three items, six to thirty words each: concrete things to do, tied to a month or a fact.
 - avoid: one or two items, five to twenty-eight words each: concrete things to avoid, tied to a slower month or a testing graha.
+- Every sentence under 25 words: split long ones. Use two short sentences rather than one long one.
 - caveat: ten to forty words: one honest limit (a tendency, not a promise; their choices matter; birth time unknown if Q.chart says so).
 ${GLOSSARY}
 FACTS (id | fact):
