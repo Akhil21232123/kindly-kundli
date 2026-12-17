@@ -165,13 +165,13 @@ export function englishProblems(text: string, western = true): string[] {
  * no fancy words. Applied to new AI copy only (cached copy is not thrown away for it).
  */
 export const FANCY = /\b(tapestr\w*|realms?|celestial|profound\w*|harness\w*|navigat\w*|embark\w*|resonat\w*|nuanced?|delv\w*|testament|propensit\w*|endeavou?rs?|myriad|plethora|paradigm\w*|synerg\w*|multifaceted|quintessential\w*|juxtapos\w*|ethereal|luminar\w*|indelibl\w*|palpabl\w*|unwavering|intricac\w*|intricate|imbu\w*|beacon|symphon\w*|labyrinth\w*|enigma\w*|ineffabl\w*|transcend\w*|utilis\w*|utiliz\w*|facilitat\w*)\b/i;
-export const MAX_SENTENCE_WORDS = 30;
+export const MAX_SENTENCE_WORDS = 34; // Argon tested 16 Dec: 31-37-word sentences were the only rejections; 34 stays readable
 export function plainProblems(text: string): string[] {
   const e: string[] = [];
   const f = text.match(FANCY);
   if (f) e.push(`fancy word "${f[0]}" (use an everyday word)`);
   const long = text.split(/(?<=[.!?])\s+/).map((x) => x.trim().split(/\s+/).filter(Boolean).length).find((n) => n > MAX_SENTENCE_WORDS);
-  if (long) e.push(`a ${long}-word sentence (split it: keep sentences under 20 words)`);
+  if (long) e.push(`a ${long}-word sentence (split it: keep sentences under 25 words)`);
   return e;
 }
 

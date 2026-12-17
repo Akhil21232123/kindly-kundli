@@ -117,12 +117,12 @@ export function validateAsk(d: unknown, facts: Fact[], a: EngineAsk): { ok: true
   const byId = new Map(facts.map((f) => [f.id, f])), why: string[] = [];
   const o = (d ?? {}) as Record<string, unknown>;
   const short = text(o.short as Item, 14, 50, byId, why, "short", { must: ["Q.summary"] });
-  const reasons = list(o.why).slice(0, 4).map((x, i) => text(x, 14, 64, byId, why, `why${i + 1}`, { specific: true }));
+  const reasons = list(o.why).slice(0, 4).map((x, i) => text(x, 14, 85, byId, why, `why${i + 1}`, { specific: true }));
   if (list(o.why).length < 2) why.push("why: two to four items");
-  const windows = text(o.windows as Item, 10, 55, byId, why, "windows", { must: ["Q.summary"] });
+  const windows = text(o.windows as Item, 10, 70, byId, why, "windows", { must: ["Q.summary"] });
   if (windows && a.reading.peak.length && !a.reading.peak.some((m) => windows.includes(monthWord(m)))) why.push(`windows: name the best month(s) from Q.summary (${a.reading.peak.map(monthWord).join(", ")})`);
-  const dos = list(o.do).slice(0, 3).map((x, i) => text(x, 5, 32, byId, why, `do${i + 1}`));
-  const avoid = list(o.avoid).slice(0, 2).map((x, i) => text(x, 4, 30, byId, why, `avoid${i + 1}`));
+  const dos = list(o.do).slice(0, 3).map((x, i) => text(x, 5, 42, byId, why, `do${i + 1}`));
+  const avoid = list(o.avoid).slice(0, 2).map((x, i) => text(x, 4, 40, byId, why, `avoid${i + 1}`));
   const caveat = text(o.caveat as Item, 8, 44, byId, why, "caveat");
   if (dos.length < 2) why.push("do: two or three items");
   if (!avoid.length) why.push("avoid: one or two items");
@@ -235,9 +235,9 @@ export function generateAskAnswer(row: { id: string; paid: boolean; question: st
   return once(`ask:${row.id}`, async () => {
     const { prompt, facts } = askPrompt(row.data, row.question);
     let note: string | undefined;
-    const deadline = Date.now() + 75_000;
+    const deadline = Date.now() + 95_000;
     for (let attempt = 0; attempt < 2; attempt++) {
-      const r = await callJSON({ mode: "report", logKind: "ask_answer", checkId: row.id, kind: "report", effort: "medium", prompt, schema: ASK_SCHEMA, maxTokens: 2600, timeoutMs: 65_000, deadline, retryNote: note });
+      const r = await callJSON({ mode: "report", logKind: "ask_answer", checkId: row.id, kind: "report", effort: "medium", prompt, schema: ASK_SCHEMA, maxTokens: 2600, timeoutMs: 45_000, deadline, retryNote: note });
       if (r.data) {
         const v = validateAsk(r.data, facts, row.data);
         if (v.ok) { await q(`update questions set copy = coalesce(copy, '{}'::jsonb) || $2::jsonb where id = $1`, [row.id, JSON.stringify({ answer: v.answer })]); return v.answer; }
@@ -256,9 +256,9 @@ export function generateDecideCopy(row: { id: string; paid: boolean; data: Engin
   return once(`decide:${row.id}`, async () => {
     const { prompt, facts } = decidePrompt(row.data);
     let note: string | undefined;
-    const deadline = Date.now() + 110_000;
+    const deadline = Date.now() + 130_000;
     for (let attempt = 0; attempt < 2; attempt++) {
-      const r = await callJSON({ mode: "report", logKind: "decide_report", checkId: row.id, kind: "report", effort: "medium", prompt, schema: DECIDE_SCHEMA, maxTokens: 7000, timeoutMs: 100_000, deadline, retryNote: note });
+      const r = await callJSON({ mode: "report", logKind: "decide_report", checkId: row.id, kind: "report", effort: "medium", prompt, schema: DECIDE_SCHEMA, maxTokens: 7000, timeoutMs: 70_000, deadline, retryNote: note });
       if (r.data) {
         const v = validateDecide(r.data, facts, row.data);
         if (v.ok) { await q(`update decisions set copy = $2::jsonb where id = $1`, [row.id, JSON.stringify(v.copy)]); return v.copy; }

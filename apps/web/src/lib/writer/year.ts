@@ -403,7 +403,7 @@ export function generateYearAreas(row: Row): Promise<{ areas: Record<string, Are
   if (freshAreas(row.copy, keys, travel)) return Promise.resolve({ areas: row.copy!.areas!, travel: row.copy!.travel });
   return once(`yareas:${row.id}`, async () => {
     let note: string | undefined;
-    const deadline = Date.now() + 55_000;
+    const deadline = Date.now() + 90_000;
     for (let attempt = 0; attempt < 2; attempt++) {
       const r = await callJSON({ mode: "report", logKind: "year_areas", checkId: row.id, kind: "report", prompt, schema: areasSchema(keys, travel), maxTokens: 4000, timeoutMs: 45000, deadline, retryNote: note });
       if (r.data) {
@@ -423,7 +423,7 @@ export function generateYearMonths(row: Row): Promise<MonthText[] | null> {
   return once(`ymonths:${row.id}`, async () => {
     const { prompt, facts } = yearMonthsPrompt(row.data, row.answers);
     let note: string | undefined;
-    const deadline = Date.now() + 55_000;
+    const deadline = Date.now() + 90_000;
     for (let attempt = 0; attempt < 2; attempt++) {
       const r = await callJSON({ mode: "report", logKind: "year_months", checkId: row.id, kind: "report", prompt, schema: MONTHS_SCHEMA, maxTokens: 4200, timeoutMs: 45000, deadline, retryNote: note });
       if (r.data) {
