@@ -13,6 +13,7 @@ import { SITE_URL } from "@/lib/site/url";
 export const metadata: Metadata = {
   title: "Campus ambassadors",
   description: "Bring AstroApocalypse to your college: your own campus link, real counts of who joined, rewards in match credits.",
+  alternates: { canonical: "/ambassador" },
 };
 
 export default function Page() {

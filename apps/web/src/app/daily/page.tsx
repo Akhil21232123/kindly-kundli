@@ -29,12 +29,14 @@ import { anonId } from "@/lib/server";
 import { aiAvailable } from "@/lib/writer/ai";
 import { dailyCopy, dailyReportCopy } from "@/lib/writer/daily";
 import { reportKey } from "@/lib/writer/daily-report";
+import { DailyExplainer } from "@/components/seo/explainers";
 
 type Props = { searchParams: Promise<{ rashi?: string }> };
 
 export const metadata: Metadata = {
-  title: "Daily Kalesh Forecast",
-  description: "Free daily forecast from the real panchang and sidereal transits for your Chandra rashi and city: kalesh meter, Rahu Kaal, the best choghadiya, who to avoid.",
+  title: "Daily Kalesh: today's rashifal, Rahu Kaal, choghadiya",
+  description: "Free daily forecast from the real panchang and sidereal transits for your Chandra rashi and city: kalesh meter, Rahu Kaal, Yamaganda, the best choghadiya and Abhijit, who to avoid and who to call.",
+  alternates: { canonical: "/daily" },
 };
 
 const tone = (k: number) => (k >= 75 ? "var(--pink-500)" : k >= 50 ? "var(--amber-400)" : "var(--trust-500)");
@@ -221,6 +223,7 @@ export default function DailyPage(props: Props) {
       <Suspense fallback={<CosmicLoader kind="daily" overlay={false} />}>
         <Daily {...props} />
       </Suspense>
+      <DailyExplainer />
       <p className="f-cap f-note">For entertainment only · real panchang and Gochar, unserious advice · no health, money or marriage predictions</p>
     </main>
   );

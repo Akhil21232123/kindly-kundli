@@ -10,8 +10,9 @@ import { PageView } from "@/components/PageView";
 import InstallPrompt from "@/components/ux/InstallPrompt";
 import { InviteNote } from "@/components/share/InviteNote";
 import { Suspense } from "react";
-import { tierPrice } from "@/lib/pricing";
 import { P } from "@/lib/palette";
+import { JsonLd } from "@/components/seo/JsonLd";
+import { ORG_LD, SITE_DESCRIPTION, WEBSITE_LD } from "@/lib/site/seo";
 
 // v4.1 type (owner pick, 14 Dec: "A · Clean modern"): Geist for everything, Geist Mono for small data,
 // Tiro Devanagari for the gold Devanagari accents (nakshatra, rashi). Latin Geist includes ₹.
@@ -33,8 +34,10 @@ const deva = localFont({
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: { default: "AstroApocalypse · your sky, rewound", template: "%s · AstroApocalypse" },
-  description: `Your real birth-night sky, your 2027 by Gochar and Dasha, and a kundli match that roasts you both. Indian astrology, done properly. Free to start; full match ${tierPrice("match")}.`,
-  openGraph: { title: "AstroApocalypse", description: "Your sky, rewound to the night you were born.", type: "website", siteName: "AstroApocalypse", locale: "en_IN" },
+  description: SITE_DESCRIPTION,
+  applicationName: "AstroApocalypse",
+  keywords: ["kundli milan", "kundli matching", "guna milan", "vedic astrology", "free kundli", "2027 horoscope", "rashifal today", "rahu kaal today", "choghadiya", "nakshatra", "sade sati", "jyotish"],
+  openGraph: { title: "AstroApocalypse", description: "Real Vedic astrology from the sky you were born under, in plain English.", type: "website", siteName: "AstroApocalypse", locale: "en_IN" },
   twitter: { card: "summary_large_image" },
   appleWebApp: { capable: true, title: "AstroApocalypse", statusBarStyle: "black-translucent" },
 };
@@ -45,6 +48,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html lang="en" data-scroll-behavior="smooth" className={`${body.variable} ${mono.variable} ${deva.variable} h-full`}>
       <body className="min-h-full flex flex-col relative">
         <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[80] focus:bg-lime-400 focus:px-4 focus:py-3 focus:text-on-cta focus:font-bold">Skip to content</a>
+        <JsonLd data={ORG_LD} />
+        <JsonLd data={WEBSITE_LD} />
         <Suspense fallback={null}><FilmHeader /></Suspense>
         <div id="main" className="flex flex-1 flex-col min-h-svh">{children}</div>
         <FilmFooter />

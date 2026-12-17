@@ -13,6 +13,7 @@ import { anonId } from "@/lib/server";
 export const metadata: Metadata = {
   title: "Friend group chart",
   description: "Make a free group chart for 2 to 8 friends: who clicks with whom, and everyone's role, from each person's real birth chart.",
+  alternates: { canonical: "/group" },
 };
 
 type P = { searchParams: Promise<{ sky?: string }> };

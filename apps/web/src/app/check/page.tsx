@@ -6,8 +6,14 @@ import { Suspense } from "react";
 import { connection } from "next/server";
 import { listMySkies } from "@/lib/cosmic";
 import { anonId } from "@/lib/server";
+import { PRICE_TEXT } from "@/lib/pricing";
+import { MatchExplainer } from "@/components/seo/explainers";
 
-export const metadata: Metadata = { title: "Kundli milan: match two skies", description: "36-point Guna Milan from both your real birth skies. Free to start." };
+export const metadata: Metadata = {
+  title: "Kundli Milan: 36 Guna match from real birth charts",
+  description: `Kundli matching from both birth dates, times and cities: the classical 36-point Ashtakoota Guna Milan, Mangal Dosh, Nadi and Bhakoot with cancellations, in plain English. Free match receipt; the exact score and full report ${PRICE_TEXT.match}, for both of you.`,
+  alternates: { canonical: "/check" },
+};
 
 /** Standalone check form (links from My checks / the menu). Film style over a grained dark ground. */
 export default function Page() {
@@ -22,6 +28,7 @@ export default function Page() {
         <Suspense fallback={null}><MySkies /></Suspense>
         <div id="check"><CheckFlow variant="inline" /></div>
       </div>
+      <MatchExplainer />
       <EntertainmentNote />
     </main>
   );

@@ -24,6 +24,7 @@ import { anonId } from "@/lib/server";
 export const metadata: Metadata = {
   title: "Exam-day best time",
   description: "Pick your exam date and city: the clean choghadiya windows that day, Rahu Kaal to avoid, and your Tara Bala and Chandra Bala. Free, from the real panchang.",
+  alternates: { canonical: "/daily/exam" },
 };
 
 type P = { searchParams: Promise<{ date?: string; place?: string; city?: string }> };

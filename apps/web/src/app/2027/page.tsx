@@ -7,11 +7,19 @@ import { connection } from "next/server";
 import { BtnLink, Title } from "@/components/film";
 import { YearOrrery } from "@/components/year/YearOrrery";
 import { PRICE_TEXT } from "@/lib/pricing";
+import { YearExplainer } from "@/components/seo/explainers";
 
-export const metadata: Metadata = { title: "Your 2027", description: "Your 2027 by Gochar from your Chandra, Sade Sati / Dhaiya and your dasha periods. Free preview." };
+export const metadata: Metadata = {
+  title: "Your 2027 Vedic forecast, month by month",
+  description: `Your 2027 from your own birth chart, not just your sign: Gochar of Shani, Guru, Rahu and Ketu from your Chandra rashi, your dasha periods, Sade Sati or Dhaiya if it is yours, best and toughest months. Free preview; full year ${PRICE_TEXT.year}.`,
+  alternates: { canonical: "/2027" },
+};
 
 export default function Page() {
-  return <Suspense fallback={<main className="yl f-grain"><CosmicLoader kind="page" overlay={false} label="Finding your 2027" /></main>}><Pick /></Suspense>;
+  return <>
+    <Suspense fallback={<main className="yl f-grain"><CosmicLoader kind="page" overlay={false} label="Finding your 2027" /></main>}><Pick /></Suspense>
+    <YearExplainer />
+  </>;
 }
 
 async function Pick() {

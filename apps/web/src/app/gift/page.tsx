@@ -8,6 +8,7 @@ import "@/components/share/share.css";
 export const metadata: Metadata = {
   title: "Gift a 2027",
   description: "Gift someone their full 2027: twelve months from their own birth chart, by Gochar and Dasha.",
+  alternates: { canonical: "/gift" },
 };
 
 export default function Page() {
