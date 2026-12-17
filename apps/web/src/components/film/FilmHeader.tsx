@@ -15,6 +15,20 @@ import { BUSINESS_ADDRESS, BUSINESS_NAME, GRIEVANCE_EMAIL } from "@/lib/site/bus
 import { OPEN_FORM_EVENT } from "@/components/home/events";
 import { NAV_CANCEL } from "@/components/ux/NavProgress";
 
+/** The wordmark always takes you home. Next's <Link> to the page you're already on does nothing, so on the landing it
+ * scrolls back to the top, and if the landing film has moved on (birth form, rewind, card — the URL may already read
+ * /id/…) it reloads a fresh landing. HomeFilm marks the page with data-home-phase while it's mounted. */
+function goHome(e: MouseEvent) {
+  if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+  const phase = document.documentElement.dataset.homePhase;
+  if (!phase) return; // another page: a normal navigation home
+  e.preventDefault();
+  if (phase === "live" && location.pathname === "/") {
+    window.dispatchEvent(new Event(NAV_CANCEL));
+    window.scrollTo({ top: 0, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  } else location.assign("/");
+}
+
 /** The five readings, with which paths count as "here" (for the active state). */
 const NAV: { href: string; label: string; dot?: true; on: (p: string) => boolean }[] = [
   { href: "/chart", label: "My Chart", on: (p) => p === "/chart" || p.startsWith("/id/") },
@@ -87,7 +101,7 @@ export function FilmHeader() {
   const signIn = () => { setOpen(false); window.dispatchEvent(new Event(SIGNIN_EVENT)); };
   return (
     <header className="fh" ref={head} data-scrolled={(scrolled && !open) || undefined} onClick={onLink}>
-      <Link href="/" className="fh-mark" aria-label="AstroApocalypse home">Astro<span>Apocalypse</span></Link>
+      <Link href="/" className="fh-mark" aria-label="AstroApocalypse home" onClick={goHome}>Astro<span>Apocalypse</span></Link>
       <nav className="fh-nav" aria-label="Readings">
         {NAV.map((n) => <Link key={n.href} href={n.href} aria-current={here(n)}>{n.label}{n.dot && <i className="fh-dot" aria-hidden="true" />}</Link>)}
       </nav>
@@ -137,7 +151,7 @@ export function FilmFooter() {
     <footer className="ff">
       <div className="ff-in">
         <div className="ff-brand">
-          <Link href="/" className="fh-mark">Astro<span>Apocalypse</span></Link>
+          <Link href="/" className="fh-mark" onClick={goHome}>Astro<span>Apocalypse</span></Link>
           <p className="ff-small">Real Vedic astrology from your exact birth sky, in plain English. Positions computed with Drik Ganita methods (sidereal, Lahiri ayanamsa). Birth details auto-delete after 30 days.</p>
         </div>
         <nav className="ff-cols" aria-label="Footer">

@@ -36,6 +36,9 @@ export function HomeFilm() {
   const geo = SKY;
   const [pending, setPending] = useState(false);
   const [, setFormReady] = useState(0);
+  // the header wordmark reads this to know it's already on the landing (see goHome in FilmHeader)
+  useEffect(() => { document.documentElement.dataset.homePhase = phase; }, [phase]);
+  useEffect(() => () => { delete document.documentElement.dataset.homePhase; }, []);
   useEffect(() => { if (phase === "form" && !Form) void loadForm().then(() => setFormReady((n) => n + 1)); }, [phase]);
   const [view, setView] = useState<IdView | null>(null);
   // the sky scene is keyed to the ID it was created for, so later view updates (the AI reading) don't restart it
