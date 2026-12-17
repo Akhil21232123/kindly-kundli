@@ -30,7 +30,7 @@ const GEMS = /\b(gem\w*|stone|ruby|rubies|sapphire|emerald|pearl|diamond|coral|h
 /** Jyotish words that must be explained in plain words the first time they appear. */
 const TERMS = ["Mahadasha", "Antardasha", "Pratyantardasha", "Gochar", "Navamsa", "Dashamsha", "Ashtakavarga", "vedha", "drishti",
   "karaka", "double transit", "vargottama", "Sade Sati", "Dhaiya", "lagna", "Neecha Bhanga"];
-const EXPLAINED = /\(|,\s*(the|a|an|your|which|where|when|its)\b|\b(which|means|meaning|is when|that is|is the|are the|is a|is your)\b|:/i;
+const EXPLAINED = /\(|,\s*(the|a|an|your|which|where|when|its|or)\b|\b(which|means|meaning|is when|that is|is the|are the|is a|is your|or (the|a|natural|planet)|stands? for|support points|planet that|chapter|sub-chapter|of (this|the|your))\b|:/i;
 
 /** Problems with one text (empty = fine). `cited`: its cited facts (numbers must come from them). */
 export function textProblems(t: string, cited: Fact[]): string[] {
@@ -50,7 +50,11 @@ export function unexplained(texts: string[]): string[] {
   for (const term of TERMS) {
     const rx = new RegExp(`\\b${term}s?\\b`, "i");
     const first = sentences.find((s) => rx.test(s));
-    if (first && !EXPLAINED.test(first.slice(first.search(rx)))) out.push(term);
+    // look at the term and the next ~10 words ("Budh, the karaka or natural planet of trade"; "40 Ashtakavarga support points")
+    if (!first) continue;
+    const at = first.search(rx), before = first.slice(Math.max(0, at - 6), at);
+    if (/\(\s*$/.test(before)) continue; // "Shukra (karaka of love)": the bracket is the explanation
+    if (!EXPLAINED.test(first.slice(at).split(/\s+/).slice(0, 11).join(" "))) out.push(term);
   }
   return out;
 }
