@@ -86,7 +86,7 @@
 .fh-nav { display: none; }
 .fh-right { justify-self: end; display: flex; align-items: center; gap: 8px; }
 .fh-menu { display: inline-flex; align-items: center; gap: 8px; font-family: var(--font-body); font-weight: 600; font-size: 15px; color: var(--text-primary); min-height: 44px; min-width: 44px; padding: 0 6px; justify-content: center; }
-.fh-menu span { display: none; }
+.fh-menu span { display: inline; }
 /* phones: Sign in lives in the drawer; a signed-in account chip stays in the bar */
 .fh-right .fh-acct:not(.fh-acct--in) { display: none; }
 /* unread pip: crimson, tiny, only when something real is waiting (today's Daily Alert not opened yet) */
@@ -224,3 +224,15 @@ a.rounded-full, button.rounded-full { border-radius: var(--radius-md) !important
 .fold > summary:focus-visible { outline: 2px solid #F4D27A; outline-offset: 2px; }
 .fold-body { padding: 0 0 18px; display: grid; gap: 12px; }
 @media (prefers-reduced-motion: reduce) { .rm > summary svg, .fold > summary svg { transition: none; } }
+
+/* phone bottom bar */
+.bn { position: fixed; z-index: 29; left: 0; right: 0; bottom: 0; display: grid; grid-template-columns: repeat(5, 1fr);
+  padding: 4px 4px calc(4px + env(safe-area-inset-bottom)); background: rgba(8, 8, 11, .94); border-top: 1px solid rgba(212, 175, 55, .25);
+  -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+.bn-i { display: grid; justify-items: center; align-content: center; gap: 3px; min-height: 54px; color: rgba(255, 255, 255, .72); font-size: 12px; font-weight: 600; letter-spacing: .01em; }
+.bn-i[aria-current="page"] { color: #F4D27A; }
+.bn-i:active { color: #fff; }
+.bn-i:focus-visible { outline: 2px solid #F4D27A; outline-offset: -4px; border-radius: 8px; }
+body { padding-bottom: calc(62px + env(safe-area-inset-bottom)); }
+@media (min-width: 1024px) { .bn { display: none; } body { padding-bottom: 0; } }
+@media print { .bn { display: none; } }

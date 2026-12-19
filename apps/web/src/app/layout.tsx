@@ -3,6 +3,7 @@ import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
 import { FilmHeader, FilmFooter } from "@/components/film/FilmHeader";
+import { BottomNav } from "@/components/film/BottomNav";
 import { DepthFx } from "@/components/depth/DepthFx";
 import { NavProgress } from "@/components/ux/NavProgress";
 import { Toaster } from "@/components/ds/Toast";
@@ -53,6 +54,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <Suspense fallback={null}><FilmHeader /></Suspense>
         <div id="main" className="flex flex-1 flex-col min-h-svh">{children}</div>
         <FilmFooter />
+        <Suspense fallback={null}><BottomNav /></Suspense>
         <DepthFx />
         <NavProgress />
         <Toaster />

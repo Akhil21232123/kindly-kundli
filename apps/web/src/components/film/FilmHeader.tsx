@@ -51,6 +51,8 @@ const MORE = [
   { href: "/contact", name: "Help and contact" },
 ];
 
+export const OPEN_MENU_EVENT = "aa:open-menu";
+
 const Burger = () => <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="M4 7h16M4 12h16M4 17h16" /></svg>;
 const Cross = () => <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="M6 6l12 12M18 6L6 18" /></svg>;
 
@@ -71,6 +73,8 @@ export function FilmHeader() {
     } catch { setDailyNew(false); }
   }, [path]);
   useEffect(() => { setOpen(false); setMore(false); }, [path]);
+  // the phone bottom bar's "Menu" opens this same sheet
+  useEffect(() => { const on = () => setOpen(true); window.addEventListener(OPEN_MENU_EVENT, on); return () => window.removeEventListener(OPEN_MENU_EVENT, on); }, []);
   useEffect(() => {
     if (!more) return;
     const out = (e: PointerEvent) => { if (!moreRef.current?.contains(e.target as Node)) setMore(false); };

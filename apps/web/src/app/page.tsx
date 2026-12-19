@@ -98,6 +98,25 @@ const FAQ: { q: string; a: React.ReactNode }[] = [
   { q: "Why is my rashi different from my Western sign?", a: <>Indian astrology uses the sidereal zodiac (the stars as they are now), which sits about 24° behind the Western one, and it reads your Chandra rashi first, not your Surya (sun) sign. So your rashi here is often one sign earlier than the sign you know.</> },
 ];
 
+/** The big, plain "start here" tiles (owner, 19 Dec: parents couldn't find their way around). */
+type Tile = { deva: string; title: string; line: string; price: string; href: string | null };
+const START: Tile[] = [
+  { deva: "कुंडली", title: "Make my kundli", line: "Your birth chart and nakshatra", price: "Free", href: null },
+  { deva: "मिलान", title: "Match two kundlis", line: "Guna Milan for two people", price: "Free to start", href: "/check" },
+  { deva: "साल", title: "My year ahead", line: "Month by month, from your chart", price: "Free preview", href: "/forecast" },
+  { deva: "आज", title: "How is my day today?", line: "Good and bad hours, who to avoid", price: "Free", href: "/daily" },
+  { deva: "सवाल", title: "Ask one question", line: "Job, marriage, study or money", price: PRICE_DEEP_TEXT.ask, href: "/ask" },
+  { deva: "अंक", title: "Numerology", line: "Your lucky numbers and name number", price: "Free", href: "/numerology" },
+];
+function TileBody({ x }: { x: Tile }) {
+  return <>
+    <span className="hb-tile-d" lang="hi" aria-hidden="true">{x.deva}</span>
+    <span className="hb-tile-t">{x.title}</span>
+    <span className="hb-tile-l">{x.line}</span>
+    <span className="hb-tile-p">{x.price}<span aria-hidden="true"> →</span></span>
+  </>;
+}
+
 async function SkyCount() {
   const n = await skiesComputed();
   if (!n) return null;
@@ -109,6 +128,19 @@ export default function Home() {
     <main className="contents">
       <HomeFilm />
       <div className="hb">
+        <section id="start" className="hb-sec hb-wrap" aria-labelledby="start-t">
+          <header className="hb-head">
+            <Title size="m" as="h2"><span id="start-t">What would you like to do?</span></Title>
+          </header>
+          <ul className="hb-start">
+            {START.map((x) => (
+              <li key={x.title}>
+                {x.href ? <Link href={x.href} className="hb-tile"><TileBody x={x} /></Link> : <OpenFormButton className="hb-tile"><TileBody x={x} /></OpenFormButton>}
+              </li>
+            ))}
+          </ul>
+        </section>
+
         <section id="what" className="hb-sec" aria-labelledby="what-t">
           <div className="hb-wrap">
             <header className="hb-head">
