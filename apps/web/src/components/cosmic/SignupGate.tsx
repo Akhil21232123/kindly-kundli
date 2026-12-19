@@ -74,7 +74,7 @@ export function SavePrompt({ what = "this" }: { what?: string }) {
 /** Opens the header's sign-in sheet from anywhere (the menu drawer's "Sign in"). */
 export const SIGNIN_EVENT = "aa:signin";
 
-/** Header entry, every page. Signed out: "Sign in" (opens a small sheet). Signed in: the account initial → My skies. */
+/** Header entry, every page. Signed out: "Sign in" (opens a small sheet). Signed in: the account initial → My profile. */
 export function AccountChip() {
   const a = useAccount();
   const [open, setOpen] = useState(false);
@@ -87,17 +87,18 @@ export function AccountChip() {
   if (!a || !a.auth) return null;
   if (a.user) {
     const initial = (a.user.email ?? "?").slice(0, 1).toUpperCase();
-    return <Link href="/me" className="fh-acct fh-acct--in" aria-label={`Your account${a.user.email ? `: ${a.user.email}` : ""}`}><span aria-hidden="true">{initial}</span></Link>;
+    return <Link href="/me" className="fh-acct fh-acct--in" aria-label={`My profile${a.user.email ? `: ${a.user.email}` : ""}`}><span aria-hidden="true">{initial}</span><b className="fh-acct-t">My profile</b></Link>;
   }
   return (
     <>
-      <button type="button" className="fh-acct" onClick={() => setOpen(true)}>Sign in</button>
+      {/* "My profile" for everyone (owner, 19 Dec); signed out, the profile page is the sign-in */}
+      <Link href="/me" className="fh-acct">My profile</Link>
       <BottomSheet open={open} onClose={() => setOpen(false)} title="Sign in" maxHeight="70svh" className="ps-sheet">
         <div className="sg">
           <p className="sg-lede">Keep your skies, your year ahead and your matches on every phone. Free.</p>
           <GoogleButton returnTo={here} onError={setErr} />
           {err && <p className="hf-error" role="alert">{err}</p>}
-          <Caption className="sg-fine">Already made something here? It moves into your account. <Link href="/me" onClick={() => setOpen(false)}>My skies</Link></Caption>
+          <Caption className="sg-fine">Already made something here? It moves into your account, under <Link href="/me" onClick={() => setOpen(false)}>My profile</Link>.</Caption>
         </div>
       </BottomSheet>
     </>

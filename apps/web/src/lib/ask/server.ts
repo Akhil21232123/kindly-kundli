@@ -23,6 +23,12 @@ const person = (c: CosmicRow) => {
 };
 
 export async function createQuestion(c: CosmicRow, topic: TopicKey, question: string, anon: string, userId: string | null): Promise<QuestionRow> {
+  // the same question about the same sky, asked again this month: open it (answer and payment included), don't redo it
+  const same = (await q<QuestionRow>(
+    `select * from questions where cosmic_id=$1 and topic=$2 and lower(trim(question))=lower(trim($3))
+        and (anon_id=$4 or (user_id is not null and user_id=$5)) and created_at > now() - interval '30 days'
+      order by paid desc, created_at desc limit 1`, [c.id, topic, question, anon, userId]))[0];
+  if (same) return same;
   const data = await engine<EngineAsk>("/v2/ask", { person: person(c), topic, months: 12 }, 8000);
   return (await q<QuestionRow>(
     `insert into questions(id, cosmic_id, anon_id, user_id, topic, question, data) values ($1,$2,$3,$4,$5,$6,$7) returning *`,
@@ -64,17 +70,17 @@ export async function myPeople(base: "/ask" | "/decide", extra = ""): Promise<Pe
   return skies.map((s) => ({ id: s.id, nick: s.nick, sub: `${s.rashi} · ${s.nakshatra}`, href: `${base}?c=${s.id}${extra}` }));
 }
 
-/** This person's questions and reports (for /ask, /decide and /me). */
+/** This person's questions and reports (for "My profile", /me). */
 export async function myQuestions(limit = 20) {
   const [anon, user] = await Promise.all([anonId(false), getServerUser().catch(() => null)]);
-  if (!anon && !user) return [];
+  if (!user) return []; // saved readings are listed for a signed-in person only (owner, 19 Dec)
   return q<{ id: string; nick: string; topic: TopicKey; question: string; paid: boolean }>(
     `select x.id, c.nick, x.topic, x.question, x.paid from questions x join cosmic_ids c on c.id = x.cosmic_id
       where x.anon_id = $1 or (x.user_id is not null and x.user_id = $2) order by x.created_at desc limit ${limit}`, [anon ?? "-", user?.id ?? null]);
 }
 export async function myDecisions(limit = 20) {
   const [anon, user] = await Promise.all([anonId(false), getServerUser().catch(() => null)]);
-  if (!anon && !user) return [];
+  if (!user) return [];
   return q<{ id: string; nick: string; start_ym: string; paid: boolean }>(
     `select x.id, c.nick, x.start_ym, x.paid from decisions x join cosmic_ids c on c.id = x.cosmic_id
       where x.anon_id = $1 or (x.user_id is not null and x.user_id = $2) order by x.created_at desc limit ${limit}`, [anon ?? "-", user?.id ?? null]);

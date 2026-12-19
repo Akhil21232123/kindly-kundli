@@ -1,5 +1,5 @@
 /**
- * "My skies": everything this person made, from the database: their Rashi Patras, Year-ahead readings and matches.
+ * "My profile" (signed in only): everything this person made, from the database: their Rashi Patras, Year-ahead readings and matches.
  * Found by this device's anon cookie, plus the signed-in account (Google) so it follows them across phones.
  */
 import { CosmicLoader } from "@/components/loader/CosmicLoader";
@@ -21,12 +21,12 @@ import { ambassadorPanel } from "@/lib/ambassador";
 import { myDecisions, myQuestions } from "@/lib/ask/server";
 import { TOPIC_TITLE } from "@/lib/ask/topics";
 
-export const metadata: Metadata = { title: "My skies", robots: { index: false } };
+export const metadata: Metadata = { title: "My profile", robots: { index: false } };
 
 type Props = { searchParams: Promise<{ auth?: string }> };
 
 export default function Page({ searchParams }: Props) {
-  return <Suspense fallback={<CosmicLoader kind="page" overlay={false} label="Gathering your skies" />}><Me searchParams={searchParams} /></Suspense>;
+  return <Suspense fallback={<CosmicLoader kind="page" overlay={false} label="Opening your profile" />}><Me searchParams={searchParams} /></Suspense>;
 }
 
 type Sky = { id: string; nick: string; nak: string; rashi: string; created_at: string };
@@ -44,6 +44,19 @@ async function Me({ searchParams }: Props) {
   const sp = await searchParams;
   const status = sp.auth === "ok" ? "ok" : sp.auth === "failed" ? "failed" : null;
   const [anon, user] = await Promise.all([anonId(false), getServerUser().catch(() => null)]);
+  // "My profile" is behind sign-in (owner, 19 Dec): a guest sees nothing saved, only the way in
+  if (!user) {
+    return (
+      <main className="me me--guest">
+        <div>
+          <Caption>My profile</Caption>
+          <Title size="l">Sign in to see your readings</Title>
+        </div>
+        <p className="me-lede">Your kundlis, year ahead, matches, questions and reports are kept in your account, so they open on any phone. Sign in with Google to see them.</p>
+        <AccountPanel email={null} signedIn={false} status={status} />
+      </main>
+    );
+  }
   const who = `(anon_id = $1 or (user_id is not null and user_id = $2))`;
   const args = [anon ?? "-", user?.id ?? null];
   const [skies, years, matches] = anon || user ? await Promise.all([
@@ -76,8 +89,8 @@ async function Me({ searchParams }: Props) {
   return (
     <main className="me">
       <div>
-        <Caption>{user ? "Saved to your account" : "Saved on this phone"}</Caption>
-        <Title size="l">My skies</Title>
+        <Caption>{user.email ? `Signed in as ${user.email}` : "Saved to your account"}</Caption>
+        <Title size="l">My profile</Title>
       </div>
       {empty && (
         <div className="me-empty">

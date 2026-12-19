@@ -108,6 +108,16 @@ export async function POST(req: Request) {
     throw e;
   }
 
+  // Intentional caching (owner, 19 Dec): the same two people entered again on this phone or account open the match
+  // already made (paid one first), so nothing is recomputed, no AI is spent and "My profile" doesn't fill with copies.
+  const [anon, user] = await Promise.all([anonId(true), getServerUser()]);
+  const same = (await q<{ id: string }>(
+    `select id from scans where (anon_id = $1 or (user_id is not null and user_id = $2)) and a_input <> '{}'::jsonb
+        and lower(a_nick) = lower($3) and lower(b_nick) = lower($4) and a_input = $5::jsonb and b_input = $6::jsonb and mode = $7
+      order by (paid or unlocked_tier is not null) desc, created_at desc limit 1`,
+    [anon, user?.id ?? null, v.a.nick, v.b.nick, JSON.stringify(v.a.input), JSON.stringify(v.b.input), modeOf(v.relationship)]).catch(() => []))[0];
+  if (same) return Response.json({ id: same.id, reused: true });
+
   let result;
   try {
     result = await astro.matchV2(v.a.input, v.b.input);
@@ -121,7 +131,6 @@ export async function POST(req: Request) {
     return Response.json({ error: "The stars timed out. Your details are still here.", retry: true }, { status: 502 });
   }
 
-  const [anon, user] = await Promise.all([anonId(true), getServerUser()]);
   const id = shortId(8);
   const ref = v.ref && /^[A-Za-z0-9]{6,16}$/.test(v.ref) ? v.ref : null;
   await q(

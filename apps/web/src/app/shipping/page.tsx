@@ -13,7 +13,7 @@ export default function Shipping() {
   return (
     <Prose kicker="Shipping and delivery" title="Delivered instantly, on screen." lede="Everything we sell is a digital report. Nothing is shipped, and there are no delivery charges." updated="16 December 2026">
       <Sec title="How you receive it">
-        <p>As soon as Razorpay confirms your payment (usually within seconds), the report opens on the same page. It is also kept in your account under <Link href="/me">My skies</Link>, so you can open it again on any phone you sign in on.</p>
+        <p>As soon as Razorpay confirms your payment (usually within seconds), the report opens on the same page. It is also kept in your account under <Link href="/me">My profile</Link>, so you can open it again on any phone you sign in on.</p>
         <ul>
           <li><b>Full match:</b> opens for both people on the shared match link.</li>
           <li><b>Your year ahead:</b> opens on your year ahead page.</li>

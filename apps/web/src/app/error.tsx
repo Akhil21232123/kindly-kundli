@@ -19,7 +19,7 @@ export default function Error({ retry }: { error: unknown; retry: () => void }) 
           onClick={() => { setBusy(true); retry(); window.setTimeout(() => setBusy(false), 4000); }}>
           <span>{busy ? "Trying again…" : "Try again"}</span><span aria-hidden className="f-btn__glyph">↺</span>
         </button>
-        <Link href="/me" className="f-btn f-btn--line">My skies <span aria-hidden>→</span></Link>
+        <Link href="/me" className="f-btn f-btn--line">My profile <span aria-hidden>→</span></Link>
         <Link href="/" className="f-btn f-btn--line">Home <span aria-hidden>→</span></Link>
       </div>
     </main>

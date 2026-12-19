@@ -10,7 +10,7 @@ export default function NotFound() {
       <p className="f-deva">शून्य</p>
       <h1 className="f-title f-title--l">This page drifted <em>out of orbit</em>.</h1>
       <p className="f-cap" style={{ fontSize: 16 }}>
-        The link may be old or mistyped. Everything you made is under <Link href="/me" style={{ textDecoration: "underline" }}>My skies</Link>.
+        The link may be old or mistyped. Everything you made is under <Link href="/me" style={{ textDecoration: "underline" }}>My profile</Link>.
       </p>
       <div className="mt-4 flex flex-col gap-3">
         <Link href="/?start=1" className="f-btn f-btn--solid">Make my kundli <span aria-hidden>→</span></Link>

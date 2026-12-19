@@ -1,7 +1,6 @@
 import "server-only";
 import { cookies } from "next/headers";
 import { getCosmicId, listMySkies } from "../cosmic";
-import { getProfile } from "./server";
 
 /** Daily Kalesh "whose day" cookie: `c:<skyId>` (one of my skies) or `r:<moon>[:<nakshatra>]` (picked / worked out). */
 export const DAILY_COOKIE = "aa_daily";
@@ -21,9 +20,8 @@ export async function dailyChoice(anon: string | null): Promise<DailyChoice | nu
   }
   m = /^r:(\d{1,2})(?::(\d{1,2}))?$/.exec(raw);
   if (m && +m[1] < 12) return { moon: +m[1], nak: m[2] != null && +m[2] < 27 ? +m[2] : null, who: null, skyId: null };
-  // Before the cookie existed: honour a rashi the person explicitly set (picked or worked out), never a derived one.
-  const p = anon ? await getProfile(anon, false) : null;
-  if (p && p.moon_sign_index !== null && (p.source === "pick" || p.source === "birth")) return { moon: p.moon_sign_index, nak: p.nakshatra_index, who: null, skyId: null, fromProfile: true };
+  // no silent fallback to an old saved rashi (owner, 19 Dec): without a choice in this visit, /daily asks first
+  void anon;
   return null;
 }
 

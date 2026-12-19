@@ -26,7 +26,7 @@ export default function Page() {
       </ul>
       <GiftStart />
       <Caption>Want your own instead? <Link href="/forecast">Your year ahead</Link></Caption>
-      <BtnLink href="/me" variant="text">Gifts you sent live in My skies</BtnLink>
+      <BtnLink href="/me" variant="text">Gifts you sent live in My profile</BtnLink>
       <EntertainmentNote />
     </main>
   );

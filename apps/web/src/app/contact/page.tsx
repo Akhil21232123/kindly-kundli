@@ -20,7 +20,7 @@ export default function Contact() {
         <ul>
           <li><b>Refunds:</b> reports are digital and open instantly, so there are no refunds once unlocked. <Link href="/refunds">Cancellation and refund policy</Link>.</li>
           <li><b>Paid but it didn&apos;t open:</b> refresh the page once, then email us; we unlock it or return the payment. Charged twice? Email us and we return the extra charge.</li>
-          <li><b>Lost a reading:</b> sign up with Google and open <Link href="/me">My skies</Link>; skies made on this phone move into your account.</li>
+          <li><b>Lost a reading:</b> sign up with Google and open <Link href="/me">My profile</Link>; skies made on this phone move into your account.</li>
           <li><b>A reading looks wrong:</b> check the birth time and city first (tap Edit on your sky). <Link href="/how-we-calculate">How we calculate</Link>.</li>
           <li><b>Delete my data:</b> email us from your account&apos;s email. <Link href="/privacy#rights">Your rights</Link>.</li>
         </ul>

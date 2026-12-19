@@ -8,7 +8,7 @@ import { PersonSwitch } from "@/components/cosmic/PersonSwitch";
 import { BtnLink, EntertainmentNote, Title } from "@/components/film";
 import { CosmicLoader } from "@/components/loader/CosmicLoader";
 import { Go } from "@/components/ux/Go";
-import { myPeople, myQuestions } from "@/lib/ask/server";
+import { myPeople } from "@/lib/ask/server";
 import { isTopic, TOPIC_TITLE, TOPICS } from "@/lib/ask/topics";
 import { getCosmicId } from "@/lib/cosmic";
 import { ID_RE } from "@/lib/features/input";
@@ -45,7 +45,6 @@ async function Ask({ searchParams }: SP) {
   if (sp.new === "1" || sp.pick === "1") {
     return <main className="contents"><AskWho items={people} form={sp.new === "1" || !people.length} base="/ask" title="Whose question?" deva="एक सवाल" extra={extra} /></main>;
   }
-  const mine = await myQuestions(10);
   const start = people.length ? "/ask?pick=1" : "/ask?new=1";
   return (
     <main className="ak-land duo f-grain">
@@ -77,14 +76,6 @@ async function Ask({ searchParams }: SP) {
         </div>
         <p className="ak-note">We don&apos;t answer questions about health, death, pregnancy, gambling or stocks, court cases, or what another person thinks. We&apos;ll suggest a better way to ask.</p>
       </section>
-      {mine.length > 0 && (
-        <section className="ak-land-sec" aria-labelledby="ak-mine">
-          <h2 id="ak-mine" className="ak-bh">Your questions</h2>
-          <div className="ps-list ak-mine">
-            {mine.map((m) => <Link key={m.id} href={`/ask/${m.id}`} className="ps-row"><b>{m.question}</b><span>{m.nick} · {TOPIC_TITLE[m.topic]} · {m.paid ? "Answered" : "Preview"}</span></Link>)}
-          </div>
-        </section>
-      )}
       <section className="ak-land-sec ak-upsell">
         <h2 className="ak-bh">Facing more than one big decision?</h2>
         <p>The Big Decisions report reads career, studies, relationships and marriage timing, money habits and where to live, for the next 24 months, with your best months for big moves and simple remedies.</p>

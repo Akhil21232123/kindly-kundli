@@ -18,7 +18,7 @@ export function PairNext({ checkId }: { checkId: string }) {
     [`/id/${me.id}/add`, "Match with someone else", "New person or relationship"],
     [me.yearId ? `/forecast/${me.yearId}` : `/forecast/new?c=${me.id}`, "Your year ahead", "Month by month"],
     ["/daily", "Daily Kalesh", "Today's meter"],
-    ["/me", "My skies", "Everything you made"],
+    ["/me", "My profile", "Everything you made"],
   ] : [
     ["/?start=1", "Make my own kundli", "Free"],
     ["/check", "Kundli milan for me", "Two skies, one receipt"],

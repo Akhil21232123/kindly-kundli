@@ -89,3 +89,6 @@
 .idc-prec::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
 .idc-prec--full { color: #E2C27A; border: 1px solid rgba(212, 175, 55, .45); background: rgba(212, 175, 55, .08); }
 .idc-prec--chandra { color: var(--text-secondary); border: 1px solid var(--border-default); background: rgba(255, 255, 255, .03); }
+.fh-acct-t { display: none; }
+.me--guest { max-width: 520px; }
+.me-lede { font-size: 16px; line-height: 1.55; color: var(--text-secondary); margin: 0; }

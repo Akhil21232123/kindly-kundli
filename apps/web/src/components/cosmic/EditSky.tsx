@@ -1,7 +1,7 @@
 "use client";
 /**
  * Owner's "Wrong name or details? Edit": opens the landing form pre-filled with this sky's details (through the
- * form's own session draft), so the person fixes one field and rewinds again. The old sky stays in My skies.
+ * form's own session draft), so the person fixes one field and rewinds again. The old sky stays in My profile.
  */
 import { useRouter } from "next/navigation";
 import { startNav } from "@/components/ux/NavProgress";

@@ -24,7 +24,20 @@ const CHECK = {
   b: { nick: "Arjun", dob: "2000-11-02", time: null, place_id: 1275339 },
   hide_names: false, consent: true,
 };
-const newCheck = async (over = {}) => (await api("/api/check", { method: "POST", body: JSON.stringify({ ...CHECK, ...over }) })).body.id;
+// a fresh pair each call: the same two people typed again open the match already made (intentional caching, 19 Dec)
+let n = 0;
+const newCheck = async (over = {}) => {
+  const tag = `${Date.now().toString(36)}${n++}`.replace(/\d/g, (d) => "abcdefghij"[+d]); // letters only: the free result must hold no digits
+  const body = { ...CHECK, a: { ...CHECK.a, nick: `Riya ${tag}` }, b: { ...CHECK.b, nick: `Arjun ${tag}` }, ...over };
+  return (await api("/api/check", { method: "POST", body: JSON.stringify(body) })).body.id;
+};
+
+test("same two people typed again open the same match (no recompute)", { skip }, async () => {
+  const a = (await api("/api/check", { method: "POST", body: JSON.stringify(CHECK) })).body.id;
+  const b = await api("/api/check", { method: "POST", body: JSON.stringify(CHECK) });
+  assert.equal(b.body.id, a);
+  assert.equal(b.body.reused, true);
+});
 /** v4 invite path: both people have a Cosmic ID, so the bundle (both 2027s) is on offer (QA v4 S3). */
 const newPairCheck = async () => {
   const a = (await api("/api/id", { method: "POST", body: JSON.stringify({ nick: "Riya", birth_date: "1999-05-14", birth_time: "08:30", place_id: 1273294 }) })).body.id;

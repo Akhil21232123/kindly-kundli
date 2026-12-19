@@ -115,7 +115,7 @@ export function GroupLeave({ id }: { id: string }) {
   if (!ask) return <Btn variant="text" onClick={() => setAsk(true)}>Remove me from this group</Btn>;
   return (
     <Panel className="cr-confirm">
-      <p>Your sky leaves the group and the web. Matches you already opened stay in My skies.</p>
+      <p>Your sky leaves the group and the web. Matches you already opened stay in My profile.</p>
       <Btn block variant="line" busy={busy} onClick={() => void go()}>Yes, remove me</Btn>
       <Btn variant="text" onClick={() => setAsk(false)}>Stay</Btn>
     </Panel>

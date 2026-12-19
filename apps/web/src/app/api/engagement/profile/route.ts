@@ -26,7 +26,9 @@ export async function POST(req: Request) {
   if (!rateLimit("eprof:" + anon, 10, 60_000)) return Response.json({ error: "Slow down." }, { status: 429 });
   const b = Body.safeParse(await req.json().catch(() => null));
   if (!b.success) return Response.json({ error: "Check the details." }, { status: 400 });
-  const remember = async (v: string) => (await cookies()).set(DAILY_COOKIE, v, { httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production", maxAge: 60 * 60 * 24 * 365, path: "/" });
+  // a guest's choice lasts until the browser closes (owner, 19 Dec: details first every visit); signed in, a year
+  const signedIn = !!(await getServerUser().catch(() => null));
+  const remember = async (v: string) => (await cookies()).set(DAILY_COOKIE, v, { httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production", ...(signedIn ? { maxAge: 60 * 60 * 24 * 365 } : {}), path: "/" });
   if ("city" in b.data) {
     // which city the day is computed for (sunrise, Rahu Kaal, choghadiya); null = back to the default
     const jar = await cookies();

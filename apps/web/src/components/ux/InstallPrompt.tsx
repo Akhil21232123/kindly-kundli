@@ -2,7 +2,7 @@
 /* eslint-disable @next/next/no-img-element */
 /**
  * "Add to home screen", offered ONCE ever (no nagging): right after a Daily check-in, or on a second visit (another
- * day's session) after a quiet moment on home, Daily or My skies. Never on a first visit, never over a payment or a
+ * day's session) after a quiet moment on home, Daily or My profile. Never on a first visit, never over a payment or a
  * result. Dismissing (or seeing it once) hides it for good. Android/desktop Chrome: the browser's own install
  * (beforeinstallprompt). iPhone Safari: a one-line how-to. Other browsers: nothing.
  */

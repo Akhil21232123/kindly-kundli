@@ -6,7 +6,7 @@
  * backdrop and any tap on a link. Taps get instant feedback from NavProgress (layout).
  */
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, type MouseEvent } from "react";
 import { MENU, MENU_DEEP } from "@/lib/pricing";
 import { AccountChip, SIGNIN_EVENT } from "@/components/cosmic/SignupGate";
@@ -46,7 +46,7 @@ const MORE_NAV = [
 const MORE = [
   { href: "/numerology", name: "Numerology" },
   { href: "/decide", name: "Big Decisions report" },
-  { href: "/me", name: "My skies" },
+  { href: "/me", name: "My profile" },
   { href: "/gift", name: "Gift a year ahead" },
   { href: "/contact", name: "Help and contact" },
 ];
@@ -70,7 +70,6 @@ export function FilmHeader() {
       else setDailyNew(localStorage.getItem("aa:daily-seen") !== today);
     } catch { setDailyNew(false); }
   }, [path]);
-  const router = useRouter();
   useEffect(() => { setOpen(false); setMore(false); }, [path]);
   useEffect(() => {
     if (!more) return;
@@ -109,17 +108,15 @@ export function FilmHeader() {
   }, [open]);
   const here = (n: (typeof NAV)[number]) => (n.on(path) ? "page" : undefined);
   // Any tap on a link closes the drawer at once (a link to the page you're on doesn't change the path, so the effect
-  // above wouldn't). "My Chart" on the landing opens the birth form in place when this phone has no sky yet.
+  // above wouldn't). "My Chart" on the landing opens the birth form in place.
   const onLink = (e: MouseEvent) => {
     const a = (e.target as HTMLElement).closest("a");
     if (!a) return;
     setOpen(false);
     if (a.getAttribute("href") === "/chart" && path === "/" && !e.metaKey && !e.ctrlKey) {
+      // "My Chart" always starts from the birth details (owner, 19 Dec); saved charts live under "My profile"
       e.preventDefault();
-      fetch("/api/me/skies", { cache: "no-store" }).then((r) => r.json()).then((j: { skies?: unknown[] }) => {
-        if (j.skies?.length) router.push("/me");
-        else { window.dispatchEvent(new Event(NAV_CANCEL)); window.dispatchEvent(new Event(OPEN_FORM_EVENT)); }
-      }).catch(() => router.push("/chart"));
+      window.dispatchEvent(new Event(NAV_CANCEL)); window.dispatchEvent(new Event(OPEN_FORM_EVENT));
     }
   };
   const signIn = () => { setOpen(false); window.dispatchEvent(new Event(SIGNIN_EVENT)); };
@@ -158,7 +155,7 @@ export function FilmHeader() {
             {MORE.map((m) => (
               <li key={m.href}>
                 <Link href={m.href} aria-current={path === m.href ? "page" : undefined}>
-                  {m.name}{m.href === "/me" && <span className="f-cap">{acct?.user ? "In your account" : acct?.auth ? "Sign in to keep them" : "Saved on this phone"}</span>}
+                  {m.name}{m.href === "/me" && <span className="f-cap">{acct?.user ? "Your saved readings" : "Sign in to see your readings"}</span>}
                 </Link>
               </li>
             ))}

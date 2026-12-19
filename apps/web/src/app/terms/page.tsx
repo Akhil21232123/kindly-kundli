@@ -42,7 +42,7 @@ export default function Terms() {
       <Sec title="Gifts, referrals and credits">
         <ul>
           <li><b>Gift a year ahead:</b> the friend who opens your gift link gets their next year ahead in full. A gift can be used once, not on the buyer&apos;s own device. If a gift is refunded, the year it opened is locked again.</li>
-          <li><b>Referrals:</b> share your invite link from <Link href="/me#refer">My skies</Link>. When a friend you invited makes their first purchase, you each get one full-match credit. Credits are held for 24 hours and removed if that payment is returned. No self-referrals, one referral per person and device, and at most 10 credits a month.</li>
+          <li><b>Referrals:</b> share your invite link from <Link href="/me#refer">My profile</Link>. When a friend you invited makes their first purchase, you each get one full-match credit. Credits are held for 24 hours and removed if that payment is returned. No self-referrals, one referral per person and device, and at most 10 credits a month.</li>
           <li><b>Campus ambassadors</b> (<Link href="/ambassador">apply here</Link>) get a campus link that works exactly like a referral link, with the same rules and caps. Rewards are match credits; there is no cash or commission.</li>
           <li><b>Credits</b> (from referrals or the 3-match pack) unlock a full match. They have no cash value and can&apos;t be exchanged or transferred.</li>
         </ul>

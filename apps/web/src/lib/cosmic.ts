@@ -55,8 +55,12 @@ export async function getCosmicId(id: string): Promise<CosmicRow | null> {
 export type MySky = { id: string; nick: string; rashi: string; nakshatra: string; moon: number; nak: number; own: boolean; yearId: string | null };
 
 /** This phone's skies (anon cookie) plus the signed-in account's, newest first; one row per person (nick + nakshatra). */
+/**
+ * Saved skies to pick from. Only for a signed-in person (owner, 19 Dec): a guest always types the details first (the
+ * same details open the same sky again, see /api/id), and saved readings live under "My profile", behind sign-in.
+ */
 export async function listMySkies(anon: string | null, userId: string | null = null, limit = 12): Promise<MySky[]> {
-  if (!anon && !userId) return [];
+  if (!userId) return [];
   const rows = await q<MySky>(
     `select c.id, c.nick, c.chart->'moon'->>'rashi' as rashi, c.chart->'moon'->>'nakshatra' as nakshatra,
             (c.chart->'moon'->>'sign_index')::int as moon, (c.chart->'moon'->>'nakshatra_index')::int as nak, c.from_id is null as own,

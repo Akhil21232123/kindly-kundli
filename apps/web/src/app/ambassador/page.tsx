@@ -53,7 +53,7 @@ async function Body() {
       )}
       {link && <p className="cr-link">{link}</p>}
       {link && <AmbassadorShare link={link} />}
-      <BtnLink href="/me" variant="text">See it on My skies</BtnLink>
+      <BtnLink href="/me" variant="text">See it on My profile</BtnLink>
     </section>
   );
 }

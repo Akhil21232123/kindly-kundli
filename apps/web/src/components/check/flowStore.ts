@@ -60,8 +60,9 @@ export function restoreFlow() {
   try {
     // Back after a result (even after the result tab was reloaded) returns to the result link, not an empty form
     // (PRD 01 §6.4). Only the check id + names/first digit already on this device are kept; no birth details.
-    const d = JSON.parse(sessionStorage.getItem(DONE) || "null") as { at: number; resultId: string; resultSummary: FlowState["resultSummary"] } | null;
-    if (d && Date.now() - d.at < TTL) { setFlow({ phase: "done", resultId: d.resultId, resultSummary: d.resultSummary, started: true }); return; }
+    // (owner, 19 Dec: a finished match is not brought back here; /check always starts with an empty form, and the
+    // same two people typed again open their match from the database)
+    if (sessionStorage.getItem(DONE)) { sessionStorage.removeItem(DONE); sessionStorage.removeItem(KEY); return; }
     const s = JSON.parse(sessionStorage.getItem(KEY) || "null") as Saved | null;
     if (!s) return;
     if (Date.now() - s.at > TTL) { sessionStorage.removeItem(KEY); return; }
@@ -80,7 +81,7 @@ flowStore.subscribe(() => {
       if (s.phase === "done" && s.resultId) sessionStorage.setItem(DONE, JSON.stringify({ at: Date.now(), resultId: s.resultId, resultSummary: s.resultSummary }));
       else sessionStorage.removeItem(DONE);
     } catch { /* ignore */ }
-    if (s.phase === "done") return;
+    if (s.phase === "done") { try { sessionStorage.removeItem(KEY); } catch { /* ignore */ } return; }
     const any = s.a.nick || s.a.dob || s.a.city || s.b.nick || s.b.dob || s.b.city;
     try {
       if (!any) sessionStorage.removeItem(KEY);
