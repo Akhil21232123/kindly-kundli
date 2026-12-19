@@ -25,7 +25,7 @@ export async function Sample() {
         <Title size="m" as="h2"><span id="smp-t">See a real reading before you type anything</span></Title>
         <p className="hb-sub">Computed by our engine for a made-up birth, not a real person: <b>{SAMPLE_A.label}</b>. Your own reading is worked out the same way from your details.</p>
       </header>
-      <SampleTabs labels={["Rashi Patra", "Your 2027", "Kundli milan"]}>
+      <SampleTabs labels={["Rashi Patra", "Your year ahead", "Kundli milan"]}>
         <div className="smp-id">
           <KundliChart k={id.kundli} />
           <div className="smp-idcard">
@@ -45,14 +45,14 @@ export async function Sample() {
         </div>
         <div className="smp-year">
           <div>
-            <Caption tone="bright">The nine life areas in 2027</Caption>
-            <ul className="ya-grid smp-grid" aria-label="Strength of each life area in 2027 for the sample">
+            <Caption tone="bright">The nine life areas in the year ahead</Caption>
+            <ul className="ya-grid smp-grid" aria-label="Strength of each life area in the year ahead for the sample">
               {year.grid.map((a) => <li key={a.key} data-s={a.strength}><span>{a.title}</span><b>{a.word}</b></li>)}
             </ul>
-            <p className="smp-note">From Gochar (where Shani, Guru, Rahu and the rest move in 2027, counted from the birth Chandra), weighted by Ashtakavarga, inside the running Vimshottari dasha.</p>
+            <p className="smp-note">From Gochar (where Shani, Guru, Rahu and the rest move in the year ahead, counted from the birth Chandra), weighted by Ashtakavarga, inside the running Vimshottari dasha.</p>
           </div>
           {year.card && <AreaOpen a={year.card} />}
-          <BtnLink href="/2027" glyph="→">See my 2027</BtnLink>
+          <BtnLink href="/forecast" glyph="→">See my year ahead</BtnLink>
         </div>
         <div className="smp-match">
           <div className="smp-total">

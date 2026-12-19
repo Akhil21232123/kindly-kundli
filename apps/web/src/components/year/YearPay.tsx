@@ -70,10 +70,10 @@ export function YearPay({ product, targetId, price, title, perks, description, c
 
   return (
     <Panel as="section" className="yp" aria-labelledby="yp-t">
-      {unlocking && <CosmicLoader kind="unlock" note="Your full 2027 is being opened: nine life areas and twelve months." />}
+      {unlocking && <CosmicLoader kind="unlock" note="Your full year ahead is being opened: nine life areas and twelve months." />}
       <Caption tone="bright">One-time unlock</Caption>
       <Title size="m" as="h2"><span id="yp-t">{title}</span></Title>
-      <ul className="yp-months" aria-label="Sealed until you unlock: all twelve months of 2027">
+      <ul className="yp-months" aria-label="Sealed until you unlock: all twelve months of the year ahead">
         {MONTHS.map((m, i) => <li key={m} style={{ ["--i" as string]: i }}><i aria-hidden="true" />{m}</li>)}
       </ul>
       <ul className="yp-perks">{perks.map((p) => <li key={p}>{p}</li>)}</ul>

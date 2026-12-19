@@ -19,8 +19,9 @@ v4 design ("Cinematic cosmic", the real sky rewound to your birth night): `docs/
 4. Payment unlock must be idempotent (`markPaid`) and verified by HMAC (client verify + webhook).
 5. No fake urgency, fake counters or fake reviews (India's 2023 dark-pattern guidelines). Social proof = real DB counts only.
 6. Roasts: no caste, religion, body, appearance or slur jokes. Varna koota labels are never displayed.
-7. Every result screen shows "For entertainment only". No health/money/marriage-outcome claims.
-8. Birth inputs auto-purge after 30 days (`purge_birth_inputs()`); nicknames only.
+7. Every generated reading ends with the small AI footer ("computed from your details, written with AI help, AI can make mistakes"). "For entertainment only" is retired (owner, 19 Dec) and `check-copy` fails the build if it returns. No health/money/marriage-outcome claims.
+8. Birth inputs auto-purge after 30 days (`purge_birth_inputs()`, numerology rows too). Full names are asked for (owner, 19 Dec), but public share cards show the first name only (`publicName`), and names never go to the AI.
+10. No literal years in copy (owner, 19 Dec): say "the year ahead". The forecast year lives only in `lib/year/when.ts`; `scripts/check-copy.mjs` enforces it in the build.
 9. Smallest correct change. Don't refactor unrelated code.
 
 ## Run locally

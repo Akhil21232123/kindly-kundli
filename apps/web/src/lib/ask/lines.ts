@@ -23,12 +23,17 @@ export const HOUSE_AREA: Record<number, string> = {
 export const ORD = (n: number) => `${n}${n === 1 ? "st" : n === 2 ? "nd" : n === 3 ? "rd" : "th"}`;
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 
-/** "2027-06" → "June 2027". */
-export const monthName = (ym: string) => `${MONTHS[Number(ym.slice(5, 7)) - 1]} ${ym.slice(0, 4)}`;
+const idx = (ym: string) => Number(ym.slice(0, 4)) * 12 + Number(ym.slice(5, 7)) - 1;
+const nowIdx = () => { const d = new Date(Date.now() + 5.5 * 3600_000); return d.getUTCFullYear() * 12 + d.getUTCMonth(); };
+/** "YYYY-06" → "June" inside the coming twelve months (no year number needed, owner 19 Dec: year-agnostic copy);
+ *  further out, "June YYYY" so a 24-month window stays unambiguous. */
+export const monthName = (ym: string) => {
+  const i = idx(ym), n = nowIdx(), m = MONTHS[Number(ym.slice(5, 7)) - 1];
+  return i >= n && i < n + 12 ? m : `${m} ${ym.slice(0, 4)}`;
+};
 /** Month names only ("June"), for checking that a text names a month. */
 export const monthWord = (ym: string) => MONTHS[Number(ym.slice(5, 7)) - 1];
-const idx = (ym: string) => Number(ym.slice(0, 4)) * 12 + Number(ym.slice(5, 7)) - 1;
-/** ["2027-02","2027-03","2027-04","2027-09"] → "February to April 2027 and September 2027". */
+/** ["YYYY-02","YYYY-03","YYYY-04","YYYY-09"] → "February to April and September". */
 export function span(yms: string[]): string {
   if (!yms.length) return "";
   const s = [...yms].sort((a, b) => idx(a) - idx(b));
@@ -37,7 +42,7 @@ export function span(yms: string[]): string {
   const part = (r: string[]) => {
     if (r.length === 1) return monthName(r[0]);
     const a = r[0], b = r[r.length - 1];
-    return a.slice(0, 4) === b.slice(0, 4) ? `${monthWord(a)} to ${monthName(b)}` : `${monthName(a)} to ${monthName(b)}`;
+    return a.slice(0, 4) === b.slice(0, 4) || monthName(a) === monthWord(a) ? `${monthWord(a)} to ${monthName(b)}` : `${monthName(a)} to ${monthName(b)}`;
   };
   const parts = runs.map(part);
   return parts.length === 1 ? parts[0] : `${parts.slice(0, -1).join(", ")} and ${parts[parts.length - 1]}`;
@@ -133,7 +138,7 @@ export function evidenceText(e: Evidence, x?: Explain): string {
 }
 
 const SUPPORT_PLAIN = (b?: number) => b == null ? "" : b >= 5 ? "strong" : b === 4 ? "average" : "thin";
-/** "from January to June 2027", "in June 2027", "in January 2027 and July to November 2027". */
+/** "from January to June", "in June", "in January and July to November". */
 export const whenPhrase = (yms: string[]) => { const t = span(yms); return /^[\w ]+ to [\w ]+$/.test(t) && !t.includes(" and ") ? `from ${t}` : `in ${t}`; };
 function plainEvidence(e: Evidence, x: Explain): string {
   const g = e.graha ? x.g(e.graha) : "";

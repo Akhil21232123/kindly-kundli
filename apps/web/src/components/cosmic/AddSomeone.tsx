@@ -54,7 +54,7 @@ export function AddSomeone({ id, nick, who }: { id: string; nick: string; who?: 
       </div>
       {mode === "link" ? (
         <Panel className="hf-form">
-          <p>They open it, rewind their own sky (free), and you both see the match. Their birth details stay private from you, and yours from them.</p>
+          <p>They open it, make their own kundli (free), and you both see the match. Their birth details stay private from you, and yours from them.</p>
           <p className="add-link">{url}</p>
           <Btn block glyph="↗" onClick={share}>{copied ? "Copied" : "Share the link"}</Btn>
           <a className="f-btn f-btn--line f-btn--block" href={`https://wa.me/?text=${encodeURIComponent(msg)}`} target="_blank" rel="noopener noreferrer"><span>Send on WhatsApp</span><span className="f-btn__glyph" aria-hidden="true">→</span></a>
@@ -65,7 +65,7 @@ export function AddSomeone({ id, nick, who }: { id: string; nick: string; who?: 
           {err && !err.field && <p className="hf-error" role="alert">{err.msg}</p>}
           <Btn type="submit" block glyph="→" busy={busy}>Match our skies</Btn>
           {busy && <CosmicLoader kind="match" names={[nick, p.nick.trim() || "them"]} />}
-          <Caption className="hf-notice">Only add someone who&apos;d be fine with it · Nicknames only · Auto-delete in 30 days</Caption>
+          <Caption className="hf-notice">Only add someone who&apos;d be fine with it · Auto-delete in 30 days</Caption>
         </Panel>
       )}
     </div>

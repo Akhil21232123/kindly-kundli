@@ -41,7 +41,7 @@ export type FreeResult = {
   ai: boolean;
   /** Real-sky data for the pair scene; null for older checks (the page falls back to a live sky). */
   sky: { a: SkyChart; b: SkyChart; ayanamsa: number | null } | null;
-  /** The ₹69 bundle ("both 2027s") is only offered when both people have their own Cosmic ID (QA v4 S3). */
+  /** The ₹69 bundle ("both years ahead") is only offered when both people have their own Cosmic ID (QA v4 S3). */
   bundleOk: boolean;
   /** Up to three true teasers from cross-chart contacts (pairHooks): no score, no koota, no digits. */
   hooks: { text: string; chapter: string }[];

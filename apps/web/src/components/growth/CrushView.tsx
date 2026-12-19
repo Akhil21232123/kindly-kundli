@@ -50,7 +50,7 @@ export function CrushView({ id, s, skies = [] }: { id: string; s: CrushState; sk
     <div className="hf-mid f-in">
       <Title size="l">{t}</Title>
       <p className="yh-line" style={{ margin: 0 }}>{line}</p>
-      <BtnLink href="/?start=1" block glyph="↺">Rewind my own sky</BtnLink>
+      <BtnLink href="/?start=1" block glyph="↺">Make my own kundli</BtnLink>
     </div>
   );
 
@@ -110,7 +110,7 @@ export function CrushView({ id, s, skies = [] }: { id: string; s: CrushState; sk
         {err && !err.field && <p className="hf-error" role="alert">{err.msg}</p>}
         <Btn type="submit" block glyph="→" busy={busy === "accept"}>See our match</Btn>
         {busy === "accept" && <CosmicLoader kind="match" names={[p.nick.trim() || "you", who ?? "someone"]} />}
-        <Caption className="hf-notice">Nicknames only · Birth details auto-delete in 30 days</Caption>
+        <Caption className="hf-notice">Birth details auto-delete in 30 days</Caption>
       </Panel>
     );
   }

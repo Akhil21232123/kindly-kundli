@@ -102,11 +102,11 @@ export function Reassure({ items, className = "" }: { items: { icon: IconName; t
   );
 }
 
-/** "For entertainment only" — on every result screen (CLAUDE.md rule 7). */
+/** The quiet AI note on result screens (owner, 19 Dec: replaces the old entertainment line). */
 export function Disclaimer({ className = "" }: { className?: string }) {
   return (
     <p className={`t-legal mt-10 text-center text-muted ${className}`}>
-      For entertainment only. Not advice on health, money, relationships or marriage.
+      AstroApocalypse is AI and can make mistakes. Please double-check important things.
     </p>
   );
 }

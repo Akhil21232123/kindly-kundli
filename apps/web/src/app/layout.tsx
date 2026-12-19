@@ -36,7 +36,7 @@ export const metadata: Metadata = {
   title: { default: "AstroApocalypse · your sky, rewound", template: "%s · AstroApocalypse" },
   description: SITE_DESCRIPTION,
   applicationName: "AstroApocalypse",
-  keywords: ["kundli milan", "kundli matching", "guna milan", "vedic astrology", "free kundli", "2027 horoscope", "rashifal today", "rahu kaal today", "choghadiya", "nakshatra", "sade sati", "jyotish"],
+  keywords: ["kundli milan", "kundli matching", "guna milan", "vedic astrology", "free kundli", "yearly horoscope", "rashifal today", "rahu kaal today", "choghadiya", "nakshatra", "sade sati", "jyotish"],
   openGraph: { title: "AstroApocalypse", description: "Real Vedic astrology from the sky you were born under, in plain English.", type: "website", siteName: "AstroApocalypse", locale: "en_IN" },
   twitter: { card: "summary_large_image" },
   appleWebApp: { capable: true, title: "AstroApocalypse", statusBarStyle: "black-translucent" },

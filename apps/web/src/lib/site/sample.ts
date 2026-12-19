@@ -11,6 +11,7 @@ import type { ChartV2, MatchV2 } from "@/lib/engine-types";
 import { ERA, GANA_HI, GRAHA_HI, NAK_DEVA, NAK_TITLE, RASHI_DEVA, YONI_HI } from "@/lib/copy/id-lines";
 import { composeAreas, type AreaCard, type EngineYear } from "@/lib/year/compose";
 import { buildMarksheet, type Marksheet } from "@/lib/check-view";
+import { FORECAST_YEAR } from "@/lib/year/when";
 
 /** Made-up births. Shown on the page with their details so people see input → output. */
 export const SAMPLE_A = { birth_date: "2001-03-12", birth_time: "07:40", place_id: 1269515, label: "12 Mar 2001, 7:40 am, Jaipur" };
@@ -33,7 +34,7 @@ export async function getSample(): Promise<Sample | null> {
   try {
     const [chart, { year }, match] = await Promise.all([
       engine<ChartV2>("/v2/chart", person(SAMPLE_A)),
-      engine<{ year: EngineYear }>("/v2/year", { person: person(SAMPLE_A), year: 2027 }, 8000),
+      engine<{ year: EngineYear }>("/v2/year", { person: person(SAMPLE_A), year: FORECAST_YEAR }, 8000),
       engine<MatchV2>("/v2/match", { a: person(SAMPLE_A), b: person(SAMPLE_B) }),
     ]);
     cacheLife("days");

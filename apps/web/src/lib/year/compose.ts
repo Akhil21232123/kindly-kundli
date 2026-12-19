@@ -1,5 +1,5 @@
 /**
- * Pure: engine /v2/year output + the user's answers → the "Your 2027" content. Free view vs full (paid) view are
+ * Pure: engine /v2/year output + the user's answers → the "Your year ahead" content. Free view vs full (paid) view are
  * separated here so the server can send only what's unlocked. The answers only choose EMPHASIS (which graha leads a
  * month's lines); the maths never changes. Every string here is computed-fact wording (lines.ts): the AI reading
  * (writer/year.ts) fills `headline` / `line`; when it can't, the page shows these fact lines instead.
@@ -29,6 +29,8 @@ export type EngineYear = {
   areas_version?: number; areas?: EngineArea[]; travel?: EngineTravel;
 };
 export type Answers = { focus: keyof typeof FOCUS_HOUSES; status?: string; life?: string; lesson?: string };
+/** The year is made straight from birth details now (owner, 19 Dec: no questions); old rows keep their answers. */
+export const NO_ANSWERS: Answers = { focus: "whole" };
 
 const WEIGHT: Record<string, number> = { Saturn: 3, Jupiter: 3, Rahu: 2, Ketu: 1.5, Mars: 1.5, Sun: 1, Venus: 1, Mercury: 1 };
 const fmt = (iso: string) => { const [, m, d] = iso.split("-").map(Number); return `${d} ${MONTH_NAMES[m - 1].slice(0, 3)}`; };
@@ -125,7 +127,7 @@ export function nowMonth(year: number, today = new Date()): Now {
 }
 
 export function composeYear(y: EngineYear, a: Answers, full: boolean, now: Now = nowMonth(y.year)): YearFree | YearFull {
-  const focus = FOCUS_HOUSES[a.focus] ?? FOCUS_HOUSES.self;
+  const focus = FOCUS_HOUSES[a.focus] ?? FOCUS_HOUSES.whole;
   const shaniFirst = new Set<number>();
   y.months.forEach((m, i) => { if (m.shani && (i === 0 || y.months[i - 1].shani !== m.shani)) shaniFirst.add(i); });
   const leads: (string | null)[] = [];
@@ -173,7 +175,7 @@ export function composeYear(y: EngineYear, a: Answers, full: boolean, now: Now =
   const defining = shaniPhase ? SHANI_LINE[shaniPhase].split(":")[0] : `${GRAHA_HI[big.g]} ${ORD(big.d.house)} from your Chandra (${HOUSE[big.d.house].area})`;
   const shape = `A ${BAND_WORD[y.year_band].toLowerCase()} year, shaped by ${defining}. Best month ${MONTH_NAMES[y.best_month - 1]}, toughest ${MONTH_NAMES[y.toughest_month - 1]}.`;
   const free: YearFree = {
-    year: y.year, band: y.year_band, word: BAND_WORD[y.year_band], headline: null, shape, focus: FOCUS_LABEL[a.focus] ?? FOCUS_LABEL.self,
+    year: y.year, band: y.year_band, word: BAND_WORD[y.year_band], headline: null, shape, focus: FOCUS_LABEL[a.focus] ?? FOCUS_LABEL.whole,
     themes, best: month(y.best_month - 1), toughest: month(y.toughest_month - 1),
     shani: shaniPhase ? SHANI_LINE[shaniPhase] : null, sadeSati: y.sade_sati.any,
     dasha: y.dasha.map((d) => ({ maha: GRAHA_HI[d.maha], antar: GRAHA_HI[d.antar], from: d.start, to: d.end })),

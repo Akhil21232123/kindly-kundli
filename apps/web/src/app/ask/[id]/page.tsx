@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { NextStep } from "@/components/ux/NextStep";
 import { connection } from "next/server";
 import { RowPay } from "@/components/ask/RowPay";
 import { AnswerView, AskTeaserCard, LockedOutline } from "@/components/ask/views";
@@ -55,9 +56,10 @@ async function Question({ params }: P) {
       )}
       <div className="ak-end">
         <BtnLink href={`/ask?c=${row.cosmic_id}`} variant="line" block glyph="+">Ask another question</BtnLink>
-        <BtnLink href="/decide" variant="text">Facing several big choices? The Big Decisions report</BtnLink>
+        {!row.paid && <BtnLink href="/decide" variant="text">Facing several big choices? The Big Decisions report</BtnLink>}
         <SavePrompt what="your question" />
       </div>
+      {row.paid && <NextStep from="ask" reportId={row.id} />}
       <EntertainmentNote />
     </main>
   );

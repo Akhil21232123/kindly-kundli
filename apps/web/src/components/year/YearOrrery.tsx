@@ -1,6 +1,6 @@
 "use client";
 /**
- * The 2027 intro: the real solar system fast-forwarding through 2027 (JPL elements), seen from above at a tilt.
+ * The 2027 intro: the real solar system fast-forwarding through the year ahead (JPL elements), seen from above at a tilt.
  * Shani, Guru and Mangal carry their live sidereal rashi as seen from Prithvi; the month ticks in mono. After the
  * sweep it keeps drifting very slowly. One still frame on reduced motion / Save-Data.
  */
@@ -10,7 +10,7 @@ import { clamp, easeInOut, win } from "@/components/sky/sky-math";
 import { SOLAR_HINDI, SOLAR_ORDER, helio, orbitDays, siderealFromEarth } from "@/components/sky/solar";
 import { detectTier } from "@/components/sky/SkyRenderer";
 
-const JD0 = 2461406.5; // 1 Jan 2027 00:00 UT
+const JD0 = 2461406.5; // 1 Jan of the forecast year, 00:00 UT (lib/year/when.ts)
 const MON = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
 const TONE: Record<string, string> = { Mercury: "201,196,186", Venus: "246,240,224", Earth: "169,184,214", Mars: "214,128,96", Jupiter: "230,214,186", Saturn: "222,204,160" };
 const SIZE: Record<string, number> = { Mercury: 1.8, Venus: 2.6, Earth: 3, Mars: 2.4, Jupiter: 5.2, Saturn: 4.6 };
@@ -74,7 +74,7 @@ export function YearOrrery({ highlight }: { highlight?: number }) {
       }
       if (mon.current) {
         const m = Math.min(11, Math.floor(k * 12 - 1e-6));
-        mon.current.textContent = t < 0.3 ? "1 JAN 2027" : t >= SWEEP ? "2027 · ALL TWELVE MONTHS" : `${MON[Math.max(0, m)]} 2027${highlight === m + 1 ? " · YOUR BEST MONTH" : ""}`;
+        mon.current.textContent = t < 0.3 ? "1 JAN" : t >= SWEEP ? "ALL TWELVE MONTHS" : `${MON[Math.max(0, m)]}${highlight === m + 1 ? " · YOUR BEST MONTH" : ""}`;
       }
       const vg = ctx.createRadialGradient(w / 2, h / 2, Math.min(w, h) * .3, w / 2, h / 2, Math.max(w, h) * .75);
       vg.addColorStop(0, "rgba(0,0,0,0)"); vg.addColorStop(1, "rgba(0,0,0,.5)"); ctx.fillStyle = vg; ctx.fillRect(0, 0, w, h);

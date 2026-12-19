@@ -21,7 +21,7 @@ const KOOTAS: [string, number, string][] = [
 
 const TOC = [
   ["ephemeris", "Drik Ganita"], ["lahiri", "Sidereal · Lahiri"], ["houses", "Houses"],
-  ["guna-milan", "Guna Milan"], ["beyond", "Dashas, drishti, navamsa"], ["gochar", "Your 2027: Gochar"], ["birth-time", "No birth time"],
+  ["guna-milan", "Guna Milan"], ["beyond", "Dashas, drishti, navamsa"], ["gochar", "Your year ahead: Gochar"], ["birth-time", "No birth time"],
   ["validation", "Validation"], ["ai", "Where AI comes in"],
 ];
 
@@ -67,7 +67,7 @@ export default function HowWeCalculate() {
         </ul>
       </Sec>
 
-      <Sec id="gochar" title="6. Your 2027: Gochar from your Chandra">
+      <Sec id="gochar" title="6. Your year ahead: Gochar from your Chandra">
         <p>The year ahead is read the classical way, by <b>Gochar</b>: where each graha moves, counted from your birth Chandra. Some houses are good for a graha and some are testing (as Phaladeepika lists them). A good move can be blocked by <b>vedha</b>: another graha sitting in its blocking house. Then your own <b>Ashtakavarga</b> (support points from your birth chart) weighs each move: 5 or more points in that rashi gives more, under 4 gives less.</p>
         <p><b>Sade Sati</b> is Shani in the 12th, 1st and 2nd house from your Chandra: about seven and a half years, in three phases. <b>Dhaiya</b> is Shani 4th (Kantaka Shani) or 8th (Ashtama Shani) from your Chandra, about two and a half years each. With a birth time, we also mark the months when Guru and Shani both touch the same house from your lagna (the double transit). Your Mahadasha, Antardasha and, in the paid months, Pratyantardasha are listed for every month.</p>
       </Sec>
@@ -84,7 +84,7 @@ export default function HowWeCalculate() {
         <p>Our engine does all the maths, the same way every time: the same details always give the same score. An AI model only explains those computed facts in plain English. It never calculates astrology. Every line it writes must point to the facts it is based on, or it is thrown out. It never sees names or birth details. If the AI is not available, you see the computed facts themselves, clearly labelled, never a pre-written paragraph. See <Link href="/privacy#ai">privacy</Link>.</p>
       </Sec>
 
-      <p className="pz__disc">For entertainment only. Real astrology maths, but not advice on health, money, relationships or marriage. <Link href="/">Run the maths on us</Link>.</p>
+      <p className="pz__disc">Real astrology maths, written up with AI help. AI can make mistakes, so double-check anything important. <Link href="/">Run the maths on us</Link>.</p>
     </Prose>
   );
 }

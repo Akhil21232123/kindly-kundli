@@ -1,5 +1,5 @@
 /**
- * "My skies": everything this person made, from the database: their Rashi Patras, 2027 readings and matches.
+ * "My skies": everything this person made, from the database: their Rashi Patras, Year-ahead readings and matches.
  * Found by this device's anon cookie, plus the signed-in account (Google) so it follows them across phones.
  */
 import { CosmicLoader } from "@/components/loader/CosmicLoader";
@@ -71,8 +71,8 @@ async function Me({ searchParams }: Props) {
       </div>
       {empty && (
         <div className="me-empty">
-          <p>Nothing here yet. Your Rashi Patra, your 2027 and your matches show up here once you make them.</p>
-          <BtnLink href="/?start=1" block glyph="↺">Rewind my sky</BtnLink>
+          <p>Nothing here yet. Your Rashi Patra, your year ahead and your matches show up here once you make them.</p>
+          <BtnLink href="/?start=1" block glyph="↺">Make my kundli</BtnLink>
         </div>
       )}
       {skies.length > 0 && (
@@ -81,8 +81,8 @@ async function Me({ searchParams }: Props) {
         </section>
       )}
       {years.length > 0 && (
-        <section className="me-sec"><h2 className="f-title f-title--s">2027 readings</h2>
-          {years.map((y) => <Link key={y.id} href={`/2027/${y.id}`} className="me-row"><b>{y.nick}&apos;s 2027</b><span>{y.paid ? "All 12 months" : "Preview"}</span></Link>)}
+        <section className="me-sec"><h2 className="f-title f-title--s">Year-ahead readings</h2>
+          {years.map((y) => <Link key={y.id} href={`/forecast/${y.id}`} className="me-row"><b>{y.nick}&apos;s year ahead</b><span>{y.paid ? "All 12 months" : "Preview"}</span></Link>)}
         </section>
       )}
       {questions.length > 0 && (
@@ -115,8 +115,8 @@ async function Me({ searchParams }: Props) {
         </section>
       )}
       <section className="me-sec">{gifts.length > 0 && <h2 className="f-title f-title--s">Gifts</h2>}
-        {gifts.map((g) => <Link key={g.id} href={`/gift/${g.id}`} className="me-row"><b>A 2027 you gifted</b><span>{g.redeemed_at ? "Opened" : "Not opened yet"}</span></Link>)}
-        <Link href="/gift" className="me-row"><b>Gift someone their 2027</b><span>All twelve months, for a friend →</span></Link>
+        {gifts.map((g) => <Link key={g.id} href={`/gift/${g.id}`} className="me-row"><b>A year ahead you gifted</b><span>{g.redeemed_at ? "Opened" : "Not opened yet"}</span></Link>)}
+        <Link href="/gift" className="me-row"><b>Gift someone their year ahead</b><span>All twelve months, for a friend →</span></Link>
       </section>
       <ReferPanel link={code ? `${SITE_URL}/r/${code}` : null} stats={stats} credits={credits} />
       <AccountPanel email={user?.email ?? null} signedIn={!!user} status={status} />

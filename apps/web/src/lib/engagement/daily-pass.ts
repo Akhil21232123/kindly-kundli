@@ -40,7 +40,7 @@ export async function passRow(anon: string, userId: string | null, subject: stri
 }
 
 /**
- * "Your 2027 + 30-day Daily pass" (product year_daily, target = the years row): after payment, start the 30-day pass
+ * "Your year ahead + 30-day Daily pass" (product year_daily, target = the years row): after payment, start the 30-day pass
  * for that 2027's person from today (IST). The row points at the order (daily_passes.order_id), so the entitlement
  * above reads it through the paid order and a refund revokes it. Idempotent per order (unique order_id).
  */

@@ -70,7 +70,7 @@ function MiniKundli({ lit, grahas }: { lit: number; grahas: Record<number, strin
   );
 }
 
-/** A ringed planet bead (the 2027 timeline marker). */
+/** A ringed planet bead (the year-ahead timeline marker). */
 const Bead = () => (
   <svg viewBox="0 0 40 28" className="hd-bead" aria-hidden="true">
     <defs><radialGradient id="hd-bead" cx=".38" cy=".35"><stop offset="0" stopColor="#FFF3C4" /><stop offset=".55" stopColor="#E2B857" /><stop offset="1" stopColor="#8A6A1F" /></radialGradient></defs>
@@ -86,12 +86,12 @@ type Card = {
   key: string; badge: string; tag: string; href: string;
   chart: { lit: number; grahas: Record<number, string[]>; caption: string };
   visual?: ReactNode; wide?: ReactNode; topic?: ReactNode; title: string; sub?: ReactNode; text?: string;
-  chips: [string, string][]; foot?: ReactNode;
+  chips: [string, string][]; foot?: ReactNode; free?: boolean;
 };
 
 const CARDS: Card[] = [
   {
-    key: "year", badge: "2027 Forecast", tag: "Transit report", href: "/2027",
+    key: "year", badge: "Year Ahead", tag: "Transit report", href: "/forecast",
     chart: { lit: 10, grahas: { 10: ["श"], 4: ["गु"], 1: ["च"] }, caption: "Shani in your 10th" },
     visual: (
       <div className="hd-time" aria-hidden="true">
@@ -101,7 +101,7 @@ const CARDS: Card[] = [
       </div>
     ),
     topic: <>🪐 Shani transit · 10th house of work</>,
-    title: "May – Aug 2027: Major shift",
+    title: "May – Aug: Major shift",
     text: "Shani crosses your 10th house of work. Expect your career to ask for a big, slow decision…",
     chips: [["💼", "Career pivot"], ["⏳", "Shani's influence"], ["✦", "Long-term impact"]],
   },
@@ -129,7 +129,7 @@ const CARDS: Card[] = [
     chart: { lit: 10, grahas: { 10: ["श"], 11: ["गु", "बु"], 7: ["शु"], 9: ["मं"] }, caption: "Kundli & dasha chart" },
     wide: (
       <div className="hd-chat">
-        <p className="hd-you"><b>You:</b> Should I switch jobs in 2027?</p>
+        <p className="hd-you"><b>You:</b> Should I switch jobs in the year ahead?</p>
         <p className="hd-astro"><span aria-hidden="true">✦</span><span><b>Astro:</b> Your Mahadasha favours a move after March. Avoid…</span></p>
       </div>
     ),
@@ -146,6 +146,21 @@ const CARDS: Card[] = [
     sub: <>⏳ Active until after 6:00 PM · Pratyantar dasha: Chandra</>,
     text: "Keep big decisions for after 6 pm. Your best window for…",
     chips: [["🌙", "Chandra in 8th"], ["⏰", "After-6 PM window"], ["⚠️", "Hold big moves"]],
+  },
+  {
+    key: "numerology", badge: "Numerology", tag: "Ank jyotish", href: "/numerology", free: true,
+    chart: { lit: 1, grahas: { 1: ["बु"], 5: ["श"], 9: ["गु"] }, caption: "Numbers ruled by grahas" },
+    visual: (
+      <div className="hd-nums" aria-hidden="true">
+        {([["Mulank", 5, "Budh"], ["Bhagyank", 8, "Shani"], ["Name", 3, "Guru"]] as const).map(([k, n, g]) => (
+          <span key={k}><small>{k}</small><b>{n}</b><i>{g}</i></span>
+        ))}
+      </div>
+    ),
+    topic: <>✦ Chaldean name number · Business</>,
+    title: "Name check: friendly numbers",
+    text: "Your brand name totals 3 (Guru), a friend of your Mulank 5. Best launch dates add up to…",
+    chips: [["🔢", "Mulank 5"], ["🪐", "Bhagyank 8"], ["🏷️", "Name match"]],
   },
 ];
 
@@ -179,7 +194,9 @@ function Face({ c }: { c: Card }) {
         {c.text && <p className="hd-text">{c.text}<i aria-hidden="true" /></p>}
         <ul className="hd-chips">{c.chips.map(([e, t]) => <li key={t}><span aria-hidden="true">{e}</span>{t}</li>)}</ul>
         {c.foot && <p className="hd-foot">{c.foot}</p>}
-        <span className="hd-cta"><Lock /> Unlock full reading <span aria-hidden="true">→</span></span>
+        {c.free
+          ? <span className="hd-cta">Read my numbers, free <span aria-hidden="true">→</span></span>
+          : <span className="hd-cta"><Lock /> Unlock full reading <span aria-hidden="true">→</span></span>}
       </div>
     </>
   );

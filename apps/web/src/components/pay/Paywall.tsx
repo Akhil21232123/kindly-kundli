@@ -2,7 +2,7 @@
 /**
  * The pair paywall (docs/design-v4.md §4.7, docs/research/04-conversion.md §3–5). Plain and compliant: price shown
  * up front, one-time, no subscription, no auto-debit, no fake urgency or counters, and a plain decline path with no
- * roast voice. Match opens for BOTH people; the bundle adds both people's 2027; split pay and "send them the pay
+ * roast voice. Match opens for BOTH people; the bundle adds both people's year ahead; split pay and "send them the pay
  * link" are first-class. Every amount comes from lib/pricing.ts; the server charges its own price anyway.
  */
 import { CosmicLoader } from "@/components/loader/CosmicLoader";
@@ -160,9 +160,9 @@ export function Paywall({ checkId, names, pay, viaLink, bundleOk = false, teaser
                 {t === "bundle" && save > 0 && <span className="pw-opt__badge">Best value · save {rupees(save)}</span>}
                 <input type="radio" name={`${gid}-tier`} value={t} checked={tier === t}
                   onChange={() => { setTier(t); track("tier_select", { tier: t }, checkId); }} />
-                <span className="pw-opt__name">{t === "match" ? "Full match" : "Full match + both 2027s"}</span>
+                <span className="pw-opt__name">{t === "match" ? "Full match" : "Full match + both years ahead"}</span>
                 <span className="pw-opt__price">{t === "bundle" && <s className="pw-opt__was" aria-label={`${PRICE_TEXT.bundleSeparate} if bought separately`}>{PRICE_TEXT.bundleSeparate}</s>}{rupees(TIERS[t].paise)}</span>
-                <span className="pw-opt__sub">{t === "match" ? "Score, marksheet and report · opens for both of you" : "Everything in the match, plus each person's full Your 2027 (all 12 months)"}</span>
+                <span className="pw-opt__sub">{t === "match" ? "Score, marksheet and report · opens for both of you" : "Everything in the match, plus each person's full year ahead (all 12 months)"}</span>
               </label>
             ))}
           </fieldset>

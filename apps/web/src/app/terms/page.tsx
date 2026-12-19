@@ -19,8 +19,8 @@ export default function Terms() {
       <Sec title="Who we are and this agreement">
         <p>AstroApocalypse (the website and its pages) is run by <b>{BUSINESS_NAME}</b>, {BUSINESS_ADDRESS}. By using the site you agree to these terms and to our <Link href="/privacy">privacy policy</Link>. If you don&apos;t agree, please don&apos;t use it.</p>
       </Sec>
-      <Sec title="Entertainment only">
-        <p>Chart positions are computed with standard astronomical methods (see <Link href="/how-we-calculate">how we calculate</Link>), and readings follow classical Jyotish rules. They are interpretation, offered for entertainment. Nothing here is advice about health, money, legal matters, relationships or marriage. Please don&apos;t make real decisions based on it.</p>
+      <Sec title="What the readings are">
+        <p>Chart positions are computed with standard astronomical methods (see <Link href="/how-we-calculate">how we calculate</Link>), and readings follow classical Jyotish rules. They are interpretation, written up with the help of AI, and AI can make mistakes. Nothing here is professional advice about health, money, legal matters, relationships or marriage; for those, please talk to a qualified person.</p>
       </Sec>
       <Sec title="Who can use it">
         <p>The site is made for adults. If you&apos;re under 18, use it only with a parent or guardian&apos;s okay. When you enter someone else&apos;s birth details, you confirm they would be fine with a just-for-fun check. Nicknames are enough.</p>
@@ -41,7 +41,7 @@ export default function Terms() {
       </Sec>
       <Sec title="Gifts, referrals and credits">
         <ul>
-          <li><b>Gift a 2027:</b> the friend who opens your gift link gets their next 2027 in full. A gift can be used once, not on the buyer&apos;s own device. If a gift is refunded, the year it opened is locked again.</li>
+          <li><b>Gift a year ahead:</b> the friend who opens your gift link gets their next year ahead in full. A gift can be used once, not on the buyer&apos;s own device. If a gift is refunded, the year it opened is locked again.</li>
           <li><b>Referrals:</b> share your invite link from <Link href="/me#refer">My skies</Link>. When a friend you invited makes their first purchase, you each get one full-match credit. Credits are held for 24 hours and removed if that payment is returned. No self-referrals, one referral per person and device, and at most 10 credits a month.</li>
           <li><b>Campus ambassadors</b> (<Link href="/ambassador">apply here</Link>) get a campus link that works exactly like a referral link, with the same rules and caps. Rewards are match credits; there is no cash or commission.</li>
           <li><b>Credits</b> (from referrals or the 3-match pack) unlock a full match. They have no cash value and can&apos;t be exchanged or transferred.</li>

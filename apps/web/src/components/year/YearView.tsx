@@ -5,11 +5,11 @@ import type { MonthOut, YearFree, YearFull } from "@/lib/year/compose";
 import { Lock, YearAreas } from "./YearAreas";
 
 const RANK: Record<string, number> = { heavy: 0, testing: 1, mixed: 2, good: 3, strong: 4 };
-const fmt = (iso: string) => { const d = new Date(iso + "T00:00:00Z"); return d.toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }); };
+const fmt = (iso: string) => { const d = new Date(iso + "T00:00:00Z"); return d.toLocaleDateString("en-IN", { day: "numeric", month: "short", timeZone: "UTC" }); };
 
 export function YearStrip({ c }: { c: YearFree }) {
   return (
-    <figure className="ys" aria-label="The shape of your 2027, month by month">
+    <figure className="ys" aria-label="The shape of your year ahead, month by month">
       <svg viewBox="0 0 360 120" role="img" aria-hidden="true">
         <polyline fill="none" stroke="rgba(237,233,225,.35)" strokeWidth="1" points={c.strip.map((m, i) => `${15 + i * 30},${100 - RANK[m.band] * 20}`).join(" ")} />
         {c.strip.map((m, i) => {

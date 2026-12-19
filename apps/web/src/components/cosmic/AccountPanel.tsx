@@ -27,7 +27,7 @@ export function AccountPanel({ email, signedIn, status }: { email: string | null
   }
   return (
     <div className="me-acct">
-      <p className="me-acct__who">Sign in to keep your skies, 2027 and matches on every phone, and to open what you made on another one.</p>
+      <p className="me-acct__who">Sign in to keep your skies, forecasts and matches on every phone, and to open what you made on another one.</p>
       <Btn block glyph="G" busy={busy} onClick={async () => {
         setBusy(true); setErr(null);
         try { await signInWithGoogle("/me"); } catch { setErr("Google sign-in didn't open. Check your connection and try again."); setBusy(false); }

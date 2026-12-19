@@ -94,7 +94,7 @@ export function AccountChip() {
       <button type="button" className="fh-acct" onClick={() => setOpen(true)}>Sign in</button>
       <BottomSheet open={open} onClose={() => setOpen(false)} title="Sign in" maxHeight="70svh" className="ps-sheet">
         <div className="sg">
-          <p className="sg-lede">Keep your skies, your 2027 and your matches on every phone. Free.</p>
+          <p className="sg-lede">Keep your skies, your year ahead and your matches on every phone. Free.</p>
           <GoogleButton returnTo={here} onError={setErr} />
           {err && <p className="hf-error" role="alert">{err}</p>}
           <Caption className="sg-fine">Already made something here? It moves into your account. <Link href="/me" onClick={() => setOpen(false)}>My skies</Link></Caption>

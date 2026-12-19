@@ -1,5 +1,5 @@
 /**
- * "Your 2027" life areas (engine v6 `areas` + `travel`): plain-English wording of the computed facts. Pure, no I/O.
+ * "Your year ahead" life areas (engine v6 `areas` + `travel`): plain-English wording of the computed facts. Pure, no I/O.
  * Every sentence is a fixed mapping from an engine fact (the graha, the house it moves through counted from Chandra or
  * the lagna, good or testing by classical Gochar, Ashtakavarga support, vedha, the dasha lord's tie, the double transit).
  * The AI (writer/year.ts) writes the reading from the same facts; these lines are what shows when it can't.
@@ -63,6 +63,8 @@ export function focusArea(focus: string, status?: string): AreaKey {
 /** Free view opens two areas in full: the strongest one and the one matching their focus (next strongest if equal). */
 export function openAreas(areas: EngineArea[], focus: string, status?: string): AreaKey[] {
   const ranked = [...areas].sort((a, b) => RANK[b.strength] - RANK[a.strength] || b.score - a.score || AREA_ORDER.indexOf(a.key) - AREA_ORDER.indexOf(b.key));
+  // no chosen focus: simply the two strongest areas
+  if (focus === "whole") return ranked.slice(0, 2).map((a) => a.key);
   const f = focusArea(focus, status);
   const top = ranked.find((a) => a.key !== f)?.key;
   return [f, ...(top ? [top] : [])].filter((k) => areas.some((a) => a.key === k));
@@ -112,7 +114,7 @@ export function evidenceLine(e: AreaEvidence, named = new Set<string>(), dates =
     case "drishti": return `${g} looks at your ${h}, ${when}. Guru's look protects what it sees.`;
     case "karaka": return `${g} guides this area: it sits in your ${h}, a ${e.classically_good ? "good" : "testing"} place for it, ${when}.`;
     // dasha month spans only when `dates` (owner's paid view): with the nakshatra they would pin the birth Chandra
-    case "dasha": return `Your ${GRAHA_HI[e.graha!]} ${LEVEL[e.level!]} ${dates ? `runs ${when}` : "is running in 2027"}. ${GRAHA_HI[e.graha!]} ${andList((e.links ?? []).map(linkWords))}, so this area stays switched on.`;
+    case "dasha": return `Your ${GRAHA_HI[e.graha!]} ${LEVEL[e.level!]} ${dates ? `runs ${when}` : "is running in the year ahead"}. ${GRAHA_HI[e.graha!]} ${andList((e.links ?? []).map(linkWords))}, so this area stays switched on.`;
     case "double": return `Guru and Shani both touch your ${h}, ${when}. When both do that, the area becomes active (the "double transit").`;
   }
 }
@@ -153,11 +155,11 @@ const PLACE: Record<number, string> = {
 };
 
 const OPEN: Record<Strength, (t: string) => string> = {
-  strong: (t) => `${t} is one of your strongest areas in 2027.`,
-  good: (t) => `${t} looks good in 2027.`,
-  mixed: (t) => `${t} is mixed in 2027: real chances, with some slow stretches.`,
-  demanding: (t) => `${t} asks for patience in 2027.`,
-  quiet: (t) => `${t} is quiet in 2027: no big planet moves through it, so it runs on your own effort.`,
+  strong: (t) => `${t} is one of your strongest areas in the year ahead.`,
+  good: (t) => `${t} looks good in the year ahead.`,
+  mixed: (t) => `${t} is mixed in the year ahead: real chances, with some slow stretches.`,
+  demanding: (t) => `${t} asks for patience in the year ahead.`,
+  quiet: (t) => `${t} is quiet in the year ahead: no big planet moves through it, so it runs on your own effort.`,
 };
 
 /** Facts-only reading of one area: "What's possible" (2-4 sentences) and "Where you can succeed" (1-2). */
@@ -184,10 +186,10 @@ export function areaFallback(a: EngineArea, travelLine?: string, dates = true): 
 export function travelLine(t: EngineTravel): string {
   const w = (ms: number[]) => monthSpan(ms);
   const approx = t.approximate ? " (birth time unknown, so this is read from your Chandra and is less exact)" : "";
-  if (t.verdict === "abroad") return `Travel abroad: 2027 shows a real window, ${w(t.abroad_months)}${approx}.`;
-  if (t.verdict === "long") return `Long journeys: 2027 shows a window for a long trip, ${w(t.long_months)}. No clear window for going abroad this year${approx}.`;
-  if (t.verdict === "short") return `Mostly short trips in 2027, best ${w(t.short_months)}. No clear window for a long journey or going abroad${approx}.`;
-  return `Travel is quiet in 2027: no clear travel window shows up${approx}.`;
+  if (t.verdict === "abroad") return `Travel abroad: the year ahead shows a real window, ${w(t.abroad_months)}${approx}.`;
+  if (t.verdict === "long") return `Long journeys: the year ahead shows a window for a long trip, ${w(t.long_months)}. No clear window for going abroad this year${approx}.`;
+  if (t.verdict === "short") return `Mostly short trips in the year ahead, best ${w(t.short_months)}. No clear window for a long journey or going abroad${approx}.`;
+  return `Travel is quiet in the year ahead: no clear travel window shows up${approx}.`;
 }
 export const TRAVEL_WORD: Record<EngineTravel["verdict"], string> = { abroad: "Abroad window", long: "Long-trip window", short: "Short trips", quiet: "Quiet" };
 
@@ -267,7 +269,7 @@ const SHORT_PLAIN: Record<string, string> = {
   Saturn: "Shani, the planet of hard work", Rahu: "Rahu, the planet of big wants", Ketu: "Ketu, the planet of letting go",
 };
 const fromShort = (f?: string) => (f === "lagna" ? "your lagna" : "your Chandra");
-const when = (ms: number[]) => (ms.length === 12 ? "all through 2027" : `in ${monthSpan(ms)}`);
+const when = (ms: number[]) => (ms.length === 12 ? "all through the year ahead" : `in ${monthSpan(ms)}`);
 
 /** Evidence a hook can be built from, best first: pointing the area's way, time-bound moves before the dasha. */
 function hookEvidence(a: EngineArea): AreaEvidence[] {
@@ -303,7 +305,7 @@ function hookLine(e: AreaEvidence): string {
     case "inward": return `${cap(when(e.months))}, ${g}, moves through ${h}, the classic sign of ${e.house === 12 ? "ties to faraway places" : "long journeys and new teachers"}.`;
     case "drishti": return `${cap(when(e.months))}, Guru, the planet of growth, turns its protective look on ${h}.`;
     case "karaka": return `${cap(when(e.months))}, ${g} and the natural guide of this area, sits in ${h}, ${e.classically_good ? "a good place for it" : "a place that tests it"}.`;
-    case "dasha": return `Your ${GRAHA_HI[e.graha!]} ${LEVEL[e.level!]} is running in 2027, and ${GRAHA_HI[e.graha!]} ${andList((e.links ?? []).map(linkWords))}, so this area stays switched on.`;
+    case "dasha": return `Your ${GRAHA_HI[e.graha!]} ${LEVEL[e.level!]} is running in the year ahead, and ${GRAHA_HI[e.graha!]} ${andList((e.links ?? []).map(linkWords))}, so this area stays switched on.`;
     case "double": return `${cap(when(e.months))}, Guru and Shani both touch ${h}: the "double transit", the classic signal that an area switches on.`;
   }
 }
@@ -320,7 +322,7 @@ export function travelHook(t: EngineTravel): string | null {
     : tr?.double ? `Guru and Shani both touching your ${ORD(tr.double)} house`
       : tr?.graha ? `${GRAHA_HI[tr.graha]} moving through your ${ORD(tr.house!)} house from ${fromShort(tr.from)}` : "";
   const what = t.verdict === "abroad" ? "a real window to travel abroad" : "a window for a long journey";
-  return `Your 2027 does show ${what}${why ? `, and ${why} is what opens it` : ""}${t.approximate ? " (read from your Chandra, as the birth time is unknown)" : ""}.`;
+  return `Your year ahead does show ${what}${why ? `, and ${why} is what opens it` : ""}${t.approximate ? " (read from your Chandra, as the birth time is unknown)" : ""}.`;
 }
 
 /** Month teaser: the band and the graha that leads the month, with its house from Chandra (fact only). */

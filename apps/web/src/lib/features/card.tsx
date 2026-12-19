@@ -32,7 +32,7 @@ export async function featureCard(o: { fmt: "story" | "square"; tag: string; pat
           <div style={{ display: "flex", flexDirection: "column" }}>
             <div style={{ display: "flex", fontSize: 34, fontWeight: 800, color: P.lime }}>{o.cta}</div>
             <div style={{ display: "flex", fontSize: 32, color: P.secondary }}>{short}</div>
-            <div style={{ display: "flex", fontSize: 22, color: P.muted, marginTop: 8 }}>For entertainment only</div>
+            <div style={{ display: "flex", fontSize: 22, color: P.muted, marginTop: 8 }}>Real Vedic maths</div>
           </div>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={qr} width={big ? 220 : 170} height={big ? 220 : 170} style={{ borderRadius: 16 }} alt="" />

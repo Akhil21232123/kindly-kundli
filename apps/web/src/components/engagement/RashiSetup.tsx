@@ -11,6 +11,7 @@ import { useEffect, useRef, useState, useTransition } from "react";
 import { Btn, Caption } from "@/components/film";
 import { DateSegments } from "@/components/ds/DateSegments";
 import { CityCombobox, type City } from "@/components/ds/CityCombobox";
+import { BirthTime, CityTz } from "@/components/cosmic/BirthTime";
 import { RASHIS } from "@/lib/engagement/archetype";
 import { RASHI_DEVA } from "@/lib/copy/id-lines";
 import { postJSON } from "@/lib/net";
@@ -24,6 +25,7 @@ export default function RashiSetup({ skies = [], current, onSaved, who = "you" }
   const [nick, setNick] = useState("");
   const [dob, setDob] = useState("");
   const [time, setTime] = useState("");
+  const [noTime, setNoTime] = useState(false);
   const [city, setCity] = useState<City | null>(null);
   const [busy, setBusy] = useState<number | string | null>(null);
   const [err, setErr] = useState<{ field?: string; msg: string } | null>(null);
@@ -50,9 +52,10 @@ export default function RashiSetup({ skies = [], current, onSaved, who = "you" }
 
   async function decode(e: React.FormEvent) {
     e.preventDefault();
-    if (!nick.trim()) return setErr({ field: "nick", msg: who === "you" ? "Add a nickname (no full names needed)." : "Add a nickname for them." });
+    if (!nick.trim()) return setErr({ field: "nick", msg: who === "you" ? "Add your full name." : "Add their full name." });
     if (!dob) return setErr({ field: "dob", msg: "Add the birth date." });
-    if (!city) return setErr({ field: "place", msg: "Pick the birth city from the list." });
+    if (!city) return setErr({ field: "place", msg: "Pick the birth city from the list. Can't find it? Pick the nearest bigger town." });
+    if (!time && !noTime) return setErr({ field: "time", msg: "Add the birth time, or tick \"I don't know the exact time\"." });
     setBusy("birth"); setErr(null);
     const r = await postJSON<{ id: string }>("/api/id", { nick: nick.trim(), birth_date: dob, birth_time: time || null, place_id: city.id, place_name: city.label.split(",")[0] }, undefined, true);
     if (!r.ok) { setBusy(null); setErr({ field: typeof r.data.field === "string" ? r.data.field : undefined, msg: r.error }); return; }
@@ -76,20 +79,20 @@ export default function RashiSetup({ skies = [], current, onSaved, who = "you" }
       {mode === "birth" && (
         <form className="rs-form" onSubmit={decode} noValidate>
           <div className="f-field">
-            <label className="f-cap" htmlFor={`rs-nick-${who}`}>{p} nickname</label>
-            <input id={`rs-nick-${who}`} className="f-input" value={nick} maxLength={24} autoComplete={who === "you" ? "nickname" : "off"} placeholder={who === "you" ? "e.g. Jinay" : "e.g. Riya"}
+            <label className="f-cap" htmlFor={`rs-nick-${who}`}>{p} full name</label>
+            <input id={`rs-nick-${who}`} className="f-input" value={nick} maxLength={60} autoComplete={who === "you" ? "name" : "off"} autoCapitalize="words" placeholder={who === "you" ? "e.g. Jinay Shah" : "e.g. Riya Sharma"}
               onChange={(e) => setNick(e.target.value)} aria-invalid={err?.field === "nick" || undefined} />
             {err?.field === "nick" && <p className="f-field__msg" role="alert">{err.msg}</p>}
           </div>
           <DateSegments value={dob} onChange={setDob} mode={who === "you" ? "self" : "other"} name={`rs-${who}`} label={`${p} birth date`} error={err?.field === "dob" ? err.msg : undefined} />
-          <div className="f-field">
-            <label className="f-cap" htmlFor={`rs-time-${who}`}>Birth time · optional</label>
-            <input id={`rs-time-${who}`} type="time" className="f-input" value={time} onChange={(e) => setTime(e.target.value)} />
-          </div>
           <CityCombobox value={city} onChange={setCity} id={`rs-city-${who}`} label={`${p} birth city`} error={err?.field === "place" ? err.msg : undefined} />
-          {err && !["nick", "dob", "place"].includes(err.field ?? "") && <p className="hf-error" role="alert">{err.msg}</p>}
+          <CityTz cityId={city?.id} dob={dob} />
+          <BirthTime idPrefix={`rs-${who}`} value={time} unknown={noTime} label={`${p} birth time`} error={err?.field === "time" ? err.msg : undefined}
+            onChange={(t, u) => { setTime(t); setNoTime(u); }} />
+          {err && !["nick", "dob", "place", "time"].includes(err.field ?? "") && <p className="hf-error" role="alert">{err.msg}</p>}
           <Btn type="submit" block glyph="→" busy={busy === "birth"} disabled={busy !== null && busy !== "birth"}>{busy === "birth" ? "Decoding the day" : "Decode my day"}</Btn>
-          <Caption className="hf-notice">Nicknames only · birth details auto-delete in 30 days</Caption>
+          <button type="button" className="f-reset" onClick={() => { setNick(""); setDob(""); setTime(""); setNoTime(false); setCity(null); setErr(null); }}>Clear the form</button>
+          <Caption className="hf-notice">Birth details auto-delete in 30 days</Caption>
         </form>
       )}
       {mode === "pick" && (

@@ -9,18 +9,18 @@ import { PRICE, PRICE_DEEP, TIERS, rupees as fmtRupees } from "./pricing";
  */
 export const PRODUCTS = {
   compat_scan:   { paise: PRICE.match,  label: "Full Match report", table: "scans", sold: true },
-  match_bundle:  { paise: PRICE.bundle, label: "Full Match + both people's 2027", table: "scans", sold: true },
-  // `years` is created by migration 0009 (Your 2027): years(id text pk, paid boolean ...)
-  year_full:     { paise: PRICE.year,   label: "Your 2027, full year", table: "years", sold: true },
+  match_bundle:  { paise: PRICE.bundle, label: "Full Match + both people's year ahead", table: "scans", sold: true },
+  // `years` is created by migration 0009 (Your year ahead): years(id text pk, paid boolean ...)
+  year_full:     { paise: PRICE.year,   label: "Your year ahead, in full", table: "years", sold: true },
   match_pack3:   { paise: PRICE.pack3,  label: "3-match pack", table: null, sold: true },
-  // Gift a 2027 (migration 0015): a `gifts` row; the friend's next 2027 opens in full (lib/gift.ts)
-  year_gift:     { paise: PRICE.year,   label: "Gift: someone's 2027, full year", table: "gifts", sold: true },
+  // Gift a year ahead (migration 0015): a `gifts` row; the friend's next year ahead opens in full (lib/gift.ts)
+  year_gift:     { paise: PRICE.year,   label: "Gift: someone's year ahead, full year", table: "gifts", sold: true },
   // Daily Kalesh (migration 0016): a `daily_passes` row; entitlement is read through the paid order (lib/engagement/daily-pass.ts)
   daily_day:     { paise: PRICE.dailyDay,  label: "Daily Kalesh: full day report", table: "daily_passes", sold: true },
   daily_pass30:  { paise: PRICE.dailyPass, label: "Daily Kalesh: 30-day pass", table: "daily_passes", sold: true },
-  // Your 2027 + 30-day Daily pass (migration 0018): opens the `years` row; markPaid also starts the 30-day pass for the
+  // Your year ahead + 30-day Daily pass (migration 0018): opens the `years` row; markPaid also starts the 30-day pass for the
   // same person (daily_passes.order_id, lib/engagement/daily-pass.ts)
-  year_daily:    { paise: PRICE.yearDaily, label: "Your 2027 + 30-day Daily pass", table: "years", sold: true },
+  year_daily:    { paise: PRICE.yearDaily, label: "Your year ahead + 30-day Daily pass", table: "years", sold: true },
   // Ask one question / Big Decisions (migration 0017): a `questions` / `decisions` row, owner-only, opened by markPaid
   ask_question:  { paise: PRICE_DEEP.ask,    label: "Ask one question", table: "questions", sold: true },
   decide_report: { paise: PRICE_DEEP.decide, label: "Big Decisions report", table: "decisions", sold: true },

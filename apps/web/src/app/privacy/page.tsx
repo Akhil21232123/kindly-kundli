@@ -6,7 +6,7 @@ import { BUSINESS_ADDRESS, BUSINESS_NAME, GRIEVANCE_OFFICER } from "@/lib/site/b
 
 export const metadata: Metadata = {
   title: "Privacy policy",
-  description: "How AstroApocalypse handles your data under India's DPDP Act 2023: nicknames only, birth details auto-deleted after 30 days, the AI never sees names or birth details, and we never sell data.",
+  description: "How AstroApocalypse handles your data under India's DPDP Act 2023: birth details auto-deleted after 30 days, the AI never sees names or birth details, and we never sell data.",
   alternates: { canonical: "/privacy" },
 };
 
@@ -30,7 +30,7 @@ export default function Privacy() {
         <table className="pz__table">
           <thead><tr><th>What</th><th>When</th></tr></thead>
           <tbody>
-            <tr><td>Nickname, birth date, birth time (optional) and birth city, for you and for anyone you add</td><td>When you make a sky, a match or a 2027</td></tr>
+            <tr><td>Full name, birth date, birth time (or that it is unknown) and birth city, for you and for anyone you add</td><td>When you make a sky, a match or a year-ahead forecast</td></tr>
             <tr><td>The computed chart (rashi, nakshatra, graha positions, dasha periods, scores)</td><td>Worked out by our engine from the above</td></tr>
             <tr><td>The city you pick for today&apos;s panchang</td><td>When you use Daily Kalesh</td></tr>
             <tr><td>The question you type, and the topic you pick</td><td>When you use Ask one question</td></tr>
@@ -46,7 +46,7 @@ export default function Privacy() {
 
       <Sec id="why" title="Why we use it, and on what basis">
         <ul>
-          <li><b>To compute and show your readings</b> (chart, match, 2027, Daily Kalesh) and keep your share links working. Basis: your consent, which you give by entering the details and tapping to compute.</li>
+          <li><b>To compute and show your readings</b> (chart, match, year ahead, Daily Kalesh) and keep your share links working. Basis: your consent, which you give by entering the details and tapping to compute.</li>
           <li><b>To keep what you buy with you</b> on any phone you sign in on, and to unlock paid reports. Basis: your consent and the purchase you ask for.</li>
           <li><b>To process payments, refunds and referral rewards</b>, and to stop misuse (for example someone referring themselves). Basis: your consent, and legitimate uses allowed by law.</li>
           <li><b>To keep tax and accounting records of orders.</b> Basis: compliance with Indian law.</li>
@@ -56,13 +56,14 @@ export default function Privacy() {
       </Sec>
 
       <Sec title="Other people's details">
-        <p>When you add someone else (a partner, a friend), you confirm they would be fine with a just-for-fun check. Use a nickname. Their birth details follow the same 30-day deletion, and they can write to us to have their data removed. Shared links never show anyone&apos;s birth date, time or city.</p>
+        <p>When you add someone else (a partner, a friend), you confirm they would be fine with a just-for-fun check. Their name and birth details follow the same 30-day deletion, and they can write to us to have their data removed. Shared links never show anyone&apos;s birth date, time or city.</p>
         <p><b>Anonymous compatibility links:</b> the person who opens one adds their own details only if they want to. The sender&apos;s name stays hidden unless the sender chooses to show it. &ldquo;Not interested&rdquo; closes the link and deletes the match and the sky made through it. <b>Friend group charts:</b> each person adds only their own sky; the group sees nicknames, Chandra rashis and roles, never birth details or scores, and anyone can remove themselves.</p>
       </Sec>
 
       <Sec id="keep" title="How long we keep it">
         <ul>
           <li><b>Birth date, time and city: 30 days.</b> An automatic job deletes them 30 days after they were entered. What stays is the computed result (rashi, nakshatra, scores, with the exact birth moment removed), so your share link and paid report keep working until you ask us to delete them.</li>
+          <li><b>The name you enter for a chart:</b> kept with that saved reading (so you can find it and the numerology still adds up) until you ask us to delete it. Share cards and link previews show the first name only.</li>
           <li><b>Account (email, name, Google ID):</b> until you ask us to delete your account.</li>
           <li><b>Campus ambassador applications:</b> until you ask us to delete them.</li>
           <li><b>Questions you ask (Ask one question):</b> the question text and its computed reading, kept so you can open your answer again, shown only to you, until you ask us to delete them.</li>

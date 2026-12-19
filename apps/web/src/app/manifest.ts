@@ -5,7 +5,7 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: "AstroApocalypse",
     short_name: "AstroApocalypse",
-    description: "The real sky, rewound to the night you were born. Your nakshatra, your 2027, kundli milan.",
+    description: "The real sky, rewound to the night you were born. Your nakshatra, your year ahead, kundli milan.",
     start_url: "/",
     display: "standalone",
     background_color: P.canvas,

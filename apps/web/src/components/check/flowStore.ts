@@ -8,7 +8,7 @@ import { createStore, useStore } from "@/components/ds/hooks";
 import type { City } from "@/components/ds";
 import type { Relationship } from "./lib";
 
-export type Person = { nick: string; dob: string; time: string | null; city: City | null };
+export type Person = { nick: string; dob: string; time: string | null; city: City | null; noTime?: boolean };
 export type FieldKey = "a.nick" | "a.dob" | "a.time" | "a.place_id" | "b.nick" | "b.dob" | "b.time" | "b.place_id" | "consent" | "relationship";
 export type Phase = "form" | "computing" | "error" | "offline" | "done";
 
@@ -93,7 +93,8 @@ export function clearSavedFlow() { try { sessionStorage.removeItem(KEY); } catch
 
 /* ---------- validation (client mirror of /api/check; server copy wins on 400) ---------- */
 export const COPY = {
-  nick: "Add a name or nickname (up to 24 characters).",
+  nick: "Add the full name (up to 60 characters).",
+  time: "Add the birth time, or tick \"I don't know the exact time\".",
   dob: "Enter the full date: DD / MM / YYYY.",
   place: "Pick a city from the list so we get the coordinates right.",
   consent: "Tick this to continue",
@@ -102,8 +103,9 @@ export const COPY = {
 export function personErrors(p: Person, side: "a" | "b"): Partial<Record<FieldKey, string>> {
   const e: Partial<Record<FieldKey, string>> = {};
   const n = p.nick.trim();
-  if (n.length < 1 || n.length > 24) e[`${side}.nick`] = COPY.nick;
+  if (n.length < 1 || n.length > 60) e[`${side}.nick`] = COPY.nick;
   if (!p.dob) e[`${side}.dob`] = COPY.dob;
   if (!p.city) e[`${side}.place_id`] = COPY.place;
+  if (!p.time && !p.noTime) e[`${side}.time`] = COPY.time;
   return e;
 }

@@ -1,5 +1,5 @@
 /**
- * "Your 2027" names and fixed wordings. English; Sanskrit only for Jyotish terms. Every string is a fixed mapping from a
+ * "Your year ahead" names and fixed wordings. English; Sanskrit only for Jyotish terms. Every string is a fixed mapping from a
  * computed fact (the house a graha transits counted from the natal Chandra, whether classical Gochar calls it good,
  * Ashtakavarga support, vedha, Sade Sati / Dhaiya, retrogrades): no banks, no random or seeded picks. The reading
  * itself is written by the AI from these facts (writer/year.ts); without it, these fact lines are what shows.
@@ -25,9 +25,11 @@ export const HOUSE: Record<number, { area: string; short: string }> = {
 /** What each focus answer cares about (houses from the Chandra). */
 export const FOCUS_HOUSES: Record<string, number[]> = {
   love: [5, 7, 11], career: [10, 6, 11, 3], self: [1, 9, 12, 8], peace: [4, 12, 9], people: [11, 3, 2, 4],
+  whole: [], // no questionnaire (owner, 19 Dec): the whole year, evenly
 };
 export const FOCUS_LABEL: Record<string, string> = {
   love: "love", career: "career and studies", self: "working on yourself", peace: "peace of mind", people: "friends and family",
+  whole: "every area of life, evenly",
 };
 
 /** Band names (engine quantiles: heavy = bottom 10% of months, testing next 20%, mixed 30%, good 25%, strong top 15%). */

@@ -1,4 +1,5 @@
 import { ImageResponse } from "next/og";
+import { publicName } from "@/lib/features/input";
 import QRCode from "qrcode";
 import { MODE_LABEL } from "@/lib/copy";
 import { getCheck } from "@/lib/checks";
@@ -35,7 +36,7 @@ export async function GET(req: Request, ctx: { params: Promise<{ id: string }> }
   // the QR opens a fresh match (not this one), with the sharer's invite when given
   const link = `${SITE_URL}/check${ref && /^[a-z2-9]{6}$/.test(ref) ? `?ref=${ref}` : ""}`;
   const qr = await QRCode.toDataURL(link, { margin: 1, width: 260, color: { dark: "#04050A", light: "#EDE9E1" } });
-  const names = scan.hide_names ? ["Person A", "Person B"] : [scan.a_nick, scan.b_nick];
+  const names = scan.hide_names ? ["Person A", "Person B"] : [publicName(scan.a_nick), publicName(scan.b_nick)];
   const verdict = scan.paid ? await paidVerdict(scan) : "Score sealed. The drama isn't.";
   const score = scan.paid ? String(scan.result.guna_milan.total) : "?"; // sealed: no digit before payment
   const W = 1080, H = fmt === "story" ? 1920 : 1080;
@@ -72,7 +73,7 @@ export async function GET(req: Request, ctx: { params: Promise<{ id: string }> }
             <div style={{ display: "flex", flexDirection: "column" }}>
               <div style={{ display: "flex", fontSize: 36, fontWeight: 700, color: "#D8B56A" }}>Match your own skies →</div>
               <div style={{ display: "flex", fontSize: 28, color: "#C9C5BC", marginTop: 8 }}>{`${host}/check`}</div>
-              <div style={{ display: "flex", fontSize: 22, color: "#7B786F", marginTop: 10 }}>Real Drik Ganita maths. For entertainment only.</div>
+              <div style={{ display: "flex", fontSize: 22, color: "#7B786F", marginTop: 10 }}>Real Drik Ganita maths.</div>
             </div>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={qr} width={big ? 190 : 150} height={big ? 190 : 150} style={{ borderRadius: 18 }} alt="" />

@@ -66,7 +66,7 @@ export function ShareCard({ names, signs, score, line, variant = "canvas", tilt 
       <p className="ds-share__line">{line}</p>
       <div className="ds-share__foot">
         <span>astroapocalypse.com</span>
-        <span>For entertainment only</span>
+        <span>Real Vedic maths</span>
       </div>
     </figure>
   );

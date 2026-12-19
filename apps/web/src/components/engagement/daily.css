@@ -111,7 +111,6 @@
 /* 2-state "whose day" (owner spec, 17 Dec): birth form first, rashi grid behind a quiet link, a profile pill on the reading */
 .rs { display: grid; gap: 14px; }
 .rs-form { display: grid; gap: 16px; }
-.rs-form .f-btn--solid { background: #fff; }
 .rs-grid { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 @media (min-width: 520px) { .rs-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 .rs-pickwrap { display: grid; gap: 12px; }

@@ -32,7 +32,7 @@ export async function POST(req: Request) {
       const rows = await q<{ id: number; scan_id: string; check_id: string | null; target_id: string; product: string }>(`update orders set status='refunded' where razorpay_payment_id=$1 returning id, scan_id, check_id, target_id, product`, [pid]);
       if (rows[0]) await reverseReferralForOrder(Number(rows[0].id));
       if (rows[0]?.check_id) await relockCheck(rows[0].check_id); // refunded tier stops unlocking the report
-      if (rows[0]) await relockYears(rows[0].target_id, rows[0].check_id); // and a refunded 2027 / bundle stops opening the year
+      if (rows[0]) await relockYears(rows[0].target_id, rows[0].check_id); // and a refunded year ahead / bundle stops opening the year
       if (rows[0]) await giftsAfterRefund(rows[0]); // a refunded gift re-locks its year; other gifted years stay open
       if (rows[0]) await q(`update match_credits set credits = used where order_id=$1`, [rows[0].id]); // refunded pack: unspent credits go
       // refunded Daily report / pass: access is read through the paid order, so it is already gone; mark the row too

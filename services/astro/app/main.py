@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import os
 from datetime import date, time
+from typing import Literal
 
 from fastapi import Depends, FastAPI, Header, HTTPException, Request
 from pydantic import BaseModel, Field
@@ -14,6 +15,7 @@ from .match import band, guna_milan
 from .chart2 import compute_chart_v2
 from .synastry import compatibility_v2
 from . import extra
+from . import numerology
 
 app = FastAPI(title="Kindly Kundli Astro", version="1.0.0")
 
@@ -92,6 +94,30 @@ def health():
 @app.get("/places", dependencies=[Depends(auth)])
 def places(q: str):
     return geo.search(q)
+
+
+class NumerologyReq(BaseModel):
+    domain: Literal["life", "love", "business"]
+    full_name: str = Field(min_length=1, max_length=80)
+    birth_date: date
+    year: int = Field(ge=1900, le=2200)
+    partner_name: str | None = Field(None, max_length=80)
+    partner_date: date | None = None
+    business_name: str | None = Field(None, max_length=80)
+
+
+@app.post("/numerology", dependencies=[Depends(auth)])
+def numerology_route(r: NumerologyReq):
+    return numerology.reading(r.domain, r.full_name, r.birth_date, r.year, r.partner_name, r.partner_date, r.business_name)
+
+
+@app.get("/place/{place_id}", dependencies=[Depends(auth)])
+def place(place_id: int):
+    """One place with its coordinates and IANA time zone (the birth form shows the zone it will use)."""
+    p = geo.by_id(place_id)
+    if not p:
+        raise HTTPException(404, "unknown place_id")
+    return {"id": p["id"], "name": p.get("name"), "country": p.get("country"), "lat": p["lat"], "lon": p["lon"], "tz": p["tz"]}
 
 
 @app.post("/chart", dependencies=[Depends(auth)])

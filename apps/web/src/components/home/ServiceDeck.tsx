@@ -54,7 +54,7 @@ const ART: Record<Service["key"], ReactNode> = {
         const a = ((i * 30 - 90) * Math.PI) / 180, R1 = 38, R2 = 54;
         return <line key={i} x1={r2(100 + R1 * Math.cos(a))} y1={r2(70 + R1 * Math.sin(a))} x2={r2(100 + R2 * Math.cos(a))} y2={r2(70 + R2 * Math.sin(a))} className="sd-month" style={{ animationDelay: `${i * 0.25}s` }} />;
       })}
-      <text x="100" y="78" textAnchor="middle" className="sd-yr">2027</text>
+      <text x="100" y="78" textAnchor="middle" className="sd-yr">YEAR</text>
     </svg>
   ),
   daily: (

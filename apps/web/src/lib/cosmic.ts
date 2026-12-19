@@ -79,6 +79,8 @@ export type KundliData = {
 export type IdView = {
   id: string; nick: string; owner: boolean;
   title: string; nakshatra: string; nakDeva: string; pada: number; rashi: string; uncertain: boolean;
+  /** precision tier (owner, 19 Dec): "full" = birth time known (lagna, houses, navamsa, exact dasha); "chandra" = time-free mode */
+  precision: "full" | "chandra";
   /** One short paragraph about the person, written by the AI from the computed facts; null until it lands or if it can't. */
   reading: string | null;
   /** The computed chart as labelled facts: shown in place of the reading when the AI reading is unavailable. */
@@ -122,6 +124,7 @@ export async function idView(row: CosmicRow, viewerAnon: string | null): Promise
     facts: idFacts(c),
     readingComing: !cachedReading(row) && aiAvailable(),
     uncertain: !!(m.uncertain?.nakshatra || m.uncertain?.rashi),
+    precision: (c as { time_known?: boolean }).time_known ? "full" : "chandra",
     yoni: m.yoni ? { en: m.yoni, hi: YONI_HI[m.yoni] ?? m.yoni } : null,
     gana: m.gana ? GANA_HI[m.gana] ?? null : null,
     era: cur ? { lord: cur.maha, hi: GRAHA_HI[cur.maha] ?? cur.maha, name: ERA[cur.maha] ?? cur.maha, endYear: owner ? Number(cur.maha_end.slice(0, 4)) : null } : null, // end year + Moon degree narrows the birth date: owner only

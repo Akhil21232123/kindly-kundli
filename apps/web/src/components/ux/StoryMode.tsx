@@ -125,7 +125,7 @@ export default function StoryMode({ data }: { data: StoryData }) {
               </>
             )}
             <div className="absolute inset-x-0 bottom-0 flex items-center justify-between px-5 text-[11px] text-muted" style={{ paddingBottom: "max(14px, env(safe-area-inset-bottom))" }}>
-              <span>For entertainment only.</span>
+              <span>AI can make mistakes.</span>
               {i === last ? <button type="button" className="tap px-2 font-semibold text-secondary" onClick={() => setI(0)}>↺ Replay</button> : <span>Tap to continue →</span>}
             </div>
           </div>

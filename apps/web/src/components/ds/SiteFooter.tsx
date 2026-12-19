@@ -12,7 +12,7 @@ import { Wordmark } from "./Wordmark";
 
 import { GRIEVANCE_EMAIL } from "@/lib/site/business";
 export { GRIEVANCE_EMAIL };
-export const DISCLAIMER = "For entertainment only. Not advice on health, money, relationships or marriage.";
+export const DISCLAIMER = "AstroApocalypse is AI and can make mistakes. Please double-check important things.";
 
 const LEGAL = [
   { href: "/privacy", label: "Privacy" },

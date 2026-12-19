@@ -31,7 +31,7 @@ const STEPS: Record<LoaderKind, string[]> = {
   ],
   year: [
     "Rewinding the sky to your birth night", "Placing Chandra in your nakshatra", "Counting your Vimshottari dasha",
-    "Walking Shani through 2027, day by day", "Checking Sade Sati and Dhaiya", "Tracking Guru across the year",
+    "Walking Shani through the year ahead, day by day", "Checking Sade Sati and Dhaiya", "Tracking Guru across the year",
     "Marking Rahu–Ketu shifts", "Spotting vakri (retrograde) turns", "Weighing Ashtakavarga support points",
     "Checking vedha, the blocking houses", "Scoring your twelve months", "Writing your year in plain English",
   ],
@@ -79,7 +79,7 @@ const VERBS: Record<LoaderKind, string[]> = {
 export const MIN_MS: Record<LoaderKind, number> = { match: 4200, year: 4500, unlock: 3500, daily: 4000, ask: 4500, decide: 5200, report: 0, page: 0 };
 /** Time scale of the ease while the work runs (about where it reaches two thirds). */
 const EXPECT: Record<LoaderKind, number> = { match: 4200, year: 4500, unlock: 3500, daily: 4000, ask: 4500, decide: 5200, report: 9000, page: 1500 };
-const FINISH: Record<LoaderKind, string> = { match: "Both skies, matched", year: "Your 2027 is ready", unlock: "Unlocked", report: "Marksheet ready", daily: "Your day is ready", ask: "Your answer is ready", decide: "Your report is ready", page: "" };
+const FINISH: Record<LoaderKind, string> = { match: "Both skies, matched", year: "Your year ahead is ready", unlock: "Unlocked", report: "Marksheet ready", daily: "Your day is ready", ask: "Your answer is ready", decide: "Your report is ready", page: "" };
 const VERB_MS = 1700;
 
 let doneAt = 0;
@@ -123,14 +123,10 @@ function paint(node: HTMLElement, kind: LoaderKind, n: number, p: number, i: num
   // only touch what changed: re-writing the same attribute every tick keeps restarting the step transitions
   const set = (x: Element, a: string, v: string | null) => { if (x.getAttribute(a) !== v) { if (v === null) x.removeAttribute(a); else x.setAttribute(a, v); } };
   node.querySelectorAll<HTMLElement>(".cl-step:not(.cl-step--finish)").forEach((x, k) => set(x, "data-state", k < i ? "done" : k === i ? "now" : "next"));
-  const c = node.querySelector(".cl-count"), ct = `Step ${i + 1} of ${n}`;
-  if (c && c.textContent !== ct) c.textContent = ct;
   if (verb) { const v = node.querySelector(".cl-verb"); if (v && v.textContent !== `${verb}…`) v.textContent = `${verb}…`; }
   const lit = (sel: string, total: number) => node.querySelectorAll(sel).forEach((x, k) => set(x, "data-on", k < Math.round(p * total) ? "" : null));
-  node.querySelectorAll(".cl-pip").forEach((x, k) => set(x, "data-state", k < i ? "done" : k === i ? "now" : "next"));
   if (kind === "match") { lit(".cl-bead", 27); lit(".cl-tick", 8); }
   if (kind === "year") { lit(".cl-month", 12); lit(".cl-mlabel", 12); }
-  if (kind === "daily") lit(".cl-chog", 8);
   if (kind === "unlock") lit(".cl-petal", 12);
   if (kind === "report" || kind === "ask" || kind === "decide") lit(".cl-house", 12);
 }
@@ -169,7 +165,7 @@ function playExit(node: HTMLElement, kind: LoaderKind, success: boolean, pl: Pla
   const c = node.cloneNode(true) as HTMLElement;
   c.style.removeProperty("display");
   c.removeAttribute("role"); c.removeAttribute("aria-live"); c.removeAttribute("tabindex"); c.setAttribute("aria-hidden", "true");
-  c.querySelectorAll(".cl-stage, .cl-steps, .cl-meta").forEach((x) => ((x as HTMLElement).style.animation = "none"));
+  c.querySelectorAll(".cl-stage, .cl-steps").forEach((x) => ((x as HTMLElement).style.animation = "none"));
   document.body.appendChild(c);
   const finish = () => {
     c.classList.remove("cl--holding");
@@ -222,9 +218,10 @@ const lit = (p: number, n: number) => Math.round(p * n);
 /**
  * The progress itself is astrological: each kind's art fills as the work runs (CSS var --p plus lit segments, so the
  * frozen exit copy can be painted the same way). match: two Chandras walk the ring of 27 nakshatras toward each other
- * and the 8 kootas light. year: Shani walks the twelve months of 2027. daily: Surya rises across the eight
- * choghadiya of the day. unlock: the twelve petals of a seal open and the seal splits. report: a kundli draws itself
- * and its twelve houses are numbered in turn. page: a comet runs the 27 nakshatras.
+ * and the 8 kootas light. year: Shani walks the twelve months of the year ahead. daily: Chandra runs ahead of Surya
+ * and the gap (the tithi) draws as one gold sweep. unlock: the twelve petals of a seal open and the seal splits.
+ * report: a kundli draws itself and its twelve houses are numbered in turn. page: a kundli draws itself on a loop.
+ * Rebuilt 19 Dec (owner): one focal axis, hairline vector art only (no glow orbs, blooms, gauges or step counters).
  */
 function Art({ kind, p }: { kind: LoaderKind; p: number }) {
   if (kind === "match") {
@@ -258,7 +255,7 @@ function Art({ kind, p }: { kind: LoaderKind; p: number }) {
           <circle cx="100" cy="20" r="6" className="cl-g cl-g--shani" /><ellipse cx="100" cy="20" rx="11" ry="3" className="cl-ringlet" transform="rotate(-18 100 20)" />
         </g>
         <g className="cl-orb cl-orb--guru"><circle cx="100" cy="46" r="3.6" className="cl-g cl-g--guru" /></g>
-        <text x="100" y="104" textAnchor="middle" className="cl-yr">2027</text>
+        <text x="100" y="104" textAnchor="middle" className="cl-yr">YEAR</text>
         <text x="100" y="122" textAnchor="middle" className="cl-mid cl-mid--s" lang="hi">शनि की चाल</text>
       </svg>
     );
@@ -297,29 +294,33 @@ function Art({ kind, p }: { kind: LoaderKind; p: number }) {
     );
   }
   if (kind === "daily") {
-    // the day's eight choghadiya along Surya's arc, sunrise (left) to sunset (right)
-    const on = lit(p, 8);
+    // tithi = how far Chandra has run ahead of Surya (12° a tithi). Surya holds still; Chandra walks the ecliptic and
+    // the gap between them draws as one gold sweep: the progress and the concept are the same line (owner, 19 Dec).
     return (
       <svg viewBox="0 0 200 200" className="cl-art cl-art--daily" aria-hidden>
-        <defs><radialGradient id="cl-sun"><stop offset="0" stopColor="#FFF3D6" /><stop offset=".45" stopColor="#F2C46D" /><stop offset="1" stopColor="#F2C46D" stopOpacity="0" /></radialGradient></defs>
-        {ring(12, 92).map(([x, y], i) => <circle key={i} cx={x} cy={y} r="1.3" className="cl-rashi" />)}
-        {Array.from({ length: 8 }, (_, i) => <path key={i} d={arc(74, 180 + i * 22.5 + 1.6, 180 + (i + 1) * 22.5 - 1.6, 100, 128)} className="cl-chog" data-on={i < on || undefined} data-new={i === on - 1 || undefined} />)}
-        <path d={arc(58, 180, 360, 100, 128)} className="cl-hair cl-hair--dot" />
-        <line x1="14" y1="128" x2="186" y2="128" className="cl-horizon" />
-        {[0, 1, 2].map((k) => <line key={k} x1={60 + k * 8} y1={140 + k * 9} x2={140 - k * 8} y2={140 + k * 9} className="cl-reflect" />)}
-        <g className="cl-walk cl-walk--surya"><circle cx="26" cy="128" r="22" fill="url(#cl-sun)" /><circle cx="26" cy="128" r="7.5" className="cl-surya" /></g>
-        <text x="100" y="118" textAnchor="middle" className="cl-mid cl-mid--s" lang="hi">चौघड़िया</text>
+        <circle cx="100" cy="100" r="78" className="cl-hair" />
+        {ring(30, 78, 100, 100, -150).map(([x, y], i) => { const [x2, y2] = pt(i % 5 ? 74 : 71, -150 + i * 12); return <line key={i} x1={x} y1={y} x2={x2} y2={y2} className="cl-tithi-tick" />; })}
+        <path d={arc(78, -150, 150)} className="cl-sweep" pathLength={100} />
+        <g className="cl-surya-pt"><circle cx={pt(78, -150)[0]} cy={pt(78, -150)[1]} r="6.5" className="cl-surya" /><circle cx={pt(78, -150)[0]} cy={pt(78, -150)[1]} r="10" className="cl-surya-ring" /></g>
+        <g className="cl-walk cl-walk--chandra">
+          <circle cx={pt(78, -150)[0]} cy={pt(78, -150)[1]} r="6" className="cl-chandra" />
+          <circle cx={pt(78, -150)[0] + 2.6} cy={pt(78, -150)[1] - 1.4} r="5.2" className="cl-chandra-cut" />
+        </g>
+        <text x="100" y="104" textAnchor="middle" className="cl-mid" lang="hi">तिथि</text>
+        <text x="100" y="122" textAnchor="middle" className="cl-mid cl-mid--s">Surya · Chandra</text>
       </svg>
     );
   }
+  // page (route loads, "gathering your skies"): a North Indian kundli draws itself, line by line, on a loop
   return (
     <svg viewBox="0 0 200 200" className="cl-art cl-art--page" aria-hidden>
-      {ring(27, 70).map(([x, y], i) => <circle key={i} cx={x} cy={y} r="2" className="cl-nak" style={{ animationDelay: `${(i * 2.4) / 27}s` }} />)}
-      <circle cx="100" cy="100" r="6" className="cl-core" />
+      <path d="M30 30 H170 V170 H30 Z" className="cl-loop" pathLength={100} />
+      <path d="M30 30 L170 170 M170 30 L30 170" className="cl-loop cl-loop--2" pathLength={100} />
+      <path d="M100 30 L170 100 L100 170 L30 100 Z" className="cl-loop cl-loop--3" pathLength={100} />
+      <path d="M100 90 L102.4 97.6 L110 100 L102.4 102.4 L100 110 L97.6 102.4 L90 100 L97.6 97.6Z" className="cl-core" />
     </svg>
   );
 }
-
 export function CosmicLoader({ kind, names, label, overlay = true, note }: {
   kind: LoaderKind; names?: [string, string]; label?: string; overlay?: boolean; note?: ReactNode;
 }) {
@@ -388,21 +389,13 @@ export function CosmicLoader({ kind, names, label, overlay = true, note }: {
       style={{ ["--p" as string]: (n < 2 ? 0.7 : p).toFixed(3) }}>
       <div className="cl-stars" aria-hidden />
       <div className="cl-stage">
-        <i key={i} className="cl-glow" aria-hidden />
         <Art kind={kind} p={n < 2 ? 0.7 : p} />
-        <i className="cl-burst" aria-hidden />
       </div>
       {kind === "match" && names && <p className="cl-names" aria-hidden>{short(names[0])} × {short(names[1])}</p>}
       <div className="cl-steps">
         {steps.map((s, k) => <p key={s} className="cl-step" data-state={k < i ? "done" : k === i ? "now" : "next"} aria-hidden={k !== i}>{s}</p>)}
       </div>
       {verbs.length > 0 && <p key={st.v} className="cl-verb" aria-hidden>{verbs[st.v]}…</p>}
-      {n > 1 && (
-        <div className="cl-meta" aria-hidden>
-          <span className="cl-pips">{steps.map((s, k) => <i key={s} className="cl-pip" data-state={k < i ? "done" : k === i ? "now" : "next"} />)}</span>
-          <span className="cl-count">Step {i + 1} of {n}</span>
-        </div>
-      )}
       {note && <p className="cl-note">{note}</p>}
     </div>
   );

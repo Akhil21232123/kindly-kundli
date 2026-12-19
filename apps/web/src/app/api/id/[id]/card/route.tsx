@@ -1,4 +1,5 @@
 import { ImageResponse } from "next/og";
+import { publicName } from "@/lib/features/input";
 import QRCode from "qrcode";
 import { getCosmicId } from "@/lib/cosmic";
 import { ID_RE } from "@/lib/features/input";
@@ -41,7 +42,7 @@ export async function GET(req: Request, ctx: { params: Promise<{ id: string }> }
           </div>
           <div style={{ display: "flex", flexDirection: "column" }}>
             <div style={{ display: "flex", fontSize: 34, color: "#D8B56A" }}>The sky the night I was born</div>
-            <div style={{ display: "flex", fontSize: 120, fontWeight: 700, letterSpacing: -4, lineHeight: 1.02, marginTop: 10 }}>{row.nick}</div>
+            <div style={{ display: "flex", fontSize: 120, fontWeight: 700, letterSpacing: -4, lineHeight: 1.02, marginTop: 10 }}>{publicName(row.nick)}</div>
             <div style={{ display: "flex", fontSize: 52, color: "#C9C5BC", marginTop: 16 }}>{`born under ${m.nakshatra}`}</div>
             {NAK_TITLE[m.nakshatra_index] && <div style={{ display: "flex", fontSize: 36, color: "#9D998F", marginTop: 10 }}>{NAK_TITLE[m.nakshatra_index]}</div>}
             <div style={{ display: "flex", flexWrap: "wrap", gap: 18, marginTop: 64 }}>
@@ -54,7 +55,7 @@ export async function GET(req: Request, ctx: { params: Promise<{ id: string }> }
             <div style={{ display: "flex", flexDirection: "column" }}>
               <div style={{ display: "flex", fontSize: 38, fontWeight: 700, color: "#D8B56A" }}>Rewind your own sky →</div>
               <div style={{ display: "flex", fontSize: 30, color: "#C9C5BC", marginTop: 8 }}>{SITE_URL.replace(/^https?:\/\//, "")}</div>
-              <div style={{ display: "flex", fontSize: 22, color: "#7B786F", marginTop: 10 }}>Drik Ganita, Lahiri. For entertainment only.</div>
+              <div style={{ display: "flex", fontSize: 22, color: "#7B786F", marginTop: 10 }}>Drik Ganita maths, Lahiri ayanamsa.</div>
             </div>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={qr} width={190} height={190} style={{ borderRadius: 18 }} alt="" />

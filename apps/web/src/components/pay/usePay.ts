@@ -215,7 +215,7 @@ export function usePay({ checkId, desktop, onUnlocked, onCredits }: {
     let failed = false;
     const inst: RzpInstance = new R({
       key: o.keyId, order_id: o.orderId, amount: o.amount, currency: "INR", name: "AstroApocalypse",
-      description: pack ? "3-match pack" : kind.tier === "bundle" ? "Full match + both 2027s" : o.split ? `Full match, part ${o.split} of 2` : "Full match",
+      description: pack ? "3-match pack" : kind.tier === "bundle" ? "Full match + both years ahead" : o.split ? `Full match, part ${o.split} of 2` : "Full match",
       theme: { color: getComputedStyle(document.documentElement).getPropertyValue("--bone-50").trim() || undefined },
       ...(o.prefill ? { prefill: o.prefill } : {}),
       config: displayConfig(desktop),

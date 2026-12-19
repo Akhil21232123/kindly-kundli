@@ -44,6 +44,8 @@ export class AstroError extends Error {
 
 export const astro = {
   places: (q: string) => call<Place[]>(`/places?q=${encodeURIComponent(q)}`),
+  /** One place with its IANA time zone (the birth form shows which zone the chart uses). */
+  place: (id: number) => call<{ id: number; name: string; country: string; lat: number; lon: number; tz: string }>(`/place/${id}`),
   /** POST /v2/match: charts + guna milan + findings (docs/engine-v2.md). One call per check. */
   matchV2: async (a: PersonInput, b: PersonInput, timeoutMs = 4000): Promise<MatchV2> => {
     const res = await fetch(BASE + "/v2/match", {

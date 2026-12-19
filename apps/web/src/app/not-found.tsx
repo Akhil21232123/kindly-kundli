@@ -13,9 +13,9 @@ export default function NotFound() {
         The link may be old or mistyped. Everything you made is under <Link href="/me" style={{ textDecoration: "underline" }}>My skies</Link>.
       </p>
       <div className="mt-4 flex flex-col gap-3">
-        <Link href="/?start=1" className="f-btn f-btn--solid">Rewind my sky <span aria-hidden>→</span></Link>
+        <Link href="/?start=1" className="f-btn f-btn--solid">Make my kundli <span aria-hidden>→</span></Link>
         <Link href="/check" className="f-btn f-btn--line">Kundli milan <span aria-hidden>→</span></Link>
-        <Link href="/2027" className="f-btn f-btn--line">See my 2027 <span aria-hidden>→</span></Link>
+        <Link href="/forecast" className="f-btn f-btn--line">See my year ahead <span aria-hidden>→</span></Link>
         <Link href="/daily" className="f-btn f-btn--line">Daily Kalesh <span aria-hidden>→</span></Link>
       </div>
     </main>

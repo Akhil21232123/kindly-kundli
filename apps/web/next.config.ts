@@ -32,6 +32,9 @@ const nextConfig: NextConfig = {
       ]),
       // the redesign spec's route names (owner, 17 Dec) → the real flows (/chart is a page: it depends on the visitor)
       { source: "/match", destination: "/check", permanent: false },
+      // year-agnostic copy (owner, 19 Dec): the forecast moved from /2027 to /forecast; old links and shares keep working
+      { source: "/2027", destination: "/forecast", permanent: true },
+      { source: "/2027/:path*", destination: "/forecast/:path*", permanent: true },
       { source: "/auth", destination: "/me", permanent: false },
     ];
   },

@@ -1,7 +1,7 @@
 import type { MetadataRoute } from "next";
 import { SITE_URL } from "@/lib/site/url";
 
-/** Public, indexable pages only. Personal pages (/id, /2027/<id>, /check/<id>, /ask/<id>, /decide/<id>, /v, /me) are never listed. */
+/** Public, indexable pages only. Personal pages (/id, /forecast/<id>, /check/<id>, /ask/<id>, /decide/<id>, /v, /me) are never listed. */
 /** Bump when the public pages' content changes (the daily page changes every day on its own). */
 const UPDATED = new Date("2026-12-17");
 
@@ -11,10 +11,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
   return [
     page("/", 1),
     page("/check", 0.9),
-    page("/2027", 0.9),
+    page("/forecast", 0.9),
     page("/daily", 0.7, "daily"),
     page("/ask", 0.8),
     page("/decide", 0.8),
+    page("/numerology", 0.7),
     page("/daily/exam", 0.6),
     page("/gift", 0.5),
     page("/group", 0.5),

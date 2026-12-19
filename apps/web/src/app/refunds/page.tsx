@@ -16,7 +16,7 @@ export default function Refunds() {
         <RefundPolicy />
       </Sec>
       <Sec title="Before you pay">
-        <p>You can see what you get before paying: your sky, the match receipt, the 2027 preview, the Daily meter and the Ask strength are free, and every paid report lists what is inside. Check your birth date, time and city first; a report is computed from exactly what you enter.</p>
+        <p>You can see what you get before paying: your sky, the match receipt, the year-ahead preview, the Daily meter and the Ask strength are free, and every paid report lists what is inside. Check your birth date, time and city first; a report is computed from exactly what you enter.</p>
       </Sec>
       <Sec title="Special cases">
         <ul>

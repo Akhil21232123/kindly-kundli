@@ -55,7 +55,7 @@ export function GroupCreate({ skies, initial }: { skies: Sky[]; initial: string 
       {err && err.field !== "name" && !["nick", "dob", "time", "place"].includes(err.field ?? "") && <p className="hf-error" role="alert">{err.msg}</p>}
       <Btn type="submit" block glyph="→" busy={busy}>Make the group</Btn>
       {busy && <CosmicLoader kind="page" label="Setting up your group" />}
-      <Caption className="hf-notice">Free · nicknames only · birth details auto-delete in 30 days</Caption>
+      <Caption className="hf-notice">Free · birth details auto-delete in 30 days</Caption>
     </Panel>
   );
 }
@@ -84,7 +84,7 @@ export function GroupJoin({ id, name, skies }: { id: string; name: string; skies
       {err && !["nick", "dob", "time", "place"].includes(err.field ?? "") && <p className="hf-error" role="alert">{err.msg}</p>}
       <Btn type="submit" block glyph="→" busy={busy}>Join the group</Btn>
       {busy && <CosmicLoader kind="page" label="Reading how you fit with everyone" />}
-      <Caption className="hf-notice">The group sees your nickname, Chandra rashi and role. Never your birth date, time or city.</Caption>
+      <Caption className="hf-notice">The group sees your first name, Chandra rashi and role. Never your birth date, time or city.</Caption>
     </Panel>
   );
 }

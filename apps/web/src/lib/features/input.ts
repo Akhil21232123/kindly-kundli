@@ -1,7 +1,11 @@
 import { z } from "zod";
 import { cleanNick } from "./safety";
 
-export const Nick = z.string().trim().min(1, "Add a nickname.").max(24, "Keep the nickname to 24 characters.").refine(cleanNick, "Pick a different nickname.");
+// Full name since 19 Dec (owner: numerology needs it). Public share cards and link previews show the first name only
+// (publicName), and the AI never sees names at all.
+export const Nick = z.string().trim().min(1, "Add the full name.").max(60, "Keep the name to 60 characters.").refine(cleanNick, "Pick a different name.");
+/** The first name only, for anything other people can see (share cards, link previews). */
+export const publicName = (n: string | null | undefined) => (n ?? "").trim().split(/\s+/)[0]?.slice(0, 20) || "";
 /** Birth dates from 1900 up to today (India time, +1 day of slack for other time zones). */
 const realDate = (d: string) => d >= "1900-01-01" && d <= new Date(Date.now() + 86_400_000 * 1.5).toISOString().slice(0, 10);
 export const Birth = z.object({

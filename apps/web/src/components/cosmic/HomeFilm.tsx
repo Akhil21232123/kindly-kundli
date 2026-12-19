@@ -129,17 +129,18 @@ export function HomeFilm() {
         {phase === "live" ? (
           <div className="hx" data-match-first={matchFirst || undefined}>
             <div className="hx-head">
-              <p className="hx-eyebrow">Precision Vedic Astrology • Computed from Your Exact Birth Sky</p>
-              <h1 className="hx-h1">Decode the apocalypse in your life, <em>before it hits.</em></h1>
+              <h1 className="hx-h1"><span>Decode the apocalypse</span> <span>in your life,</span> <em>before it hits.</em></h1>
+              <p className="hx-eyebrow">Precision Vedic Astrology <i aria-hidden="true">✦</i> Computed from Your Exact Birth Sky</p>
             </div>
             <section className="hx-deck" aria-label="Sample readings"><HeroDeck /></section>
-            <p className="hx-sub">Stop guessing through life&apos;s worst storms. From brutal compatibility checks and daily cosmic decoding to predicting your exact 2027, AstroApocalypse is your one-stop Vedic radar for what&apos;s coming next.</p>
+            <p className="hx-sub"><b>Stop guessing through life&apos;s worst storms.</b> From <strong>brutal compatibility checks</strong> and <strong>daily cosmic decoding</strong> to <strong>predicting the year ahead</strong>, AstroApocalypse is your one-stop Vedic radar for what&apos;s coming next.</p>
             <div className="hx-act">
               <div className="hx-ctas">
-                <BtnLink href="/2027" variant={matchFirst ? "line" : "solid"} glyph="→">Reveal my 2027 <span className="hf-free">Free</span></BtnLink>
+                <BtnLink href="/forecast" variant={matchFirst ? "line" : "solid"} glyph="→">Reveal my year ahead <span className="hf-free">Free</span></BtnLink>
                 <BtnLink href="/check" variant={matchFirst ? "solid" : "line"} glyph="→">Check my match</BtnLink>
               </div>
               <p className="hx-trust">No sign-up to try. Birth details auto-delete after 30 days.</p>
+              <p className="ai-note">AstroApocalypse is AI and can make mistakes. Please double-check important things.</p>
             </div>
           </div>
         ) : phase === "form" ? (
@@ -152,7 +153,7 @@ export function HomeFilm() {
         ) : phase === "card" && view ? (
           <div className="hf-card f-in">
             <IdCard v={view} actions={<>
-              <BtnLink href={`/2027/new?c=${view.id}`} block glyph="→">See your 2027</BtnLink>
+              <BtnLink href={`/forecast/new?c=${view.id}`} block glyph="→">See your year ahead</BtnLink>
               <BtnLink href={`/id/${view.id}/add`} variant="line" block glyph="+">Match with someone</BtnLink>
               <a className="f-btn f-btn--text" href={`/id/${view.id}#kd-t`}><span>Open my full kundli</span></a>
               <ShareButton id={view.id} nick={view.nick} />

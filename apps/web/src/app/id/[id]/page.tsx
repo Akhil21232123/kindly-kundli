@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { CosmicLoader } from "@/components/loader/CosmicLoader";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { NextStep } from "@/components/ux/NextStep";
 import { connection } from "next/server";
 import { BtnLink, EntertainmentNote } from "@/components/film";
 import { IdCard } from "@/components/cosmic/IdCard";
@@ -58,7 +59,7 @@ async function IdPage({ params }: P) {
         <div className="f-scene__ui">
           <div className="hf-card f-in">
             <IdCard v={v} actions={v.owner ? <>
-              <BtnLink href={`/2027/new?c=${v.id}`} block glyph="→">See your 2027</BtnLink>
+              <BtnLink href={`/forecast/new?c=${v.id}`} block glyph="→">See your year ahead</BtnLink>
               <BtnLink href={`/id/${v.id}/add`} variant="line" block glyph="+">Match with someone</BtnLink>
               <CrushSend from={v.id} items={crushes} perDay={INVITES_PER_DAY} />
               <BtnLink href={`/group?sky=${v.id}`} variant="line" block glyph="◎">Make a friend group chart</BtnLink>
@@ -68,12 +69,13 @@ async function IdPage({ params }: P) {
               <EditSky nick={v.nick} dob={inp?.birth_date ?? null} time={inp?.birth_time ?? null} city={inp?.place_name ? { id: inp.place_id, label: inp.place_name } : null} />
             </> : <>
               <BtnLink href={`/v/${v.id}`} block glyph="→">Match your sky with {v.nick}</BtnLink>
-              <BtnLink href="/?start=1" variant="line" block glyph="↺">Rewind my own sky</BtnLink>
+              <BtnLink href="/?start=1" variant="line" block glyph="↺">Make my own kundli</BtnLink>
             </>} />
           </div>
         </div>
       </div>
       {v.kundli && <KundliSection k={v.kundli} />}
+      {v.owner && <div style={{ padding: "0 16px 32px" }}><NextStep from="chart" reportId={v.id} /></div>}
       <EntertainmentNote />
     </main>
   );

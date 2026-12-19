@@ -14,8 +14,8 @@ import "@/components/share/share.css";
 type P = { params: Promise<{ id: string }> };
 
 export const metadata: Metadata = {
-  title: "A 2027 for you",
-  description: "Someone gifted you your full 2027: twelve months from your own birth chart, by Gochar and Dasha.",
+  title: "A year ahead, for you",
+  description: "Someone gifted you your full year ahead: twelve months from your own birth chart, by Gochar and Dasha.",
   robots: { index: false },
 };
 
@@ -35,8 +35,8 @@ async function GiftPage({ params }: P) {
     if (!g.paid) {
       return (
         <>
-          <div><Caption tone="bright">Gift a 2027{from ? ` · from ${from}` : ""}</Caption><Title size="l">Almost <em>wrapped</em></Title></div>
-          <YearPay product="year_gift" targetId={g.id} price={PRICE_TEXT.year} title="Pay for the gift" description="Gift: someone's 2027" cta="Pay for the gift"
+          <div><Caption tone="bright">Gift a year ahead{from ? ` · from ${from}` : ""}</Caption><Title size="l">Almost <em>wrapped</em></Title></div>
+          <YearPay product="year_gift" targetId={g.id} price={PRICE_TEXT.year} title="Pay for the gift" description="Gift: someone's year ahead" cta="Pay for the gift"
             perks={["A link you send to one person", "Their own birth details, their own chart", "All nine life areas and all twelve months open the moment they make it"]} />
           <BtnLink href="/gift" variant="text">Change the name on it</BtnLink>
           <EntertainmentNote />
@@ -46,9 +46,9 @@ async function GiftPage({ params }: P) {
     return (
       <>
         <div><Caption tone="bright">Paid · your gift is ready</Caption><Title size="l">Now <em>send it</em></Title></div>
-        <p className="gf-lede">{g.year_id ? "They opened it. Their 2027 is fully open on their phone." : "Send this link to the person. When they open it and make their 2027, all twelve months open for them. Only one person can use it."}</p>
+        <p className="gf-lede">{g.year_id ? "They opened it. Their year ahead is fully open on their phone." : "Send this link to the person. When they open it and make their year ahead, all twelve months open for them. Only one person can use it."}</p>
         {!g.year_id && <GiftShare id={g.id} from={from} />}
-        <BtnLink href="/gift" variant="line" block glyph="+">Gift another 2027</BtnLink>
+        <BtnLink href="/gift" variant="line" block glyph="+">Gift another year ahead</BtnLink>
         <EntertainmentNote />
       </>
     );
@@ -57,9 +57,9 @@ async function GiftPage({ params }: P) {
   if (!g.paid) {
     return (
       <>
-        <div><Caption>Gift a 2027</Caption><Title size="m">This gift isn&apos;t ready yet</Title></div>
+        <div><Caption>Gift a year ahead</Caption><Title size="m">This gift isn&apos;t ready yet</Title></div>
         <p className="gf-lede">Whoever sent it hasn&apos;t finished paying. Ask them to open their link again.</p>
-        <BtnLink href="/2027" block glyph="→">See your 2027 preview, free</BtnLink>
+        <BtnLink href="/forecast" block glyph="→">See your year-ahead preview, free</BtnLink>
       </>
     );
   }
@@ -67,18 +67,18 @@ async function GiftPage({ params }: P) {
     const mine = !!anon && anon === g.redeemed_anon;
     return (
       <>
-        <div><Caption>Gift a 2027</Caption><Title size="m">{mine ? <>Your gift is <em>open</em></> : "This gift was already opened"}</Title></div>
-        {mine ? <BtnLink href={`/2027/${g.year_id}`} block glyph="→">Open my 2027</BtnLink>
-          : <><p className="gf-lede">Each gift opens one person&apos;s 2027. You can still see your own preview free.</p><BtnLink href="/2027" block glyph="→">See my 2027 preview</BtnLink></>}
+        <div><Caption>Gift a year ahead</Caption><Title size="m">{mine ? <>Your gift is <em>open</em></> : "This gift was already opened"}</Title></div>
+        {mine ? <BtnLink href={`/forecast/${g.year_id}`} block glyph="→">Open my year ahead</BtnLink>
+          : <><p className="gf-lede">Each gift opens one person&apos;s year ahead. You can still see your own preview free.</p><BtnLink href="/forecast" block glyph="→">See my year-ahead preview</BtnLink></>}
       </>
     );
   }
   return (
     <>
       <div>
-        <p className="f-deva" lang="hi">आपका 2027</p>
+        <p className="f-deva" lang="hi">आपका आने वाला साल</p>
         <Caption tone="bright">{from ? `${from} sent you a gift` : "Someone sent you a gift"}</Caption>
-        <Title size="l">Your whole <em>2027</em>, paid for</Title>
+        <Title size="l">Your whole <em>year ahead</em>, paid for</Title>
       </div>
       <p className="gf-lede">All twelve months, read from where your Chandra was the night you were born: your best and toughest months, Sade Sati or Dhaiya if it&apos;s really yours, and the dasha periods running next year.</p>
       <ul className="yl-list">

@@ -2,8 +2,8 @@
  * THE single price source (PRD 00 #1, PRD 01 AC-35). Every ₹ amount shown anywhere is read from here.
  * A test (scripts/check-prices.mjs) fails the build if a component hard-codes a ₹ amount.
  *
- * Prices (owner, 16 Dec): Match ₹99 (full report, opens for BOTH people; split ₹50 + ₹49) · Your 2027 ₹99 ·
- *   bundle ₹149 (match + both people's 2027) · 3-match pack ₹199 · Your 2027 + 30-day Daily pass ₹149 ·
+ * Prices (owner, 16 Dec): Match ₹99 (full report, opens for BOTH people; split ₹50 + ₹49) · Your year ahead ₹99 ·
+ *   bundle ₹149 (match + both people's year ahead) · 3-match pack ₹199 · Your year ahead + 30-day Daily pass ₹149 ·
  *   Daily ₹10 / 30-day pass ₹99. Orders paid at the older prices keep what they opened (lib/checks.ts covers a tier by
  *   paid parts, not by amount). Squad / Roast / Decoder are no longer sold.
  */
@@ -14,7 +14,7 @@ export const PRICE = {
   year: 9900,
   bundle: 14900,
   pack3: 19900,
-  /** Your 2027 full year + the 30-day Daily pass for the same person (owner, 16 Dec). */
+  /** Your year ahead full year + the 30-day Daily pass for the same person (owner, 16 Dec). */
   yearDaily: 14900,
   /** Daily Kalesh full day report: one day, one person (owner, 16 Dec). */
   dailyDay: 1000,
@@ -33,7 +33,7 @@ export const TIERS: Record<TierId, {
   id: TierId; paise: number; name: string; people: string; blurb: string; perPerson?: string; product: string; sold: boolean;
 }> = {
   match:  { id: "match",  paise: PRICE.match,  name: "Full Match", people: "Opens for both of you", blurb: "Exact score · Guna Marksheet (all 8 kootas) · doshas · fights · red flags · survival tips · next 12 months", product: "compat_scan", sold: true },
-  bundle: { id: "bundle", paise: PRICE.bundle, name: "Match + both 2027s", people: "Opens for both of you", blurb: "The full match, plus each person's full Your 2027", product: "match_bundle", sold: true },
+  bundle: { id: "bundle", paise: PRICE.bundle, name: "Match + both years ahead", people: "Opens for both of you", blurb: "The full match, plus each person's full year ahead", product: "match_bundle", sold: true },
   // legacy, not sold (old rows only)
   single: { id: "single", paise: 2900, name: "Single Scan", people: "1 person", blurb: "Your own chart, fully roasted", product: "single_scan", sold: false },
   squad:  { id: "squad",  paise: 6900, name: "Squad", people: "Up to 3 people", blurb: "Up to 3 people", product: "squad_small", sold: false },
@@ -82,7 +82,7 @@ export const PRICE_TEXT = {
 export const MENU = [
   { href: "/", name: "Your sky", short: "Your sky", price: "Free" },
   { href: "/check", name: "Kundli milan", short: "Match", price: `Free · ${PRICE_TEXT.match}` },
-  { href: "/2027", name: "Your 2027", short: "2027", price: `Free · ${PRICE_TEXT.year}` },
+  { href: "/forecast", name: "Your year ahead", short: "Year ahead", price: `Free · ${PRICE_TEXT.year}` },
   { href: "/daily", name: "Daily Kalesh", short: "Daily", price: `Free · ${rupees(PRICE.dailyDay)}` },
 ] as const;
 

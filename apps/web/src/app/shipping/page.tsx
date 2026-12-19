@@ -16,8 +16,8 @@ export default function Shipping() {
         <p>As soon as Razorpay confirms your payment (usually within seconds), the report opens on the same page. It is also kept in your account under <Link href="/me">My skies</Link>, so you can open it again on any phone you sign in on.</p>
         <ul>
           <li><b>Full match:</b> opens for both people on the shared match link.</li>
-          <li><b>Your 2027:</b> opens on your 2027 page.</li>
-          <li><b>Gift a 2027:</b> you get a gift link to send; it opens when your friend makes their 2027.</li>
+          <li><b>Your year ahead:</b> opens on your year ahead page.</li>
+          <li><b>Gift a year ahead:</b> you get a gift link to send; it opens when your friend makes their year ahead.</li>
           <li><b>Daily Kalesh:</b> the day report opens on the Daily page; a 30-day pass opens each day&apos;s report for that person.</li>
           <li><b>Ask one question:</b> the answer opens on your question&apos;s page, which only you can see.</li>
           <li><b>Big Decisions report:</b> opens on your report&apos;s page, which only you can see. The written report can take up to a minute to appear.</li>

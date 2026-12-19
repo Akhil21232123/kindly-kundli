@@ -4,8 +4,9 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "node scripts/migrate.mjs && node scripts/check-prices.mjs && next build",
+    "build": "node scripts/migrate.mjs && node scripts/check-prices.mjs && node scripts/check-copy.mjs && next build",
     "check-prices": "node scripts/check-prices.mjs",
+    "check-copy": "node scripts/check-copy.mjs",
     "test": "node --test --import ./scripts/tests/register.mjs 'scripts/tests/*.test.mjs'",
     "start": "next start",
     "lint": "eslint",

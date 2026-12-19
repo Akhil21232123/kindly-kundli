@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { NextStep } from "@/components/ux/NextStep";
 import { connection } from "next/server";
 import { RowPay } from "@/components/ask/RowPay";
 import { DecideOutline, DecideView, StrengthChip } from "@/components/ask/views";
@@ -60,6 +61,7 @@ async function Report({ params }: P) {
         <BtnLink href="/ask" variant="line" block glyph="+">Ask one specific question</BtnLink>
         <SavePrompt what="your report" />
       </div>
+      {row.paid && <NextStep from="decide" reportId={row.id} />}
       <EntertainmentNote />
     </main>
   );

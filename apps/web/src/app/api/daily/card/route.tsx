@@ -62,7 +62,7 @@ export async function GET(req: Request) {
               <div style={{ display: "flex", fontSize: 36, fontWeight: 700, color: "#D8B56A" }}>Get yours →</div>
               <div style={{ display: "flex", fontSize: 30, color: "#C9C5BC", marginTop: 6 }}>{`${SITE_URL.replace(/^https?:\/\//, "")}/daily`}</div>
             </div>
-            <div style={{ display: "flex", fontSize: 24, color: "#7B786F" }}>Real Gochar. For entertainment only.</div>
+            <div style={{ display: "flex", fontSize: 24, color: "#7B786F" }}>Real panchang and Gochar.</div>
           </div>
         </div>
       </div>

@@ -2,7 +2,7 @@
 /**
  * Site header on every page (owner redesign spec, 17 Dec). Desktop (≥1024): a 3-column grid, wordmark left, the five
  * readings dead centre, Sign in + Menu right. Phones: wordmark + Menu only; Menu slides a drawer in from the right
- * (links, "Reveal my 2027 — Free", Sign in) over a dimmed backdrop. The drawer traps focus, closes on Esc, the
+ * (links, "Reveal my year ahead — Free", Sign in) over a dimmed backdrop. The drawer traps focus, closes on Esc, the
  * backdrop and any tap on a link. Taps get instant feedback from NavProgress (layout).
  */
 import Link from "next/link";
@@ -30,17 +30,24 @@ function goHome(e: MouseEvent) {
 }
 
 /** The five readings, with which paths count as "here" (for the active state). */
-const NAV: { href: string; label: string; dot?: true; on: (p: string) => boolean }[] = [
+const NAV: { href: string; label: string; pip?: "daily"; on: (p: string) => boolean }[] = [
   { href: "/chart", label: "My Chart", on: (p) => p === "/chart" || p.startsWith("/id/") },
   { href: "/check", label: "Match Check", on: (p) => p === "/check" || p.startsWith("/check/") || p.startsWith("/v/") },
-  { href: "/2027", label: "2027 Forecast", dot: true, on: (p) => p === "/2027" || p.startsWith("/2027/") },
-  { href: "/daily", label: "Daily Alerts", on: (p) => p.startsWith("/daily") },
+  { href: "/forecast", label: "Year Ahead", on: (p) => p === "/forecast" || p.startsWith("/forecast/") },
+  { href: "/daily", label: "Daily Alerts", pip: "daily", on: (p) => p.startsWith("/daily") },
   { href: "/ask", label: "Ask Astro", on: (p) => p === "/ask" || p.startsWith("/ask/") },
 ];
+/** Desktop "More" menu (owner, 19 Dec): readings that don't fit the top bar. */
+const MORE_NAV = [
+  { href: "/numerology", name: "Numerology", sub: "Mulank, Bhagyank, name number" },
+  { href: "/decide", name: "Big Decisions", sub: "Career, studies, love, money" },
+  { href: "/gift", name: "Gift a year ahead", sub: "For a friend's birthday" },
+];
 const MORE = [
+  { href: "/numerology", name: "Numerology" },
   { href: "/decide", name: "Big Decisions report" },
   { href: "/me", name: "My skies" },
-  { href: "/gift", name: "Gift a 2027" },
+  { href: "/gift", name: "Gift a year ahead" },
   { href: "/me#refer", name: "Refer a friend" },
   { href: "/how-we-calculate", name: "How we calculate" },
   { href: "/contact", name: "Help and contact" },
@@ -51,10 +58,29 @@ const Cross = () => <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden=
 
 export function FilmHeader() {
   const [open, setOpen] = useState(false);
+  const [more, setMore] = useState(false);
+  const moreRef = useRef<HTMLDivElement>(null);
   const [scrolled, setScrolled] = useState(false);
   const path = usePathname();
+  // a real "unread" pip (owner, 19 Dec): today's Daily Alert hasn't been opened on this phone yet. Set after mount (no
+  // hydration mismatch); cleared the moment /daily is visited. Never a fake count.
+  const [dailyNew, setDailyNew] = useState(false);
+  useEffect(() => {
+    const today = new Date(Date.now() + 5.5 * 3600_000).toISOString().slice(0, 10);
+    try {
+      if (path.startsWith("/daily")) { localStorage.setItem("aa:daily-seen", today); setDailyNew(false); }
+      else setDailyNew(localStorage.getItem("aa:daily-seen") !== today);
+    } catch { setDailyNew(false); }
+  }, [path]);
   const router = useRouter();
-  useEffect(() => setOpen(false), [path]);
+  useEffect(() => { setOpen(false); setMore(false); }, [path]);
+  useEffect(() => {
+    if (!more) return;
+    const out = (e: PointerEvent) => { if (!moreRef.current?.contains(e.target as Node)) setMore(false); };
+    const esc = (e: KeyboardEvent) => { if (e.key === "Escape") { setMore(false); (moreRef.current?.querySelector("button") as HTMLButtonElement | null)?.focus(); } };
+    document.addEventListener("pointerdown", out); document.addEventListener("keydown", esc);
+    return () => { document.removeEventListener("pointerdown", out); document.removeEventListener("keydown", esc); };
+  }, [more]);
   const head = useRef<HTMLElement>(null);
   const menuBtn = useRef<HTMLButtonElement>(null);
   const acct = useAccount();
@@ -103,7 +129,19 @@ export function FilmHeader() {
     <header className="fh" ref={head} data-scrolled={(scrolled && !open) || undefined} onClick={onLink}>
       <Link href="/" className="fh-mark" aria-label="AstroApocalypse home" onClick={goHome}>Astro<span>Apocalypse</span></Link>
       <nav className="fh-nav" aria-label="Readings">
-        {NAV.map((n) => <Link key={n.href} href={n.href} aria-current={here(n)}>{n.label}{n.dot && <i className="fh-dot" aria-hidden="true" />}</Link>)}
+        {NAV.map((n) => <Link key={n.href} href={n.href} aria-current={here(n)}>{n.label}{n.pip === "daily" && dailyNew && <i className="fh-pip" title="Today's alert is waiting" aria-label="new today" />}</Link>)}
+        <div className="fh-more-nav" ref={moreRef}>
+          <button type="button" className="fh-more-b" aria-expanded={more} aria-controls="fh-more-pop" aria-current={MORE_NAV.some((m) => path.startsWith(m.href)) ? "page" : undefined} onClick={() => setMore((m) => !m)}>
+            More<svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 3.5l3 3 3-3" fill="none" stroke="currentColor" strokeWidth="1.4" /></svg>
+          </button>
+          {more && (
+            <ul id="fh-more-pop" className="fh-more-pop">
+              {MORE_NAV.map((m) => (
+                <li key={m.href}><Link href={m.href} aria-current={path.startsWith(m.href) ? "page" : undefined}><b>{m.name}</b><span>{m.sub}</span></Link></li>
+              ))}
+            </ul>
+          )}
+        </div>
       </nav>
       <div className="fh-right">
         <AccountChip />
@@ -115,7 +153,7 @@ export function FilmHeader() {
           <button type="button" className="fh-x" aria-label="Close menu" onClick={() => { setOpen(false); menuBtn.current?.focus(); }}><Cross /></button>
           <ul className="fh-main">
             {NAV.map((n) => (
-              <li key={n.href}><Link href={n.href} aria-current={here(n)}>{n.label}{n.dot && <i className="fh-dot" aria-hidden="true" />}</Link></li>
+              <li key={n.href}><Link href={n.href} aria-current={here(n)}>{n.label}{n.pip === "daily" && dailyNew && <i className="fh-pip" title="Today's alert is waiting" aria-label="new today" />}</Link></li>
             ))}
           </ul>
           <ul className="fh-more">
@@ -128,10 +166,10 @@ export function FilmHeader() {
             ))}
           </ul>
           <div className="fh-cta">
-            <Link href="/2027" className="f-btn f-btn--solid f-btn--block"><span>Reveal my 2027 — Free</span><span aria-hidden="true" className="f-btn__glyph">→</span></Link>
+            <Link href="/forecast" className="f-btn f-btn--solid f-btn--block"><span>Reveal my year ahead — Free</span><span aria-hidden="true" className="f-btn__glyph">→</span></Link>
             {acct?.auth && !acct.user && <button type="button" className="f-btn f-btn--line f-btn--block fh-signin" onClick={signIn}><span>Sign in</span></button>}
             {acct?.user && <Link href="/me" className="f-btn f-btn--line f-btn--block"><span>My account</span></Link>}
-            <p className="f-cap fh-foot">Drik Ganita maths, Lahiri ayanamsa. For entertainment only. <a href={`mailto:${GRIEVANCE_EMAIL}`}>{GRIEVANCE_EMAIL}</a></p>
+            <p className="f-cap fh-foot">Drik Ganita maths, Lahiri ayanamsa. AI can make mistakes. <a href={`mailto:${GRIEVANCE_EMAIL}`}>{GRIEVANCE_EMAIL}</a></p>
           </div>
         </nav>
       </>}
@@ -158,14 +196,14 @@ export function FilmFooter() {
           <div><h2>Readings</h2><ul>{[...MENU, ...MENU_DEEP].map((m) => <li key={m.href}><Link href={m.href}>{m.name}</Link></li>)}</ul></div>
           <div><h2>Company</h2><ul>
             <li><Link href="/about">About</Link></li><li><Link href="/how-we-calculate">How we calculate</Link></li>
-            <li><Link href="/me#refer">Refer a friend</Link></li><li><Link href="/gift">Gift a 2027</Link></li>
+            <li><Link href="/me#refer">Refer a friend</Link></li><li><Link href="/gift">Gift a year ahead</Link></li>
             <li><Link href="/group">Friend group chart</Link></li><li><Link href="/daily/exam">Exam-day best time</Link></li>
             <li><Link href="/ambassador">Campus ambassadors</Link></li><li><Link href="/contact">Help and contact</Link></li>
           </ul></div>
           <div><h2>Legal</h2><ul>{LEGAL.map((l) => <li key={l.href}><Link href={l.href}>{l.name}</Link></li>)}</ul></div>
         </nav>
         <div className="ff-base">
-          <p><b>For entertainment only.</b> Not advice on health, money, relationships or marriage.</p>
+          <p className="ai-note">AstroApocalypse is AI and can make mistakes. Please double-check important things.</p>
           <p>AstroApocalypse is run by {BUSINESS_NAME}, {BUSINESS_ADDRESS}. Grievances: <a href={`mailto:${GRIEVANCE_EMAIL}`}>{GRIEVANCE_EMAIL}</a>. Payments by Razorpay.</p>
         </div>
       </div>

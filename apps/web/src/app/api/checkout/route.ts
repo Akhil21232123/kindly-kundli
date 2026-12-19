@@ -167,7 +167,7 @@ async function packCheckout(targetId: string | undefined) {
   return Response.json({ orderId, amount, listPrice: spec.paise, discount: 0, discountReason: null, currency: "INR", mock: mockPayments(), keyId: keyId() });
 }
 
-/** Row products (Your 2027 full year). Price from PRODUCTS (which reads pricing.ts). */
+/** Row products (Your year ahead full year). Price from PRODUCTS (which reads pricing.ts). */
 async function rowCheckout(product: ProductId, targetId: string | undefined) {
   const spec = PRODUCTS[product];
   if (!spec.table || !targetId || !ID.test(targetId)) return Response.json({ error: "bad request" }, { status: 400 });

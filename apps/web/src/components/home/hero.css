@@ -7,13 +7,17 @@
 .hx-deck { grid-area: deck; min-width: 0; }
 .hx-sub { grid-area: sub; font-size: 16px; line-height: 1.55; color: var(--text-secondary); max-width: 46ch; }
 .hx-act { grid-area: act; display: grid; gap: 12px; }
-.hx-eyebrow { font-size: 13px; line-height: 1.4; font-weight: 500; color: var(--text-muted); }
-.hx-h1 { font-family: var(--font-display); font-weight: 700; font-size: clamp(34px, 9.4vw, 46px); line-height: 1.04; letter-spacing: -.035em; color: #fff; text-wrap: balance; }
-.hx-h1 em { font-style: normal; color: var(--gold-300); }
+/* the line under the headline: small caps-style gold label between two hairlines (owner, 19 Dec: under the headline) */
+.hx-eyebrow { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; padding-top: 14px; border-top: 1px solid rgba(212, 175, 55, .28);
+  font-size: 11.5px; line-height: 1.4; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--gold-300); max-width: 46ch; }
+.hx-eyebrow i { font-style: normal; font-size: 9px; color: rgba(226, 184, 87, .7); }
+.hx-h1 { font-family: var(--font-display); font-weight: 700; font-size: clamp(34px, 9.4vw, 46px); line-height: 1.02; letter-spacing: -.04em; color: #fff; }
+.hx-h1 > span, .hx-h1 > em { display: block; }
+.hx-h1 em { font-style: normal; color: var(--gold-300); background: linear-gradient(100deg, #F4D27A 10%, #D4AF37 55%, #F7E7B5 95%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+.hx-sub b { display: block; margin-bottom: 6px; font-weight: 600; color: var(--text-primary); }
+.hx-sub strong { font-weight: 500; color: var(--text-primary); }
 .hx-ctas { display: grid; gap: 10px; }
 .hx[data-match-first] .hx-ctas > :first-child { order: 2; }
-.hx-ctas .f-btn--solid { background: #fff; }
-.hx-ctas .f-btn--solid:hover { background: var(--text-primary); }
 .hx-ctas .f-btn--line { border-color: rgba(255, 255, 255, .22); background: rgba(6, 6, 9, .35); }
 .hx-ctas .f-btn--line:hover { border-color: rgba(255, 255, 255, .55); }
 .hf-free { display: inline-block; margin-left: 10px; padding: 2px 8px; border: 1px solid currentColor; border-radius: 999px; font-size: 12px; font-weight: 600; vertical-align: 2px; opacity: .8; }
@@ -176,3 +180,11 @@
   .hd-card { transition: none; } .hd-card[data-leave] { animation: none; }
   .hd-face, .hd-face > *, .hd-dots span { transition: none; }
 }
+
+/* numerology card: three number tiles */
+.hd-nums { display: flex; gap: 10px; }
+.hd-nums span { display: grid; justify-items: center; gap: 2px; min-width: 74px; padding: 10px 8px; border: 1px solid rgba(212,175,55,.35); border-radius: 10px; background: rgba(212,175,55,.05); }
+.hd-nums small { font-size: 10px; letter-spacing: .1em; text-transform: uppercase; color: #C9A24A; }
+.hd-nums b { font: 700 30px/1 var(--font-display, var(--font-body)); color: #F4D27A; }
+.hd-nums i { font-style: normal; font-size: 11px; color: var(--text-secondary); }
+@media (max-width: 480px) { .hd-nums span { min-width: 58px; padding: 8px 6px; } .hd-nums b { font-size: 24px; } }

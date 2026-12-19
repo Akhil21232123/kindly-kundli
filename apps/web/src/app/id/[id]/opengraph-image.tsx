@@ -1,4 +1,5 @@
 import { ImageResponse } from "next/og";
+import { publicName } from "@/lib/features/input";
 import { getCosmicId } from "@/lib/cosmic";
 import { ID_RE } from "@/lib/features/input";
 import { ogFonts, skySvg } from "@/lib/og/sky";
@@ -22,7 +23,7 @@ export default async function Image({ params }: { params: Promise<{ id: string }
       <div style={{ position: "relative", display: "flex", flexDirection: "column", justifyContent: "center", padding: "0 64px", width: 760, gap: 8, fontFamily: "Geist" }}>
         <div style={{ display: "flex", fontSize: 24, fontWeight: 700, color: "#EDE9E1" }}>Astro<span style={{ color: "#D8B56A" }}>Apocalypse</span></div>
         <div style={{ display: "flex", fontSize: 24, color: "#D8B56A", marginTop: 26 }}>Rashi patra · birth-night sky</div>
-        <div style={{ display: "flex", fontWeight: 700, fontSize: 96, lineHeight: 1.02, letterSpacing: -3 }}>{row?.nick ?? "Your sky"}</div>
+        <div style={{ display: "flex", fontWeight: 700, fontSize: 96, lineHeight: 1.02, letterSpacing: -3 }}>{publicName(row?.nick) || "Your sky"}</div>
         <div style={{ display: "flex", fontSize: 36, color: "#C9C5BC" }}>{m ? `born under ${m.nakshatra}` : "rewound to the night you were born"}</div>
         {m && NAK_TITLE[m.nakshatra_index] && <div style={{ display: "flex", fontSize: 24, color: "#9D998F" }}>{NAK_TITLE[m.nakshatra_index]}</div>}
         {m && <div style={{ display: "flex", gap: 40, marginTop: 24, fontWeight: 700, fontSize: 32 }}>

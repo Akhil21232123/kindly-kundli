@@ -84,7 +84,8 @@ test("fallback wording: plain English, Indian names only, no outcome promises", 
   assert.equal(monthSpan([2, 3, 4, 5, 6]), "February to June");
   assert.equal(monthSpan([4, 6, 7]), "April, June and July");
   assert.equal(monthSpan(Array.from({ length: 12 }, (_, i) => i + 1)), "all year");
-  assert.match(travelLine(Y.travel), /2027/);
+  assert.match(travelLine(Y.travel), /the year ahead/);
+  assert.doesNotMatch(travelLine(Y.travel), /\b20\d\d\b/);
 });
 
 test("older rows without engine areas still compose (no areas section)", () => {

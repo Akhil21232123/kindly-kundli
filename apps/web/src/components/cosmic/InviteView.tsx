@@ -63,7 +63,7 @@ export function InviteView({ v, rel, skies = [] }: { v: IdView; rel: string; ski
             {err && !err.field && <p className="hf-error" role="alert">{err.msg}</p>}
             <Btn type="submit" block glyph="→" busy={busy}>Match my sky with {v.nick}</Btn>
             {busy && <CosmicLoader kind="match" names={[usedSky ?? (p.nick.trim() || "you"), v.nick]} />}
-            <Caption className="hf-notice">Nicknames only · Birth details auto-delete in 30 days</Caption>
+            <Caption className="hf-notice">Birth details auto-delete in 30 days</Caption>
           </Panel>
         )}
       </div>

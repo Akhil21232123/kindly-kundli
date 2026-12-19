@@ -63,7 +63,7 @@ export default function Page(props: Props) {
       <Suspense fallback={<div className="space-y-4" aria-busy="true"><Skeleton height={96} radius={16} /><Skeleton height={520} radius={16} /></div>}>
         <Challenge {...props} />
       </Suspense>
-      <p className="t-legal pt-4 text-center text-muted">For entertainment only. Not advice on health, money, relationships or marriage.</p>
+      <p className="t-legal pt-4 text-center text-muted">AstroApocalypse is AI and can make mistakes. Please double-check important things.</p>
     </main>
   );
 }

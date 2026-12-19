@@ -8,31 +8,24 @@ html[data-cl-lock] { overflow: hidden; }
 .cl--inline { position: relative; min-height: min(70svh, 560px); padding: 32px 20px; animation: cl-in .4s var(--ease-out) .12s both; }
 @keyframes cl-in { from { opacity: 0; } }
 .cl--overlay .cl-stage { animation: cl-rise .6s var(--ease-out) both; }
-.cl--overlay .cl-steps, .cl--overlay .cl-meta { animation: cl-up .5s var(--ease-out) .12s both; }
+.cl--overlay .cl-steps { animation: cl-up .5s var(--ease-out) .12s both; }
 @keyframes cl-rise { from { opacity: 0; transform: scale(.86) translateY(14px); } }
 @keyframes cl-up { from { opacity: 0; transform: translateY(10px); } }
 
-/* a soft bloom behind the art each time a step lands (re-keyed per step) */
-.cl-glow { position: absolute; inset: 8%; border-radius: 50%; pointer-events: none;
-  background: radial-gradient(circle, rgba(216, 181, 106, .22), rgba(216, 181, 106, 0) 65%); animation: cl-glow-in 1.2s var(--ease-out) both; }
-@keyframes cl-glow-in { from { transform: scale(.6); opacity: 0; } 35% { opacity: 1; } to { transform: scale(1.15); opacity: .35; } }
-.cl-burst { position: absolute; inset: 20%; border-radius: 50%; border: 2px solid var(--amber-400); opacity: 0; pointer-events: none; }
 
 /* the frozen copy still inside the deliberate minimum: stays put (no re-entry), keeps blocking taps */
 .cl--holding { animation: none; }
 /* exit: the copy left behind when the work is done (pointer-events none: the page below is already live) */
 .cl--leaving { pointer-events: none; animation: cl-out .3s ease-in both; }
-.cl--leaving .cl-stage, .cl--leaving .cl-steps, .cl--leaving .cl-meta { animation: none; }
+.cl--leaving .cl-stage, .cl--leaving .cl-steps { animation: none; }
 .cl--leaving.cl--done { animation: cl-out .45s var(--ease-in-out) .42s both; }
-.cl--done .cl-art { animation: cl-done-art .8s var(--ease-out) both; }
-.cl--done .cl-burst { animation: cl-burst .7s var(--ease-out) .25s both; }
+.cl--done .cl-art { animation: cl-done-art .6s var(--ease-out) both; }
 .cl--done .cl-step--finish { color: var(--amber-400); animation: cl-up .35s var(--ease-out) .1s both; }
 @keyframes cl-out { to { opacity: 0; transform: scale(1.03); } }
-@keyframes cl-done-art { 30% { transform: scale(1.06); filter: drop-shadow(0 0 18px rgba(216,181,106,.7)); } to { transform: scale(.98); } }
-@keyframes cl-burst { from { opacity: .9; transform: scale(.6); } to { opacity: 0; transform: scale(1.9); border-width: .5px; } }
+@keyframes cl-done-art { 40% { transform: scale(1.03); } to { transform: scale(1); } }
 
 /* drifting star field (pure CSS, no images) */
-.cl-stars { position: absolute; inset: -10%; pointer-events: none; opacity: .75;
+.cl-stars { position: absolute; inset: -10%; pointer-events: none; opacity: .4;
   background-image:
     radial-gradient(1.2px 1.2px at 12% 18%, #fff 50%, transparent 51%), radial-gradient(1px 1px at 72% 12%, #fff 50%, transparent 51%),
     radial-gradient(1.4px 1.4px at 38% 72%, #E8D9B0 50%, transparent 51%), radial-gradient(1px 1px at 86% 64%, #fff 50%, transparent 51%),
@@ -49,28 +42,22 @@ html[data-cl-lock] { overflow: hidden; }
 .cl-art * { transform-box: view-box; }
 
 /* steps: the current one centre stage, finished ones lift away, next ones wait below */
-.cl-steps { position: relative; display: grid; min-height: 30px; width: min(88vw, 420px); }
+/* one step on stage at a time: the old one leaves fast, the new one arrives after it (no two lines overlapping) */
+.cl-steps { position: relative; display: grid; align-items: start; min-height: 48px; width: min(84vw, 380px); }
 /* transform + opacity only (60 fps on weak phones; no blur filter) */
-.cl-step { grid-area: 1 / 1; font: 600 17px/1.35 var(--font-body); letter-spacing: -.01em; transition: opacity .3s var(--ease-out), transform .4s var(--ease-out); }
-.cl-step[data-state="done"] { opacity: 0; transform: translateY(-14px); }
-.cl-step[data-state="next"] { opacity: 0; transform: translateY(14px); }
+.cl-step { grid-area: 1 / 1; font: 600 16px/1.4 var(--font-body); letter-spacing: -.01em; text-wrap: balance;
+  transition: opacity .32s var(--ease-out) .18s, transform .42s var(--ease-out) .18s; }
+.cl-step[data-state="done"] { opacity: 0; transform: translateY(-8px); transition: opacity .14s linear, transform .2s var(--ease-out); }
+.cl-step[data-state="next"] { opacity: 0; transform: translateY(8px); transition: none; }
 /* the joke line (a spinner in words), re-keyed per verb so it fades in */
 .cl-verb { margin-top: -8px; font: italic 500 14px/1.3 var(--font-body); color: var(--text-muted); animation: cl-verb .5s var(--ease-out) both; }
 @keyframes cl-verb { from { opacity: 0; transform: translateY(5px); } }
-/* step pips: one gold bead per step (the work is a sequence), the current one glowing */
-.cl-meta { display: grid; justify-items: center; gap: 10px; width: min(80vw, 300px); }
-.cl-pips { display: flex; justify-content: center; align-items: center; gap: 7px; height: 10px; }
-.cl-pip { width: 5px; height: 5px; transform: rotate(45deg); background: rgba(237, 233, 225, .16); transition: background .35s, transform .45s var(--ease-out), box-shadow .35s; }
-.cl-pip[data-state="done"] { background: var(--amber-400); }
-.cl-pip[data-state="now"] { background: #FFF3D6; transform: rotate(45deg) scale(1.6); box-shadow: 0 0 8px rgba(216, 181, 106, .9); }
-.cl-count { font: 600 11px/1 var(--font-body); letter-spacing: .12em; text-transform: uppercase; color: var(--text-muted); font-variant-numeric: tabular-nums; }
 .cl-note { font-size: 13px; color: var(--text-muted); max-width: 320px; }
 
 /* shared art pieces. Moving pieces turn with --p (transform only, eased between ticks) */
 .cl-hair { fill: none; stroke: rgba(216, 181, 106, .22); stroke-width: .8; }
 .cl-hair--dot { stroke: rgba(237, 233, 225, .16); stroke-dasharray: 1 4; }
 .cl-track { fill: none; stroke: rgba(237, 233, 225, .16); stroke-width: 1; stroke-dasharray: 1 4; }
-.cl-moon { filter: drop-shadow(0 0 8px rgba(216, 181, 106, .55)); }
 .cl-moon--a { fill: #F1ECE1; } .cl-moon--b { fill: var(--amber-400); }
 .cl-orb, .cl-walk { transform-origin: 100px 100px; }
 .cl-walk { transition: transform .9s var(--ease-out); }
@@ -85,7 +72,7 @@ html[data-cl-lock] { overflow: hidden; }
 .cl-bead { fill: rgba(237, 233, 225, .2); transition: fill .4s; }
 .cl-bead[data-on] { fill: var(--amber-400); }
 .cl-tick { fill: rgba(237, 233, 225, .14); transition: fill .4s; }
-.cl-tick[data-on] { fill: var(--amber-400); filter: drop-shadow(0 0 4px rgba(216,181,106,.8)); }
+.cl-tick[data-on] { fill: var(--amber-400); }
 .cl-walk--a { transform: rotate(calc((1 - var(--p, 0)) * -162deg)); }
 .cl-walk--b { transform: rotate(calc((1 - var(--p, 0)) * 162deg)); }
 .cl-names { font: 600 14px var(--font-body); color: var(--text-secondary); margin: 6px 0 -8px; letter-spacing: .02em; }
@@ -96,7 +83,7 @@ html[data-cl-lock] { overflow: hidden; }
 .cl-mlabel { font: 600 8.5px var(--font-body); fill: var(--text-faint); transition: fill .5s; }
 .cl-mlabel[data-on] { fill: var(--amber-400); }
 .cl-walk--shani { transform: rotate(calc(var(--p, 0) * 360deg)); }
-.cl-g--shani { fill: #E5CF98; filter: drop-shadow(0 0 6px rgba(229,207,152,.7)); } .cl-g--guru { fill: #F4E2B8; }
+.cl-g--shani { fill: #E5CF98; } .cl-g--guru { fill: #F4E2B8; }
 .cl-ringlet { fill: none; stroke: rgba(229, 207, 152, .8); stroke-width: 1.3; }
 .cl-orb--guru { animation: cl-spin 7s linear infinite; }
 @keyframes cl-spin { to { transform: rotate(360deg); } }
@@ -109,41 +96,39 @@ html[data-cl-lock] { overflow: hidden; }
 .cl-half--l { transform: translateX(calc(var(--p, 0) * var(--p, 0) * -10px)); }
 .cl-half--r { transform: translateX(calc(var(--p, 0) * var(--p, 0) * 10px)); }
 .cl-sigil { fill: none; stroke: rgba(4, 5, 10, .55); stroke-width: 1.6; stroke-linejoin: round; }
-.cl-seal { filter: drop-shadow(0 6px 14px rgba(0,0,0,.5)); }
 
 /* report: a North Indian kundli draws itself and the grahas drop into their houses */
 .cl-draw { fill: none; stroke: rgba(216, 181, 106, .85); stroke-width: 1.6; stroke-linejoin: round; stroke-dasharray: 100; stroke-dashoffset: 100;
-  animation: cl-draw 1.2s var(--ease-out) forwards, cl-glow 3s ease-in-out 2.6s infinite; }
-.cl-draw--2 { animation-delay: .35s, 2.9s; } .cl-draw--3 { animation-delay: .7s, 3.2s; }
+  animation: cl-draw 1.2s var(--ease-out) forwards; }
+.cl-draw--2 { animation-delay: .35s; } .cl-draw--3 { animation-delay: .7s; }
 @keyframes cl-draw { to { stroke-dashoffset: 0; } }
-@keyframes cl-glow { 50% { stroke: rgba(240, 214, 150, 1); filter: drop-shadow(0 0 3px rgba(216,181,106,.7)); } }
 .cl-house { font: 600 8px var(--font-body); fill: rgba(237, 233, 225, .18); transition: fill .5s; }
 .cl-house[data-on] { fill: var(--amber-400); }
 .cl-graha { font: 600 13px var(--nf-deva), var(--font-body); fill: var(--text-primary); opacity: 0; transform-origin: center; animation: cl-pop .5s var(--ease-out) forwards; }
 @keyframes cl-pop { from { opacity: 0; transform: translateY(-8px) scale(1.4); } to { opacity: 1; transform: none; } }
 
-/* daily: Surya rises over the horizon and crosses the eight choghadiya of the day */
-.cl-rashi { fill: rgba(237, 233, 225, .3); }
-.cl-chog { fill: none; stroke: rgba(237, 233, 225, .14); stroke-width: 7; transition: stroke .5s; }
-.cl-chog[data-on] { stroke: var(--amber-400); }
-.cl-horizon { stroke: rgba(237, 233, 225, .35); stroke-width: 1; }
-.cl-reflect { stroke: rgba(216, 181, 106, calc(.1 + var(--p, 0) * .25)); stroke-width: 1.2; stroke-linecap: round; }
-.cl-walk--surya { transform-origin: 100px 128px; transform: rotate(calc(var(--p, 0) * 180deg)); }
-.cl-surya { fill: #FFF3D6; }
+/* daily: the tithi. Surya holds still, Chandra walks ahead on the ecliptic and the gap draws as one gold sweep (--p) */
+.cl-tithi-tick { stroke: rgba(237, 233, 225, .18); stroke-width: .8; }
+.cl-sweep { fill: none; stroke: #D4AF37; stroke-width: 2; stroke-linecap: round; stroke-dasharray: 100; stroke-dashoffset: calc(100 - var(--p, 0) * 100); transition: stroke-dashoffset .9s var(--ease-out); }
+.cl-surya { fill: #F4D27A; } .cl-surya-ring { fill: none; stroke: rgba(244, 210, 122, .45); stroke-width: .8; }
+.cl-chandra { fill: #F1ECE1; } .cl-chandra-cut { fill: #070810; }
+.cl-walk--chandra { transform: rotate(calc(var(--p, 0) * 300deg)); }
 
-/* page: the 27 nakshatras with a comet running round */
-.cl-nak { fill: rgba(237, 233, 225, .18); animation: cl-nak 2.4s linear infinite; }
-@keyframes cl-nak { 0% { fill: var(--amber-400); r: 3.2px; } 30% { fill: rgba(216, 181, 106, .35); r: 2px; } 100% { fill: rgba(237, 233, 225, .18); } }
-.cl-core { fill: var(--amber-400); filter: drop-shadow(0 0 10px rgba(216,181,106,.8)); animation: cl-core 2.4s ease-in-out infinite; transform-origin: 100px 100px; }
-@keyframes cl-core { 50% { transform: scale(1.35); } }
+/* page: a kundli draws itself line by line, rests, then redraws (indeterminate) */
+.cl-loop { fill: none; stroke: rgba(216, 181, 106, .9); stroke-width: 1.4; stroke-linejoin: round; stroke-dasharray: 100; stroke-dashoffset: 100; animation: cl-loop 2.8s var(--ease-in-out) infinite; }
+.cl-loop--2 { animation-delay: .25s; } .cl-loop--3 { animation-delay: .5s; }
+@keyframes cl-loop { 0% { stroke-dashoffset: 100; opacity: 1; } 55% { stroke-dashoffset: 0; opacity: 1; } 85% { stroke-dashoffset: 0; opacity: 1; } 100% { stroke-dashoffset: 0; opacity: 0; } }
+.cl-core { fill: #F4D27A; transform-origin: 100px 100px; animation: cl-core 2.8s var(--ease-in-out) infinite; }
+@keyframes cl-core { 0%, 30% { opacity: 0; transform: scale(.6); } 60%, 85% { opacity: 1; transform: scale(1); } 100% { opacity: 0; } }
 
 /* reduced motion: no movement; the steps become a static checklist (done ticked, current bold, next dimmed) */
 @media (prefers-reduced-motion: reduce) {
   .cl *, .cl { animation: none !important; }
   .cl-draw { stroke-dashoffset: 0; } .cl-graha { opacity: 1; }
-  .cl-walk, .cl-conj, .cl-half, .cl-petal, .cl-pip { transition: none; }
-  .cl:has(.cl-meta) { gap: 12px; }
-  .cl:has(.cl-meta) .cl-stage { width: min(30vw, 110px); }
+  .cl-walk, .cl-conj, .cl-half, .cl-petal, .cl-sweep { transition: none; }
+  .cl-loop { stroke-dashoffset: 0; } .cl-core { opacity: 1; }
+  .cl:has(.cl-steps .cl-step + .cl-step) { gap: 12px; }
+  .cl:has(.cl-steps .cl-step + .cl-step) .cl-stage { width: min(30vw, 110px); }
   .cl-steps { display: block; text-align: left; width: min(88vw, 360px); }
   .cl-step { font-size: 14px; line-height: 1.5; transition: none; transform: none !important; }
   .cl-step[data-state="done"] { opacity: .6; }
@@ -154,5 +139,6 @@ html[data-cl-lock] { overflow: hidden; }
   .cl-step[data-state="next"]::before { content: "· "; }
   .cl-verb { display: none; }
 }
-.cl--done :is(.cl-tick, .cl-bead, .cl-pip) { fill: var(--amber-400); background: var(--amber-400); }
-.cl--done :is(.cl-month, .cl-chog) { stroke: var(--amber-400); }
+.cl--done :is(.cl-tick, .cl-bead) { fill: var(--amber-400); }
+.cl--done .cl-month { stroke: var(--amber-400); }
+.cl--done .cl-sweep { stroke-dashoffset: 0; }

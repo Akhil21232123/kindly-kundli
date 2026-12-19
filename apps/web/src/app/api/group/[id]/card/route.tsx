@@ -1,4 +1,5 @@
 import { ImageResponse } from "next/og";
+import { publicName } from "@/lib/features/input";
 import QRCode from "qrcode";
 import { getGroup, groupView } from "@/lib/group";
 import { ogFonts, skySvg } from "@/lib/og/sky";
@@ -33,7 +34,7 @@ export async function GET(req: Request, ctx: { params: Promise<{ id: string }> }
             <div style={{ display: "flex", flexDirection: "column", gap: 16, marginTop: 56 }}>
               {v.members.slice(0, 8).map((m) => (
                 <div key={m.i} style={{ display: "flex", justifyContent: "space-between", padding: "18px 26px", borderRadius: 18, background: "rgba(22,24,33,.85)", border: "1px solid rgba(237,233,225,.14)" }}>
-                  <span style={{ fontSize: 40, fontWeight: 700 }}>{m.nick}</span><span style={{ fontSize: 32, color: "#D8B56A" }}>{m.role.name.replace(/^The /, "")}</span>
+                  <span style={{ fontSize: 40, fontWeight: 700 }}>{publicName(m.nick)}</span><span style={{ fontSize: 32, color: "#D8B56A" }}>{m.role.name.replace(/^The /, "")}</span>
                 </div>
               ))}
             </div>
@@ -42,7 +43,7 @@ export async function GET(req: Request, ctx: { params: Promise<{ id: string }> }
             <div style={{ display: "flex", flexDirection: "column" }}>
               <div style={{ display: "flex", fontSize: 38, fontWeight: 700, color: "#D8B56A" }}>Add your sky to the group →</div>
               <div style={{ display: "flex", fontSize: 30, color: "#C9C5BC", marginTop: 8 }}>{SITE_URL.replace(/^https?:\/\//, "")}</div>
-              <div style={{ display: "flex", fontSize: 22, color: "#7B786F", marginTop: 10 }}>Drik Ganita, Lahiri. For entertainment only.</div>
+              <div style={{ display: "flex", fontSize: 22, color: "#7B786F", marginTop: 10 }}>Drik Ganita maths, Lahiri ayanamsa.</div>
             </div>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={qr} width={190} height={190} style={{ borderRadius: 18 }} alt="" />

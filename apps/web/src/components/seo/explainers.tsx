@@ -27,17 +27,17 @@ export function MatchExplainer() {
 
 export function YearExplainer() {
   return (
-    <Explainer id="yr" deva="आपका 2027 कैसे बनता है" title="How your 2027 forecast is worked out" faq={[
-      { q: "Is this the same as a 2027 horoscope for my zodiac sign?", a: "No. A sign horoscope is written for everyone with the same sign. Yours is computed from your own birth minute and city: your Chandra rashi, your nakshatra, your dasha periods and your Ashtakavarga." },
-      { q: "Will it tell me if Sade Sati runs in 2027?", a: "Yes, if it is yours. Sade Sati is the seven and a half years when Shani moves through the rashi before your Chandra rashi, your Chandra rashi, and the one after it. Dhaiya is a shorter two and a half year stretch. We check both from your chart and show the dates only if they apply to you." },
+    <Explainer id="yr" deva="आने वाला साल कैसे बनता है" title="How your year-ahead forecast is worked out" faq={[
+      { q: "Is this the same as a yearly horoscope for my zodiac sign?", a: "No. A sign horoscope is written for everyone with the same sign. Yours is computed from your own birth minute and city: your Chandra rashi, your nakshatra, your dasha periods and your Ashtakavarga." },
+      { q: "Will it tell me if Sade Sati runs in the year ahead?", a: "Yes, if it is yours. Sade Sati is the seven and a half years when Shani moves through the rashi before your Chandra rashi, your Chandra rashi, and the one after it. Dhaiya is a shorter two and a half year stretch. We check both from your chart and show the dates only if they apply to you." },
       { q: "Do I need my birth time?", a: "It helps but it isn't required. Without it we use noon. Transits from your Chandra rashi usually stay the same; the house-based parts are more exact with the real time." },
       { q: "How much does it cost?", a: `The preview is free: your year's theme, your best and toughest months and two life areas. The full year, with all nine areas and all twelve months, is ${PRICE_TEXT.year} one time. With a 30-day Daily pass it is ${PRICE_TEXT.yearDaily}.` },
     ]}>
-      <p>Your 2027 is read from three things in your own birth chart, not from your sign alone.</p>
+      <p>Your year ahead is read from three things in your own birth chart, not from your sign alone.</p>
       <h3>Gochar (transits)</h3>
-      <p>Where the slow grahas, Shani, Guru, Rahu and Ketu, move through 2027, counted from your Chandra rashi. We also check <b>vedha</b>, a position that blocks a good transit.</p>
+      <p>Where the slow grahas, Shani, Guru, Rahu and Ketu, move through the year ahead, counted from your Chandra rashi. We also check <b>vedha</b>, a position that blocks a good transit.</p>
       <h3>Dasha (your running periods)</h3>
-      <p>The Vimshottari <b>Mahadasha</b> and <b>Antardasha</b> running for you in 2027. A dasha is a period ruled by one graha, worked out from your birth nakshatra.</p>
+      <p>The Vimshottari <b>Mahadasha</b> and <b>Antardasha</b> running for you in the year ahead. A dasha is a period ruled by one graha, worked out from your birth nakshatra.</p>
       <h3>Ashtakavarga (strength points)</h3>
       <p>A points table from your chart that shows how strong each transit is for you in particular. A transit counts more when the dasha, your chart and the transit all point the same way.</p>
       <p>The result is your year&apos;s theme, your best and toughest months, and what to expect in career, studies, love, travel and more. These are tendencies and timing windows, not fixed outcomes.</p>
@@ -58,6 +58,24 @@ export function DailyExplainer() {
       <p>Rahu Kaal, Yamaganda and Gulika, the day&apos;s choghadiya and the Abhijit window all depend on local sunrise, so we work them out for the city you pick.</p>
       <h3>Your rashi, or your own chart</h3>
       <p>The free meter works from your Chandra rashi. If you make your sky, it also uses your nakshatra and your chart&apos;s Ashtakavarga, so two people with the same rashi can get different days. Want a good exam slot? Try the <Link href="/daily/exam">exam-day best time</Link>.</p>
+    </Explainer>
+  );
+}
+
+export function NumerologyExplainer() {
+  return (
+    <Explainer id="nm" deva="अंक ज्योतिष कैसे काम करता है" title="How the numerology reading works" faq={[
+      { q: "What is Mulank?", a: "Mulank (also called the psychic or birth number) is your birth day added down to one digit. Born on the 23rd? 2 + 3 = 5, so your Mulank is 5. It describes how you act from day to day." },
+      { q: "What is Bhagyank?", a: "Bhagyank (destiny number or life path number) is every digit of your full birth date added down to one digit. It describes the direction your life keeps pulling you in." },
+      { q: "How is the name number worked out?", a: "We use the Chaldean system, the one most Indian numerologists use. Each English letter has a value from 1 to 8. We add your full name, keep the total (the compound number) and reduce it to one digit." },
+      { q: "Why do numbers have grahas?", a: "In Indian numerology each number is ruled by a graha: 1 Surya, 2 Chandra, 3 Guru, 4 Rahu, 5 Budh, 6 Shukra, 7 Ketu, 8 Shani, 9 Mangal. Two numbers are called friendly, neutral or clashing by the natural friendship of their grahas." },
+      { q: "Is it free?", a: "Yes. Life, Love and Business readings are free. Your name and date are not stored: we keep only a one-way code so the same question gives the same answer, and even that is deleted after 30 days." },
+    ]}>
+      <p><b>Numerology</b> (ank jyotish) reads meaning from numbers. Here it uses two things only: your <b>full name</b> and your <b>birth date</b>. No birth time or city is needed, unlike a kundli.</p>
+      <p>From the date we work out your <b>Mulank</b> and <b>Bhagyank</b>. From your name we work out your <b>name number</b> and your <b>heart number</b> (from the vowels). Each number is linked to its ruling graha.</p>
+      <h3>Three readings</h3>
+      <p><b>Life</b> shows your life path, the number for your year ahead and the two years after it, and your lucky numbers. <b>Love</b> shows how you love and which numbers you click with, and can compare you with one other person. <b>Business</b> shows your work style, your best numbers for launches and names, and checks a business name against your birth numbers.</p>
+      <p>The maths is fixed: the same name and date always give the same numbers. Numerology is a tradition, not a science, so use it for reflection, not for big decisions on its own. For the full picture from your time and place of birth, <Link href="/chart">make your kundli</Link>.</p>
     </Explainer>
   );
 }

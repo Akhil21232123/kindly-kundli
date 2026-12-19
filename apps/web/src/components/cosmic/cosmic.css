@@ -83,3 +83,9 @@
 .ps-sheet { background: var(--ink-850); }
 .ps-chip { justify-self: start; align-self: flex-start; width: fit-content; }
 .yh-who .ps-chip, .yq-who .ps-chip { align-self: center; }
+
+/* precision tier pill on the chart card (owner, 19 Dec) */
+.idc-prec { justify-self: start; display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 600; letter-spacing: .02em; }
+.idc-prec::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.idc-prec--full { color: #E2C27A; border: 1px solid rgba(212, 175, 55, .45); background: rgba(212, 175, 55, .08); }
+.idc-prec--chandra { color: var(--text-secondary); border: 1px solid var(--border-default); background: rgba(255, 255, 255, .03); }

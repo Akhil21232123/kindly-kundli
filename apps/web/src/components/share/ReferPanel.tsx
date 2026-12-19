@@ -13,7 +13,7 @@ import { useAccount } from "@/lib/use-signup-gate";
 import type { ReferralStats } from "@/lib/referral";
 import "./share.css";
 
-export const INVITE_TEXT = "Found an Indian astrology site that's actually correct: your real birth-night sky, kundli milan, your 2027. Use my link and your first report comes with a free extra match:";
+export const INVITE_TEXT = "Found an Indian astrology site that's actually correct: your real birth-night sky, kundli milan, your year ahead. Use my link and your first report comes with a free extra match:";
 
 export function ReferPanel({ link, stats, credits }: { link: string | null; stats: ReferralStats; credits: number }) {
   const [copied, setCopied] = useState(false);

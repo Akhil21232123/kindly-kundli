@@ -3,6 +3,7 @@ import { pool, q } from "./db";
 import type { MatchV2 } from "./engine-types";
 import { splitParts, TIERS, type TierId } from "./pricing";
 import { ID_RE } from "./features/input";
+import { FORECAST_YEAR } from "./year/when";
 import type { FreeCopy } from "./writer/validate";
 import type { Relationship } from "./writer/fallback";
 
@@ -62,19 +63,19 @@ export async function tierCovered(checkId: string, tier: TierId): Promise<boolea
   return !!rows[0]?.ok;
 }
 
-/** The bundle promises both people's 2027, so it needs both Cosmic IDs (invite path). QA v4 S3. */
+/** The bundle promises both people's year ahead, so it needs both Cosmic IDs (invite path). QA v4 S3. */
 export async function bundleEligible(checkId: string): Promise<boolean> {
   const r = await q<{ ok: boolean }>(`select (a_cosmic_id is not null and b_cosmic_id is not null) as ok from scans where id=$1`, [checkId]);
   return !!r[0]?.ok;
 }
 
 /**
- * Bundle hook (full match + both people's 2027): called after a bundle order unlocks the check. Marks both
- * people's 2027 (`years` rows linked through scans.a_cosmic_id / b_cosmic_id, migration 0011) as paid. Idempotent:
+ * Bundle hook (full match + both people's year ahead): called after a bundle order unlocks the check. Marks both
+ * people's year ahead (`years` rows linked through scans.a_cosmic_id / b_cosmic_id, migration 0011) as paid. Idempotent:
  * markPaid may run twice (webhook + client verify).
  */
 export async function unlockBundleYears(checkId: string): Promise<void> {
-  await q(`update years set paid = true where year = 2027 and paid = false and cosmic_id in (select unnest(array[a_cosmic_id, b_cosmic_id]) from scans where id = $1)`, [checkId]);
+  await q(`update years set paid = true where year = $2 and paid = false and cosmic_id in (select unnest(array[a_cosmic_id, b_cosmic_id]) from scans where id = $1)`, [checkId, FORECAST_YEAR]);
 }
 
 /**

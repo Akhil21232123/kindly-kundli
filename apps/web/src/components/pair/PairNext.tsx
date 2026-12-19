@@ -1,5 +1,5 @@
 "use client";
-/** Under a match: the ways on (another match, your 2027, today's Kalesh, everything you made). No dead end. */
+/** Under a match: the ways on (another match, your year ahead, today's Kalesh, everything you made). No dead end. */
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Caption } from "@/components/film";
@@ -16,11 +16,11 @@ export function PairNext({ checkId }: { checkId: string }) {
   const me = d?.mine ? d.skies.find((s) => s.id === d.mine) ?? { id: d.mine, nick: "", yearId: null } : null;
   const rows: [string, string, string][] = me ? [
     [`/id/${me.id}/add`, "Match with someone else", "New person or relationship"],
-    [me.yearId ? `/2027/${me.yearId}` : `/2027/new?c=${me.id}`, "Your 2027", "Month by month"],
+    [me.yearId ? `/forecast/${me.yearId}` : `/forecast/new?c=${me.id}`, "Your year ahead", "Month by month"],
     ["/daily", "Daily Kalesh", "Today's meter"],
     ["/me", "My skies", "Everything you made"],
   ] : [
-    ["/?start=1", "Rewind my own sky", "Free"],
+    ["/?start=1", "Make my own kundli", "Free"],
     ["/check", "Kundli milan for me", "Two skies, one receipt"],
     ["/daily", "Daily Kalesh", "Today's meter"],
   ];

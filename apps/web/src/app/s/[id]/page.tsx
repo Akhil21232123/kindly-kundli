@@ -211,7 +211,7 @@ async function ScanView({ params }: Props) {
         <h1 className="mt-1 font-display text-3xl font-extrabold leading-tight">{scan.a_nick} <span className="text-lime-400">×</span> {scan.b_nick}</h1>
       </div>
       {scan.paid ? <Paid scan={scan} h={h} /> : <Unpaid scan={scan} h={h} />}
-      <p className="pt-4 text-center text-xs text-faint">For entertainment only. Not advice on health, money, relationships or marriage.</p>
+      <p className="pt-4 text-center text-xs text-faint">AstroApocalypse is AI and can make mistakes. Please double-check important things.</p>
     </main>
   );
 }

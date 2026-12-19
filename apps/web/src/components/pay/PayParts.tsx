@@ -1,5 +1,5 @@
 /**
- * Shared pieces of the pay screens (match paywall, Your 2027 unlock). Honest persuasion only: what is inside, a
+ * Shared pieces of the pay screens (match paywall, Your year ahead unlock). Honest persuasion only: what is inside, a
  * sealed visual that gives nothing away (no digits, no digit count, no blur; "36" is the scale, not the score), plain
  * reassurance, and a real count from the database when there is one. No timers, no scarcity, no reviews.
  */

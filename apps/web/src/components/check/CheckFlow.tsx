@@ -10,7 +10,8 @@ import { CosmicLoader } from "@/components/loader/CosmicLoader";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { warm } from "@/lib/warm-client";
-import { CityCombobox, DateSegments, TimeInput } from "@/components/ds";
+import { CityCombobox, DateSegments } from "@/components/ds";
+import { BirthTime, CityTz } from "@/components/cosmic/BirthTime";
 import { Btn, Caption, Title } from "@/components/film";
 import { track } from "@/lib/analytics";
 import { PRICE_TEXT } from "@/lib/pricing";
@@ -100,9 +101,9 @@ export function CheckFlow({ variant = "inline" }: { variant?: "inline" | "hero-c
     return (
       <div className="cf-fields">
         <div className={`f-field${nickErr ? " f-field--error" : ""}`} data-f={k("nick")}>
-          <label className="f-cap" htmlFor={`${id}-nick`}>{self ? "Your nickname" : "Their nickname"}</label>
-          <input id={`${id}-nick`} className="f-input" placeholder={self ? "Riya" : "Arjun"} maxLength={24} autoCapitalize="words"
-            autoComplete={self ? "nickname" : "off"} enterKeyHint="next" value={p.nick} aria-invalid={!!nickErr || undefined}
+          <label className="f-cap" htmlFor={`${id}-nick`}>{self ? "Your full name" : "Their full name"}</label>
+          <input id={`${id}-nick`} className="f-input" placeholder={self ? "Riya Sharma" : "Arjun Mehta"} maxLength={60} autoCapitalize="words"
+            autoComplete={self ? "name" : "off"} enterKeyHint="next" value={p.nick} aria-invalid={!!nickErr || undefined}
             onChange={(e) => setPerson(side, { nick: e.target.value }, k("nick"))} />
           {nickErr && <p className="f-field__msg" role="alert">{nickErr}</p>}
         </div>
@@ -114,12 +115,14 @@ export function CheckFlow({ variant = "inline" }: { variant?: "inline" | "hero-c
         <div data-f={k("place_id")}>
           <CityCombobox value={p.city} name={self ? "birth_city" : "partner_birth_city"} label={self ? "Your birth city" : "Their birth city"}
             error={err(k("place_id"), !p.city, COPY.place)} onChange={(c) => setPerson(side, { city: c }, k("place_id"))} />
+          <CityTz cityId={p.city?.id} dob={p.dob} />
         </div>
         <div data-f={k("time")}>
-          <TimeInput value={p.time} label="Birth time (optional)" error={s.serverErrors[k("time")]}
-            onChange={(v) => setPerson(side, { time: v }, k("time"))} />
-          <p className="f-field__hint">Don&apos;t know? We use noon and tell you what changes.</p>
+          <BirthTime idPrefix={id} value={p.time ?? ""} unknown={!!p.noTime} label={self ? "Your birth time" : "Their birth time"}
+            error={err(k("time"), !p.time && !p.noTime, COPY.time)}
+            onChange={(t, u) => setPerson(side, { time: t || null, noTime: u }, k("time"))} />
         </div>
+        <button type="button" className="f-reset" onClick={() => setPerson(side, { nick: "", dob: "", time: null, city: null, noTime: false }, k("nick"))}>Clear {self ? "my" : "their"} details</button>
       </div>
     );
   };
@@ -196,7 +199,7 @@ export function CheckFlow({ variant = "inline" }: { variant?: "inline" | "hero-c
         <div className="cf-foot">
           {s.phase === "offline" && <p className="f-field__hint" role="status">You&apos;re offline. We&apos;ll check as soon as you&apos;re back.</p>}
           <Btn block glyph="→" busy={computing} onClick={() => next()}>{s.step === 1 ? "Next: about them" : "Make our receipt"}</Btn>
-          <p className="cf-notice">Free to start · full match {PRICE_TEXT.match} opens for both · nicknames only, details deleted in 30 days · <a href="/privacy">Privacy</a></p>
+          <p className="cf-notice">Free to start · full match {PRICE_TEXT.match} opens for both · details deleted in 30 days · <a href="/privacy">Privacy</a></p>
         </div>
       )}
     </div>

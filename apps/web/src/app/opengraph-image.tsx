@@ -16,7 +16,7 @@ export default async function Image() {
         <div style={{ display: "flex", fontSize: 26, color: "#D8B56A" }}>Indian astrology, done properly</div>
         <div style={{ display: "flex", fontWeight: 700, fontSize: 84, lineHeight: 1.02, letterSpacing: -3 }}>Astro<span style={{ color: "#D8B56A" }}>Apocalypse</span></div>
         <div style={{ display: "flex", fontSize: 36, color: "#C9C5BC", lineHeight: 1.25 }}>The real sky, rewound to the night you were born.</div>
-        <div style={{ display: "flex", fontSize: 24, color: "#9D998F", marginTop: 18 }}>Your nakshatra · Your 2027 · Kundli milan</div>
+        <div style={{ display: "flex", fontSize: 24, color: "#9D998F", marginTop: 18 }}>Your nakshatra · Your year ahead · Kundli milan</div>
       </div>
     </div>,
     { ...size, fonts: await ogFonts() },

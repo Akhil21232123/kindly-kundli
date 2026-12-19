@@ -6,21 +6,25 @@ import { bundleCovers } from "../pair";
 import { composeYear, type Answers, type EngineYear, type YearFree, type YearFull } from "./compose";
 import { freshAreas, freshFree, freshMonths, lockedFor, openFor, type MonthText, type YearCopy } from "../writer/year";
 import { AREA_ORDER } from "./areas";
+import { FORECAST_YEAR } from "./when";
 
-export const YEAR = 2027;
+export const YEAR = FORECAST_YEAR;
 export type YearRow = { id: string; cosmic_id: string; anon_id: string; year: number; answers: Answers; data: EngineYear; paid: boolean; created_at: string; copy?: YearCopy | null };
 
 /** One reading per Cosmic ID per year; answering again updates the answers (the maths is the same). */
 export async function upsertYear(c: CosmicRow, answers: Answers, anon: string): Promise<YearRow> {
   const existing = (await q<YearRow>(`select * from years where cosmic_id=$1 and year=$2`, [c.id, YEAR]))[0];
   if (existing) {
-    return withAreas((await q<YearRow>(`update years set answers=$2, copy=null where id=$1 returning *`, [existing.id, answers]))[0]);
+    // no questionnaire any more (owner, 19 Dec): an existing year is simply reopened, written copy kept (never pay the AI twice)
+    return withAreas(existing);
   }
   if (!("birth_date" in c.input)) throw new Error("inputs purged");
   const { year } = await engine<{ year: EngineYear }>("/v2/year", { person: { birth_date: c.input.birth_date, birth_time: c.input.birth_time, place_id: c.input.place_id }, year: YEAR }, 8000);
   const paid = await bundleCovers(c.id);
   return (await q<YearRow>(
-    `insert into years(id, cosmic_id, anon_id, year, answers, data, paid) values ($1,$2,$3,$4,$5,$6,$7) returning *`,
+    // two taps at once (or a retry) land on the same row instead of failing on unique (cosmic_id, year)
+    `insert into years(id, cosmic_id, anon_id, year, answers, data, paid) values ($1,$2,$3,$4,$5,$6,$7)
+     on conflict (cosmic_id, year) do update set cosmic_id = excluded.cosmic_id returning *`,
     [shortId(8), c.id, anon, YEAR, answers, year, paid]))[0];
 }
 
@@ -89,7 +93,7 @@ export function yearView(row: YearRow, nick: string, viewerAnon: string | null):
 }
 
 /**
- * Refund re-lock (QA v4 S4): after a refund, a 2027 stays open only if something paid still covers it: a paid
+ * Refund re-lock (QA v4 S4): after a refund, a year ahead stays open only if something paid still covers it: a paid
  * year_full / year_daily order for that row, or a check with an unlocked bundle that includes this person. Idempotent.
  */
 export async function relockYears(targetId: string | null, checkId: string | null): Promise<void> {

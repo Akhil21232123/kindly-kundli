@@ -4,9 +4,9 @@ import { q } from "./db";
 import { shortId } from "./server";
 
 /**
- * Gift a 2027 (migration 0015). The buyer pays for a `gifts` row like any row product (product year_gift, price from
+ * Gift a year ahead (migration 0015). The buyer pays for a `gifts` row like any row product (product year_gift, price from
  * lib/pricing.ts); markPaid sets gifts.paid. The friend opens /gift/<id> ("Open my gift" sets GIFT_COOKIE), and the
- * next 2027 they make on their device opens in full (POST /api/year → redeemGift). One redemption per gift, never by
+ * next year ahead they make on their device opens in full (POST /api/year → redeemGift). One redemption per gift, never by
  * the buyer's own device. Refund-safe: giftsAfterRefund re-locks a refunded gift's year and keeps other gifts open.
  */
 export const GIFT_COOKIE = "aa_gift";
@@ -29,7 +29,7 @@ export async function createGift(anon: string, userId: string | null, fromNick: 
   return id;
 }
 
-/** Friend taps "Open my gift": remember it on this device until their next 2027 is made. */
+/** Friend taps "Open my gift": remember it on this device until their next year ahead is made. */
 export async function holdGift(g: Gift, anon: string | null): Promise<"ok" | "unpaid" | "own" | "used"> {
   if (!g.paid) return "unpaid";
   if (anon && anon === g.anon_id) return "own";

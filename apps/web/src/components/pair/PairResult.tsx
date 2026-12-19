@@ -152,7 +152,7 @@ function PairView({ r }: { r: FreeResult }) {
           <div className="pr-title">
             <Title size="l" as="h1">{names[0]} <em>×</em> {names[1]}</Title>
             {!unlocked && r.sky && <Caption>{names[0]}&apos;s Chandra in bone · {names[1]}&apos;s in brass</Caption>}
-            {unlocked && <Caption>{unlocked === "bundle" ? "Full match + both 2027s · opened for both" : "Full match · opened for both"}</Caption>}
+            {unlocked && <Caption>{unlocked === "bundle" ? "Full match + both years ahead · opened for both" : "Full match · opened for both"}</Caption>}
           </div>
         </div>
       </div>
@@ -189,7 +189,7 @@ function PairView({ r }: { r: FreeResult }) {
         ) : report?.sheet ? (
           <>
             <Marksheet r={r} report={report} sheet={report.sheet} />
-            {unlocked === "bundle" && <p className="pr-dim pr-bundle">Both people&apos;s full Your 2027 is included. <a href="/2027">Open Your 2027</a></p>}
+            {unlocked === "bundle" && <p className="pr-dim pr-bundle">Both people&apos;s full Your year ahead is included. <a href="/forecast">Open Your year ahead</a></p>}
             <ShareRow r={r} total={report.sheet.total} />
             <PackOffer checkId={r.id} pay={pay} />
             <ReferNudge surface="match" />

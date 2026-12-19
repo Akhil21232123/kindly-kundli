@@ -1,6 +1,6 @@
 import "server-only";
 /**
- * "Your 2027" written by the AI from the computed year (engine /v2/year) + the user's own answers (focus, status, love,
+ * "Your year ahead" written by the AI from the computed year (engine /v2/year) + the user's own answers (focus, status, love,
  * lesson). No name, no birth data: only transit houses counted from the Moon (with Ashtakavarga support and vedha),
  * Shani phases, ingresses, retrogrades, dasha lords and (engine v6) the nine life areas and the travel verdict.
  *  - Free (fast model): headline, 4 slow-graha themes, best / toughest month, the two OPEN life areas
@@ -55,11 +55,11 @@ const SHANI: Record<string, string> = {
 export function yearFacts(y: EngineYear, a: Answers, paid: boolean): YFact[] {
   const F: YFact[] = [];
   F.push({ id: "Y.moon", text: `Natal Chandra in ${y.moon.rashi}, ${y.moon.nakshatra} nakshatra. All houses below are counted from Chandra (classical Gochar)${y.weighting === "ashtakavarga" ? ", weighted by the natal Ashtakavarga" : ""}.` });
-  const ans = [`focus for 2027: ${FOCUS_LABEL[a.focus] ?? a.focus}`, a.status && STATUS[a.status] ? `life stage: ${STATUS[a.status]}` : "",
-    a.life && a.life !== "skip" ? `love status: ${a.life}` : "", a.lesson ? `2026 taught them: ${LESSON[a.lesson] ?? a.lesson.replace("_", " ")}` : ""].filter(Boolean);
-  F.push({ id: "Y.answers", text: `The reader's own answers: ${ans.join("; ")}.` });
+  const ans = [`focus for the year ahead: ${FOCUS_LABEL[a.focus] ?? a.focus}`, a.status && STATUS[a.status] ? `life stage: ${STATUS[a.status]}` : "",
+    a.life && a.life !== "skip" ? `love status: ${a.life}` : "", a.lesson ? `last year taught them: ${LESSON[a.lesson] ?? a.lesson.replace("_", " ")}` : ""].filter(Boolean);
+  F.push({ id: "Y.answers", text: a.focus === "whole" && ans.length === 1 ? "The reader picked no focus: read the whole year evenly, every life area." : `The reader's own answers: ${ans.join("; ")}.` });
   const why = (i: number) => drivers(y.months[i], 2).map(([g, r]) => factRow(g, r, true)).join("; ");
-  F.push({ id: "Y.shape", text: `Overall 2027: ${y.year_band}. Best month ${MONTH_NAMES[y.best_month - 1]} (${why(y.best_month - 1)}). Toughest month ${MONTH_NAMES[y.toughest_month - 1]} (${why(y.toughest_month - 1)}).` });
+  F.push({ id: "Y.shape", text: `Overall, the year ahead: ${y.year_band}. Best month ${MONTH_NAMES[y.best_month - 1]} (${why(y.best_month - 1)}). Toughest month ${MONTH_NAMES[y.toughest_month - 1]} (${why(y.toughest_month - 1)}).` });
   for (const g of ["Jupiter", "Saturn", "Rahu", "Ketu"]) {
     const d = y.dominant[g];
     const row = y.months.find((m) => m.grahas[g]?.house === d.house)?.grahas[g];
@@ -72,7 +72,7 @@ export function yearFacts(y: EngineYear, a: Answers, paid: boolean): YFact[] {
     F.push({ id: "Y.shani_phase", text: phases.map((p) => `${SHANI[p] ?? p}: ${y.sade_sati.by_month.map((x, i) => (x === p ? MONTH_NAMES[i] : null)).filter(Boolean).join(", ")}`).join(". ") + "." });
   }
   const lords = [...new Set(y.dasha.map((d) => `${GRAHA_HI[d.maha]} Mahadasha with ${GRAHA_HI[d.antar]} Antardasha`))];
-  if (lords.length) F.push({ id: "Y.dasha", text: `Vimshottari periods running in 2027 (in order): ${lords.join(", then ")}${y.approximate_dasha ? " (approximate: birth time unknown)" : ""}.` });
+  if (lords.length) F.push({ id: "Y.dasha", text: `Vimshottari periods running in the year ahead (in order): ${lords.join(", then ")}${y.approximate_dasha ? " (approximate: birth time unknown)" : ""}.` });
   const bud = y.retrogrades.filter((r) => r.graha === "Mercury" || r.graha === "Venus" || r.graha === "Mars")
     .map((r) => `${GRAHA_HI[r.graha]} vakri ${MONTH_NAMES[Number(r.start.slice(5, 7)) - 1]}${r.end && r.end.slice(5, 7) !== r.start.slice(5, 7) ? `-${MONTH_NAMES[Number(r.end.slice(5, 7)) - 1]}` : ""}`);
   if (bud.length) F.push({ id: "Y.retro", text: `Fast-graha retrogrades: ${bud.join("; ")}.` });
@@ -107,7 +107,7 @@ export function areaFacts(y: EngineYear, keys: readonly string[], paid = false):
         : t.verdict === "long" ? `no clear window for going abroad; a window for a LONG JOURNEY in ${monthSpan(t.long_months)}`
           : t.verdict === "short" ? `no clear window for abroad or a long journey; mostly SHORT TRIPS, best in ${monthSpan(t.short_months)}`
             : "no clear travel window";
-      F.push({ id: "A.travel_verdict", text: `Travel verdict for 2027 (computed): ${verdict}.${t.short_months.length && t.verdict !== "short" ? ` Short trips are easiest in ${monthSpan(t.short_months)}.` : ""} ${travelEvidence(t).join(" ")}${t.approximate ? " Birth time unknown: read from Chandra, less exact." : ""}` });
+      F.push({ id: "A.travel_verdict", text: `Travel verdict for the year ahead (computed): ${verdict}.${t.short_months.length && t.verdict !== "short" ? ` Short trips are easiest in ${monthSpan(t.short_months)}.` : ""} ${travelEvidence(t).join(" ")}${t.approximate ? " Birth time unknown: read from Chandra, less exact." : ""}` });
     }
   }
   return F;
@@ -116,7 +116,7 @@ function areaText(a: EngineArea, paid: boolean): string {
   const named = new Set<string>();
   const ev = a.evidence.slice(0, 6).map((e) => evidenceLine(e, named, paid)).join(" ");
   const natal = a.natal.map(natalLine).filter(Boolean).slice(0, 3).join(" ");
-  return `${AREA_TITLE[a.key]}: ${STRENGTH_WORD[a.strength]} in 2027. Peak months: ${a.peak_months.length ? monthSpan(a.peak_months) : "none stands out"}. `
+  return `${AREA_TITLE[a.key]}: ${STRENGTH_WORD[a.strength]} in the year ahead. Peak months: ${a.peak_months.length ? monthSpan(a.peak_months) : "none stands out"}. `
     + `Hard months: ${a.hard_months.length ? monthSpan(a.hard_months) : "none"}. Birth-chart promise: ${a.promise_word}. ${natal} Year evidence: ${ev}`;
 }
 
@@ -124,7 +124,7 @@ const RULES = `LANGUAGE: very simple, normal English, like a kind older cousin t
 Jyotish words only where needed (graha names, rashi names, Gochar, Sade Sati, Dhaiya, vakri, vedha, dasha names, lagna, Chandra). Explain each one ONCE, the first time, in a few plain words: "Guru, the planet of growth and teachers"; "Shani, the planet of hard work"; "Rahu, the planet of big wants and foreign things"; "your Chandra rashi, the sign your mind runs on". Never Western planet or sign names. Houses in words: "your tenth house" (no digits).
 NO digits at all, no dates, no percentages. Months by name.
 No promises and no predictions of health, money amounts, marriage, breakups, exam results or job offers. Never "will definitely", "guaranteed", "for sure". Say what is possible, where the support is, and what to do.
-Read everything through the reader's own answers (fact Y.answers): their focus, life stage, love status and what 2026 taught them. Name that link plainly when it fits ("for your studies, ...").
+Follow fact Y.answers: if the reader gave a focus, life stage or love status, read the year through it and name that link plainly when it fits ("for your studies, ..."); if not, read the whole year evenly.
 Every line names the graha and the house (or the dasha, Shani phase or double transit) from a cited fact, says simply why it matters, then what to do. Say Ashtakavarga support in words ("strong support in your chart"), never the number.`;
 
 const ITEM = { type: "object", additionalProperties: false, required: ["text", "cites"],
@@ -150,7 +150,7 @@ export const MONTHS_SCHEMA = {
 } as const;
 
 const AREA_HOW = `For each life area write:
-  "possible" (two to four short sentences, thirty to seventy-five words): what is possible in this area in 2027, from its A.<area> fact: the strength word, the graha and house that drive it and when, any dasha or double transit, and the hard stretch if there is one.
+  "possible" (two to four short sentences, thirty to seventy-five words): what is possible in this area in the year ahead, from its A.<area> fact: the strength word, the graha and house that drive it and when, any dasha or double transit, and the hard stretch if there is one.
   "succeed" (one or two short sentences, twelve to forty-five words): where exactly they can succeed or grow in this area, and the best months by name. Concrete and practical, through their answers.
   cites: the area's own id (A.<area>), plus Y.answers or any Y.* fact you use.`;
 
@@ -181,7 +181,7 @@ export function hookFacts(y: EngineYear, keys: readonly string[], open: readonly
 export function yearFreePrompt(y: EngineYear, a: Answers): { prompt: string; facts: YFact[]; open: string[]; locked: string[] } {
   const open = openFor(y, a), locked = lockedFor(y, a);
   const facts = [...yearFacts(y, a, false), ...areaFacts(y, open), ...hookFacts(y, locked, open)];
-  return { facts, open, locked, prompt: `TASK: the free part of someone's "Your 2027", from Vedic Gochar (transits counted from their birth Chandra). ${RULES}
+  return { facts, open, locked, prompt: `TASK: the free part of someone's "Your year ahead", from Vedic Gochar (transits counted from their birth Chandra). ${RULES}
 Write JSON, each field = {"text", "cites"} with 1-3 fact ids:
 - headline: one sentence, ten to twenty-two words: the feel of their whole year for THEIR focus, naming the one graha or Shani phase that defines it (cite Y.shape or the graha fact, plus Y.answers).
 - jupiter, saturn, rahu, ketu: one or two short sentences each, fourteen to thirty-two words: where that graha sits from Chandra most of the year, what that house is about in life, how strong it is there (support / vedha / vakri), and one move for their focus. Cite Y.jupiter, Y.saturn, Y.rahu, Y.ketu (plus Y.shani_phase for Shani when present).
@@ -199,11 +199,11 @@ export function yearAreasPrompt(y: EngineYear, a: Answers): { prompt: string; fa
   const keys = AREA_ORDER.filter((k) => y.areas?.some((x) => x.key === k));
   const travel = !!y.travel;
   const facts = [...yearFacts(y, a, true).filter((f) => !/^Y\.m\d/.test(f.id)), ...areaFacts(y, keys, true)];
-  return { facts, keys, travel, prompt: `TASK: the paid "Your 2027" life-area reading. They paid for this: be detailed, specific and different for every area. ${RULES}
+  return { facts, keys, travel, prompt: `TASK: the paid "Your year ahead" life-area reading. They paid for this: be detailed, specific and different for every area. ${RULES}
 Write JSON:
 - areas: an object with exactly these keys: ${keys.join(", ")}. ${AREA_HOW}
   Never repeat the same opening, sentence or advice across areas.${travel ? `
-- travel: {"text", "cites"}, twenty to fifty-five words, citing A.travel_verdict: say PLAINLY whether 2027 shows a real window to travel abroad, a window for a long trip, or mostly short trips, and in which months, and the planet or dasha behind it. If there is no abroad window, say so kindly and say what kind of travel does show up.` : ""}
+- travel: {"text", "cites"}, twenty to fifty-five words, citing A.travel_verdict: say PLAINLY whether the year ahead shows a real window to travel abroad, a window for a long trip, or mostly short trips, and in which months, and the planet or dasha behind it. If there is no abroad window, say so kindly and say what kind of travel does show up.` : ""}
 ${GLOSSARY}
 FACTS (id | fact):
 ${lines(facts)}` };
@@ -211,7 +211,7 @@ ${lines(facts)}` };
 
 export function yearMonthsPrompt(y: EngineYear, a: Answers): { prompt: string; facts: YFact[] } {
   const facts = yearFacts(y, a, true);
-  return { facts, prompt: `TASK: someone's 2027 month by month, by Vedic Gochar. They paid for this: each month must be specific to its own facts and different from the others. ${RULES}
+  return { facts, prompt: `TASK: someone's year ahead month by month, by Vedic Gochar. They paid for this: each month must be specific to its own facts and different from the others. ${RULES}
 Write JSON: months = exactly 12 items, January to December, each {"happening", "do", "avoid", "cites"}; cites MUST include that month's id (Y.m01 ... Y.m12), plus any of Y.answers, Y.dasha, Y.shani_phase, Y.lagna, Y.retro, Y.jupiter, Y.saturn, Y.rahu, Y.ketu it uses.
 - happening (twenty-two to sixty words): what is going on this month and why: its band in a word, the graha driving it with its house from Chandra (and support, vedha or vakri), any graha changing sign, Shani phase or pratyantardasha lord, and when Y.lagna lists a double transit that month, the house it switches on.
 - do (six to twenty-eight words): one or two concrete things to do this month, for their focus and life stage.

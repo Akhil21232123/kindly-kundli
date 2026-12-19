@@ -10,7 +10,7 @@ const ORG_ID = `${SITE_URL}/#org`;
 const inr = (paise: number) => (paise / 100).toFixed(2);
 
 export const SITE_DESCRIPTION =
-  "Real Vedic astrology (Jyotish) from your exact birth sky, explained in plain English: free birth chart with Chandra rashi and nakshatra, Kundli Milan with the 36-point Guna Milan, your 2027 by Gochar and Dasha, and a Daily Kalesh forecast with Rahu Kaal and choghadiya for your city.";
+  "Real Vedic astrology (Jyotish) from your exact birth sky, explained in plain English: free birth chart with Chandra rashi and nakshatra, Kundli Milan with the 36-point Guna Milan, your year ahead by Gochar and Dasha, and a Daily Kalesh forecast with Rahu Kaal and choghadiya for your city.";
 
 export const ORG_LD = {
   "@context": "https://schema.org",
@@ -54,9 +54,9 @@ export const APP_LD = {
     offer("Birth chart (Rashi Patra), kundli and running dasha", 0, "/"),
     offer("Kundli Milan receipt", 0, "/check"),
     offer("Full Kundli Milan report (36-point Guna Milan), opens for both people", PRICE.match, "/check"),
-    offer("Your 2027 preview", 0, "/2027"),
-    offer("Your 2027, full year", PRICE.year, "/2027"),
-    offer("Full match + both people's 2027", PRICE.bundle, "/check"),
+    offer("Your year ahead preview", 0, "/forecast"),
+    offer("Your year ahead, in full", PRICE.year, "/forecast"),
+    offer("Full match + both people's year ahead", PRICE.bundle, "/check"),
     offer("Daily Kalesh meter", 0, "/daily"),
     offer("Daily Kalesh full day report", PRICE.dailyDay, "/daily"),
     offer("Daily Kalesh 30-day pass", PRICE.dailyPass, "/daily"),

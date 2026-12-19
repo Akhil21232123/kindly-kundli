@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { NextStep } from "@/components/ux/NextStep";
 import { CountUp } from "@/components/depth/CountUp";
 import { CosmicLoader } from "@/components/loader/CosmicLoader";
 import { io } from "next/cache";
@@ -150,6 +151,8 @@ async function Daily({ searchParams }: Props) {
           text={`${f.rashi} Chandra kalesh meter today: ${f.kalesh}%. Check yours:`} />
       </section>
 
+      {d && ent && <NextStep from="daily" reportId={"daily" + day.replace(/-/g, "")} />}
+
       <DailyTomorrow moon={moon} day={day} />
 
       <a href="/daily/exam" className="me-row dk-exam"><b>Exam coming up? Find your best time</b><span>Free · any date, your city →</span></a>
@@ -224,7 +227,7 @@ export default function DailyPage(props: Props) {
         <Daily {...props} />
       </Suspense>
       <DailyExplainer />
-      <p className="f-cap f-note">For entertainment only · real panchang and Gochar, unserious advice · no health, money or marriage predictions</p>
+      <p className="f-cap f-note ai-foot">Computed from the real panchang and Gochar for the details you entered, written with AI help. AI can make mistakes, so please double-check anything important.</p>
     </main>
   );
 }

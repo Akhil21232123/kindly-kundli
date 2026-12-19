@@ -1,4 +1,5 @@
 import { ImageResponse } from "next/og";
+import { publicName } from "@/lib/features/input";
 import { getCosmicId } from "@/lib/cosmic";
 import { ID_RE } from "@/lib/features/input";
 import { ogFonts, skySvg } from "@/lib/og/sky";
@@ -13,7 +14,7 @@ export default async function Image({ params }: { params: Promise<{ id: string }
   const row = ID_RE.test(id) ? await getCosmicId(id) : null;
   const sky = row?.chart.sky ? publicSky(row.chart.sky) : null; // public image: Moon only, coarse (QA v4 B1)
   const bg = sky ? await skySvg({ lat: sky.lat, lst: sky.lst, w: 1200, h: 630, bodies: Object.entries(sky.bodies).map(([k, [ra, dec]]) => ({ ra, dec, tone: "brass" as const, big: k === "Moon" })) }) : null;
-  const nick = row?.nick ?? "Someone";
+  const nick = publicName(row?.nick) || "Someone";
   return new ImageResponse(
     <div style={{ width: "100%", height: "100%", display: "flex", position: "relative", background: "#04050A", color: "#EDE9E1" }}>
       {bg && <img src={bg} width={1200} height={630} style={{ position: "absolute", inset: 0 }} alt="" />}

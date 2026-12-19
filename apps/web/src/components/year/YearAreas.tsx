@@ -1,5 +1,5 @@
 /**
- * "Your 2027, area by area" (server-safe). Open cards: what's possible, where you can succeed, the months and the why.
+ * "Your year ahead, area by area" (server-safe). Open cards: what's possible, where you can succeed, the months and the why.
  * Locked cards get ONLY the title, strength, peak-month names and one true hook sentence (computed from the area's
  * strongest evidence, or the AI's wording of that same single fact) from the server: compose.ts never sends their
  * reading. The lines under the hook are empty placeholder bars of fixed widths, hidden from screen readers.
@@ -40,7 +40,7 @@ export function AreaOpen({ a }: { a: AreaCard }) {
       <Head a={a} />
       <p className="ya-about">{a.about}</p>
       {a.travel && <p className="ya-travel"><span className="ya-chip" data-s="travel">{a.travel.word}</span>{a.travel.line}</p>}
-      <div className="ya-block"><Caption tone="bright">What&apos;s possible in 2027</Caption><p>{a.possible}</p></div>
+      <div className="ya-block"><Caption tone="bright">What&apos;s possible in the year ahead</Caption><p>{a.possible}</p></div>
       <div className="ya-block"><Caption tone="bright">Where you can succeed</Caption><p>{a.succeed}</p></div>
       <Peaks a={a} />
       {!!a.hard?.length && <p className="ya-peaks ya-peaks--hard"><span className="f-cap">Go slow</span>{a.hard.map((m) => <b key={m}>{m.slice(0, 3)}</b>)}</p>}
@@ -67,7 +67,7 @@ export function AreaLocked({ a, i }: { a: AreaCard; i: number }) {
       {a.hook && <p className="ya-hook">{a.hook}</p>}
       <div className="ya-bars" aria-hidden="true">{bars.map((w, k) => <span key={k} style={{ width: `${w}%` }} />)}</div>
       <Peaks a={a} />
-      <a className="ya-lockline" href="#unlock"><Lock /><span>{a.hook ? "Read the rest in the full report: what this opens for you" : "In the full report: what's possible"}, where you can succeed{a.key === "travel" ? (a.hook ? ", the exact months" : ", and whether 2027 shows a window to go abroad") : ""}, the slow months and every planet behind it</span></a>
+      <a className="ya-lockline" href="#unlock"><Lock /><span>{a.hook ? "Read the rest in the full report: what this opens for you" : "In the full report: what's possible"}, where you can succeed{a.key === "travel" ? (a.hook ? ", the exact months" : ", and whether the year ahead shows a window to go abroad") : ""}, the slow months and every planet behind it</span></a>
     </article>
   );
 }
@@ -77,8 +77,8 @@ export function YearAreas({ c, note }: { c: YearFree; note?: string }) {
   const open = c.areas.filter((a) => a.open).length;
   return (
     <section className="yv-sec ya-sec" aria-labelledby="ya-t">
-      <Caption tone="bright"><span id="ya-t">Your 2027, area by area</span></Caption>
-      <ul className="ya-grid" aria-label="Strength of each life area in 2027">
+      <Caption tone="bright"><span id="ya-t">Your year ahead, area by area</span></Caption>
+      <ul className="ya-grid" aria-label="Strength of each life area in the year ahead">
         {c.areas.map((a) => <li key={a.key} data-s={a.strength}><span>{a.title}</span><b>{a.word}</b></li>)}
       </ul>
       <p className="f-cap">{note ?? (c.lockedAreas ? `Read from your Gochar, dasha and birth chart. ${open} areas are open below; the other ${c.lockedAreas} open with the full report.` : "Each area is read from your Gochar, dasha periods and birth chart. Tap “Why” to see the planets behind it.")}</p>

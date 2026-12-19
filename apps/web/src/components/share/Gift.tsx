@@ -1,5 +1,5 @@
 "use client";
-/** Gift a 2027: start (optional "from" name), the buyer's share step, and the friend's "Open my gift". */
+/** Gift a year ahead: start (optional "from" name), the buyer's share step, and the friend's "Open my gift". */
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Btn, Field } from "@/components/film";
@@ -39,10 +39,10 @@ export function GiftShare({ id, from }: { id: string; from: string | null }) {
   const ref = a?.user ? a.ref ?? null : null;
   const link = useShareUrl(`/gift/${id}`, ref);
   const url = () => link;
-  const text = `${from ? `${from} here. ` : ""}I got you your full 2027 on AstroApocalypse: twelve months from your own birth chart, by Gochar and Dasha. Open it:`;
+  const text = `${from ? `${from} here. ` : ""}I got you your full year ahead on AstroApocalypse: twelve months from your own birth chart, by Gochar and Dasha. Open it:`;
   async function share() {
     track("gift_share", { channel: "native" });
-    try { if (navigator.share) { await navigator.share({ title: "A 2027 for you", text, url: url() }); return; } }
+    try { if (navigator.share) { await navigator.share({ title: "A year ahead, for you", text, url: url() }); return; } }
     catch (e) { if ((e as Error)?.name === "AbortError") return; }
     await copy();
   }
@@ -71,14 +71,14 @@ export function GiftOpen({ id }: { id: string }) {
     setBusy(true); setErr(null);
     const r = await postJSON<{ next: string }>(`/api/gift/${id}/open`, {}, "Couldn't open the gift. Try again.");
     if (!r.ok) { setErr(r.error); setBusy(false); return; }
-    toast("Gift saved on this phone. The 2027 you make next opens in full.", { tone: "success" });
+    toast("Gift saved on this phone. The year ahead you make next opens in full.", { tone: "success" });
     router.push(r.data.next);
   }
   return (
     <>
       <Btn block glyph="→" busy={busy} onClick={go}>Open my gift</Btn>
       {err && <p className="hf-error" role="alert">{err}</p>}
-      {busy && <CosmicLoader kind="page" label="Unwrapping your 2027" />}
+      {busy && <CosmicLoader kind="page" label="Unwrapping your year ahead" />}
     </>
   );
 }

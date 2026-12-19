@@ -41,7 +41,7 @@ export async function acceptInvite(a: CosmicRow, me: { nick: string; input: Pers
   return { checkId, cosmicId: mine.id };
 }
 
-/** True if a paid bundle (match + both 2027s) covers this Cosmic ID's 2027 (used when the 2027 row is created after the purchase). */
+/** True if a paid bundle (match + both years ahead) covers this Cosmic ID's year ahead (used when the 2027 row is created after the purchase). */
 export async function bundleCovers(cosmicId: string): Promise<boolean> {
   const r = await q<{ ok: boolean }>(
     `select exists(select 1 from scans where unlocked_tier = 'bundle' and (a_cosmic_id = $1 or b_cosmic_id = $1)) as ok`, [cosmicId]);
