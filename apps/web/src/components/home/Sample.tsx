@@ -4,7 +4,7 @@
  * The sample pair is not a user's check: their own score stays sealed until they open it (CLAUDE.md rule 2).
  */
 import Link from "next/link";
-import { BtnLink, Caption, Title } from "@/components/film";
+import { BtnLink, Caption } from "@/components/film";
 import { KundliChart } from "@/components/kundli/Kundli";
 import { AreaOpen } from "@/components/year/YearAreas";
 import { getSample, SAMPLE_A, SAMPLE_B } from "@/lib/site/sample";
@@ -19,12 +19,8 @@ export async function Sample() {
   const { id, year, match } = s;
   const mangalAny = match.mangal.people.some((p) => p.flag);
   return (
-    <section id="sample" className="hb-sec hb-wrap" aria-labelledby="smp-t">
-      <header className="hb-head">
-        <p className="hb-deva" lang="hi">नमूना</p>
-        <Title size="m" as="h2"><span id="smp-t">See a real reading before you type anything</span></Title>
-        <p className="hb-sub">Computed by our engine for a made-up birth, not a real person: <b>{SAMPLE_A.label}</b>. Your own reading is worked out the same way from your details.</p>
-      </header>
+    <div id="sample" className="smp">
+      <p className="smp-note">Computed for a made-up birth: <b>{SAMPLE_A.label}</b>.</p>
       <SampleTabs labels={["Rashi Patra", "Your year ahead", "Kundli milan"]}>
         <div className="smp-id">
           <KundliChart k={id.kundli} />
@@ -39,7 +35,6 @@ export async function Sample() {
               {id.gana && <div><dt>Gana (temperament)</dt><dd>{id.gana.name}: {id.gana.gloss}</dd></div>}
               {id.era && <div><dt>Running dasha</dt><dd>{id.era.name} until {id.era.end}</dd></div>}
             </dl>
-            <p className="smp-note">Yours also gets a short personal reading, the yogas in your chart, a Mangal Dosh check and your whole dasha timeline. Free.</p>
             <OpenFormButton />
           </div>
         </div>
@@ -49,7 +44,6 @@ export async function Sample() {
             <ul className="ya-grid smp-grid" aria-label="Strength of each life area in the year ahead for the sample">
               {year.grid.map((a) => <li key={a.key} data-s={a.strength}><span>{a.title}</span><b>{a.word}</b></li>)}
             </ul>
-            <p className="smp-note">From Gochar (where Shani, Guru, Rahu and the rest move in the year ahead, counted from the birth Chandra), weighted by Ashtakavarga, inside the running Vimshottari dasha.</p>
           </div>
           {year.card && <AreaOpen a={year.card} />}
           <BtnLink href="/forecast" glyph="→">See my year ahead</BtnLink>
@@ -71,12 +65,11 @@ export async function Sample() {
           <p className="smp-note">
             {match.doshas.map((d) => `${d.id === "nadi" ? "Nadi" : "Bhakoot"} dosha: ${d.present ? (d.cancelled ? "present but cancelled" : "present") : "not present"}.`).join(" ")}
             {" "}Mangal Dosh: {mangalAny ? match.mangal.people.filter((p) => p.flag).map((p) => `${p.label} ${p.effective ? "has it" : "has it, cancelled"}`).join(", ") : "neither"}.
-            {" "}The full match also covers fights, red flags, survival tips and both people&apos;s next 12 months.
           </p>
-          <p className="smp-seal">Your own score stays sealed until you open your full match. <Link href="/check">Start a match</Link></p>
+          <p className="smp-seal"><Link href="/check">Start a match</Link></p>
         </div>
       </SampleTabs>
-    </section>
+    </div>
   );
 }
 

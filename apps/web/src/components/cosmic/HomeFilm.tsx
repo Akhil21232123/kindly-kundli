@@ -139,8 +139,7 @@ export function HomeFilm() {
                 <BtnLink href="/forecast" variant={matchFirst ? "line" : "solid"} glyph="→">Reveal my year ahead <span className="hf-free">Free</span></BtnLink>
                 <BtnLink href="/check" variant={matchFirst ? "solid" : "line"} glyph="→">Check my match</BtnLink>
               </div>
-              <p className="hx-trust">No sign-up to try. Birth details auto-delete after 30 days.</p>
-              <p className="ai-note">AstroApocalypse is AI and can make mistakes. Please double-check important things.</p>
+              <p className="ai-note">No sign-up to try. AstroApocalypse is AI and can make mistakes.</p>
             </div>
           </div>
         ) : phase === "form" ? (

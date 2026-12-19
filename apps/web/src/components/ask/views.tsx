@@ -6,6 +6,7 @@ import "./ask.css";
 import type { ReactNode } from "react";
 import { Caption } from "@/components/film";
 import type { AnswerText, SectionText } from "@/lib/ask/lines";
+import { ReadMore } from "@/components/ux/ReadMore";
 import { DECIDE_SECTIONS } from "@/lib/ask/lines";
 import type { Strength } from "@/lib/ask/types";
 
@@ -37,18 +38,24 @@ export function LockedOutline({ items }: { items: string[] }) {
 function Block({ title, children }: { title: string; children: ReactNode }) {
   return <section className="ak-block"><h2 className="ak-bh">{title}</h2>{children}</section>;
 }
-export function AnswerView({ a, ai }: { a: AnswerText; ai: boolean }) {
+/** Ask covers the next 12 months, so a calendar year adds nothing (owner, 19 Dec: no years in copy). */
+const MONTH_YEAR = /\b(January|February|March|April|May|June|July|August|September|October|November|December)\s+20\d\d\b/g;
+const ny = (t: string) => t.replace(MONTH_YEAR, "$1").replace(/\bin 20\d\d\b/g, "in the year ahead");
+
+export function AnswerView({ a }: { a: AnswerText; ai: boolean }) {
   return (
     <article className="ak-answer">
-      <Block title="The short answer"><p className="ak-short">{a.short}</p></Block>
-      <Block title="Why your chart says this"><ul className="ak-list">{a.why.map((x) => <li key={x}>{x}</li>)}</ul></Block>
-      <Block title="Your best months"><p>{a.windows}</p></Block>
+      <Block title="The short answer"><p className="ak-short">{ny(a.short)}</p></Block>
+      <Block title="Your best months"><p>{ny(a.windows)}</p></Block>
       <div className="ak-two">
-        <Block title="What to do"><ul className="ak-list ak-list--do">{a.do.map((x) => <li key={x}>{x}</li>)}</ul></Block>
-        <Block title="What to avoid"><ul className="ak-list ak-list--avoid">{a.avoid.map((x) => <li key={x}>{x}</li>)}</ul></Block>
+        <Block title="What to do"><ul className="ak-list ak-list--do">{a.do.map((x) => <li key={x}>{ny(x)}</li>)}</ul></Block>
+        <Block title="What to avoid"><ul className="ak-list ak-list--avoid">{a.avoid.map((x) => <li key={x}>{ny(x)}</li>)}</ul></Block>
       </div>
-      <Block title="One honest caveat"><p className="ak-caveat">{a.caveat}</p></Block>
-      <p className="ak-src">{ai ? "Written from your computed chart facts and checked against them." : "Read straight from your computed chart facts."}</p>
+      <Block title="Why your chart says this">
+        <ul className="ak-list">{a.why.slice(0, 1).map((x) => <li key={x}>{ny(x)}</li>)}</ul>
+        {a.why.length > 1 && <ReadMore><ul className="ak-list">{a.why.slice(1).map((x) => <li key={x}>{ny(x)}</li>)}</ul></ReadMore>}
+      </Block>
+      <p className="ak-caveat">{ny(a.caveat)}</p>
     </article>
   );
 }
@@ -67,7 +74,7 @@ export function DecideOutline() {
   );
 }
 
-export function DecideView({ overview, sections, chips, ai }: { overview: string | null; sections: Record<string, SectionText>; chips: Record<string, ReactNode>; ai: boolean }) {
+export function DecideView({ overview, sections, chips }: { overview: string | null; sections: Record<string, SectionText>; chips: Record<string, ReactNode>; ai: boolean }) {
   return (
     <article className="ak-answer dk-report">
       {overview && <Block title="The big picture"><p className="ak-short">{overview}</p></Block>}
@@ -82,12 +89,11 @@ export function DecideView({ overview, sections, chips, ai }: { overview: string
             </div>
             {chips[s.key] && <div className="dk-chips">{chips[s.key]}</div>}
             <p className="dk-sum">{t.summary}</p>
-            {t.points.length > 0 && <ul className="ak-list">{t.points.map((x) => <li key={x}>{x}</li>)}</ul>}
             {t.windows && <p className="dk-win"><span className="f-cap">When</span>{t.windows}</p>}
+            {t.points.length > 0 && <ReadMore><ul className="ak-list">{t.points.map((x) => <li key={x}>{x}</li>)}</ul></ReadMore>}
           </section>
         );
       })}
-      <p className="ak-src">{ai ? "Written from your computed chart facts and checked against them." : "Read straight from your computed chart facts."}</p>
     </article>
   );
 }

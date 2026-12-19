@@ -1,7 +1,7 @@
 /* Landing hero (owner redesign spec, 17 Dec): copy + CTAs on the left, a revolving deck of sample readings over a faint
    turning Kundli on the right. Phones: eyebrow + headline → deck → subline, CTAs and trust line. Tokens only. */
 
-.hx { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-areas: "head" "deck" "act" "sub";
+.hx { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-areas: "head" "deck" "sub" "act";
   row-gap: 22px; margin-block: auto; padding-block: 12px 8px; }
 .hx-head { grid-area: head; display: grid; gap: 12px; }
 .hx-deck { grid-area: deck; min-width: 0; }
@@ -21,6 +21,7 @@
 .hx-ctas .f-btn--line { border-color: rgba(255, 255, 255, .22); background: rgba(6, 6, 9, .35); }
 .hx-ctas .f-btn--line:hover { border-color: rgba(255, 255, 255, .55); }
 .hf-free { display: inline-block; margin-left: 10px; padding: 2px 8px; border: 1px solid currentColor; border-radius: 999px; font-size: 12px; font-weight: 600; vertical-align: 2px; opacity: .8; }
+.hx-ctas .f-btn > span:first-child { white-space: nowrap; }
 .hx-trust { font-size: 13px; color: var(--text-faint); }
 /* a soft floor of night under the words on phones, so they read over the skyline glow */
 .hx::before { content: ""; position: absolute; z-index: -1; inset: -40px -100vw; pointer-events: none;
@@ -181,10 +182,10 @@
   .hd-face, .hd-face > *, .hd-dots span { transition: none; }
 }
 
-/* numerology card: three number tiles */
-.hd-nums { display: flex; gap: 10px; }
-.hd-nums span { display: grid; justify-items: center; gap: 2px; min-width: 74px; padding: 10px 8px; border: 1px solid rgba(212,175,55,.35); border-radius: 10px; background: rgba(212,175,55,.05); }
-.hd-nums small { font-size: 10px; letter-spacing: .1em; text-transform: uppercase; color: #C9A24A; }
-.hd-nums b { font: 700 30px/1 var(--font-display, var(--font-body)); color: #F4D27A; }
-.hd-nums i { font-style: normal; font-size: 11px; color: var(--text-secondary); }
-@media (max-width: 480px) { .hd-nums span { min-width: 58px; padding: 8px 6px; } .hd-nums b { font-size: 24px; } }
+/* numerology card: no chart; three number tiles across the full width */
+.hd-face[data-nochart] { grid-template-areas: "head head" "vis vis" "copy copy"; }
+.hd-nums { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; width: 100%; }
+.hd-nums span { display: grid; justify-items: center; gap: 4px; padding: 14px 6px; border: 1px solid rgba(212,175,55,.35); border-radius: 12px; background: rgba(212,175,55,.05); }
+.hd-nums small { font-size: 10px; letter-spacing: .08em; text-transform: uppercase; color: #C9A24A; }
+.hd-nums b { font: 700 34px/1 var(--font-display, var(--font-body)); color: #F4D27A; }
+.hd-nums i { font-style: normal; font-size: 12px; color: var(--text-secondary); }

@@ -10,6 +10,7 @@ import { at, hm, ORD, span, type Chog, type DayReport } from "@/lib/engagement/d
 import type { Forecast } from "@/lib/engagement/forecast";
 import { indianText } from "@/lib/indian";
 import type { DailyReportCopy, Item } from "@/lib/writer/daily-report";
+import { Fold, ReadMore } from "@/components/ux/ReadMore";
 
 const G = (s: string) => indianText(s);
 const QUAL: Record<Chog["quality"], string> = { best: "Best", good: "Good", fine: "Travel", avoid: "Avoid" };
@@ -20,6 +21,19 @@ function Sec({ id, title, children, ai }: { id: string; title: string; children:
       <h3 id={`dr-${id}`} className="dr-h">{title}{ai === false && <small className="dr-wait">writing…</small>}</h3>
       {children}
     </section>
+  );
+}
+/** A secondary section folded behind its title (owner, 19 Dec: the full day was a wall of text). */
+function FSec({ id, title, children, ai }: { id: string; title: string; children: ReactNode; ai?: boolean }) {
+  return <Fold id={`dr-${id}`} title={<>{title}{ai === false && <small className="dr-wait">writing…</small>}</>}>{children}</Fold>;
+}
+/** First 4 items on show, the rest behind "Read more". */
+function Short({ items, cls }: { items: ReactNode[]; cls: string }) {
+  return (
+    <>
+      <ul className={cls}>{items.slice(0, 4)}</ul>
+      {items.length > 4 && <ReadMore label={`${items.length - 4} more`}><ul className={cls}>{items.slice(4)}</ul></ReadMore>}
+    </>
   );
 }
 const P = ({ it }: { it?: Item }) => (it ? <p className="dr-p">{it.text}</p> : null);
@@ -94,7 +108,29 @@ export function DailyReport({ d, f, copy, pending = false }: { d: DayReport; f: 
 
   return (
     <div className="dr" id="full-report">
-      <Sec id="overview" title="Overview of the day" ai={wait("overview")}>
+      <div className="dr-two">
+        <Sec id="do" title="Do today" ai={wait("do")}>
+          <Short cls="dr-list dr-list--do" items={c.do ? c.do.map((x) => <li key={x.text}>{x.text}</li>) : doList.map(([k, v]) => <li key={k + v}><b>{k}:</b> {v}</li>)} />
+        </Sec>
+        <Sec id="avoid" title="Avoid today" ai={wait("avoid")}>
+          <Short cls="dr-list dr-list--avoid" items={c.avoid ? c.avoid.map((x) => <li key={x.text}>{x.text}</li>) : avoidList.map(([k, v]) => <li key={k + v}><b>{k}:</b> {v}</li>)} />
+        </Sec>
+      </div>
+      <Sec id="hours" title="Hour by hour" ai={wait("hours")}>
+        <p className="dr-note">Sunrise {hm(d.sunrise)} · sunset {hm(d.sunset)} · {d.city.name}</p>
+        <ol className="dr-slots">{d.choghadiya.day.map((x, i) => row(x, `D${i + 1}`))}</ol>
+        <details className="dr-night"><summary>Evening and night</summary>
+          <ol className="dr-slots">{d.choghadiya.night.map((x, i) => row(x, `N${i + 1}`))}</ol>
+        </details>
+        <ReadMore label="Rahu Kaal and other windows"><KV rows={[
+          ["Rahu Kaal", span(d.kaal.rahu_kaal)], ["Yamaganda", span(d.kaal.yamaganda)], ["Gulika Kaal", span(d.kaal.gulika)],
+          ["Abhijit Muhurta", d.abhijit.valid ? span(d.abhijit) : `not used on Budhavara`],
+          ["Bhadra", bh.length ? bh.map((b) => `${span(b)}${b.next_day ? " (into the night)" : ""}`).join(", ") : "none before midnight"],
+        ]} /></ReadMore>
+      </Sec>
+      <h3 className="dr-h dr-more-h">More about your day</h3>
+      <div className="dr-folds">
+      <FSec id="overview" title="Overview of the day" ai={wait("overview")}>
         <P it={c.overview} />
         <KV rows={[
           ["Vara", `${d.vara.name}, ruled by ${G(d.vara.lord)} (${d.vara.nature})`],
@@ -107,33 +143,9 @@ export function DailyReport({ d, f, copy, pending = false }: { d: DayReport; f: 
           ["Tara Bala", me?.tara_bala ? `${me.tara_bala.tara} (${me.tara_bala.meaning})${me.tara_bala_later ? `; from ${at(me.tara_bala_later.from)}, ${me.tara_bala_later.tara}` : ""}` : null],
           ["Slow grahas", f.factors.filter((x) => ["sadesati", "ashtama_shani", "kantaka", "jupiter", "mars", "nodes"].includes(x.key)).map((x) => G(x.label)).join(" · ") || null],
         ]} />
-      </Sec>
+      </FSec>
 
-      <Sec id="hours" title="Hour by hour" ai={wait("hours")}>
-        <p className="dr-note">Sunrise {hm(d.sunrise)} · sunset {hm(d.sunset)} · {d.city.name}. Choghadiya: Amrit, Shubh and Labh are good, Char suits travel, Rog, Kaal and Udveg are for routine only.</p>
-        <ol className="dr-slots">{d.choghadiya.day.map((x, i) => row(x, `D${i + 1}`))}</ol>
-        <details className="dr-night"><summary>Evening and night</summary>
-          <ol className="dr-slots">{d.choghadiya.night.map((x, i) => row(x, `N${i + 1}`))}</ol>
-        </details>
-        <KV rows={[
-          ["Rahu Kaal", span(d.kaal.rahu_kaal)], ["Yamaganda", span(d.kaal.yamaganda)], ["Gulika Kaal", span(d.kaal.gulika)],
-          ["Abhijit Muhurta", d.abhijit.valid ? span(d.abhijit) : `not used on Budhavara`],
-          ["Bhadra", bh.length ? bh.map((b) => `${span(b)}${b.next_day ? " (into the night)" : ""}`).join(", ") : "none before midnight"],
-        ]} />
-      </Sec>
-
-      <div className="dr-two">
-        <Sec id="do" title="Do today" ai={wait("do")}>
-          {c.do ? <ul className="dr-list dr-list--do">{c.do.map((x) => <li key={x.text}>{x.text}</li>)}</ul>
-            : <ul className="dr-list dr-list--do">{doList.map(([k, v]) => <li key={k + v}><b>{k}:</b> {v}</li>)}</ul>}
-        </Sec>
-        <Sec id="avoid" title="Avoid today" ai={wait("avoid")}>
-          {c.avoid ? <ul className="dr-list dr-list--avoid">{c.avoid.map((x) => <li key={x.text}>{x.text}</li>)}</ul>
-            : <ul className="dr-list dr-list--avoid">{avoidList.map(([k, v]) => <li key={k + v}><b>{k}:</b> {v}</li>)}</ul>}
-        </Sec>
-      </div>
-
-      <Sec id="people" title="People: who to avoid, who to seek" ai={wait("people")}>
+      <FSec id="people" title="People: who to avoid, who to seek" ai={wait("people")}>
         <P it={c.people} />
         {pe.map((p, i) => (
           <KV key={i} rows={[
@@ -148,15 +160,15 @@ export function DailyReport({ d, f, copy, pending = false }: { d: DayReport; f: 
           ["Tense birth stars", `${pn.tense.Naidhana.join(", ")} (Naidhana) · ${pn.tense.Vipat.join(", ")} (Vipat) · ${pn.tense.Pratyari.join(", ")} (Pratyari)`],
           ["Best birth stars", `${pn.supportive["Parama Mitra"].join(", ")} (Parama Mitra) · ${pn.supportive.Mitra.join(", ")} (Mitra)`],
         ]} />
-      </Sec>
+      </FSec>
 
       {(["work", "love", "money", "mood"] as const).map((k) => (
-        <Sec key={k} id={k} ai={wait(k)} title={{ work: "Work and study", love: "Love and friends", money: "Money habits", mood: "Mood and energy" }[k]}>
+        <FSec key={k} id={k} ai={wait(k)} title={{ work: "Work and study", love: "Love and friends", money: "Money habits", mood: "Mood and energy" }[k]}>
           {c[k] ? <P it={c[k]} /> : pending ? <p className="dr-note">Being written from the facts above. It appears here in a moment.</p> : <KV rows={areaFacts[k]} />}
-        </Sec>
+        </FSec>
       ))}
 
-      <Sec id="remedy" title="Remedy of the day" ai={wait("remedy")}>
+      <FSec id="remedy" title="Remedy of the day" ai={wait("remedy")}>
         <P it={c.remedy} />
         <KV rows={[
           ["Colour", <span key="c" className="dr-swatch"><i style={{ background: d.vara.hex }} aria-hidden="true" />{d.vara.colour} ({G(d.vara.lord)}, lord of {d.vara.name})</span>],
@@ -164,7 +176,8 @@ export function DailyReport({ d, f, copy, pending = false }: { d: DayReport; f: 
           ["Daana", d.vara.daana],
           ["Disha Shool", `${d.disha_shool.direction} (folk remedy: ${d.disha_shool.remedy}); free: ${d.disha_shool.free.join(", ")}`],
         ]} />
-      </Sec>
+      </FSec>
+      </div>
     </div>
   );
 }

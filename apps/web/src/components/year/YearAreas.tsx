@@ -6,6 +6,7 @@
  */
 import { Caption, Title } from "@/components/film";
 import type { AreaCard, YearFree } from "@/lib/year/compose";
+import { ReadMore, splitFirst } from "@/components/ux/ReadMore";
 
 const BARS = [[94, 81, 88, 57], [86, 92, 70], [90, 76, 84, 62], [83, 95, 66], [91, 72, 87, 49]];
 
@@ -35,25 +36,29 @@ function Peaks({ a }: { a: AreaCard }) {
 }
 
 export function AreaOpen({ a }: { a: AreaCard }) {
+  const [lead, rest] = splitFirst(a.possible);
   return (
     <article className="ya" data-open>
       <Head a={a} />
-      <p className="ya-about">{a.about}</p>
-      {a.travel && <p className="ya-travel"><span className="ya-chip" data-s="travel">{a.travel.word}</span>{a.travel.line}</p>}
-      <div className="ya-block"><Caption tone="bright">What&apos;s possible in the year ahead</Caption><p>{a.possible}</p></div>
-      <div className="ya-block"><Caption tone="bright">Where you can succeed</Caption><p>{a.succeed}</p></div>
+      <p>{lead}</p>
       <Peaks a={a} />
-      {!!a.hard?.length && <p className="ya-peaks ya-peaks--hard"><span className="f-cap">Go slow</span>{a.hard.map((m) => <b key={m}>{m.slice(0, 3)}</b>)}</p>}
-      {(!!a.evidence?.length || !!a.natal?.length) && (
-        <details className="ya-why">
-          <summary>Why: the planets behind this</summary>
-          <ul className="yv-facts">
-            {a.evidence!.map((e) => <li key={e}>{e}</li>)}
-            {a.travel?.evidence.map((e) => <li key={e}>{e}</li>)}
-            {a.natal!.map((e) => <li key={e}>{e}</li>)}
-          </ul>
-        </details>
-      )}
+      <ReadMore>
+        {rest && <p>{rest}</p>}
+        {a.travel && <p className="ya-travel"><span className="ya-chip" data-s="travel">{a.travel.word}</span>{a.travel.line}</p>}
+        <div className="ya-block"><Caption tone="bright">Where you can succeed</Caption><p>{a.succeed}</p></div>
+        {!!a.hard?.length && <p className="ya-peaks ya-peaks--hard"><span className="f-cap">Go slow</span>{a.hard.map((m) => <b key={m}>{m.slice(0, 3)}</b>)}</p>}
+        <p className="ya-about">{a.about}</p>
+        {(!!a.evidence?.length || !!a.natal?.length) && (
+          <details className="ya-why">
+            <summary>Why: the planets behind this</summary>
+            <ul className="yv-facts">
+              {a.evidence!.map((e) => <li key={e}>{e}</li>)}
+              {a.travel?.evidence.map((e) => <li key={e}>{e}</li>)}
+              {a.natal!.map((e) => <li key={e}>{e}</li>)}
+            </ul>
+          </details>
+        )}
+      </ReadMore>
     </article>
   );
 }
@@ -67,7 +72,7 @@ export function AreaLocked({ a, i }: { a: AreaCard; i: number }) {
       {a.hook && <p className="ya-hook">{a.hook}</p>}
       <div className="ya-bars" aria-hidden="true">{bars.map((w, k) => <span key={k} style={{ width: `${w}%` }} />)}</div>
       <Peaks a={a} />
-      <a className="ya-lockline" href="#unlock"><Lock /><span>{a.hook ? "Read the rest in the full report: what this opens for you" : "In the full report: what's possible"}, where you can succeed{a.key === "travel" ? (a.hook ? ", the exact months" : ", and whether the year ahead shows a window to go abroad") : ""}, the slow months and every planet behind it</span></a>
+      <a className="ya-lockline" href="#unlock"><Lock /><span>The rest is in the full report</span></a>
     </article>
   );
 }
@@ -81,7 +86,7 @@ export function YearAreas({ c, note }: { c: YearFree; note?: string }) {
       <ul className="ya-grid" aria-label="Strength of each life area in the year ahead">
         {c.areas.map((a) => <li key={a.key} data-s={a.strength}><span>{a.title}</span><b>{a.word}</b></li>)}
       </ul>
-      <p className="f-cap">{note ?? (c.lockedAreas ? `Read from your Gochar, dasha and birth chart. ${open} areas are open below; the other ${c.lockedAreas} open with the full report.` : "Each area is read from your Gochar, dasha periods and birth chart. Tap “Why” to see the planets behind it.")}</p>
+      {(!!note || !!c.lockedAreas) && <p className="f-cap">{note ?? `${open} areas are open below. The other ${c.lockedAreas} open with the full report.`}</p>}
       {[...c.areas.filter((a) => a.open), ...c.areas.filter((a) => !a.open)].map((a, i) => (a.open ? <AreaOpen key={a.key} a={a} /> : <AreaLocked key={a.key} a={a} i={i} />))}
     </section>
   );

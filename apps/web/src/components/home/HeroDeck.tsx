@@ -84,7 +84,7 @@ const onRing = (deg: number, r: number) => { const a = (deg * Math.PI) / 180; re
 
 type Card = {
   key: string; badge: string; tag: string; href: string;
-  chart: { lit: number; grahas: Record<number, string[]>; caption: string };
+  chart?: { lit: number; grahas: Record<number, string[]>; caption: string };
   visual?: ReactNode; wide?: ReactNode; topic?: ReactNode; title: string; sub?: ReactNode; text?: string;
   chips: [string, string][]; foot?: ReactNode; free?: boolean;
 };
@@ -149,7 +149,6 @@ const CARDS: Card[] = [
   },
   {
     key: "numerology", badge: "Numerology", tag: "Ank jyotish", href: "/numerology", free: true,
-    chart: { lit: 1, grahas: { 1: ["बु"], 5: ["श"], 9: ["गु"] }, caption: "Numbers ruled by grahas" },
     visual: (
       <div className="hd-nums" aria-hidden="true">
         {([["Mulank", 5, "Budh"], ["Bhagyank", 8, "Shani"], ["Name", 3, "Guru"]] as const).map(([k, n, g]) => (
@@ -157,10 +156,10 @@ const CARDS: Card[] = [
         ))}
       </div>
     ),
-    topic: <>✦ Chaldean name number · Business</>,
-    title: "Name check: friendly numbers",
-    text: "Your brand name totals 3 (Guru), a friend of your Mulank 5. Best launch dates add up to…",
-    chips: [["🔢", "Mulank 5"], ["🪐", "Bhagyank 8"], ["🏷️", "Name match"]],
+    topic: <>✦ Business name check</>,
+    title: "Friendly numbers",
+    text: "Your brand name adds up to 3 (Guru), a friend of your Mulank 5.",
+    chips: [],
   },
 ];
 
@@ -181,10 +180,12 @@ function Face({ c }: { c: Card }) {
         <span className="hd-badge"><span aria-hidden="true">✦ </span>{c.badge}</span>
         <span className="hd-tag">{c.tag}</span>
       </div>
-      <figure className="hd-chart">
-        <MiniKundli lit={c.chart.lit} grahas={c.chart.grahas} />
-        <figcaption>{c.chart.caption}</figcaption>
-      </figure>
+      {c.chart && (
+        <figure className="hd-chart">
+          <MiniKundli lit={c.chart.lit} grahas={c.chart.grahas} />
+          <figcaption>{c.chart.caption}</figcaption>
+        </figure>
+      )}
       {c.visual && <div className="hd-visual">{c.visual}</div>}
       <div className="hd-copy">
         {c.wide}
@@ -192,7 +193,7 @@ function Face({ c }: { c: Card }) {
         {c.title && <h3>{c.title}</h3>}
         {c.sub && <p className="hd-sub">{c.sub}</p>}
         {c.text && <p className="hd-text">{c.text}<i aria-hidden="true" /></p>}
-        <ul className="hd-chips">{c.chips.map(([e, t]) => <li key={t}><span aria-hidden="true">{e}</span>{t}</li>)}</ul>
+        {c.chips.length > 0 && <ul className="hd-chips">{c.chips.map(([e, t]) => <li key={t}><span aria-hidden="true">{e}</span>{t}</li>)}</ul>}
         {c.foot && <p className="hd-foot">{c.foot}</p>}
         {c.free
           ? <span className="hd-cta">Read my numbers, free <span aria-hidden="true">→</span></span>
@@ -229,8 +230,8 @@ export function HeroDeck() {
             <div key={c.key} className="hd-card" data-front={front || undefined} data-leave={(i === prev && pos === n - 1) || undefined}
               style={{ zIndex: (n - pos) * 10, ["--p" as string]: pos }}>
               {front
-                ? <Link href={c.href} className="hd-face"><Face c={c} /></Link>
-                : <button type="button" className="hd-face" tabIndex={-1} aria-hidden="true" onClick={() => go(i)}><Face c={c} /></button>}
+                ? <Link href={c.href} className="hd-face" data-nochart={!c.chart || undefined}><Face c={c} /></Link>
+                : <button type="button" className="hd-face" data-nochart={!c.chart || undefined} tabIndex={-1} aria-hidden="true" onClick={() => go(i)}><Face c={c} /></button>}
             </div>
           );
         })}
@@ -240,7 +241,7 @@ export function HeroDeck() {
           <button key={c.key} type="button" onClick={() => go(i)} aria-label={`Show the ${c.badge} sample`} aria-current={i === active || undefined}><span /></button>
         ))}
       </div>
-      <p className="hd-note">Sample readings. Yours is computed from your birth details.</p>
+      <p className="hd-note">Sample readings</p>
     </div>
   );
 }

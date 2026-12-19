@@ -25,11 +25,12 @@ const MONTHS = ["January", "February", "March", "April", "May", "June", "July", 
 
 const idx = (ym: string) => Number(ym.slice(0, 4)) * 12 + Number(ym.slice(5, 7)) - 1;
 const nowIdx = () => { const d = new Date(Date.now() + 5.5 * 3600_000); return d.getUTCFullYear() * 12 + d.getUTCMonth(); };
-/** "YYYY-06" → "June" inside the coming twelve months (no year number needed, owner 19 Dec: year-agnostic copy);
+/** "YYYY-06" → "June" inside the next twelve months (no year number needed, owner 19 Dec: year-agnostic copy);
  *  further out, "June YYYY" so a 24-month window stays unambiguous. */
 export const monthName = (ym: string) => {
   const i = idx(ym), n = nowIdx(), m = MONTHS[Number(ym.slice(5, 7)) - 1];
-  return i >= n && i < n + 12 ? m : `${m} ${ym.slice(0, 4)}`;
+  // the reading windows start next month, so the next 12 months are n+1 … n+12 (this month says so plainly)
+  return i > n && i <= n + 12 ? m : i === n ? `${m} (this month)` : `${m} ${ym.slice(0, 4)}`;
 };
 /** Month names only ("June"), for checking that a text names a month. */
 export const monthWord = (ym: string) => MONTHS[Number(ym.slice(5, 7)) - 1];

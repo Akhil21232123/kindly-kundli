@@ -96,3 +96,7 @@
   .rc { padding: 26px 26px 22px; }
 }
 .pr-next { display: grid; gap: 2px; border-top: 1px solid var(--border-strong); padding-top: 20px; }
+.ms-what { display: grid; gap: 10px; margin: 0; }
+.ms-what dt { font-weight: 600; color: var(--text-primary); }
+.ms-what dt span { font-weight: 400; color: var(--text-secondary); }
+.ms-what dd { margin: 2px 0 0; color: var(--text-secondary); font-size: 14px; line-height: 1.5; }

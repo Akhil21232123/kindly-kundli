@@ -1,7 +1,7 @@
 /* Explainer blocks under the tool pages (/check, /2027, /daily): readable, quiet, below the fold. */
-.seo-x { width: 100%; max-width: 720px; margin: 0 auto; padding: 56px 20px 8px; border-top: 1px solid var(--border-subtle); }
+.seo-x { width: 100%; max-width: 720px; margin: 0 auto; padding: 32px 20px 8px; }
 .seo-x-h { font-family: var(--font-display); font-weight: 700; font-size: clamp(24px, 6vw, 32px); line-height: 1.1; letter-spacing: -.03em; color: var(--text-primary); margin-bottom: 20px; }
-.seo-x-h--faq { margin-top: 40px; font-size: clamp(20px, 5vw, 24px); }
+.seo-x-h--faq { margin: 28px 0 8px; font-size: 20px; }
 .seo-x-body { display: grid; gap: 14px; font-size: 15px; line-height: 1.65; color: var(--text-secondary); }
 .seo-x-body h3 { font-family: var(--font-display); font-weight: 600; font-size: 17px; line-height: 1.3; color: var(--text-primary); margin-top: 10px; }
 .seo-x-body b { color: var(--text-primary); font-weight: 600; }

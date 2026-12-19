@@ -2,7 +2,7 @@
 /**
  * Site header on every page (owner redesign spec, 17 Dec). Desktop (≥1024): a 3-column grid, wordmark left, the five
  * readings dead centre, Sign in + Menu right. Phones: wordmark + Menu only; Menu slides a drawer in from the right
- * (links, "Reveal my year ahead — Free", Sign in) over a dimmed backdrop. The drawer traps focus, closes on Esc, the
+ * (links, "See my year ahead", Sign in) over a dimmed backdrop. The drawer traps focus, closes on Esc, the
  * backdrop and any tap on a link. Taps get instant feedback from NavProgress (layout).
  */
 import Link from "next/link";
@@ -48,8 +48,6 @@ const MORE = [
   { href: "/decide", name: "Big Decisions report" },
   { href: "/me", name: "My skies" },
   { href: "/gift", name: "Gift a year ahead" },
-  { href: "/me#refer", name: "Refer a friend" },
-  { href: "/how-we-calculate", name: "How we calculate" },
   { href: "/contact", name: "Help and contact" },
 ];
 
@@ -166,10 +164,9 @@ export function FilmHeader() {
             ))}
           </ul>
           <div className="fh-cta">
-            <Link href="/forecast" className="f-btn f-btn--solid f-btn--block"><span>Reveal my year ahead — Free</span><span aria-hidden="true" className="f-btn__glyph">→</span></Link>
+            <Link href="/forecast" className="f-btn f-btn--solid f-btn--block"><span>See my year ahead</span><span aria-hidden="true" className="f-btn__glyph">→</span></Link>
             {acct?.auth && !acct.user && <button type="button" className="f-btn f-btn--line f-btn--block fh-signin" onClick={signIn}><span>Sign in</span></button>}
             {acct?.user && <Link href="/me" className="f-btn f-btn--line f-btn--block"><span>My account</span></Link>}
-            <p className="f-cap fh-foot">Drik Ganita maths, Lahiri ayanamsa. AI can make mistakes. <a href={`mailto:${GRIEVANCE_EMAIL}`}>{GRIEVANCE_EMAIL}</a></p>
           </div>
         </nav>
       </>}
@@ -190,21 +187,23 @@ export function FilmFooter() {
       <div className="ff-in">
         <div className="ff-brand">
           <Link href="/" className="fh-mark" onClick={goHome}>Astro<span>Apocalypse</span></Link>
-          <p className="ff-small">Real Vedic astrology from your exact birth sky, in plain English. Positions computed with Drik Ganita methods (sidereal, Lahiri ayanamsa). Birth details auto-delete after 30 days.</p>
+          <p className="ff-small">Vedic astrology from your exact birth sky, in plain English.</p>
         </div>
         <nav className="ff-cols" aria-label="Footer">
-          <div><h2>Readings</h2><ul>{[...MENU, ...MENU_DEEP].map((m) => <li key={m.href}><Link href={m.href}>{m.name}</Link></li>)}</ul></div>
-          <div><h2>Company</h2><ul>
+          <div><h2>Readings</h2><ul>
+            {[...MENU, ...MENU_DEEP].map((m) => <li key={m.href}><Link href={m.href}>{m.name}</Link></li>)}
+            <li><Link href="/numerology">Numerology</Link></li>
+          </ul></div>
+          <div><h2>More</h2><ul>
             <li><Link href="/about">About</Link></li><li><Link href="/how-we-calculate">How we calculate</Link></li>
-            <li><Link href="/me#refer">Refer a friend</Link></li><li><Link href="/gift">Gift a year ahead</Link></li>
-            <li><Link href="/group">Friend group chart</Link></li><li><Link href="/daily/exam">Exam-day best time</Link></li>
+            <li><Link href="/gift">Gift a year ahead</Link></li><li><Link href="/group">Friend group chart</Link></li>
+            <li><Link href="/daily/exam">Exam-day best time</Link></li><li><Link href="/me#refer">Refer a friend</Link></li>
             <li><Link href="/ambassador">Campus ambassadors</Link></li><li><Link href="/contact">Help and contact</Link></li>
           </ul></div>
-          <div><h2>Legal</h2><ul>{LEGAL.map((l) => <li key={l.href}><Link href={l.href}>{l.name}</Link></li>)}</ul></div>
         </nav>
         <div className="ff-base">
-          <p className="ai-note">AstroApocalypse is AI and can make mistakes. Please double-check important things.</p>
-          <p>AstroApocalypse is run by {BUSINESS_NAME}, {BUSINESS_ADDRESS}. Grievances: <a href={`mailto:${GRIEVANCE_EMAIL}`}>{GRIEVANCE_EMAIL}</a>. Payments by Razorpay.</p>
+          <ul className="ff-legal">{LEGAL.map((l) => <li key={l.href}><Link href={l.href}>{l.name}</Link></li>)}</ul>
+          <p>AstroApocalypse is AI and can make mistakes. Run by {BUSINESS_NAME}, {BUSINESS_ADDRESS}. Grievances: <a href={`mailto:${GRIEVANCE_EMAIL}`}>{GRIEVANCE_EMAIL}</a>. Payments by Razorpay.</p>
         </div>
       </div>
     </footer>

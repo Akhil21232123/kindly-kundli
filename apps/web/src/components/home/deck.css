@@ -80,7 +80,7 @@
 @keyframes sd-needle { 0%, 100% { transform: rotate(-40deg); } 50% { transform: rotate(52deg); } }
 
 /* --- proof + close --- */
-.hb-close { margin: 72px auto 8px; max-width: 520px; text-align: center; display: grid; gap: 16px; justify-items: center; }
+.hb-close { margin: 48px auto 8px; max-width: 520px; text-align: center; display: grid; gap: 16px; justify-items: center; }
 .hb-close .f-title { font-size: clamp(30px, 8vw, 42px); line-height: 1.06; }
 .hb-fine { font-size: 13px; color: var(--text-faint); text-align: center; margin-top: 4px; }
 
@@ -107,3 +107,5 @@
 .hf-center .f-cap--bright:not(:empty) { animation: hf-pulse 1.4s ease-in-out infinite; }
 @keyframes hf-pulse { 50% { opacity: .45; } }
 @media (prefers-reduced-motion: reduce) { .hf-form-wait, .hf-center .f-cap--bright { animation: none; } }
+/* while the birth form, the rewind or the new card is on screen, the landing sections below are just noise (owner, 19 Dec) */
+html[data-home-phase="form"] .hb, html[data-home-phase="rewind"] .hb { display: none; }

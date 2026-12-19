@@ -31,6 +31,37 @@ export type Transits = {
 
 export type Factor = { label: string; weight: number; key: string };
 
+/** The strongest factor in plain words, for the meter's headline (the technical label stays in "why"). */
+const TARA_PLAIN = [
+  "Today's star is your own birth star. Feelings run high, so pause before you react.",
+  "Today's star brings gains. A good day to ask for something or start small things.",
+  "Today's star is a tricky one for you. Expect small hold-ups and keep a plan B.",
+  "Today's star feels safe and settled. Good for steady work and family time.",
+  "Today's star tends to bring friction. Skip arguments and don't push people.",
+  "Today's star helps effort. Work you put in today moves forward.",
+  "Today's star is the toughest one for you. Keep the day simple and skip big starts.",
+  "Today's star is friendly. People are easier to deal with than usual.",
+  "Today's star is the friendliest one for you. A good day to begin things.",
+];
+const PLAIN: Record<string, string> = {
+  chandrashtama: "Chandra is in your touchy 8th today. Keep replies short and skip new arguments.",
+  moon_bad: "Chandra sits in a tiring spot from yours today. Keep plans light.",
+  moon_vedha: "Chandra is on your side today, but part of that help is blocked. Go step by step.",
+  moon_good: "Chandra is on your side today. Good for people, plans and asking for things.",
+  av_strong: "Your own chart backs Chandra today, so the day feels steadier than it looks.",
+  av_weak: "Your own chart gives Chandra little support today. Rest more, react less.",
+  ingress: "A slow graha changes sign today. Big shifts start quietly, so watch, don't rush.",
+  sadesati: "Shani is pressing on your Chandra (Sade Sati). Slow and steady works best.",
+  ashtama_shani: "Shani is in your 8th from Chandra. Expect delays and keep your patience.",
+  kantaka: "Shani is in your 4th from Chandra. Home and peace of mind need care.",
+  mars: "Mangal is stirring things up for you. Tempers rise fast, so count to ten.",
+  nodes: "Rahu and Ketu sit across your Chandra. Things can feel confusing, so double-check.",
+  merc_rx: "Budh is moving backwards. Re-read messages before you hit send.",
+  venus_rx: "Shukra is moving backwards. Old feelings and old people may come back.",
+  mars_rx: "Mangal is moving backwards. Energy feels stuck, so finish old tasks.",
+  jupiter: "Guru is protecting you right now, which softens whatever the day brings.",
+};
+
 const METER = [
   { max: 25, label: "Zen Mode", emoji: "🧘" },
   { max: 50, label: "Mild Masala", emoji: "🌶️" },
@@ -98,7 +129,8 @@ export function forecast(moon: number, day: string, t: Transits, janmaNak: numbe
   const top = [...factors].sort((a, b) => Math.abs(b.weight) - Math.abs(a.weight))[0];
   const hm = house(moon, t.planets.Moon.sign_index);
   // computed, never canned: the strongest factor in words (shown until / unless the AI line arrives)
-  const oneLiner = top ? `${indianText(top.label)}.` : `Transit Chandra is ${ord(hm)} from your Chandra, and no slow graha is pressing on it today.`;
+  const tk = janmaNak != null && t.planets.Moon.nakshatra ? (((NAKSHATRAS.indexOf(t.planets.Moon.nakshatra) - janmaNak + 27) % 27) % 9) : -1;
+  const oneLiner = top ? (top.key.startsWith("tara") && tk >= 0 ? TARA_PLAIN[tk] : PLAIN[top.key] ?? `${indianText(top.label)}.`) : "A quiet day in the sky for you. No graha is pressing on your Chandra.";
   // Avoid: people whose Moon sign is in Chandrashtama today (today's Moon is 8th from theirs): touchy all day.
   // Vibe with: people for whom today's Moon is 11th (labha bhava): generous and easy today.
   const tm = t.planets.Moon.sign_index;

@@ -96,7 +96,7 @@ EXPLAIN every Jyotish word in plain words in the same sentence the first time yo
 TENDENCY, NEVER A GUARANTEE: say what the time supports and what it asks of them. Never "will definitely", "for sure", "guaranteed", "destined".
 NEVER predict health, illness, pregnancy, death, money amounts, profits or losses, marriage happening, engagement, breakups, exam results or job offers. Good: "a supportive window for commitment talks", "a good stretch to apply". Bad: "you will marry in May", "you will get the job".
 NO FEAR: never doom, curse, danger or disaster words. Hard months are "slower" or "need patience".
-NUMBERS: only numbers that appear in the facts you cite (years, house numbers). Months by name.`;
+NUMBERS: only numbers that appear in the facts you cite (house numbers, scores). Months by name. Never write a calendar year number: say "the next twelve months" or "the year ahead"; add a year only when the same month name would otherwise appear twice.`;
 
 export function askPrompt(a: EngineAsk, question: string): { prompt: string; facts: Fact[] } {
   const facts = askFacts(a);

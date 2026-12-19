@@ -164,5 +164,6 @@ test("forecast has no canned or random lines left", () => {
   assert.equal(a.oneLiner, b.oneLiner);
   assert.ok(!("chai" in a));
   const top = [...a.factors].sort((x, y) => Math.abs(y.weight) - Math.abs(x.weight))[0];
-  if (top) assert.ok(a.oneLiner.startsWith(top.label.slice(0, 12)));
+  // the headline is the strongest factor in plain words (owner, 19 Dec): same factor, same line; the label stays in "why"
+  if (top) { const c = forecast(4, "2027-01-01", TRANSITS); assert.equal(c.oneLiner, a.oneLiner); assert.ok(a.oneLiner.length > 20 && a.oneLiner.endsWith(".")); assert.ok(a.factors.some((f) => f.label === top.label)); }
 });

@@ -3,8 +3,8 @@
 
 
 /* --- sections --- */
-.hb-sec { padding-top: 64px; padding-bottom: 8px; scroll-margin-top: 64px; }
-.hb-sec + .hb-sec, .hb-sec + .hb-wrap { margin-top: 56px; position: relative; }
+.hb-sec { padding-top: 44px; padding-bottom: 8px; scroll-margin-top: 64px; }
+.hb-sec + .hb-sec, .hb-sec + .hb-wrap { margin-top: 32px; position: relative; }
 /* section divider: a brass hairline that fades at both ends, a small diamond at its centre, and one glint of light
    that runs along it as it scrolls into view (1px of paint; static where scroll timelines aren't supported) */
 .hb-sec + .hb-sec::before, .hb-sec + .hb-wrap::before { content: ""; position: absolute; top: 0; left: 20px; right: 20px; height: 1px; pointer-events: none;
@@ -131,7 +131,7 @@
 @media (prefers-reduced-motion: reduce) { .hb-faq details[open] .hb-faq-a { animation: none; } }
 
 @media (min-width: 900px) {
-  .hb-sec { padding-top: 88px; }
+  .hb-sec { padding-top: 72px; }
   .hb-steps { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; }
   .hb-steps li { grid-template-columns: minmax(0, 1fr); }
   .hb-step-n { grid-row: auto; font-size: 56px; margin-bottom: 6px; }

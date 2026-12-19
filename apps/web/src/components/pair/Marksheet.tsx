@@ -8,18 +8,28 @@ import { Caption, Title } from "@/components/film";
 import type { FreeResult, Marksheet as Sheet } from "@/lib/check-view";
 import type { Report } from "@/lib/writer/report";
 import { Guna } from "@/components/pay/EclipseReveal";
+import { Fold, ReadMore } from "@/components/ux/ReadMore";
 
 type Para = Report["sections"][number]["paragraphs"][number];
 
-function Paras({ items }: { items: Para[] }) {
+/** "… Rule: whole-sign house overlay." → the plain sentence, and the rule kept for the "Why" fold. */
+const RULE = /\s*Rule:\s*([^.]*)\.?/g;
+const clean = (t: string) => t.replace(RULE, "").trim();
+const rules = (t: string) => [...t.matchAll(RULE)].map((m) => m[1].trim()).filter(Boolean);
+
+/** Two paragraphs on show; the rest, and the computed evidence behind every line, behind "Read more". */
+function Paras({ items, show = 2 }: { items: Para[]; show?: number }) {
+  const why = items.flatMap((p) => [...rules(p.text), ...p.chips]);
+  const rest = items.slice(show);
   return (
     <div className="ms-paras">
-      {items.map((p, i) => (
-        <div key={i} className="ms-para">
-          <p>{p.text}</p>
-          {p.chips.length > 0 && <p className="ms-chips">{p.chips.join(" · ")}</p>}
-        </div>
-      ))}
+      {items.slice(0, show).map((p, i) => <div key={i} className="ms-para"><p>{clean(p.text)}</p></div>)}
+      {(rest.length > 0 || why.length > 0) && (
+        <ReadMore label={rest.length ? "Read more" : "Why"}>
+          {rest.map((p, i) => <div key={i} className="ms-para"><p>{clean(p.text)}</p></div>)}
+          {why.length > 0 && <p className="ms-chips">{why.join(" · ")}</p>}
+        </ReadMore>
+      )}
     </div>
   );
 }
@@ -57,7 +67,6 @@ export function Marksheet({ r, report, sheet }: { r: FreeResult; report: Report;
             </div>
             <div className="ms-bar" aria-hidden="true"><span style={{ width: `${(s.score / s.max) * 100}%` }} /></div>
             <p className="ms-remark">{s.remark}</p>
-            <p className="ms-plain">{s.plain}</p>
           </li>
         ))}
       </ol>
@@ -71,7 +80,20 @@ export function Marksheet({ r, report, sheet }: { r: FreeResult; report: Report;
         {sheet.uncertain && <p className="ms-plain">One birth time is missing, so a mark or two could shift.</p>}
       </div>
 
-      <Block id="dosha" title="Doshas, explained plainly">
+      {report.verdict && (
+        <div className="ms-verdict">
+          <Caption>Verdict</Caption>
+          <p className="ms-verdict__text">{report.verdict}</p>
+        </div>
+      )}
+
+      <Fold title="What each koota checks">
+        <dl className="ms-what">
+          {sheet.subjects.map((s) => <div key={s.id}><dt>{s.subject} <span>({s.sanskrit})</span></dt><dd>{s.plain}</dd></div>)}
+        </dl>
+      </Fold>
+
+      <Fold title="Doshas" hint={[mg.people.some((p) => p.effective) ? "Mangal" : null, ...sheet.doshas.filter((d) => d.present && !d.cancelled).map((d) => (d.id === "nadi" ? "Nadi" : "Bhakoot"))].filter(Boolean).join(", ") || "none active"}>
         <div className="ms-dosha">
           <p className="ms-dosha__h">Mangal Dosh</p>
           <ul className="ms-dl">
@@ -97,9 +119,8 @@ export function Marksheet({ r, report, sheet }: { r: FreeResult; report: Report;
             ) : <p className="ms-plain">{d.id === "nadi" ? "Your birth nakshatras fall in different Nadis." : "Your Chandra rashis sit at a favourable distance."} Nothing to explain here.</p>}
           </div>
         ))}
-      </Block>
+      </Fold>
 
-      {!report.ai && <p className="ms-plain ms-source">The sections below list the computed contacts, kootas and dasha periods behind your score, each with the classical rule it rests on.</p>}
       {sec("chemistry").length > 0 && <Block id="chem" title="Chemistry"><Paras items={sec("chemistry")} /></Block>}
       {sec("communication").length > 0 && <Block id="comm" title="Communication"><Paras items={sec("communication")} /></Block>}
       {sec("fights").length > 0 && <Block id="fights" title="Fights"><Paras items={sec("fights")} /></Block>}
@@ -118,16 +139,10 @@ export function Marksheet({ r, report, sheet }: { r: FreeResult; report: Report;
             ))}
           </ol>
         )}
-        <Paras items={sec("next_12_months")} />
+        <Paras items={sec("next_12_months")} show={0} />
         {sheet.timeline.some((t) => t.approximate) && <p className="ms-plain">≈ approximate: birth time unknown.</p>}
       </Block>
 
-      {report.verdict && (
-        <div className="ms-verdict">
-          <Caption>Verdict</Caption>
-          <p className="ms-verdict__text">{report.verdict}</p>
-        </div>
-      )}
     </article>
   );
 }

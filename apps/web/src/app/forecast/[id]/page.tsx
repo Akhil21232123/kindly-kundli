@@ -98,7 +98,7 @@ function Hero({ v, who, waiting }: { v: YearView; who: ReactNode; waiting?: bool
       <p className="yh-word">{y.word} year</p>
       {waiting ? <p className="yh-line yh-line--wait" role="status"><span className="idc-dots" aria-hidden="true"><i /><i /><i /></span>Reading your Gochar…</p>
         : <p className="yh-line">{y.headline ?? y.shape}</p>}
-      <Caption>Read through: {y.focus}</Caption>
+      {!/every area/.test(y.focus) && <Caption>Focus: {y.focus}</Caption>}
     </div>
   );
 }
