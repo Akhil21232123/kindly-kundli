@@ -391,7 +391,8 @@ export function generateYearFree(row: Row): Promise<YearCopy["free"] | null> {
         if (v.ok) { await save(row.id, { free: v.free }); return v.free; }
         note = v.errors.slice(0, 8).join("; ");
       }
-      if (r.skipped) break;
+      // a timeout won't get faster on a second try: show the computed words instead of keeping the page waiting
+      if (r.skipped || r.error?.startsWith("network")) break;
     }
     return null;
   });

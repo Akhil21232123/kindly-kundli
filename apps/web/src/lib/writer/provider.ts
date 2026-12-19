@@ -201,6 +201,8 @@ async function orCall(req: GenRequest, model: string, structured: boolean, lean 
     ...(turns.length === 1 ? [{ role: "user", content: turns[0] }]
       : [{ role: "user", content: turns[0] }, { role: "assistant", content: "(rejected answer omitted)" }, { role: "user", content: turns[1] }]),
   ];
+  const ac = new AbortController();
+  const timer = setTimeout(() => ac.abort(), req.timeoutMs);
   try {
     const res = await fetch(`${orBase()}/v1/chat/completions`, {
       method: "POST",
@@ -218,9 +220,14 @@ async function orCall(req: GenRequest, model: string, structured: boolean, lean 
         ...(lean ? {} : { reasoning: { effort: effortOf(req), exclude: true } }),
         ...(structured ? { response_format: { type: "json_schema", json_schema: { name: "copy", strict: true, schema: req.schema } } } : {}),
       }),
-      signal: AbortSignal.timeout(req.timeoutMs), cache: "no-store",
+      signal: ac.signal, cache: "no-store",
     });
-    const j = (await res.json().catch(() => ({}))) as {
+    // the whole call, body included, ends at timeoutMs (19 Dec: OpenRouter kept some free year readings open 25-245 s
+    // while the page waited; AbortSignal.timeout alone did not stop the body read)
+    const body = await Promise.race([res.text(), new Promise<never>((_, rej) => { ac.signal.addEventListener("abort", () => rej(new Error("timeout")), { once: true }); })]);
+    let parsed: unknown = {};
+    try { parsed = JSON.parse(body); } catch { parsed = {}; }
+    const j = parsed as {
       choices?: { message?: { content?: string }; finish_reason?: string }[];
       usage?: { prompt_tokens?: number; completion_tokens?: number }; error?: { message?: string; code?: number };
       model?: string;
@@ -242,6 +249,8 @@ async function orCall(req: GenRequest, model: string, structured: boolean, lean 
     };
   } catch (e) {
     return { provider: "openrouter", model, data: null, tokensIn: 0, tokensOut: 0, ms: Date.now() - t0, error: `network: ${(e instanceof Error ? e.message : "error").slice(0, 80)}`, retryable: true };
+  } finally {
+    clearTimeout(timer);
   }
 }
 
