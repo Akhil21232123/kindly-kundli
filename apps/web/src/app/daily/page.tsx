@@ -69,8 +69,8 @@ async function Daily({ searchParams }: Props) {
   // First visit (no saved sky, no choice): birth details → "Decode my day"; never a forecast for a rashi nobody chose.
   if (moon === null) {
     return (
-      <div className="dk-wrap">
-        <header className="dk-head">
+      <div className="dk-wrap duo">
+        <header className="dk-head duo-head">
           <p className="f-deva" lang="hi">रोज़ का कलेश</p>
           <Title size="l">Decode <em>your day.</em></Title>
           <p className="dk-lede">Today&apos;s real panchang and sky, read from your Chandra: one meter, one line, Rahu Kaal, your best window and who to avoid. Free, every day.</p>
@@ -97,7 +97,8 @@ async function Daily({ searchParams }: Props) {
   const me = d?.personal;
 
   return (
-    <div className="dk-wrap">
+    <div className="dk-wrap duo">
+      <div className="duo-head dk-side">
       <header className="dk-head">
         {isMine && <DailyWho label={choice?.who ? `${choice.who} (${f.rashi})` : `${f.rashi} Chandra`} skies={skies} current={choice?.skyId ?? null} />}
         <p className="dk-date"><span className="f-deva" lang="hi">रोज़ का कलेश</span> · {prettyDay(day)}</p>
@@ -126,6 +127,7 @@ async function Daily({ searchParams }: Props) {
           </>}
         </dl>
       </section>
+      </div>
 
       {!d ? null : ent ? (
         <section className="dk-full" aria-label="Full day report">

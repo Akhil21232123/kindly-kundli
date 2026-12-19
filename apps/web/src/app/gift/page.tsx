@@ -13,12 +13,12 @@ export const metadata: Metadata = {
 
 export default function Page() {
   return (
-    <main className="gf f-grain">
-      <div>
+    <main className="gf duo f-grain">
+      <div className="duo-head grid gap-3">
         <p className="f-deva" lang="hi">उपहार</p>
         <Title size="l">Gift a <em>year ahead</em></Title>
+        <p className="gf-lede">Pay once and send a link. Your friend opens it, enters their own birth details, and their whole year ahead opens: all twelve months, best and toughest, Sade Sati if it&apos;s really theirs, their dasha periods.</p>
       </div>
-      <p className="gf-lede">Pay once and send a link. Your friend opens it, enters their own birth details, and their whole year ahead opens: all twelve months, best and toughest, Sade Sati if it&apos;s really theirs, their dasha periods.</p>
       <ul className="yl-list">
         <li><b>You never need their birth details</b><span>They enter them; you don&apos;t see them</span></li>
         <li><b>One link, one person</b><span>The first year ahead they make opens in full</span></li>

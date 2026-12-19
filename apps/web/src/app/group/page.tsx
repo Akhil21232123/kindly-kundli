@@ -28,8 +28,8 @@ async function Create({ searchParams }: P) {
   const skies = (await listMySkies(anon, user?.id ?? null)).filter((s) => s.own).map((s) => ({ id: s.id, nick: s.nick, rashi: s.rashi }));
   const initial = sp.sky && ID_RE.test(sp.sky) && skies.some((s) => s.id === sp.sky) ? sp.sky : null;
   return (
-    <main className="gp">
-      <header className="gp-head">
+    <main className="gp duo">
+      <header className="gp-head duo-head">
         <p className="f-deva" lang="hi">मित्र मंडली</p>
         <Title size="l">Friend group <em>chart</em></Title>
         <p className="gp-lede">Make a group, send the link to your friends ({GROUP_MAX} people at most), and each adds their own sky. You get a web of who clicks with whom and a role for everyone, all read from real birth charts. Free.</p>

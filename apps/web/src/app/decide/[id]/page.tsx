@@ -33,8 +33,8 @@ async function Report({ params }: P) {
   const c = await getCosmicId(row.cosmic_id);
   const t = decideTeaser(row.data);
   return (
-    <main className="ak-res">
-      <header className="ak-res-h">
+    <main className="ak-res duo">
+      <header className="ak-res-h duo-head">
         <Caption tone="bright">{c?.nick ? `${c.nick} · ` : ""}{span(row.data.window)}</Caption>
         <Title size="l" as="h1">Big Decisions</Title>
         {!t.time_known && <p className="ak-note">Birth time not given: houses are read from your Chandra, which is less exact.</p>}

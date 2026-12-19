@@ -60,7 +60,7 @@
 @keyframes hd-spin { to { transform: rotate(360deg); } }
 
 /* every card shares one grid cell, so the deck is as tall as the tallest card and all faces match */
-.hd-stack { position: relative; z-index: 1; display: grid; padding: 0 calc(var(--dx) * 3) calc(var(--dy) * 3) 0; }
+.hd-stack { position: relative; z-index: 1; display: grid; touch-action: pan-y; padding: 0 calc(var(--dx) * 3) calc(var(--dy) * 3) 0; }
 .hd-card { grid-area: 1 / 1; min-width: 0; display: grid; transform-origin: bottom right;
   transform: translate(calc(var(--p) * var(--dx)), calc(var(--p) * var(--dy))) scale(calc(1 - var(--p) * .04));
   transition: transform .8s var(--ease-in-out), z-index .8s var(--ease-in-out); }
@@ -147,7 +147,12 @@
   border: 1px solid rgba(251, 191, 36, .55); background: rgba(245, 158, 11, .14); color: #FBBF24; box-shadow: 0 0 20px -6px rgba(251, 191, 36, .6); }
 .hd-radar i { width: 9px; height: 9px; border-radius: 50%; background: #FB923C; box-shadow: 0 0 8px #FB923C; }
 
-.hd-dots { position: relative; z-index: 1; display: flex; justify-content: center; gap: 2px; margin-top: 4px; }
+.hd-nav { position: relative; z-index: 1; display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 8px; }
+.hd-arrow { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; color: #F4D27A; border: 1px solid rgba(212, 175, 55, .45); background: rgba(11, 11, 15, .6); transition: background-color .2s, border-color .2s; }
+.hd-arrow:hover { background: rgba(212, 175, 55, .12); border-color: #E2C27A; }
+.hd-arrow:active { background: rgba(212, 175, 55, .2); }
+.hd-arrow:focus-visible { outline: 2px solid #F4D27A; outline-offset: 2px; }
+.hd-dots { display: flex; justify-content: center; gap: 2px; }
 .hd-dots button { padding: 10px 6px; }
 .hd-dots span { display: block; width: 6px; height: 6px; border-radius: 3px; background: rgba(255, 255, 255, .25); transition: width .5s var(--ease-in-out), background-color .5s; }
 .hd-dots button[aria-current] span { width: 24px; background: var(--gold-300); }

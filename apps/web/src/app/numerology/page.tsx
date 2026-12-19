@@ -13,8 +13,8 @@ export const metadata: Metadata = {
 
 export default function Page() {
   return (
-    <main className="nm-land f-grain">
-      <header className="nm-land-h">
+    <main className="nm-land duo f-grain">
+      <header className="nm-land-h duo-head">
         <p className="f-deva" lang="hi">अंक ज्योतिष</p>
         <Title size="l">Your numbers, <em>read for real.</em></Title>
         <p className="nm-sub">Mulank, Bhagyank and your Chaldean name number, each with its graha. Pick Life, Love or Business. Free, and nothing you type is stored.</p>

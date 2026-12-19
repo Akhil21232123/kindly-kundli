@@ -7,7 +7,7 @@
  * curiosity gap. A real person's paid content is never sent to the browser before payment (CLAUDE.md rule 2).
  */
 import Link from "next/link";
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 
 const RASHI = ["मेष", "वृषभ", "मिथुन", "कर्क", "सिंह", "कन्या", "तुला", "वृश्चिक", "धनु", "मकर", "कुंभ", "मीन"];
 const at = (r: number, deg: number) => {
@@ -203,18 +203,28 @@ function Face({ c }: { c: Card }) {
   );
 }
 
+const Chevron = ({ dir }: { dir: "left" | "right" }) => (
+  <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d={dir === "left" ? "M10 3.5L5.5 8l4.5 4.5" : "M6 3.5L10.5 8 6 12.5"} fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>
+);
+
 export function HeroDeck() {
   const [{ active, prev }, setDeck] = useState<{ active: number; prev: number | null }>({ active: 0, prev: null });
   const [held, setHeld] = useState({ hover: false, focus: false });
   const [tick, setTick] = useState(0); // a hidden tab waits a beat instead of cycling unseen
+  const [userAt, setUserAt] = useState(0); // the last time the person moved the deck themselves
   const n = CARDS.length;
   const go = (i: number) => setDeck((d) => (d.active === i ? d : { active: i, prev: d.active }));
+  const step = (dir: 1 | -1) => { setUserAt(Date.now()); setDeck((d) => ({ active: (d.active + dir + n) % n, prev: d.active })); };
+  const swipe = useRef<{ x: number; y: number; moved: boolean } | null>(null);
 
+  // turns by itself every 2.5 s (owner, 19 Dec); waits while hovered or focused, for 8 s after the person moves it,
+  // and never with reduced motion
   useEffect(() => {
     if (held.hover || held.focus || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const t = window.setTimeout(() => { if (!document.hidden) go((active + 1) % n); else setTick((k) => k + 1); }, 4500);
+    const wait = Math.max(2500, userAt + 8000 - Date.now());
+    const t = window.setTimeout(() => { if (!document.hidden) go((active + 1) % n); else setTick((k) => k + 1); }, wait);
     return () => clearTimeout(t);
-  }, [active, held, n, tick]);
+  }, [active, held, n, tick, userAt]);
 
   return (
     <div className="hd">
@@ -223,7 +233,15 @@ export function HeroDeck() {
         onPointerEnter={(e) => { if (e.pointerType === "mouse") setHeld((h) => ({ ...h, hover: true })); }}
         onPointerLeave={() => setHeld((h) => ({ ...h, hover: false }))}
         onFocus={(e) => { if ((e.target as HTMLElement).matches(":focus-visible")) setHeld((h) => ({ ...h, focus: true })); }}
-        onBlur={() => setHeld((h) => ({ ...h, focus: false }))}>
+        onBlur={() => setHeld((h) => ({ ...h, focus: false }))}
+        onPointerDown={(e) => { if (e.pointerType !== "mouse") swipe.current = { x: e.clientX, y: e.clientY, moved: false }; }}
+        onPointerMove={(e) => {
+          const s0 = swipe.current; if (!s0 || s0.moved) return;
+          const dx = e.clientX - s0.x, dy = e.clientY - s0.y;
+          if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.5) { s0.moved = true; step(dx < 0 ? 1 : -1); }
+        }}
+        onPointerUp={() => { window.setTimeout(() => { swipe.current = null; }, 0); }}
+        onClickCapture={(e) => { if (swipe.current?.moved) { e.preventDefault(); e.stopPropagation(); swipe.current = null; } }}>
         {CARDS.map((c, i) => {
           const pos = (i - active + n) % n, front = pos === 0;
           return (
@@ -236,10 +254,14 @@ export function HeroDeck() {
           );
         })}
       </div>
-      <div className="hd-dots">
-        {CARDS.map((c, i) => (
-          <button key={c.key} type="button" onClick={() => go(i)} aria-label={`Show the ${c.badge} sample`} aria-current={i === active || undefined}><span /></button>
-        ))}
+      <div className="hd-nav">
+        <button type="button" className="hd-arrow" onClick={() => step(-1)} aria-label="Previous sample"><Chevron dir="left" /></button>
+        <div className="hd-dots">
+          {CARDS.map((c, i) => (
+            <button key={c.key} type="button" onClick={() => { setUserAt(Date.now()); go(i); }} aria-label={`Show the ${c.badge} sample`} aria-current={i === active || undefined}><span /></button>
+          ))}
+        </div>
+        <button type="button" className="hd-arrow" onClick={() => step(1)} aria-label="Next sample"><Chevron dir="right" /></button>
       </div>
       <p className="hd-note">Sample readings</p>
     </div>

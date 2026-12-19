@@ -30,9 +30,14 @@ export default function Page({ searchParams }: Props) {
 }
 
 type Sky = { id: string; nick: string; nak: string; rashi: string; created_at: string };
-type Yr = { id: string; nick: string; paid: boolean };
+type Yr = { id: string; nick: string; paid: boolean; nak: string | null; rashi: string | null };
 type Gift = { id: string; paid: boolean; redeemed_at: string | null };
 type Match = { id: string; a_nick: string; b_nick: string; mode: string; unlocked_tier: string | null; paid: boolean; created_at: string };
+
+function uniq<T>(xs: T[], key: (x: T) => string): T[] {
+  const seen = new Set<string>();
+  return xs.filter((x) => { const k = key(x); if (seen.has(k)) return false; seen.add(k); return true; });
+}
 
 async function Me({ searchParams }: Props) {
   await connection();
@@ -43,12 +48,17 @@ async function Me({ searchParams }: Props) {
   const args = [anon ?? "-", user?.id ?? null];
   const [skies, years, matches] = anon || user ? await Promise.all([
     q<Sky>(`select id, nick, chart->'moon'->>'nakshatra' as nak, chart->'moon'->>'rashi' as rashi, created_at from cosmic_ids where ${who} order by created_at desc limit 50`, args),
-    q<Yr>(`select y.id, c.nick, y.paid from years y join cosmic_ids c on c.id = y.cosmic_id where (y.anon_id = $1 or (y.user_id is not null and y.user_id = $2)) order by y.created_at desc limit 50`, args),
+    q<Yr>(`select y.id, c.nick, y.paid, c.chart->'moon'->>'nakshatra' as nak, c.chart->'moon'->>'rashi' as rashi from years y join cosmic_ids c on c.id = y.cosmic_id where (y.anon_id = $1 or (y.user_id is not null and y.user_id = $2)) order by y.created_at desc limit 50`, args),
     // Also matches someone else made with one of my skies (through my invite link): they open for both people.
     q<Match>(`select id, a_nick, b_nick, mode, unlocked_tier, paid, created_at from scans where ${who}
       or a_cosmic_id in (select id from cosmic_ids where ${who}) or b_cosmic_id in (select id from cosmic_ids where ${who})
       order by created_at desc limit 50`, args),
   ]) : [[], [], []];
+  // the same person entered again makes a new sky each time (owner, 19 Dec: "JINAY GADA" five times): list each person
+  // once (newest sky; a paid year ahead before a preview; an opened match before a sealed one)
+  const skiesU = uniq(skies, (s) => `${s.nick.trim().toLowerCase()}|${s.rashi}|${s.nak}`);
+  const yearsU = uniq([...years].sort((a, b) => Number(b.paid) - Number(a.paid)), (y) => `${y.nick.trim().toLowerCase()}|${y.rashi}|${y.nak}`);
+  const matchesU = uniq([...matches].sort((a, b) => Number(!!(b.unlocked_tier || b.paid)) - Number(!!(a.unlocked_tier || a.paid))), (m) => [m.a_nick, m.b_nick].map((x) => x.trim().toLowerCase()).sort().join("|"));
   const [code, stats, credits, gifts, crushes, groups, campus] = await Promise.all([
     user ? getOrCreateCode(user.id).catch(() => null) : null,
     referralStats(user?.id ?? null),
@@ -75,14 +85,14 @@ async function Me({ searchParams }: Props) {
           <BtnLink href="/?start=1" block glyph="↺">Make my kundli</BtnLink>
         </div>
       )}
-      {skies.length > 0 && (
+      {skiesU.length > 0 && (
         <section className="me-sec"><h2 className="f-title f-title--s">Rashi Patras</h2>
-          {skies.map((s) => <Link key={s.id} href={`/id/${s.id}`} className="me-row"><b>{s.nick}</b><span>{s.rashi} · {s.nak}</span></Link>)}
+          {skiesU.map((s) => <Link key={s.id} href={`/id/${s.id}`} className="me-row"><b>{s.nick}</b><span>{s.rashi} · {s.nak}</span></Link>)}
         </section>
       )}
-      {years.length > 0 && (
+      {yearsU.length > 0 && (
         <section className="me-sec"><h2 className="f-title f-title--s">Year-ahead readings</h2>
-          {years.map((y) => <Link key={y.id} href={`/forecast/${y.id}`} className="me-row"><b>{y.nick}&apos;s year ahead</b><span>{y.paid ? "All 12 months" : "Preview"}</span></Link>)}
+          {yearsU.map((y) => <Link key={y.id} href={`/forecast/${y.id}`} className="me-row"><b>{y.nick}&apos;s year ahead</b><span>{y.paid ? "All 12 months" : "Preview"}</span></Link>)}
         </section>
       )}
       {questions.length > 0 && (
@@ -95,9 +105,9 @@ async function Me({ searchParams }: Props) {
           {decisions.map((x) => <Link key={x.id} href={`/decide/${x.id}`} className="me-row"><b>{x.nick}&apos;s Big Decisions</b><span>{x.paid ? "Full report" : "Preview"}</span></Link>)}
         </section>
       )}
-      {matches.length > 0 && (
+      {matchesU.length > 0 && (
         <section className="me-sec"><h2 className="f-title f-title--s">Matches</h2>
-          {matches.map((m) => <Link key={m.id} href={`/check/${m.id}`} className="me-row"><b>{m.a_nick} × {m.b_nick}</b><span>{m.unlocked_tier || m.paid ? "Unlocked" : "Sealed"}</span></Link>)}
+          {matchesU.map((m) => <Link key={m.id} href={`/check/${m.id}`} className="me-row"><b>{m.a_nick} × {m.b_nick}</b><span>{m.unlocked_tier || m.paid ? "Unlocked" : "Sealed"}</span></Link>)}
         </section>
       )}
       {crushes.length > 0 && (

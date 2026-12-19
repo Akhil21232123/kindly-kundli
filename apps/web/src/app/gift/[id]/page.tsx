@@ -84,7 +84,7 @@ async function GiftPage({ params }: P) {
       <ul className="yl-list">
         <li><b>1. Open the gift</b><span>It&apos;s saved on this phone</span></li>
         <li><b>2. Your birth details</b><span>Date, time, city. Only you see them; auto-deleted after 30 days</span></li>
-        <li><b>3. Four quick questions</b><span>Then all twelve months open</span></li>
+        <li><b>3. Your year opens</b><span>All twelve months, straight away</span></li>
       </ul>
       <GiftOpen id={g.id} />
       <EntertainmentNote />

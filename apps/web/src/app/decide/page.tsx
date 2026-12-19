@@ -41,8 +41,8 @@ async function Decide({ searchParams }: SP) {
   }
   const mine = await myDecisions(10);
   return (
-    <main className="ak-land f-grain">
-      <header className="ak-land-h">
+    <main className="ak-land duo f-grain">
+      <header className="ak-land-h duo-head">
         <p className="f-deva" lang="hi">बड़े फ़ैसले</p>
         <Title size="l">Big decisions, <em>read from your chart.</em></Title>
         <p className="ak-sub">Job or business? Study abroad or here? When are the supportive windows for marriage talks? One report on the next 24 months of your life choices, from your real Vedic chart, in plain English.</p>

@@ -1,0 +1,45 @@
+/*
+ * Desktop layouts (owner, 19 Dec: "desktop vs mobile": pages were one narrow phone column in the middle of a laptop).
+ * Phones keep the single column untouched; from 1024px the same markup becomes two columns.
+ *   .duo       a tool page: intro (.duo-head, sticky) on the left, the form / list / reading on the right
+ *   readings   wider column, cards in two columns where they are independent (areas, months, kootas, folds)
+ */
+.dk-side { display: grid; gap: 18px; }
+
+@media (min-width: 1024px) {
+  .duo { display: grid !important; grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr); column-gap: clamp(48px, 6vw, 104px); row-gap: 0 !important;
+    align-items: start; width: 100%; max-width: 1200px !important; margin-inline: auto; padding-inline: 40px !important; }
+  .duo > * { grid-column: 2; min-width: 0; margin-top: 0; }
+  .duo > * + * { margin-top: 28px; }
+  .duo > .duo-head { grid-column: 1; grid-row: 1 / span 40; margin-top: 0; position: sticky; top: 104px; align-content: start; }
+  .duo > .duo-head + * { margin-top: 0; }
+  .duo .seo-x { padding-inline: 0; max-width: none; }
+
+  /* year-ahead landing: the orrery left, the words right */
+  .yl { max-width: 1200px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; column-gap: 64px; padding: 40px 40px 24px; }
+  .yl-orrery { height: min(64svh, 560px); margin-top: 0; }
+  .yl-body { margin-top: 0; padding: 0; }
+
+  /* My skies: sections side by side */
+  .me { max-width: 1100px; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 48px; align-items: start; padding-inline: 40px; }
+  .me > :first-child, .me > .me-empty { grid-column: 1 / -1; }
+
+  /* readings: wider, with independent cards in two columns */
+  .yv, .y-end { max-width: 1100px; }
+  .ya-sec { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start; }
+  .ya-sec > :not(.ya) { grid-column: 1 / -1; }
+  .yv-sec:has(> .ym:not(.ym--peek)) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 40px; align-items: start; }
+  .yv-sec:has(> .ym) > :not(.ym) { grid-column: 1 / -1; }
+  .dr-folds { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 40px; align-items: start; }
+  .dr-folds .fold:last-of-type { border-bottom: 0; }
+  .ms-table { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 40px; }
+}
+.ak-side { display: grid; gap: 24px; }
+@media (min-width: 1024px) {
+  .pr-ground { max-width: 1040px; }
+  .ak-res.duo, .ak-land.duo, .nm-land.duo { padding-top: 104px; }
+}
+/* the menu sheet on a laptop: the top bar already shows the main readings, so the sheet lists only the rest */
+@media (min-width: 1024px) {
+  .fh-sheet .fh-main { display: none; }
+}

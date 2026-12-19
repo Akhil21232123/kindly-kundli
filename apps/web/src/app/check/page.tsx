@@ -19,8 +19,8 @@ export const metadata: Metadata = {
 export default function Page() {
   return (
     <main className="f-grain flex-1">
-      <div className="mx-auto grid w-full max-w-[520px] gap-6 px-4 pb-16 pt-8 desk:pt-14">
-        <div className="grid gap-3">
+      <div className="duo mx-auto grid w-full max-w-[520px] gap-6 px-4 pb-16 pt-8 desk:pt-14">
+        <div className="duo-head grid gap-3">
           <p className="f-deva" lang="hi">कुंडली मिलान</p>
           <Title size="l">Two birth skies. <em>One receipt.</em></Title>
           <p className="ck-lede">Both your real Chandras on one sky: 36 gunas, Mangal Dosh, Nadi and Bhakoot, roasted for both of you. The score stays sealed until one of you opens it.</p>

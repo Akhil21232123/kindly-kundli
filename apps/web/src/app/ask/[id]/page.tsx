@@ -36,12 +36,14 @@ async function Question({ params }: P) {
   const c = await getCosmicId(row.cosmic_id);
   const t = askTeaser(row.data);
   return (
-    <main className="ak-res">
-      <header className="ak-res-h">
-        <Caption tone="bright">{c?.nick ? `${c.nick}'s question · ` : ""}{TOPIC_TITLE[row.topic]}</Caption>
-        <Title size="m" as="h1"><span className="ak-q">&ldquo;{row.question}&rdquo;</span></Title>
-      </header>
-      <AskTeaserCard label={t.label} strength={t.strength} means={t.means} hook={t.hook} timeKnown={t.time_known} />
+    <main className="ak-res duo">
+      <div className="duo-head ak-side">
+        <header className="ak-res-h">
+          <Caption tone="bright">{c?.nick ? `${c.nick}'s question · ` : ""}{TOPIC_TITLE[row.topic]}</Caption>
+          <Title size="m" as="h1"><span className="ak-q">&ldquo;{row.question}&rdquo;</span></Title>
+        </header>
+        <AskTeaserCard label={t.label} strength={t.strength} means={t.means} hook={t.hook} timeKnown={t.time_known} />
+      </div>
       {row.paid ? (
         <Suspense fallback={<CosmicLoader kind="ask" overlay={false} note="Writing your answer from your computed chart facts." />}><Answer row={row} /></Suspense>
       ) : (

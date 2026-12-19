@@ -98,8 +98,8 @@ export function AskFlow({ cosmicId, person, initialTopic }: { cosmicId: string; 
 export function AskWho({ items, form, base, title, deva, extra = "" }: { items: PersonItem[]; form: boolean; base: "/ask" | "/decide"; title: string; deva: string; extra?: string }) {
   const router = useRouter();
   return (
-    <div className="ak">
-      <div className="ak-head">
+    <div className="ak duo">
+      <div className="ak-head duo-head">
         <p className="f-deva" lang="hi">{deva}</p>
         <Title size="l" as="h1">{title}</Title>
         {!form && <Caption>Pick a sky you made, or add someone new.</Caption>}

@@ -48,8 +48,8 @@ async function Ask({ searchParams }: SP) {
   const mine = await myQuestions(10);
   const start = people.length ? "/ask?pick=1" : "/ask?new=1";
   return (
-    <main className="ak-land f-grain">
-      <header className="ak-land-h">
+    <main className="ak-land duo f-grain">
+      <header className="ak-land-h duo-head">
         <p className="f-deva" lang="hi">एक सवाल, सीधा जवाब</p>
         <Title size="l">Ask your chart <em>one question.</em></Title>
         <p className="ak-sub">Should you switch jobs? Is this a good stretch for marriage talks? Start a business or keep the job? Pick the area, type your question, and get a clear answer from your real Vedic chart for the next twelve months.</p>
