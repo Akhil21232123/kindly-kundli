@@ -52,7 +52,7 @@
   .f-btn--solid::after, .po-cta::after {
     content: ""; position: absolute; inset: -40% auto -40% -60%; width: 45%; z-index: -1; pointer-events: none;
     background: linear-gradient(100deg, transparent, rgba(255, 255, 255, .55), transparent); transform: skewX(-18deg) translateX(0);
-    animation: btn-shimmer 6.5s ease-in-out 2.5s infinite;
+    /* no idle shimmer (owner, 19 Dec: "too shiny"); the sweep runs only on hover */
   }
   .f-btn--solid:hover::after, .po-cta:hover::after { animation: btn-sweep .7s ease-out; }
   @keyframes btn-shimmer { 0%, 82% { transform: skewX(-18deg) translateX(0); } 100% { transform: skewX(-18deg) translateX(520%); } }

@@ -9,7 +9,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { HomeFilm } from "@/components/cosmic/HomeFilm";
 import { BtnLink, Title } from "@/components/film";
-import { PlanetOrbit, type OrbitService } from "@/components/home/orbit/PlanetOrbit";
+import { HeroDeck } from "@/components/home/HeroDeck";
 import { OpenFormButton } from "@/components/home/OpenFormButton";
 import { Sample, SampleSkeleton } from "@/components/home/Sample";
 import { Fold, ReadMore } from "@/components/ux/ReadMore";
@@ -28,20 +28,6 @@ export const metadata: Metadata = {
   twitter: { card: "summary_large_image", title: "Real Vedic astrology, read from the sky you were born under.", description: DESCRIPTION },
 };
 
-const SERVICES: OrbitService[] = [
-  { key: "id", graha: "Chandra", grahaDeva: "चंद्र", deva: "राशि पत्र", name: "Your sky", short: "Your sky", line: "Your birth chart, read from the real sky over your birth city.",
-    points: ["Chandra rashi, nakshatra, yoni and gana", "Your full North Indian kundli and running dasha", "A sky card made for sharing"],
-    free: "All of it", paid: null, cta: "Make my kundli", href: null },
-  { key: "match", graha: "Shukra", grahaDeva: "शुक्र", deva: "कुंडली मिलान", name: "Kundli milan", short: "Match", line: "Two kundlis checked the classical way: Ashtakoota, 36 points.",
-    points: ["Both rashis, nakshatras, animals and temperaments", "Score out of 36 with all 8 kootas marked", "Nadi, Bhakoot and Mangal Dosh, with cancellations"],
-    free: "The match receipt and your pair type", paid: `${PRICE_TEXT.match} opens the full match for both of you`, cta: "Match two kundlis", href: "/check" },
-  { key: "year", graha: "Shani", grahaDeva: "शनि", deva: "आपका आने वाला साल", name: "Your year ahead", short: "Year ahead", line: "Your year from Gochar and Dasha: what's possible, and when.",
-    points: ["Career, money, love, study, travel and four more areas", "Your best and toughest months, and why", "Sade Sati or Dhaiya, if it's yours"],
-    free: "Your year's theme, best and toughest month, two life areas", paid: `${PRICE_TEXT.year} opens all nine areas and all twelve months`, cta: "See my year ahead", href: "/forecast" },
-  { key: "daily", graha: "Mangal", grahaDeva: "मंगल", deva: "रोज़ का कलेश", name: "Daily Kalesh", short: "Daily", line: "Today's panchang and grahas over your Chandra, in one read.",
-    points: ["Today's mood meter for your rashi", "Good and bad hours for your city", "Who to avoid, who to seek today"],
-    free: "Every day", paid: `${PRICE_TEXT.dailyDay} for a full day report, ${PRICE_TEXT.dailyPass} for 30 days`, cta: "See today", href: "/daily" },
-];
 
 const STEPS = [
   { t: "Add your birth details", d: "Name, date, city and time. No sign-up to try." },
@@ -98,25 +84,6 @@ const FAQ: { q: string; a: React.ReactNode }[] = [
   { q: "Why is my rashi different from my Western sign?", a: <>Indian astrology uses the sidereal zodiac (the stars as they are now), which sits about 24° behind the Western one, and it reads your Chandra rashi first, not your Surya (sun) sign. So your rashi here is often one sign earlier than the sign you know.</> },
 ];
 
-/** The big, plain "start here" tiles (owner, 19 Dec: parents couldn't find their way around). */
-type Tile = { deva: string; title: string; line: string; price: string; href: string | null };
-const START: Tile[] = [
-  { deva: "कुंडली", title: "Make my kundli", line: "Your birth chart and nakshatra", price: "Free", href: null },
-  { deva: "मिलान", title: "Match two kundlis", line: "Guna Milan for two people", price: "Free to start", href: "/check" },
-  { deva: "साल", title: "My year ahead", line: "Month by month, from your chart", price: "Free preview", href: "/forecast" },
-  { deva: "आज", title: "How is my day today?", line: "Good and bad hours, who to avoid", price: "Free", href: "/daily" },
-  { deva: "सवाल", title: "Ask one question", line: "Job, marriage, study or money", price: PRICE_DEEP_TEXT.ask, href: "/ask" },
-  { deva: "अंक", title: "Numerology", line: "Your lucky numbers and name number", price: "Free", href: "/numerology" },
-];
-function TileBody({ x }: { x: Tile }) {
-  return <>
-    <span className="hb-tile-d" lang="hi" aria-hidden="true">{x.deva}</span>
-    <span className="hb-tile-t">{x.title}</span>
-    <span className="hb-tile-l">{x.line}</span>
-    <span className="hb-tile-p">{x.price}<span aria-hidden="true"> →</span></span>
-  </>;
-}
-
 async function SkyCount() {
   const n = await skiesComputed();
   if (!n) return null;
@@ -128,28 +95,12 @@ export default function Home() {
     <main className="contents">
       <HomeFilm />
       <div className="hb">
-        <section id="start" className="hb-sec hb-wrap" aria-labelledby="start-t">
+        <section id="what" className="hb-sec hb-wrap" aria-labelledby="what-t">
           <header className="hb-head">
-            <Title size="m" as="h2"><span id="start-t">What would you like to do?</span></Title>
+            <Title size="m" as="h2"><span id="what-t">What a reading looks like</span></Title>
+            <p className="hb-sub">Four samples. Yours is worked out from your own birth details.</p>
           </header>
-          <ul className="hb-start">
-            {START.map((x) => (
-              <li key={x.title}>
-                {x.href ? <Link href={x.href} className="hb-tile"><TileBody x={x} /></Link> : <OpenFormButton className="hb-tile"><TileBody x={x} /></OpenFormButton>}
-              </li>
-            ))}
-          </ul>
-        </section>
-
-        <section id="what" className="hb-sec" aria-labelledby="what-t">
-          <div className="hb-wrap">
-            <header className="hb-head">
-              <p className="hb-deva" lang="hi">क्या मिलेगा</p>
-              <Title size="m" as="h2"><span id="what-t">Four readings from one birth chart</span></Title>
-              <p className="hb-sub">Every one starts free. Pay once, only for the full report you want.</p>
-            </header>
-          </div>
-          <PlanetOrbit services={SERVICES} />
+          <HeroDeck />
         </section>
 
         <section id="how" className="hb-sec hb-wrap" aria-labelledby="how-t">

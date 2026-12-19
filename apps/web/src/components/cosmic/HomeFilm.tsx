@@ -15,7 +15,18 @@ import { EditSky } from "./EditSky";
 import type { BirthDraft } from "./BirthForm";
 import { rewindPlace, viewBodies } from "./sky-view";
 import { OPEN_FORM_EVENT } from "@/components/home/events";
-import { HeroDeck } from "@/components/home/HeroDeck";
+import { HomeTiles, type HomeTile } from "@/components/home/HomeTiles";
+import { PRICE_DEEP_TEXT } from "@/lib/pricing";
+
+/** The home page's first screen: what this is, and six plain choices (owner, 19 Dec: "people don't know what this is about"). */
+const TILES: HomeTile[] = [
+  { k: "kundli", title: "Make my kundli", line: "Your birth chart, rashi and nakshatra", price: "Free", href: null },
+  { k: "match", title: "Match two kundlis", line: "Guna Milan out of 36 for two people", price: "Free to start", href: "/check" },
+  { k: "day", title: "My day today", line: "Good and bad hours, Rahu Kaal", price: "Free", href: "/daily" },
+  { k: "year", title: "My year ahead", line: "Your months, good and slow", price: "Free preview", href: "/forecast" },
+  { k: "ask", title: "Ask one question", line: "Job, marriage, study or money", price: PRICE_DEEP_TEXT.ask, href: "/ask" },
+  { k: "num", title: "Numerology", line: "Your numbers from name and date", price: "Free", href: "/numerology" },
+];
 import { prefetchCard, shareImage, withRef } from "@/lib/share";
 import { useAccount } from "@/lib/use-signup-gate";
 
@@ -130,16 +141,12 @@ export function HomeFilm() {
           <div className="hx" data-match-first={matchFirst || undefined}>
             <div className="hx-head">
               <h1 className="hx-h1"><span>Decode the apocalypse</span> <span>in your life,</span> <em>before it hits.</em></h1>
-              <p className="hx-eyebrow">Precision Vedic Astrology <i aria-hidden="true">✦</i> Computed from Your Exact Birth Sky</p>
+              <p className="hx-what">Indian astrology from your birth date, time and place. Make your kundli, match two kundlis, and see your day and your year ahead.</p>
             </div>
-            <section className="hx-deck" aria-label="Sample readings"><HeroDeck /></section>
-            <p className="hx-sub"><b>Stop guessing through life&apos;s worst storms.</b> From <strong>brutal compatibility checks</strong> and <strong>daily cosmic decoding</strong> to <strong>predicting the year ahead</strong>, AstroApocalypse is your one-stop Vedic radar for what&apos;s coming next.</p>
-            <div className="hx-act">
-              <div className="hx-ctas">
-                <BtnLink href="/forecast" variant={matchFirst ? "line" : "solid"} glyph="→">Reveal my year ahead <span className="hf-free">Free</span></BtnLink>
-                <BtnLink href="/check" variant={matchFirst ? "solid" : "line"} glyph="→">Check my match</BtnLink>
-              </div>
-              <p className="ai-note">No sign-up to try. AstroApocalypse is AI and can make mistakes.</p>
+            <div className="hx-tiles">
+              <p className="hx-ask">What would you like to do?</p>
+              <HomeTiles tiles={matchFirst ? [TILES[1], TILES[0], ...TILES.slice(2)] : TILES} />
+              <p className="ai-note">Free to start, no sign-up. AstroApocalypse is AI and can make mistakes.</p>
             </div>
           </div>
         ) : phase === "form" ? (
