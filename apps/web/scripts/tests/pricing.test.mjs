@@ -5,41 +5,43 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
-import { BUNDLE_SEPARATE_PAISE, MENU, PRICE, PRICE_TEXT, TIERS, TIER_ORDER, splitParts, tierPrice } from "../../src/lib/pricing.ts";
+import { MENU, PACKS_SOLD, PRICE, PRICE_TEXT, SPLIT_SOLD, TIERS, TIER_ORDER, splitParts } from "../../src/lib/pricing.ts";
 import { PRODUCTS, isProduct } from "../../src/lib/products.ts";
 
-test("prices (owner 16 Dec): match 99, 2027 99, bundle 149, pack 199, 2027 + Daily pass 149; every sold product reads pricing.ts", () => {
-  assert.deepEqual(TIER_ORDER, ["match", "bundle"]);
-  assert.deepEqual(TIER_ORDER.map((t) => TIERS[t].paise), [9900, 14900]);
+test("prices (owner 22 Dec, post-launch spec v2.0): kundli 39, match 39, year 49, numerology 29, ask 49, decide 199; every sold product reads pricing.ts", () => {
+  assert.deepEqual(TIER_ORDER, ["match"]);
+  assert.deepEqual(TIER_ORDER.map((t) => TIERS[t].paise), [3900]);
   for (const t of TIER_ORDER) assert.equal(PRODUCTS[TIERS[t].product].paise, TIERS[t].paise, `${t} -> ${TIERS[t].product}`);
-  assert.equal(PRODUCTS.year_full.paise, PRICE.year);
-  assert.equal(PRODUCTS.year_full.table, "years");
-  assert.equal(PRODUCTS.year_gift.paise, 9900);
-  assert.equal(PRODUCTS.match_pack3.paise, 19900);
-  assert.ok(PRODUCTS.match_pack3.paise < 3 * PRICE.match, "the pack is a real saving over three single matches");
-  assert.equal(PRICE_TEXT.pack3Separate, "₹297");
-  assert.equal(PRODUCTS.daily_day.paise, 1000);
-  assert.equal(PRODUCTS.daily_pass30.paise, 9900);
-  assert.equal(PRODUCTS.year_daily.paise, 14900);
-  assert.equal(PRODUCTS.year_daily.table, "years");
-  assert.equal(isProduct("year_daily"), true);
-  assert.equal(PRICE_TEXT.yearDailySeparate, "₹198", "2027 + 30-day pass bought separately");
-  assert.equal(BUNDLE_SEPARATE_PAISE, 29700, "separately = match + both 2027s");
-  assert.equal(PRICE_TEXT.bundleSeparate, "₹297");
-  assert.equal(tierPrice("bundle"), "₹149");
+  assert.equal(PRODUCTS.compat_scan.paise, 3900);
+  assert.equal(PRODUCTS.year_full.paise, 4900);
+  assert.equal(PRODUCTS.year_gift.paise, PRICE.year, "the gift follows the year");
+  assert.equal(PRODUCTS.kundli_detail.paise, 3900);
+  assert.equal(PRODUCTS.kundli_detail.table, "cosmic_ids");
+  assert.equal(PRODUCTS.numerology_detail.paise, 2900);
+  assert.equal(PRODUCTS.numerology_detail.table, "numerology_readings");
+  assert.equal(PRODUCTS.ask_question.paise, 4900);
+  assert.equal(PRODUCTS.decide_report.paise, 19900);
+  assert.deepEqual([PRICE_TEXT.kundli, PRICE_TEXT.match, PRICE_TEXT.year, PRICE_TEXT.numerology], ["₹39", "₹39", "₹49", "₹29"]);
 });
 
-test("split pay is 50 / 49 and adds up to the price", () => {
-  assert.deepEqual(splitParts(PRICE.match), [5000, 4900]);
-  assert.deepEqual(PRICE_TEXT.split, ["₹50", "₹49"]);
-  for (const p of [4900, 6900, 9900, 14900, 100, 4800]) assert.equal(splitParts(p)[0] + splitParts(p)[1], p);
+test("no packs, no paid Daily, no split since 22 Dec; old orders still resolve", () => {
+  for (const p of ["match_bundle", "match_pack3", "year_daily", "daily_day", "daily_pass30"]) {
+    assert.equal(isProduct(p), false, p);
+    assert.ok(p in PRODUCTS, `${p} stays known so paid orders resolve`);
+  }
+  assert.equal(TIERS.bundle.sold, false);
+  assert.equal(SPLIT_SOLD, false);
+  assert.equal(PACKS_SOLD, false);
+  // a match half-paid before 22 Dec still gets its other half, and the parts still add up
+  for (const p of [3900, 4900, 9900, 100]) assert.equal(splitParts(p)[0] + splitParts(p)[1], p);
 });
 
-test("Squad, Roast and Decoder are no longer sold; the menu keeps four products", () => {
+test("Squad, Roast and Decoder are no longer sold; the menu badges say Try now / Free to use", () => {
   for (const p of ["single_scan", "roast_pack", "kalesh_decode", "squad_small"]) assert.equal(isProduct(p), false, p);
-  for (const p of ["compat_scan", "match_bundle", "year_full", "match_pack3", "year_daily"]) assert.equal(isProduct(p), true, p);
+  for (const p of ["compat_scan", "year_full", "year_gift", "kundli_detail", "numerology_detail", "ask_question", "decide_report"]) assert.equal(isProduct(p), true, p);
   assert.equal(TIERS.single.sold || TIERS.squad.sold, false);
-  assert.deepEqual(MENU.map((m) => m.name), ["Your sky", "Kundli milan", "Your year ahead", "Daily Kalesh"]);
+  assert.deepEqual(MENU.map((m) => m.name), ["Your kundli", "Kundli milan", "Your year ahead", "Daily Kalesh"]);
+  assert.deepEqual(MENU.map((m) => m.price.split(" · ")[0]), ["Try now", "Try now", "Try now", "Free to use"]);
 });
 
 const SCRIPT = fileURLToPath(new URL("../check-prices.mjs", import.meta.url));

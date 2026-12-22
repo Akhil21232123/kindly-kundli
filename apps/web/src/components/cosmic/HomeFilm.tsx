@@ -6,7 +6,7 @@
  * visitor must understand the page within seconds); the rewind is the film, and it plays after they ask for it.
  * Per-frame captions are written through refs (no React render per frame).
  */
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { SkyStage, dateFromJd, type SkyScene, type SkyFrameInfo } from "@/components/sky";
 import { Btn, BtnLink, Caption, Letterbox, Title } from "@/components/film";
 import type { IdView } from "@/lib/cosmic";
@@ -16,16 +16,18 @@ import type { BirthDraft } from "./BirthForm";
 import { rewindPlace, viewBodies } from "./sky-view";
 import { OPEN_FORM_EVENT } from "@/components/home/events";
 import { HomeTiles, type HomeTile } from "@/components/home/HomeTiles";
-import { PRICE_DEEP_TEXT } from "@/lib/pricing";
+import { PRICE_DEEP_TEXT, PRICE_TEXT } from "@/lib/pricing";
 
 /** The home page's first screen: what this is, and six plain choices (owner, 19 Dec: "people don't know what this is about"). */
+// badges (post-launch spec v2.0 §1): "Try now" = a free preview from your own chart, then a small one-time unlock;
+// "Free to use" = completely free. Prices from lib/pricing.ts.
 const TILES: HomeTile[] = [
-  { k: "kundli", title: "Make my kundli", line: "Your birth chart, rashi and nakshatra", price: "Free", href: null },
-  { k: "match", title: "Match two kundlis", line: "Guna Milan out of 36 for two people", price: "Free to start", href: "/check" },
-  { k: "day", title: "My day today", line: "Good and bad hours, Rahu Kaal", price: "Free", href: "/daily" },
-  { k: "year", title: "My year ahead", line: "Your months, good and slow", price: "Free preview", href: "/forecast" },
-  { k: "ask", title: "Ask one question", line: "Job, marriage, study or money", price: PRICE_DEEP_TEXT.ask, href: "/ask" },
-  { k: "num", title: "Numerology", line: "Your numbers from name and date", price: "Free", href: "/numerology" },
+  { k: "kundli", title: "Make my kundli", line: "Your birth chart, rashi and nakshatra", badge: "Try now", price: `Detailed ${PRICE_TEXT.kundli}`, href: null },
+  { k: "match", title: "Match two kundlis", line: "Guna Milan out of 36 for two people", badge: "Try now", price: `Detailed ${PRICE_TEXT.match}`, href: "/check" },
+  { k: "day", title: "My day today", line: "Good and bad hours, Rahu Kaal", badge: "Free to use", price: "Completely free", href: "/daily" },
+  { k: "year", title: "My year ahead", line: "Your months, good and slow", badge: "Try now", price: `Full year ${PRICE_TEXT.year}`, href: "/forecast" },
+  { k: "ask", title: "Ask one question", line: "Job, marriage, study or money", badge: "Try now", price: PRICE_DEEP_TEXT.ask, href: "/ask" },
+  { k: "num", title: "Numerology", line: "Your numbers from name and date", badge: "Free to use", price: `Detailed ${PRICE_TEXT.numerology}`, href: "/numerology" },
 ];
 import { prefetchCard, shareImage, withRef } from "@/lib/share";
 import { useAccount } from "@/lib/use-signup-gate";
@@ -42,7 +44,7 @@ export type Geo = { city: string | null; lat: number; lon: number; real: boolean
 const SKY: Geo = { city: null, lat: 23.2599, lon: 77.4126, real: false };
 const MON = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
 
-export function HomeFilm() {
+export function HomeFilm({ deck }: { deck?: ReactNode } = {}) {
   const [phase, setPhase] = useState<Phase>("live");
   const geo = SKY;
   const [pending, setPending] = useState(false);
@@ -141,13 +143,22 @@ export function HomeFilm() {
           <div className="hx" data-match-first={matchFirst || undefined}>
             <div className="hx-head">
               <h1 className="hx-h1"><span>Decode the apocalypse</span> <span>in your life,</span> <em>before it hits.</em></h1>
-              <p className="hx-what">Indian astrology from your birth date, time and place. Make your kundli, match two kundlis, and see your day and your year ahead.</p>
+              <p className="hx-what">Indian astrology from your birth date, time and place. Try any reading now: you see a real preview from your own chart first, and open the detailed reading only if you want it, from {PRICE_TEXT.numerology}.</p>
             </div>
             <div className="hx-tiles">
               <p className="hx-ask">What would you like to do?</p>
               <HomeTiles tiles={matchFirst ? [TILES[1], TILES[0], ...TILES.slice(2)] : TILES} />
-              <p className="ai-note">Free to start, no sign-up. AstroApocalypse is AI and can make mistakes.</p>
+              <p className="ai-note">No sign-up to try. One-time unlocks, no subscription. AstroApocalypse is AI and can make mistakes.</p>
             </div>
+            {deck && (
+              <section className="hx-deck" aria-labelledby="hx-deck-t">
+                <header className="hx-deck-h">
+                  <h2 id="hx-deck-t" className="hx-deck-t">What a reading looks like</h2>
+                  <p className="hx-deck-s">Four samples. Yours is worked out from your own birth details.</p>
+                </header>
+                {deck}
+              </section>
+            )}
           </div>
         ) : phase === "form" ? (
           <div className={pending ? "hf-form-box is-pending" : "hf-form-box"}>

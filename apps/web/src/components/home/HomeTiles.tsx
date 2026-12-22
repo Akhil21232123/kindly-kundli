@@ -17,7 +17,7 @@ const ICON = {
   num: svg(<path d="M9 4L7 20M17 4l-2 16M4.5 9h15M3.5 15h15" />),
 };
 
-export type HomeTile = { k: keyof typeof ICON; title: string; line: string; price: string; href: string | null };
+export type HomeTile = { k: keyof typeof ICON; title: string; line: string; badge: "Try now" | "Free to use"; price: string; href: string | null };
 
 export function HomeTiles({ tiles }: { tiles: HomeTile[] }) {
   return (
@@ -25,6 +25,7 @@ export function HomeTiles({ tiles }: { tiles: HomeTile[] }) {
       {tiles.map((x) => {
         const body = <>
           <span className="ht-i">{ICON[x.k]}</span>
+          <span className="ht-b" data-free={x.badge === "Free to use" || undefined}>{x.badge}</span>
           <span className="ht-t">{x.title}</span>
           <span className="ht-l">{x.line}</span>
           <span className="ht-p">{x.price}</span>

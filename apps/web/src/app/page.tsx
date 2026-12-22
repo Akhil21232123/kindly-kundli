@@ -13,12 +13,12 @@ import { HeroDeck } from "@/components/home/HeroDeck";
 import { OpenFormButton } from "@/components/home/OpenFormButton";
 import { Sample, SampleSkeleton } from "@/components/home/Sample";
 import { Fold, ReadMore } from "@/components/ux/ReadMore";
-import { PACK3_MATCHES, PRICE_DEEP_TEXT, PRICE_TEXT } from "@/lib/pricing";
+import { PRICE_DEEP_TEXT, PRICE_TEXT } from "@/lib/pricing";
 import { skiesComputed } from "@/lib/site/stats";
 import { faqLd, JsonLd, textOf } from "@/components/seo/JsonLd";
 import { APP_LD } from "@/lib/site/seo";
 
-const DESCRIPTION = `Real Vedic astrology from your exact birth sky, explained in plain English: your nakshatra and kundli (free), Kundli milan with the 36-point Guna Milan, your year ahead by Gochar and Dasha, and a Daily Kalesh. Drik Ganita maths, Lahiri ayanamsa. Free to start; full reports from ${PRICE_TEXT.dailyDay}.`;
+const DESCRIPTION = `Real Vedic astrology from your exact birth sky, explained in plain English: your nakshatra and kundli (free), Kundli milan with the 36-point Guna Milan, your year ahead by Gochar and Dasha, and a Daily Kalesh. Drik Ganita maths, Lahiri ayanamsa. Try any reading free; detailed readings from ${PRICE_TEXT.numerology}.`;
 
 export const metadata: Metadata = {
   title: { absolute: "AstroApocalypse · Real Vedic astrology from your birth sky, in plain English" },
@@ -37,21 +37,18 @@ const STEPS = [
 
 /** Every row opens its own flow (owner 16 Dec: "clicking Full match should take you there"); null = the birth form up top. */
 type Price = { name: string; what: string; price: string; href: string | null };
+// post-launch spec v2.0 (22 Dec): every reading starts with a free preview from your own chart; the detail is a small
+// one-time unlock. My day today is completely free. Packs are no longer sold.
 const PRICES: Price[] = [
-  { name: "Your sky", what: "Kundli, nakshatra and running dasha", price: "Free", href: null },
-  { name: "Full match", what: "36-point Guna Milan, doshas, next 12 months. Opens for both", price: PRICE_TEXT.match, href: "/check" },
-  { name: "Your year ahead", what: "All nine life areas and all twelve months", price: PRICE_TEXT.year, href: "/forecast" },
-  { name: "Daily Kalesh, full day", what: "Hour by hour, do's and don'ts", price: PRICE_TEXT.dailyDay, href: "/daily" },
+  { name: "My day today", what: "Full Panchang, Chandra note, Rahu Kaal and your good hours", price: "Free", href: "/daily" },
+  { name: "Your kundli in detail", what: "Preview free. Detail: yogas, Mangal Dosh, dasha timeline, navamsa", price: PRICE_TEXT.kundli, href: null },
+  { name: "Match in detail", what: "Preview free. Detail: score out of 36, all 8 kootas, doshas. Opens for both", price: PRICE_TEXT.match, href: "/check" },
+  { name: "Your year ahead in full", what: "Preview free. Full: all nine life areas and all twelve months", price: PRICE_TEXT.year, href: "/forecast" },
+  { name: "Numerology in detail", what: "Core numbers free. Detail: Lo Shu grid, pinnacles, remedies", price: PRICE_TEXT.numerology, href: "/numerology" },
   { name: "Ask one question", what: "Your question, answered from your chart", price: PRICE_DEEP_TEXT.ask, href: "/ask" },
-  { name: "Big Decisions report", what: "Career, studies, marriage timing, money, the next 24 months", price: PRICE_DEEP_TEXT.decide, href: "/decide" },
 ];
 const MORE_PRICES: Price[] = [
-  { name: "Numerology", what: "Mulank, Bhagyank, name number", price: "Free", href: "/numerology" },
-  { name: "Kundli milan receipt", what: "Both charts side by side", price: "Free", href: "/check" },
-  { name: "Match + both people's year ahead", what: `${PRICE_TEXT.bundleSeparate} if bought separately`, price: PRICE_TEXT.bundle, href: "/check" },
-  { name: "Daily Kalesh, 30 days", what: `${PRICE_TEXT.dailyPassSeparate} day by day`, price: PRICE_TEXT.dailyPass, href: "/daily" },
-  { name: "Year ahead + 30-day Daily pass", what: `${PRICE_TEXT.yearDailySeparate} if bought separately`, price: PRICE_TEXT.yearDaily, href: "/forecast" },
-  { name: "3-match pack", what: "After your first purchase", price: PRICE_TEXT.pack3, href: "/check" },
+  { name: "Big Decisions report", what: "Career, studies, marriage timing, money, the next 24 months", price: PRICE_DEEP_TEXT.decide, href: "/decide" },
   { name: "Gift a year ahead", what: "Their year ahead, opened in full", price: PRICE_TEXT.year, href: "/gift" },
 ];
 function PriceRows({ items }: { items: Price[] }) {
@@ -78,7 +75,7 @@ const FAQ: { q: string; a: React.ReactNode }[] = [
   { q: "Do I need my birth time?", a: <>No. Without it we use noon. Your Chandra rashi and nakshatra are usually the same either way (if they could change that day, we tell you). The lagna and houses need the real time, so add it if you know it.</> },
   { q: "Is this real astrology or random lines?", a: <>Real. Every position is computed from astronomy for your birth minute and place, and every reading follows classical rules: Ashtakoota for matching, Vimshottari for dasha periods, Gochar and Ashtakavarga for the year. The same details always give the same chart. An AI helps turn the computed facts into plain English, but it never makes up the astrology. See <Link href="/how-we-calculate">how we calculate</Link>.</> },
   { q: "How accurate is it?", a: <>The maths is as exact as a printed panchang. What it means for your life is interpretation, so treat it as guidance, not as advice about health, money, marriage or any decision.</> },
-  { q: "What do I pay for?", a: <>Your sky, the match receipt, the year-ahead preview and the Daily meter are free. You pay once only for a full report you choose. No subscription and no auto-debit. Sign up with Google first, so what you buy opens on any phone. After your first purchase you can get {PACK3_MATCHES} matches for {PRICE_TEXT.pack3}.</> },
+  { q: "What do I pay for?", a: <>Every reading starts with a free preview from your own chart; you pay once, only for the detail you choose ({PRICE_TEXT.numerology} to {PRICE_TEXT.year}). My day today is completely free. No subscription and no auto-debit. Sign up with Google first, so what you buy opens on any phone.</> },
   { q: "Can I get a refund?", a: <>No. Every report is digital and opens the moment you pay, so there are no refunds or cancellations once it is unlocked. That is why the previews are free: see what you get first. If you were charged and the report didn&apos;t unlock, or you were charged twice, email us and we unlock it or return the extra charge. <Link href="/refunds">Cancellation and refund policy</Link>.</> },
   { q: "Is my data safe?", a: <>Birth details are deleted automatically after 30 days, and share cards show your first name only. The AI never sees names or birth details, only computed chart facts. We never sell your data. <Link href="/privacy">Privacy policy</Link>.</> },
   { q: "Why is my rashi different from my Western sign?", a: <>Indian astrology uses the sidereal zodiac (the stars as they are now), which sits about 24° behind the Western one, and it reads your Chandra rashi first, not your Surya (sun) sign. So your rashi here is often one sign earlier than the sign you know.</> },
@@ -93,15 +90,9 @@ async function SkyCount() {
 export default function Home() {
   return (
     <main className="contents">
-      <HomeFilm />
+      {/* the sample deck sits in the hero: beside the headline on desktop, after the six choices on phones (spec v2.0 §4) */}
+      <HomeFilm deck={<HeroDeck />} />
       <div className="hb">
-        <section id="what" className="hb-sec hb-wrap" aria-labelledby="what-t">
-          <header className="hb-head">
-            <Title size="m" as="h2"><span id="what-t">What a reading looks like</span></Title>
-            <p className="hb-sub">Four samples. Yours is worked out from your own birth details.</p>
-          </header>
-          <HeroDeck />
-        </section>
 
         <section id="how" className="hb-sec hb-wrap" aria-labelledby="how-t">
           <header className="hb-head">
@@ -124,7 +115,7 @@ export default function Home() {
 
           </header>
           <PriceRows items={PRICES} />
-          <ReadMore label="All prices and packs" less="Fewer prices"><PriceRows items={MORE_PRICES} /></ReadMore>
+          <ReadMore label="More prices" less="Fewer prices"><PriceRows items={MORE_PRICES} /></ReadMore>
           <ul className="hb-assure">
             <li>One-time payments by UPI or card. No subscription.</li>
             <li>Every report starts free, so you see it before you pay. <Link href="/refunds">Refund policy</Link></li>

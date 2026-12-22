@@ -21,7 +21,7 @@ export default function Refunds() {
       <Sec title="Special cases">
         <ul>
           <li><b>Split payments:</b> each part is a separate payment. If one part is charged twice or fails, that part is put right for whoever paid it.</li>
-          <li><b>Gifts, Daily passes, Ask one question and Big Decisions:</b> the same policy applies. They open instantly and can&apos;t be refunded or cancelled once unlocked.</li>
+          <li><b>Kundli in detail, Numerology in detail, Gifts, Ask one question and Big Decisions (and Daily passes bought earlier):</b> the same policy applies. They open instantly and can&apos;t be refunded or cancelled once unlocked.</li>
           <li><b>Referral credits</b> earned from a purchase are removed if that payment is ever returned.</li>
         </ul>
       </Sec>

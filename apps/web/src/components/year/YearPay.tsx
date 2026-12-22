@@ -12,6 +12,7 @@ import { useEffect, useState } from "react";
 import { Btn, Caption, Panel, Title } from "@/components/film";
 import { SignupGate } from "@/components/cosmic/SignupGate";
 import { useSignupGate, useUnlockReturn } from "@/lib/use-signup-gate";
+import { checkoutContext, type SealSku } from "@/components/pay/LockedSeal";
 
 declare global { interface Window { Razorpay?: new (o: object) => { open: () => void; on: (e: string, cb: (r: unknown) => void) => void } } }
 function loadRazorpay(): Promise<boolean> {
@@ -23,11 +24,16 @@ function loadRazorpay(): Promise<boolean> {
 }
 
 const MONTHS = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
+const SKU_OF: Record<string, SealSku> = { year_full: "year_detail", kundli_detail: "kundli_detail", numerology_detail: "numerology_detail" };
 
 /** `plus`: an optional second, clearly separate choice (never pre-selected): the same unlock bundled with something more. */
 type Plus = { product: string; price: string; separate: string; label: string; line: string };
 
-export function YearPay({ product, targetId, price, title, perks, description, cta = "Open all 12 months", plus }: { product: string; targetId: string; price: string; title: string; perks: string[]; description: string; cta?: string; plus?: Plus }) {
+/**
+ * Also the unlock panel for the kundli in detail and numerology in detail (22 Dec): `seals` = the labels of what is
+ * sealed (default: the twelve months), `note` = what the loader says while it opens.
+ */
+export function YearPay({ product, targetId, price, title, perks, description, cta = "Open all 12 months", plus, seals = MONTHS, sealsLabel = "Sealed until you unlock: all twelve months of the year ahead", note = "Your full year ahead is being opened: nine life areas and twelve months.", onPaid }: { product: string; targetId: string; price: string; title: string; perks: string[]; description: string; cta?: string; plus?: Plus; seals?: string[]; sealsLabel?: string; note?: string; onPaid?: () => Promise<void> | void }) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
@@ -37,11 +43,18 @@ export function YearPay({ product, targetId, price, title, perks, description, c
   useUnlockReturn(".yp");
   useEffect(() => { fetch("/api/event", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ name: "paywall_viewed", props: { product }, scanId: targetId }) }).catch(() => {}); }, [product, targetId]);
 
-  const done = () => { loaderDone(); setUnlocking(true); setTimeout(() => router.refresh(), 400); };
+  // a page that renders the paid part on the server refreshes; a client view (numerology) loads it itself
+  const done = () => {
+    loaderDone(); setUnlocking(true);
+    if (onPaid) void Promise.resolve(onPaid()).finally(() => { setUnlocking(false); setBusy(false); });
+    else setTimeout(() => router.refresh(), 400);
+  };
   const [which, setWhich] = useState(product);
   async function start(prod = product) {
     setErr(null); setBusy(true); setWhich(prod);
-    const r = await postJSON<{ alreadyPaid?: boolean; mock?: boolean; orderId: string; keyId: string; amount: number; prefill?: object }>("/api/checkout", { product: prod, targetId }, "Couldn't start payment. You weren't charged.");
+    const ctx = checkoutContext();
+    const origin = ctx && SKU_OF[prod] === ctx.sku ? { origin: ctx.originSection } : {};
+    const r = await postJSON<{ alreadyPaid?: boolean; mock?: boolean; orderId: string; keyId: string; amount: number; prefill?: object }>("/api/checkout", { product: prod, targetId, ...origin }, "Couldn't start payment. You weren't charged.");
     if (r.ok && r.data.alreadyPaid) return done();
     if (!r.ok) { setErr(`${r.error}${r.status === 0 ? " You weren't charged." : ""}`); setBusy(false); return; }
     const o = r.data;
@@ -70,16 +83,16 @@ export function YearPay({ product, targetId, price, title, perks, description, c
 
   return (
     <Panel as="section" className="yp" aria-labelledby="yp-t">
-      {unlocking && <CosmicLoader kind="unlock" note="Your full year ahead is being opened: nine life areas and twelve months." />}
+      {unlocking && <CosmicLoader kind="unlock" note={note} />}
       <Caption tone="bright">One-time unlock</Caption>
       <Title size="m" as="h2"><span id="yp-t">{title}</span></Title>
-      <ul className="yp-months" aria-label="Sealed until you unlock: all twelve months of the year ahead">
-        {MONTHS.map((m, i) => <li key={m} style={{ ["--i" as string]: i }}><i aria-hidden="true" />{m}</li>)}
+      <ul className="yp-months" aria-label={sealsLabel} data-n={seals.length}>
+        {seals.map((m, i) => <li key={m} style={{ ["--i" as string]: i }}><i aria-hidden="true" />{m}</li>)}
       </ul>
       <ul className="yp-perks">{perks.map((p) => <li key={p}>{p}</li>)}</ul>
       {mock ? <Btn block glyph="✓" busy={busy} onClick={simulate}>Simulate UPI payment (test mode)</Btn>
         : <>
-          <Btn block className="pw-cta" glyph={price} busy={busy && which === product} disabled={busy} onClick={() => pay(product)}>{busy && which === product ? "Opening UPI…" : cta}</Btn>
+          <Btn block className="pw-cta" data-pay-cta glyph={price} busy={busy && which === product} disabled={busy} onClick={() => pay(product)}>{busy && which === product ? "Opening UPI…" : cta}</Btn>
           {plus && (
             <div className="yp-plus">
               <p><b>{plus.label}</b> · {plus.price} <s aria-label={`${plus.separate} if bought separately`}>{plus.separate}</s></p>

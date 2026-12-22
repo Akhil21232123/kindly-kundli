@@ -15,7 +15,8 @@ import { YearBody, YearMonths, YearStrip } from "@/components/year/YearView";
 import { YearAreas } from "@/components/year/YearAreas";
 import { getCosmicId } from "@/lib/cosmic";
 import { ID_RE } from "@/lib/features/input";
-import { DAILY_PASS_DAYS, PRICE_TEXT } from "@/lib/pricing";
+import { PRICE_TEXT } from "@/lib/pricing";
+import { SealDivider } from "@/components/pay/LockedSeal";
 import { ShareKit } from "@/components/share/ShareKit";
 import { anonId } from "@/lib/server";
 import { generateYearAreas, generateYearFree, generateYearMonths, within } from "@/lib/writer/year";
@@ -115,10 +116,8 @@ function Body({ v, months, areas }: { v: YearView; months: ReactNode; areas?: Re
   return (
     <>
       <YearBody c={v.content} months={months} areas={areas} pay={v.owner && !v.paid ? (
-        <div id="unlock"><YearPay product="year_full" targetId={v.id} price={PRICE_TEXT.year} title="Your full year ahead"
-          perks={perks} description="Your year ahead, in full" cta="Open my full year ahead"
-          plus={{ product: "year_daily", price: PRICE_TEXT.yearDaily, separate: PRICE_TEXT.yearDailySeparate, label: `Your year ahead + ${DAILY_PASS_DAYS}-day Daily pass`,
-            line: `Everything above, plus ${v.nick}'s full Daily Kalesh report every day for ${DAILY_PASS_DAYS} days from today: hour by hour, best windows, people, remedy.` }} /></div>
+        <><YearHook c={v.content} /><div id="unlock"><YearPay product="year_full" targetId={v.id} price={PRICE_TEXT.year} title="Your full year ahead"
+          perks={perks} description="Your year ahead, in full" cta="Open my full year ahead" /></div></>
       ) : !v.owner ? (
         <section className="yv-sec" id="unlock"><Caption>This is {v.nick}&apos;s year.</Caption><BtnLink href="/forecast" block glyph="↺">Read my own year ahead</BtnLink></section>
       ) : null} />
@@ -130,5 +129,23 @@ function Body({ v, months, areas }: { v: YearView; months: ReactNode; areas?: Re
         {v.owner && <SavePrompt what={`${v.nick}'s year ahead`} />}
       </div>
     </>
+  );
+}
+
+/** The free year's bold hook from real computed facts, then the line where the preview stops (spec v2.0 §2.3). */
+function YearHook({ c }: { c: YearView["content"] }) {
+  const sealedMonths = Math.max(0, 12 - c.peek.length);
+  const marks = [
+    `Toughest month: ${c.toughest.name}`,
+    ...(c.sadeSati ? ["Sade Sati running"] : []),
+    ...(c.lockedAreas ? [`${c.lockedAreas} life areas sealed`] : []),
+    ...(sealedMonths ? [`${sealedMonths} months sealed`] : []),
+  ];
+  return (
+    <section className="yv-sec" aria-label="What the full year opens">
+      <p className="hook-lead">{c.toughest.name} is your toughest month and {c.best.name} your best. What to do in each, and the other months, is in the full year.</p>
+      <p>{marks.map((m) => <span key={m} className="hook-mark">{m}</span>)}</p>
+      <SealDivider>The full year is sealed</SealDivider>
+    </section>
   );
 }

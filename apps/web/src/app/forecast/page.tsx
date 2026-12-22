@@ -11,7 +11,7 @@ import { YearExplainer } from "@/components/seo/explainers";
 
 export const metadata: Metadata = {
   title: "Your year-ahead Vedic forecast, month by month",
-  description: `Your year ahead from your own birth chart, not just your sign: Gochar of Shani, Guru, Rahu and Ketu from your Chandra rashi, your dasha periods, Sade Sati or Dhaiya if it is yours, best and toughest months. Free preview; full year ${PRICE_TEXT.year}.`,
+  description: `Your year ahead from your own birth chart, not just your sign: Gochar of Shani, Guru, Rahu and Ketu from your Chandra rashi, your dasha periods, Sade Sati or Dhaiya if it is yours, best and toughest months. Try it free; full year ${PRICE_TEXT.year}.`,
   alternates: { canonical: "/forecast" },
 };
 
@@ -41,7 +41,7 @@ async function Pick() {
           <li><b>Your dasha periods</b><span>Which Mahadasha and Antardasha run in the year ahead</span></li>
         </ul>
         <BtnLink href="/forecast/new" block glyph="↺">Start with my birth details</BtnLink>
-        <p className="yl-fine">Free preview · all twelve months {PRICE_TEXT.year} · takes about 40 seconds</p>
+        <p className="yl-fine">Try now · the full year {PRICE_TEXT.year} · takes about 40 seconds</p>
       </div>
     </main>
   );

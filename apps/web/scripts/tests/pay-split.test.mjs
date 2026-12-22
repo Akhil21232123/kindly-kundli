@@ -28,61 +28,27 @@ const CHECK = {
 const post = (api, path, body) => api(path, { method: "POST", body: JSON.stringify(body) });
 const mockPay = (api, orderId) => post(api, "/api/checkout/mock", { orderId });
 
-test("split pay: ₹50 + ₹49 on one check from two browsers; unlocks only when both land; idempotent", { skip }, async () => {
-  const riya = client(), arjun = client();
-  // invite path so both people have a sky (the bundle is only offered then) and the mid-split bundle guard is what answers
-  const aId = (await post(riya, "/api/id", { nick: "Riya", birth_date: "1999-05-14", birth_time: "08:30", place_id: 1273294 })).body.id;
-  const id = (await post(riya, "/api/pair/invite", { to: aId, relationship: "partner", me: { nick: "Arjun", birth_date: "2000-11-02", birth_time: null, place_id: 1275339 } })).body.checkId;
-  const p1 = await post(riya, "/api/checkout", { checkId: id, tier: "match", split: true });
-  assert.equal(p1.status, 200, JSON.stringify(p1.body));
-  assert.equal(p1.body.split, 1);
-  assert.equal(p1.body.amount, 5000);
-  const again = await post(riya, "/api/checkout", { checkId: id, tier: "match", split: true, amount: 1 });
-  assert.equal(again.body.orderId, p1.body.orderId, "re-tap reuses part 1; client amount ignored");
-  await mockPay(riya, p1.body.orderId);
-  await mockPay(riya, p1.body.orderId); // replay: no double effect
-
-  let st = await riya(`/api/checkout/state?checkId=${id}`);
-  assert.deepEqual(st.body.split, { paid: [1], next: 2, nextPaise: 4900 });
-  assert.equal(st.body.unlocked, null, "half paid = still locked");
-  assert.equal((await riya(`/api/check/${id}/report`)).status, 402);
-  const s1 = await riya(`/api/checkout/status?orderId=${p1.body.orderId}`);
-  assert.equal(s1.body.status, "paid");
-  assert.equal(s1.body.unlocked, null);
-
-  // the pay link (/check/<id>?pay=1) opened by the other person: a plain full-match request gets the other half
-  const bundleBlocked = await post(arjun, "/api/checkout", { checkId: id, tier: "bundle" });
-  assert.equal(bundleBlocked.status, 409, "no overpaying with a bundle mid-split");
-  const p2 = await post(arjun, "/api/checkout", { checkId: id, tier: "match" });
-  assert.equal(p2.body.split, 2);
-  assert.equal(p2.body.amount, 4900);
-  await mockPay(arjun, p2.body.orderId);
-  st = await arjun(`/api/checkout/state?checkId=${id}`);
-  assert.equal(st.body.unlocked, "match");
-  assert.deepEqual(st.body.split.paid, [1, 2]);
-  const done = await post(riya, "/api/checkout", { checkId: id, tier: "match", split: true });
-  assert.equal(done.body.alreadyPaid, true);
+test("split pay is off (22 Dec): a split request opens one full-match order at today's price", { skip }, async () => {
+  const riya = client();
+  const id = (await post(riya, "/api/check", CHECK)).body.id;
+  const p = await post(riya, "/api/checkout", { checkId: id, tier: "match", split: true });
+  assert.equal(p.status, 200, JSON.stringify(p.body));
+  assert.equal(p.body.split ?? null, null);
+  assert.equal(p.body.amount, 3900);
+  const full = await post(riya, "/api/checkout", { checkId: id, tier: "match" });
+  assert.equal(full.body.orderId, p.body.orderId, "same order either way");
+  await mockPay(riya, p.body.orderId);
+  assert.equal((await riya(`/api/checkout/state?checkId=${id}`)).body.unlocked, "match");
 });
 
-test("3-match pack: credits on this browser only; one credit per check; never spent on an open check", { skip }, async () => {
-  const me = client(), other = client();
+test("packs and the paid Daily are no longer sold (22 Dec)", { skip }, async () => {
+  const me = client();
   const first = (await post(me, "/api/check", CHECK)).body.id;
-  const pack = await post(me, "/api/checkout", { product: "match_pack3", targetId: first });
-  assert.equal(pack.status, 200, JSON.stringify(pack.body));
-  assert.equal(pack.body.amount, 19900);
-  await mockPay(me, pack.body.orderId);
-  await mockPay(me, pack.body.orderId);
-  assert.equal((await me(`/api/checkout/state?checkId=${first}`)).body.credits, 3);
-  assert.equal((await other(`/api/checkout/state?checkId=${first}`)).body.credits, 0);
-
-  const id = (await post(me, "/api/check", CHECK)).body.id;
-  const r1 = await post(me, "/api/checkout/redeem", { checkId: id });
-  assert.equal(r1.body.unlocked, "match");
-  assert.equal(r1.body.spent, true);
-  const r2 = await post(me, "/api/checkout/redeem", { checkId: id });
-  assert.equal(r2.body.spent, false, "same check twice costs one credit");
-  assert.equal((await me(`/api/checkout/state?checkId=${id}`)).body.credits, 2);
-  assert.equal((await post(other, "/api/checkout/redeem", { checkId: (await post(other, "/api/check", CHECK)).body.id })).status, 402);
+  for (const product of ["match_pack3", "year_daily", "daily_day", "daily_pass30", "match_bundle"]) {
+    const r = await post(me, "/api/checkout", { product, targetId: first });
+    assert.equal(r.status, 400, product);
+  }
+  assert.equal((await me(`/api/checkout/state?checkId=${first}`)).body.credits, 0);
 });
 
 test("reconcile ('I paid, still locked') answers the current state", { skip }, async () => {

@@ -17,7 +17,7 @@ export function StrengthChip({ s, label }: { s: Strength; label: string }) {
 /** Free teaser: the strength label, what it means and one true line from the chart. */
 export function AskTeaserCard({ label, strength, means, hook, timeKnown }: { label: string; strength: Strength; means: string; hook: string; timeKnown: boolean }) {
   return (
-    <section className="ak-teaser" aria-label="Free preview">
+    <section className="ak-teaser" aria-label="Preview from your chart">
       <div className="ak-teaser-h"><Caption>Next 12 months</Caption><StrengthChip s={strength} label={label} /></div>
       <p className="ak-means">{means}</p>
       <p className="ak-hook"><span className="f-cap">From your chart</span>{hook}</p>

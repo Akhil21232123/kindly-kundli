@@ -9,6 +9,7 @@
  */
 import { useCallback, useEffect, useRef, useState } from "react";
 import { track } from "@/lib/analytics";
+import { checkoutContext } from "./LockedSeal";
 import type { TierId } from "@/lib/pricing";
 import { displayConfig, loadRazorpay, type RzpInstance, type RzpResponse } from "@/components/check/razorpay";
 
@@ -185,7 +186,9 @@ export function usePay({ checkId, desktop, onUnlocked, onCredits }: {
     setPhase("creating");
     const pack = "pack" in kind;
     isPack.current = pack;
-    const body = pack ? { product: "match_pack3", targetId: checkId } : { checkId, tier: kind.tier, ...(kind.split ? { split: true } : {}) };
+    const ctx = checkoutContext();
+    const origin = ctx?.sku === "match_detail" ? { origin: ctx.originSection } : {};
+    const body = pack ? { product: "match_pack3", targetId: checkId } : { checkId, tier: kind.tier, ...(kind.split ? { split: true } : {}), ...origin };
     let o: Order;
     try {
       const r = await fetch("/api/checkout", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body), signal: AbortSignal.timeout(10_000) });

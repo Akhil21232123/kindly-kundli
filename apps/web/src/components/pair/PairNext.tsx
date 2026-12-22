@@ -20,7 +20,7 @@ export function PairNext({ checkId }: { checkId: string }) {
     ["/daily", "Daily Kalesh", "Today's meter"],
     ["/me", "My profile", "Everything you made"],
   ] : [
-    ["/?start=1", "Make my own kundli", "Free"],
+    ["/?start=1", "Make my own kundli", "Try now"],
     ["/check", "Kundli milan for me", "Two skies, one receipt"],
     ["/daily", "Daily Kalesh", "Today's meter"],
   ];

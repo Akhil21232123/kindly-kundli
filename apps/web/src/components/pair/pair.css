@@ -100,3 +100,4 @@
 .ms-what dt { font-weight: 600; color: var(--text-primary); }
 .ms-what dt span { font-weight: 400; color: var(--text-secondary); }
 .ms-what dd { margin: 2px 0 0; color: var(--text-secondary); font-size: 14px; line-height: 1.5; }
+.pr-hook > p:first-child { font-weight: 700; color: var(--text-primary); }

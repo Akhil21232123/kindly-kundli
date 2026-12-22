@@ -1,7 +1,7 @@
 /* Landing hero (owner redesign spec, 17 Dec): copy + CTAs on the left, a revolving deck of sample readings over a faint
    turning Kundli on the right. Phones: eyebrow + headline → deck → subline, CTAs and trust line. Tokens only. */
 
-.hx { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-areas: "head" "tiles";
+.hx { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-areas: "head" "tiles" "deck";
   row-gap: 22px; margin-block: auto; padding-block: 12px 8px; }
 .hx-head { grid-area: head; display: grid; gap: 12px; }
 .hx-deck { grid-area: deck; min-width: 0; }
@@ -31,8 +31,12 @@
 }
 @media (min-width: 1024px) {
   .hf-scene[data-phase="live"] .f-scene__ui { max-width: 1200px; padding-left: 48px; padding-right: 48px; }
-  .hx { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 64px; row-gap: 0; grid-template-areas: "head tiles";
-    min-height: calc(100svh - 120px); padding-block: 24px; align-items: center; }
+  /* desktop (spec v2.0 §4): the headline and the sample deck share the first screen; the six choices sit right below */
+  .hx { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 64px; row-gap: 40px; grid-template-areas: "head deck" "tiles tiles";
+    padding-block: 24px 8px; align-items: center; }
+  .hx-head { min-height: calc(100svh - 300px); align-content: center; }
+  .hx-tiles .ht { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .hx-deck-h { text-align: left; }
   .hx-h1 { font-size: clamp(48px, 4.6vw, 66px); }
   .hx-what { font-size: 19px; }
   .hx::before { inset: -40px 45% -40px -60px; border-radius: 50%; background: radial-gradient(closest-side, rgba(6,6,9,.6), rgba(6,6,9,0)); }
@@ -206,3 +210,16 @@
 .hd-nums small { font-size: 10px; letter-spacing: .08em; text-transform: uppercase; color: #C9A24A; }
 .hd-nums b { font: 700 34px/1 var(--font-display, var(--font-body)); color: #F4D27A; }
 .hd-nums i { font-style: normal; font-size: 12px; color: var(--text-secondary); }
+
+/* the sample deck in the hero (spec v2.0 §4): centred on phones, single DOM (CSS grid areas only, no duplicate ids) */
+.hx-deck { display: grid; gap: 14px; justify-items: center; width: 100%; margin-inline: auto; padding-top: 10px; }
+.hx-deck > :not(.hx-deck-h) { width: 100%; }
+.hx-deck-h { display: grid; gap: 6px; text-align: center; max-width: 34em; }
+.hx-deck-t { margin: 0; font: 700 clamp(22px, 6vw, 28px)/1.15 var(--font-display); letter-spacing: -.02em; color: #fff; }
+.hx-deck-s { margin: 0; font-size: 14.5px; line-height: 1.5; color: var(--text-secondary); }
+@media (min-width: 1280px) { .hx-tiles .ht { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+/* badges on the six choices: "Try now" (preview, then a small unlock) / "Free to use" */
+.ht-b { justify-self: start; margin: 2px 0 4px; padding: 2px 8px; border-radius: 99px; font-size: 11.5px; font-weight: 700; letter-spacing: .03em;
+  color: #F4D27A; border: 1px solid rgba(244, 210, 122, .5); background: rgba(244, 210, 122, .08); }
+.ht-b[data-free] { color: #9FE3C1; border-color: rgba(159, 227, 193, .45); background: rgba(159, 227, 193, .07); }
+.ht-p { font-weight: 600; }

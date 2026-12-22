@@ -7,6 +7,11 @@ domain readings for Life, Love and Business. Pure functions, no I/O. The web app
 - Name number (Chaldean): letters valued 1..8 (no 9), summed and reduced; the compound total is kept too.
 - Personal year: birth day + birth month + the target calendar year, reduced.
 - Number friendship follows the ruling grahas' natural friendship (Naisargika maitri), as Indian numerologists do.
+- Detailed (₹29, 22 Dec), `deep`: the Lo Shu grid of the birth date (digits of DD MM YYYY, zeros dropped, plus the
+  Bhagyank, and the Mulank when the birth day has two digits: the common Indian "driver and conductor" grid), its
+  missing and repeated numbers and its complete / empty planes; the four Pythagorean pinnacles with their ages
+  (the first ends at 36 minus the life path); and the remedies of the Mulank and Bhagyank grahas (weekday, colour,
+  beej mantra). Remedies are traditional practices only: no health, money or outcome claims.
 """
 from __future__ import annotations
 
@@ -85,7 +90,7 @@ def core(full_name: str, d: date, year: int) -> dict:
 
 def reading(domain: str, full_name: str, d: date, year: int, partner_name: str | None = None,
             partner_date: date | None = None, business_name: str | None = None) -> dict:
-    out = {"domain": domain, "core": core(full_name, d, year)}
+    out = {"domain": domain, "core": core(full_name, d, year), "deep": deep(d)}
     c = out["core"]
     if domain == "life":
         out["life"] = {
@@ -115,3 +120,66 @@ def reading(domain: str, full_name: str, d: date, year: int, partner_name: str |
                                   "with_bhagyank": relation(bn, c["bhagyank"]["number"])}
         out["business"] = b
     return out
+
+
+# Lo Shu magic square, rows top to bottom
+LO_SHU = [[4, 9, 2], [3, 5, 7], [8, 1, 6]]
+PLANES = {
+    "mental": (4, 9, 2), "emotional": (3, 5, 7), "practical": (8, 1, 6),
+    "thought": (4, 3, 8), "will": (9, 5, 1), "action": (2, 7, 6),
+    "determination": (4, 5, 6), "property": (2, 5, 8),
+}
+# weekday, colours, beej mantra of each ruling graha (Rahu as Shani's day, Ketu as Mangal's: the module convention)
+REMEDY = {
+    "Surya": ("Sunday", ["red", "orange", "gold"], "Om Suryaya Namah"),
+    "Chandra": ("Monday", ["white", "silver", "cream"], "Om Chandraya Namah"),
+    "Guru": ("Thursday", ["yellow", "saffron"], "Om Gurave Namah"),
+    "Rahu": ("Saturday", ["grey", "smoky blue"], "Om Rahave Namah"),
+    "Budh": ("Wednesday", ["green"], "Om Budhaya Namah"),
+    "Shukra": ("Friday", ["white", "light pink"], "Om Shukraya Namah"),
+    "Ketu": ("Tuesday", ["light grey", "mixed shades"], "Om Ketave Namah"),
+    "Shani": ("Saturday", ["dark blue", "black"], "Om Shanaye Namah"),
+    "Mangal": ("Tuesday", ["red", "coral"], "Om Mangalaya Namah"),
+}
+
+
+def lo_shu(d: date) -> dict:
+    digits = [int(c) for c in d.strftime("%d%m%Y") if c != "0"]
+    digits.append(bhagyank(d))
+    if d.day >= 10:
+        digits.append(mulank(d))
+    count = {n: digits.count(n) for n in range(1, 10)}
+    return {
+        "grid": [[{"number": n, "count": count[n]} for n in row] for row in LO_SHU],
+        "missing": [n for n in range(1, 10) if count[n] == 0],
+        "repeated": [{"number": n, "count": count[n]} for n in range(1, 10) if count[n] > 1],
+        "planes_full": [k for k, ns in PLANES.items() if all(count[n] for n in ns)],
+        "planes_empty": [k for k, ns in PLANES.items() if not any(count[n] for n in ns)],
+    }
+
+
+def pinnacles(d: date) -> list[dict]:
+    m, dd, y = reduce(d.month), reduce(d.day), reduce(sum(int(c) for c in str(d.year)))
+    p1 = reduce(m + dd)
+    p2 = reduce(dd + y)
+    p3 = reduce(p1 + p2)
+    p4 = reduce(m + y)
+    end1 = 36 - bhagyank(d)
+    ages = [(0, end1), (end1 + 1, end1 + 9), (end1 + 10, end1 + 18), (end1 + 19, None)]
+    return [{**_num(p), "from_age": a, "to_age": b} for p, (a, b) in zip((p1, p2, p3, p4), ages)]
+
+
+def remedies(d: date) -> list[dict]:
+    out = []
+    for role, n in (("mulank", mulank(d)), ("bhagyank", bhagyank(d))):
+        g = GRAHA[n]
+        if any(r["graha"] == g for r in out):
+            out[-1]["roles"].append(role)
+            continue
+        day, colours, mantra = REMEDY[g]
+        out.append({"graha": g, "number": n, "roles": [role], "day": day, "colours": colours, "mantra": mantra})
+    return out
+
+
+def deep(d: date) -> dict:
+    return {"lo_shu": lo_shu(d), "pinnacles": pinnacles(d), "remedies": remedies(d)}

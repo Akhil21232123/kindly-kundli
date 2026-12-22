@@ -25,3 +25,12 @@
 .nm-land { max-width: 680px; margin: 0 auto; width: 100%; padding: calc(84px + env(safe-area-inset-top)) 20px 40px; display: grid; gap: 28px; }
 .nm-land-h { display: grid; gap: 12px; text-align: left; }
 .nm-sub { font-size: 16px; line-height: 1.55; color: var(--text-secondary); margin: 0; }
+.nm-sealed { display: grid; gap: 12px; margin-top: 18px; }
+.nm-unlock { margin-top: 8px; scroll-margin-top: 90px; }
+.nm-deep { display: grid; gap: 22px; margin-top: 22px; }
+.nm-deep__h { font-size: 17px; font-weight: 700; margin: 0 0 6px; }
+.nm-grid { display: grid; gap: 6px; width: min(260px, 100%); margin: 0 auto; }
+.nm-grid__r { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.nm-grid__c { aspect-ratio: 1; display: grid; place-items: center; border: 1px solid var(--border-strong); border-radius: 10px; font: 600 18px var(--font-body); color: var(--text-primary); letter-spacing: .04em; }
+.nm-grid__c[data-n="0"] { border-style: dashed; color: var(--text-faint); }
+.nm-grid__c em { font-style: normal; }

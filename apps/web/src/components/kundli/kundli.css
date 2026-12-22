@@ -19,3 +19,7 @@
 .kd-d { position: absolute; top: 0; bottom: 0; border-right: 1px solid var(--border-default); display: flex; align-items: center; justify-content: center; font-size: 11px; color: var(--text-muted); overflow: hidden; white-space: nowrap; }
 .kd-d.is-on { background: rgba(216,181,106,.18); color: var(--text-primary); font-weight: 600; }
 .kd-now { position: absolute; top: -2px; bottom: -2px; width: 2px; background: var(--amber-400); }
+.kd-table--2 .kd-tr { grid-template-columns: 1.2fr 1fr; }
+.kd-table--3 .kd-tr { grid-template-columns: 1.3fr 1fr .8fr; }
+.kd-seals { gap: 12px; }
+.kd-seals #unlock { margin-top: 10px; scroll-margin-top: 90px; }

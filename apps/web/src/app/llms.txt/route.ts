@@ -21,21 +21,16 @@ export function GET() {
 - Details: ${u}/how-we-calculate
 
 ## Pages
-- [Home: your birth chart](${u}/): enter birth date, city and (optional) time; get Chandra rashi, nakshatra, yoni, gana, a North Indian kundli and the running dasha. Free.
+- [Home: your birth chart](${u}/): enter birth date, city and (optional) time; get Chandra rashi, nakshatra, yoni, gana, a North Indian kundli and the graha table free; the kundli in detail (yogas, Mangal Dosh, dated dasha timeline, navamsa, house lords) ${PRICE_TEXT.kundli}.
 - [Kundli Milan](${u}/check): match two people from their birth details. Free match receipt; the exact score out of 36 and the full report ${PRICE_TEXT.match}, which opens for both people.
 - [Your year ahead](${u}/forecast): the year from Gochar and Dasha. Free preview (theme, best and toughest months, two life areas); full year with nine areas and twelve months ${PRICE_TEXT.year}.
-- [Daily Kalesh](${u}/daily): today's kalesh meter, Rahu Kaal and choghadiya for your city and Chandra rashi. Free daily; full day report ${PRICE_TEXT.dailyDay} or ${PRICE_TEXT.dailyPass} for 30 days.
+- [Daily Kalesh](${u}/daily): today's kalesh meter, Rahu Kaal and choghadiya for your city and Chandra rashi. Completely free, including the full day report.
 - [Exam-day best time](${u}/daily/exam): clean choghadiya windows, Rahu Kaal, Tara Bala and Chandra Bala for an exam date and city. Free.
 - [Ask one question](${u}/ask): one question about career, studies, love, marriage timing, money habits, business, travel, family or yourself, answered from the chart for the next 12 months. ${PRICE_DEEP_TEXT.ask}.
 - [Big Decisions report](${u}/decide): career and job vs business, studies and abroad, relationships and marriage timing, money habits, where to live, best months, remedies; next 24 months. ${PRICE_DEEP_TEXT.decide}.
-- [Numerology](${u}/numerology): free Indian numerology from full name and birth date: Mulank, Bhagyank, Chaldean name number, each with its ruling graha; Life, Love (two-person number match) or Business (business name check).
+- [Numerology](${u}/numerology): free Indian numerology from full name and birth date: Mulank, Bhagyank, Chaldean name number, each with its ruling graha; Life, Love (two-person number match) or Business (business name check). Numerology in detail (Lo Shu grid, pinnacles, remedies) ${PRICE_TEXT.numerology}.
 - [Friend group chart](${u}/group): who clicks with whom in a group of 2 to 8 friends. Free.
 - [Gift a year ahead](${u}/gift): buy someone their full year ahead. ${PRICE_TEXT.year}.
-
-## Bundles
-- Full match + both people's year ahead: ${PRICE_TEXT.bundle}.
-- Your year ahead + 30-day Daily pass: ${PRICE_TEXT.yearDaily}.
-- 3-match pack (after a first purchase): ${PRICE_TEXT.pack3}.
 
 ## Policies
 - Payments: one-time, via Razorpay (UPI and cards). No subscriptions, no auto-debit.

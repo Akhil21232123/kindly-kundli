@@ -1,24 +1,21 @@
 /**
  * Exam-day planner (owner, 16 Dec): pick an exam date and city → that day's clean choghadiya windows (Rahu Kaal,
  * Yamaganda, Gulika and Bhadra already cut out by the engine), what to avoid, and, when the person has picked whose
- * Daily it is, the Tara Bala and Chandra Bala note for that day. Free; ties into the 30-day Daily pass.
+ * Daily it is, the Tara Bala and Chandra Bala note for that day. Free.
  * Everything comes from the engine's day (GET /engage/day); nothing is computed here.
  */
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { connection } from "next/server";
 import { CosmicLoader } from "@/components/loader/CosmicLoader";
-import { BtnLink, Caption, EntertainmentNote, Title } from "@/components/film";
+import { Caption, EntertainmentNote, Title } from "@/components/film";
 import { ExamForm } from "@/components/growth/ExamForm";
 import "@/components/engagement/daily.css";
 import "@/components/growth/growth.css";
-import { getServerUser } from "@/lib/auth-server";
-import { at, ORD, span, subjectOf, type DayReport } from "@/lib/engagement/day";
+import { at, ORD, span, type DayReport } from "@/lib/engagement/day";
 import { dailyChoice, dailyPlace } from "@/lib/engagement/daily-choice";
-import { dailyEntitlement } from "@/lib/engagement/daily-pass";
 import { getDay } from "@/lib/engagement/server";
 import { addDays, isDay, prettyDay, todayIST } from "@/lib/engagement/time";
-import { DAILY_PASS_DAYS, PRICE_TEXT } from "@/lib/pricing";
 import { anonId } from "@/lib/server";
 
 export const metadata: Metadata = {
@@ -60,8 +57,6 @@ async function Exam({ searchParams }: P) {
   if (date) {
     try { d = await getDay(date, place ?? fallback.placeId, choice?.moon ?? null, choice?.nak ?? null); } catch (e) { console.error("exam day", e); failed = true; }
   }
-  const user = d && choice ? await getServerUser().catch(() => null) : null;
-  const ent = d && choice ? await dailyEntitlement(anon, user?.id ?? null, subjectOf(choice), date!) : null;
   const me = d?.personal;
   return (
     <>
@@ -91,14 +86,7 @@ async function Exam({ searchParams }: P) {
           <p className="dk-muted dk-small">Prepare well either way: a good window helps you start calm, it doesn&apos;t replace the studying.</p>
         </section>
       )}
-      {d && choice && !ent && (
-        <section className="f-panel" aria-label="Exam season">
-          <h2 className="dk-h2">Exam season?</h2>
-          <p className="dk-muted">The {DAILY_PASS_DAYS}-day Daily pass ({PRICE_TEXT.dailyPass}, one-time, no auto-debit) opens the full day report every day for {DAILY_PASS_DAYS} days{choice.who ? ` for ${choice.who}` : ""}: hour-by-hour windows, do&apos;s and don&apos;ts, people and a remedy. It starts the day you buy.</p>
-          <BtnLink href="/daily" block glyph="→">See the Daily pass</BtnLink>
-        </section>
-      )}
-      {d && ent && <Caption>Your Daily pass is active until {prettyDay(ent.until)}: the full report for each day is on <a href="/daily">Daily Kalesh</a>.</Caption>}
+      {d && choice && <Caption>The full report for each day (hour-by-hour windows, do&apos;s and don&apos;ts, people and a remedy) is free on <a href="/daily">Daily Kalesh</a>.</Caption>}
     </>
   );
 }

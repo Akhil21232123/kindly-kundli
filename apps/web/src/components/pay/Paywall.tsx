@@ -10,10 +10,11 @@ import { useEffect, useId, useState } from "react";
 import { Btn, Caption, Title } from "@/components/film";
 import { toast } from "@/components/ds";
 import { track } from "@/lib/analytics";
-import { BUNDLE_SEPARATE_PAISE, PRICE_TEXT, rupees, TIERS } from "@/lib/pricing";
+import { BUNDLE_SEPARATE_PAISE, PRICE_TEXT, rupees, SPLIT_SOLD, TIERS } from "@/lib/pricing";
 import { SUBJECTS, SUBJECT_ORDER } from "@/lib/copy/pair-marks";
 import { COPY, type Pay } from "./usePay";
 import { PayTrust, SealedScore } from "./PayParts";
+import { LockedSealButton } from "./LockedSeal";
 import "./pay.css";
 
 /* The question each koota answers (plain words). The marks stay sealed: nothing here depends on this pair. */
@@ -104,7 +105,8 @@ export function Paywall({ checkId, names, pay, viaLink, bundleOk = false, teaser
   return (
     <section id="paywall" className="pw" aria-labelledby={`${gid}-h`} data-paywall>
       <div className="pw-hero">
-        <SealedScore names={names} />
+        <LockedSealButton module="match" sku="match_detail" section="match_score" price={PRICE_TEXT.match} target="paywall" className="pw-sealbtn"
+          label={`Unlock the Guna Milan score out of 36 for ${PRICE_TEXT.match}`}><SealedScore names={names} /></LockedSealButton>
         <div className="pw-hero__t">
           <Caption>The full match · opens for both of you</Caption>
           <Title as="h2" size="m" className="pw-title"><span id={`${gid}-h`}>{half ? <>Half is paid. <em>One half to go.</em></> : <>Open the <em>seal.</em></>}</span></Title>
@@ -125,7 +127,8 @@ export function Paywall({ checkId, names, pay, viaLink, bundleOk = false, teaser
               <li key={k} style={{ ["--i" as string]: i }}>
                 <b>{SUBJECTS[k].subject}</b><span>{SUBJECTS[k].sanskrit}</span>
                 <span className="pw-kootas__ask">{ASKS[k]}</span>
-                <span className="pw-kootas__mark" aria-label="Mark sealed"><i aria-hidden="true" />Sealed</span>
+                <LockedSealButton module="match" sku="match_detail" section={`koota_${k}`} price={PRICE_TEXT.match} target="paywall" className="pw-kootas__mark"
+                  label={`Unlock the ${SUBJECTS[k].subject} mark for ${PRICE_TEXT.match}`}><i aria-hidden="true" />Sealed</LockedSealButton>
               </li>
             ))}
           </ul>
@@ -155,7 +158,7 @@ export function Paywall({ checkId, names, pay, viaLink, bundleOk = false, teaser
         <div className="pw-actions">
           <fieldset className="pw-opts">
             <legend className="sr-only">Choose what to open</legend>
-            {(bundleOk ? (["match", "bundle"] as const) : (["match"] as const)).map((t) => (
+            {(bundleOk && TIERS.bundle.sold ? (["match", "bundle"] as const) : (["match"] as const)).map((t) => (
               <label key={t} className={`pw-opt pw-opt--${t}${tier === t ? " is-on" : ""}`}>
                 {t === "bundle" && save > 0 && <span className="pw-opt__badge">Best value · save {rupees(save)}</span>}
                 <input type="radio" name={`${gid}-tier`} value={t} checked={tier === t}
@@ -166,15 +169,17 @@ export function Paywall({ checkId, names, pay, viaLink, bundleOk = false, teaser
               </label>
             ))}
           </fieldset>
-          <Btn id="pay-btn" className="pw-cta" block glyph="→" busy={busy} onClick={() => go({ tier })}>
+          <Btn id="pay-btn" data-pay-cta className="pw-cta" block glyph="→" busy={busy} onClick={() => go({ tier })}>
             {opening ? "Opening UPI…" : <>Open the seal · {rupees(TIERS[tier].paise)}</>}
           </Btn>
           <PayTrust opened={st?.opened ?? null} />
           {tier === "match" && (
             <div className="pw-alt">
-              <Btn variant="line" disabled={busy} onClick={() => { track("split_select", {}, checkId); go({ tier: "match", split: true }); }}>
-                Split it {PRICE_TEXT.split[0]} / {PRICE_TEXT.split[1]}
-              </Btn>
+              {SPLIT_SOLD && (
+                <Btn variant="line" disabled={busy} onClick={() => { track("split_select", {}, checkId); go({ tier: "match", split: true }); }}>
+                  Split it {PRICE_TEXT.split[0]} / {PRICE_TEXT.split[1]}
+                </Btn>
+              )}
               <Btn variant="line" onClick={() => void sharePayLink(checkId, `Open our kundli match on AstroApocalypse (${PRICE_TEXT.match}, opens for both of us):`)}>
                 Send them the pay link
               </Btn>

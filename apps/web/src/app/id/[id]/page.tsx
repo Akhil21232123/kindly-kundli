@@ -74,7 +74,7 @@ async function IdPage({ params }: P) {
           </div>
         </div>
       </div>
-      {v.kundli && <KundliSection k={v.kundli} />}
+      {v.kundli && <KundliSection k={v.kundli} id={v.id} />}
       {v.owner && <div style={{ padding: "0 16px 32px" }}><NextStep from="chart" reportId={v.id} /></div>}
       <EntertainmentNote />
     </main>

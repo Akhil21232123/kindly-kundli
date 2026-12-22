@@ -1,27 +1,47 @@
 "use client";
 /** Numerology intake + result (one page). The engine computes; the server words it from fixed lines. */
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { DateSegments } from "@/components/ds/DateSegments";
 import { NextStep } from "@/components/ux/NextStep";
 import { track } from "@/lib/analytics";
+import { PRICE_TEXT } from "@/lib/pricing";
+import { LockedSealButton, LockIcon, SealDivider } from "@/components/pay/LockedSeal";
+import { YearPay } from "@/components/year/YearPay";
 import "./numerology.css";
 
 type Domain = "life" | "love" | "business";
-type Words = { title: string; lead: string; lines: { k: string; v: string; note?: string }[] };
+type Line = { k: string; v: string; note?: string };
+type Words = { title: string; lead: string; lines: Line[] };
+type Deep = { grid: { number: number; count: number }[][]; sections: { h: string; lines: Line[] }[] };
+type Out = { id: string; words: Words; paid?: boolean; deep?: Deep; teaser?: { lead: string; marks: string[] } | null };
+const SEALS = [
+  { key: "lo_shu", chip: "Lo Shu grid", h: "Your Lo Shu grid", p: "Your birth-date grid: missing and repeated numbers, and your strong and empty planes." },
+  { key: "pinnacles", chip: "Pinnacles", h: "Your four pinnacles", p: "The four big stretches of your life, with the ages each one runs." },
+  { key: "remedies", chip: "Remedies", h: "Remedies for your grahas", p: "The day, colours and mantra for your Mulank and Bhagyank grahas." },
+];
 const DOMAINS: [Domain, string, string][] = [
   ["life", "Life", "Your path, your year ahead, lucky numbers"],
   ["love", "Love", "How you love and who you click with"],
   ["business", "Business", "Work style, best numbers, a name check"],
 ];
 const EMPTY = { name: "", dob: "", pname: "", pdob: "", biz: "" };
+const OPEN_KEY = "aa_num_open";
 
 export function NumerologyForm({ initial = "life" }: { initial?: Domain }) {
   const [domain, setDomain] = useState<Domain>(initial);
   const [f, setF] = useState(EMPTY);
   const [err, setErr] = useState<{ field?: string; msg: string } | null>(null);
   const [busy, setBusy] = useState(false);
-  const [out, setOut] = useState<{ id: string; words: Words } | null>(null);
+  const [out, setOut] = useState<Out | null>(null);
   const resultRef = useRef<HTMLElement>(null);
+  // the open reading's id (this tab only, no name or date): paying asks for sign-up first, which leaves the page
+  useEffect(() => {
+    let id: string | null = null;
+    try { id = sessionStorage.getItem(OPEN_KEY); } catch { /* private mode */ }
+    if (!id) return;
+    fetch(`/api/numerology/${id}`, { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)).then((j) => { if (j?.words) setOut(j); }).catch(() => {});
+  }, []);
+  useEffect(() => { try { if (out) sessionStorage.setItem(OPEN_KEY, out.id); else sessionStorage.removeItem(OPEN_KEY); } catch { /* private mode */ } }, [out]);
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -102,10 +122,71 @@ export function NumerologyForm({ initial = "life" }: { initial?: Domain }) {
               </div>
             ))}
           </dl>
+          {out.deep ? <DeepView d={out.deep} /> : <Sealed out={out} onPaid={async () => {
+            const r = await fetch(`/api/numerology/${out.id}`, { cache: "no-store" });
+            const j = await r.json().catch(() => ({}));
+            if (r.ok && j.deep) setOut({ ...out, paid: true, deep: j.deep });
+          }} />}
           <p className="f-cap f-note ai-foot">Computed from the name and date you entered (Chaldean letter values, graha friendships). Numerology is a tradition, not a science: please don&apos;t base big decisions on it alone.</p>
           <NextStep from="numerology" reportId={out.id} />
         </section>
       )}
     </>
+  );
+}
+
+/** Free view: a bold hook from real counts, then the three sealed parts as buttons, then the Numerology-in-detail unlock. */
+function Sealed({ out, onPaid }: { out: Out; onPaid: () => Promise<void> }) {
+  const price = PRICE_TEXT.numerology;
+  return (
+    <div className="nm-sealed">
+      {out.teaser && <>
+        <p className="hook-lead">{out.teaser.lead}</p>
+        <p>{out.teaser.marks.map((m) => <span key={m} className="hook-mark">{m}</span>)}</p>
+      </>}
+      <SealDivider>Numerology in detail is sealed</SealDivider>
+      <div className="seal-tiles">
+        {SEALS.map((x) => (
+          <LockedSealButton key={x.key} module="numerology" sku="numerology_detail" section={x.key} price={price} className="seal-tile" label={`Unlock ${x.h} for ${price}`}>
+            <span className="seal-tile__h"><span>{x.h}</span><LockIcon /></span>
+            <span className="seal-tile__p">{x.p}</span>
+            <span className="seal-tile__cta">Open for {price}</span>
+          </LockedSealButton>
+        ))}
+      </div>
+      <div id="unlock" className="nm-unlock">
+        <YearPay product="numerology_detail" targetId={out.id} price={price} title="Numerology in detail" description="Numerology in detail"
+          cta="Open my numbers in detail" seals={SEALS.map((x) => x.chip)} sealsLabel="Sealed until you unlock: numerology in detail"
+          note="Your numbers are being opened in detail." perks={SEALS.map((x) => `${x.h}: ${x.p.charAt(0).toLowerCase()}${x.p.slice(1)}`)} onPaid={onPaid} />
+      </div>
+    </div>
+  );
+}
+
+function DeepView({ d }: { d: Deep }) {
+  return (
+    <div className="nm-deep">
+      <div className="nm-grid" role="table" aria-label="Your Lo Shu grid: how many times each number appears">
+        {d.grid.map((row, i) => (
+          <div role="row" key={i} className="nm-grid__r">
+            {row.map((c) => (
+              <span role="cell" key={c.number} className="nm-grid__c" data-n={c.count}>
+                {c.count ? String(c.number).repeat(Math.min(c.count, 4)) : <em aria-label={`${c.number} missing`}>·</em>}
+              </span>
+            ))}
+          </div>
+        ))}
+      </div>
+      {d.sections.map((s) => (
+        <section key={s.h} className="nm-deep__s" aria-label={s.h}>
+          <h3 className="nm-deep__h">{s.h}</h3>
+          <dl className="nm-lines">
+            {s.lines.map((l, i) => (
+              <div key={l.k + i} className="nm-line"><dt>{l.k}</dt><dd><b>{l.v}</b>{l.note && <span>{l.note}</span>}</dd></div>
+            ))}
+          </dl>
+        </section>
+      ))}
+    </div>
   );
 }

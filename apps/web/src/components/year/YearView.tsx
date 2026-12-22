@@ -4,6 +4,8 @@ import { Caption, Title } from "@/components/film";
 import type { MonthOut, YearFree, YearFull } from "@/lib/year/compose";
 import { Fold, ReadMore, splitFirst } from "@/components/ux/ReadMore";
 import { Lock, YearAreas } from "./YearAreas";
+import { LockedSealButton } from "@/components/pay/LockedSeal";
+import { PRICE_TEXT } from "@/lib/pricing";
 
 const RANK: Record<string, number> = { heavy: 0, testing: 1, mixed: 2, good: 3, strong: 4 };
 const fmt = (iso: string) => { const d = new Date(iso + "T00:00:00Z"); return d.toLocaleDateString("en-IN", { day: "numeric", month: "short", timeZone: "UTC" }); };
@@ -71,7 +73,8 @@ function MonthPeeks({ c }: { c: YearFree }) {
         <article key={p.month} className="ym ym--peek">
           <div className="ym-h"><Title size="m" as="h3">{p.name}</Title><Caption tone={tone(p.band)}>{p.tags.join(" · ")}</Caption></div>
           <p>{line(p)}</p>
-          <a className="ya-lockline" href="#unlock"><Lock /><span>Do, avoid and good days: in the full report</span></a>
+          <LockedSealButton module="year" sku="year_detail" section={`month_${p.month}`} price={PRICE_TEXT.year} className="ya-lockline"
+            label={`Unlock ${p.name} in full for ${PRICE_TEXT.year}`}><Lock /><span>Do, avoid and good days for {p.name}: in the full year · <b>{PRICE_TEXT.year}</b></span></LockedSealButton>
         </article>
       ))}
     </section>

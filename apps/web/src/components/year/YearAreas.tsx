@@ -6,6 +6,8 @@
  */
 import { Caption, Title } from "@/components/film";
 import type { AreaCard, YearFree } from "@/lib/year/compose";
+import { LockedSealButton } from "@/components/pay/LockedSeal";
+import { PRICE_TEXT } from "@/lib/pricing";
 import { ReadMore, splitFirst } from "@/components/ux/ReadMore";
 
 const BARS = [[94, 81, 88, 57], [86, 92, 70], [90, 76, 84, 62], [83, 95, 66], [91, 72, 87, 49]];
@@ -72,7 +74,8 @@ export function AreaLocked({ a, i }: { a: AreaCard; i: number }) {
       {a.hook && <p className="ya-hook">{a.hook}</p>}
       <div className="ya-bars" aria-hidden="true">{bars.map((w, k) => <span key={k} style={{ width: `${w}%` }} />)}</div>
       <Peaks a={a} />
-      <a className="ya-lockline" href="#unlock"><Lock /><span>The rest is in the full report</span></a>
+      <LockedSealButton module="year" sku="year_detail" section={`area_${a.key}`} price={PRICE_TEXT.year} className="ya-lockline"
+        label={`Unlock ${a.title} in full for ${PRICE_TEXT.year}`}><Lock /><span>The rest of {a.title.toLowerCase()} is in the full year · <b>{PRICE_TEXT.year}</b></span></LockedSealButton>
     </article>
   );
 }

@@ -77,11 +77,8 @@ test("one order per (check, tier): rapid taps reuse it; price from pricing tiers
   assert.equal(a.status, 200, JSON.stringify(a.body));
   assert.equal(a.body.orderId, b.body.orderId);
   assert.equal(b.body.orderId, c.body.orderId);
-  assert.equal(a.body.listPrice, 9900);
-  const bundle = await api("/api/checkout", { method: "POST", body: JSON.stringify({ checkId: id, tier: "bundle" }) });
-  assert.notEqual(bundle.body.orderId, a.body.orderId, "different tier => different order");
-  assert.equal(bundle.body.listPrice, 14900);
-  for (const tier of ["single", "squad"]) {
+  assert.equal(a.body.listPrice, 3900);
+  for (const tier of ["single", "squad", "bundle"]) {
     const r = await api("/api/checkout", { method: "POST", body: JSON.stringify({ checkId: id, tier }) });
     assert.equal(r.status, 400, `${tier} is not sold`);
   }
@@ -120,10 +117,11 @@ test("match: paid report is ready and every cite exists in the engine facts", { 
   assert.equal((await api(`/api/check/${id}`)).body.unlocked, "match");
 });
 
-test("bundle tier: full match report; both people can open it", { skip }, async () => {
+test("match in detail opens for both people; the bundle is no longer sold (22 Dec)", { skip }, async () => {
   const id = await newPairCheck();
-  const rep = await payAndReport(id, "bundle");
-  assert.equal(rep.tier, "bundle");
+  const bundle = await api("/api/checkout", { method: "POST", body: JSON.stringify({ checkId: id, tier: "bundle" }) });
+  assert.equal(bundle.status, 400);
+  const rep = await payAndReport(id, "match");
   assert.equal(rep.score.kootas.length, 8);
   const other = await fetch(`${BASE}/api/check/${id}/report`).then((r) => r.json()); // no cookie = the other person
   assert.equal(other.status, "ready");

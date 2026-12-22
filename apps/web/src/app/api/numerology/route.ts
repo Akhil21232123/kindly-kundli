@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { getServerUser } from "@/lib/auth-server";
 import { ipOf } from "@/lib/features/input";
-import { DOMAINS, getReading, words } from "@/lib/numerology";
+import { deepTeaser, deepWords, DOMAINS, getReading, words } from "@/lib/numerology";
 import { anonId, rateLimit, track } from "@/lib/server";
 
 const DATE = z.string().regex(/^\d{4}-\d{2}-\d{2}$/).refine((s) => {
@@ -18,7 +18,13 @@ const Body = z.object({
   business_name: z.string().trim().max(60).optional(),
 });
 
-// POST /api/numerology → { id, result, words }. Cached per device + domain + inputs (lib/numerology.ts).
+/** Whole years from a YYYY-MM-DD birth date (for the free hook only; never stored). */
+function ageOf(iso: string) {
+  const [y, m, d] = iso.split("-").map(Number), t = new Date();
+  return t.getUTCFullYear() - y - (t.getUTCMonth() + 1 < m || (t.getUTCMonth() + 1 === m && t.getUTCDate() < d) ? 1 : 0);
+}
+
+// POST /api/numerology → { id, words, paid, teaser | deep }: the detail only once bought (Numerology in detail). Cached per device + domain + inputs (lib/numerology.ts).
 export async function POST(req: Request) {
   if (!rateLimit("num:" + ipOf(req), 20, 60_000)) return Response.json({ error: "Too many at once. Try again in a minute." }, { status: 429 });
   const parsed = Body.safeParse(await req.json().catch(() => null));
@@ -35,7 +41,8 @@ export async function POST(req: Request) {
       partner_name: d.domain === "love" ? d.partner_name || null : null, partner_date: d.domain === "love" ? d.partner_date || null : null,
       business_name: d.domain === "business" ? d.business_name || null : null }, anon, user?.id ?? null);
     await track("numerology_created", { anon, scanId: r.id, props: { domain: d.domain } });
-    return Response.json({ id: r.id, words: words(r.result) });
+    return Response.json({ id: r.id, words: words(r.result), paid: r.paid,
+      ...(r.paid && r.result.deep ? { deep: deepWords(r.result.deep) } : { teaser: deepTeaser(r.result.deep, ageOf(d.birth_date)) }) });
   } catch (e) {
     console.error(e);
     return Response.json({ error: "The numbers are slow right now. Try again." }, { status: 502 });

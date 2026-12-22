@@ -3,7 +3,6 @@ import Link from "next/link";
 import { Prose, Sec } from "@/components/home/Prose";
 import { Mail, PriceList, RefundPolicy } from "@/components/home/legal";
 import { BUSINESS_ADDRESS, BUSINESS_NAME } from "@/lib/site/business";
-import { DAILY_PASS_DAYS } from "@/lib/pricing";
 
 export const metadata: Metadata = {
   title: "Terms of use",
@@ -27,7 +26,7 @@ export default function Terms() {
       </Sec>
       <Sec title="What's free and what you can buy">
         <PriceList />
-        <p>Prices are in Indian rupees and are shown before you pay; Razorpay asks for exactly that amount. Every purchase is a one-time payment. Nothing is a subscription and nothing renews or auto-debits, including the {DAILY_PASS_DAYS}-day pass.</p>
+        <p>Prices are in Indian rupees and are shown before you pay; Razorpay asks for exactly that amount. Every purchase is a one-time payment. Nothing is a subscription and nothing renews or auto-debits.</p>
       </Sec>
       <Sec title="Accounts">
         <p>The free parts need no account. Before paying you sign up with Google, so what you buy is kept in your account and opens on any phone you sign in on. Keep your Google account secure; anything bought while signed in to it is treated as yours. You can ask us to delete your account at any time.</p>

@@ -6,7 +6,7 @@ import { getServerUser } from "@/lib/auth-server";
 import { tierRank, bundleEligible } from "@/lib/checks";
 import { pool, q } from "@/lib/db";
 import { getDiscountPaise } from "@/lib/discounts";
-import { splitParts, TIERS, type TierId } from "@/lib/pricing";
+import { SPLIT_SOLD, splitParts, TIERS, type TierId } from "@/lib/pricing";
 import { isProduct, PRODUCTS, type ProductId } from "@/lib/products";
 import { attributeReferral, REF_COOKIE } from "@/lib/referral";
 import { anonId, mockPayments, rateLimit, track } from "@/lib/server";
@@ -20,6 +20,8 @@ const Body = z.object({
   product: z.string().optional(),
   targetId: z.string().min(6).max(16).optional(),
   scanId: z.string().min(6).max(16).optional(),
+  /** the sealed section the buyer tapped (LockedSeal.tsx checkoutContext), analytics only */
+  origin: z.string().regex(/^[a-z0-9_]{1,40}$/).optional(),
 });
 const ID = /^[A-Za-z0-9]{6,16}$/;
 const TIER_OF_PRODUCT: Partial<Record<ProductId, TierId>> = { compat_scan: "match", match_bundle: "bundle" };
@@ -43,6 +45,7 @@ export async function POST(req: Request) {
   const parsed = Body.safeParse(await req.json().catch(() => null));
   if (!parsed.success) return Response.json({ error: "bad request" }, { status: 400 });
   const d = parsed.data;
+  if (d.origin) await track("checkout_origin", { anon: await anonId(false), scanId: d.targetId ?? d.checkId ?? d.scanId ?? null, props: { origin_section: d.origin, product: d.product ?? d.tier ?? null } });
   // a friend's invite (aa_ref cookie) that sign-up didn't pick up (already signed in): attribute before the order exists
   if ((await cookies()).get(REF_COOKIE)) await attributeReferral(await anonId(true), (await getServerUser())?.id ?? null);
 
@@ -91,7 +94,7 @@ async function checkCheckout(checkId: string, tier: TierId, split: boolean) {
     if (tier === "match") {
       const paidParts = (await client.query<{ split_part: number }>(
         `select split_part from orders where check_id=$1 and tier='match' and status='paid' and split_part is not null`, [checkId])).rows.map((r) => r.split_part);
-      if (split || paidParts.length) part = paidParts.includes(1) ? 2 : 1;
+      if ((split && SPLIT_SOLD) || paidParts.length) part = paidParts.includes(1) ? 2 : 1; // split is off since 22 Dec; a half already paid still gets its other half
       if (paidParts.includes(1) && paidParts.includes(2)) { await client.query("commit"); return Response.json({ alreadyPaid: true, unlocked: "match" }); }
     } else {
       const half = await client.query(`select 1 from orders where check_id=$1 and tier='match' and status='paid' and split_part is not null limit 1`, [checkId]);

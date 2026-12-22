@@ -13,7 +13,8 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { BtnLink, Caption, EntertainmentNote, Title } from "@/components/film";
 import { toast, useIsDesktop } from "@/components/ds";
 import { track } from "@/lib/analytics";
-import type { TierId } from "@/lib/pricing";
+import { PACKS_SOLD, PRICE_TEXT, type TierId } from "@/lib/pricing";
+import { LockedSealButton, SealDivider } from "@/components/pay/LockedSeal";
 import { cacheResult, cachedResult, markLocalUnlocked, saveLocalCheck, type FreeResult, type ReportReady } from "@/components/check/lib";
 import { EclipseReveal, Guna, gunaText } from "@/components/pay/EclipseReveal";
 import { PackOffer, Paywall } from "@/components/pay/Paywall";
@@ -178,12 +179,14 @@ function PairView({ r }: { r: FreeResult }) {
             {r.hooks.map((h) => (
               <div key={h.text} className="pr-hook">
                 <p>{h.text}</p>
-                <a className="pr-hook__lock" href="#paywall"><LockIcon /><span>What this means for you two is in the {h.chapter} chapter of the full report</span></a>
+                <LockedSealButton module="match" sku="match_detail" section={`hook_${h.chapter.toLowerCase().replace(/[^a-z0-9]+/g, "_").slice(0, 30)}`} price={PRICE_TEXT.match} target="paywall"
+                  className="pr-hook__lock" label={`Unlock the ${h.chapter} chapter for ${PRICE_TEXT.match}`}><LockIcon /><span>What this means for you two is in the {h.chapter} chapter · <b>{PRICE_TEXT.match}</b></span></LockedSealButton>
               </div>
             ))}
           </section>
         )}
 
+        {!unlocked && <SealDivider>The score and the full report are sealed</SealDivider>}
         {!unlocked ? (
           <Paywall checkId={r.id} names={names} pay={pay} viaLink={viaLink} bundleOk={r.bundleOk} teasers={r.ai ? r.teasers : []} />
         ) : report?.sheet ? (
@@ -191,7 +194,7 @@ function PairView({ r }: { r: FreeResult }) {
             <Marksheet r={r} report={report} sheet={report.sheet} />
             {unlocked === "bundle" && <p className="pr-dim pr-bundle">Both people&apos;s full Your year ahead is included. <a href="/forecast">Open Your year ahead</a></p>}
             <ShareRow r={r} total={report.sheet.total} />
-            <PackOffer checkId={r.id} pay={pay} />
+            {PACKS_SOLD && <PackOffer checkId={r.id} pay={pay} />}
             <ReferNudge surface="match" />
           </>
         ) : (

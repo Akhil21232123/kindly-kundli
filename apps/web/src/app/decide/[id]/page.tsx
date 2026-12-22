@@ -40,7 +40,7 @@ async function Report({ params }: P) {
         {!t.time_known && <p className="ak-note">Birth time not given: houses are read from your Chandra, which is less exact.</p>}
       </header>
       {!row.paid && (
-        <section className="ak-teaser" aria-label="Free preview">
+        <section className="ak-teaser" aria-label="Preview from your chart">
           <Caption>Two true lines from your chart</Caption>
           {t.hooks.map((h) => <p key={h} className="ak-hook">{h}</p>)}
         </section>

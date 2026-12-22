@@ -67,7 +67,7 @@ async function Me({ searchParams }: Props) {
       or a_cosmic_id in (select id from cosmic_ids where ${who}) or b_cosmic_id in (select id from cosmic_ids where ${who})
       order by created_at desc limit 50`, args),
   ]) : [[], [], []];
-  // the same person entered again makes a new sky each time (owner, 19 Dec: "JINAY GADA" five times): list each person
+  // the same person entered again makes a new sky each time (owner, 19 Dec: the same name five times): list each person
   // once (newest sky; a paid year ahead before a preview; an opened match before a sealed one)
   const skiesU = uniq(skies, (s) => `${s.nick.trim().toLowerCase()}|${s.rashi}|${s.nak}`);
   const yearsU = uniq([...years].sort((a, b) => Number(b.paid) - Number(a.paid)), (y) => `${y.nick.trim().toLowerCase()}|${y.rashi}|${y.nak}`);

@@ -80,7 +80,7 @@ export default function RashiSetup({ skies = [], current, onSaved, who = "you" }
         <form className="rs-form" onSubmit={decode} noValidate>
           <div className="f-field">
             <label className="f-cap" htmlFor={`rs-nick-${who}`}>{p} full name</label>
-            <input id={`rs-nick-${who}`} className="f-input" value={nick} maxLength={60} autoComplete={who === "you" ? "name" : "off"} autoCapitalize="words" placeholder={who === "you" ? "e.g. Jinay Shah" : "e.g. Riya Sharma"}
+            <input id={`rs-nick-${who}`} className="f-input" value={nick} maxLength={60} autoComplete={who === "you" ? "name" : "off"} autoCapitalize="words" placeholder={who === "you" ? "e.g. Rohan Mehta" : "e.g. Riya Sharma"}
               onChange={(e) => setNick(e.target.value)} aria-invalid={err?.field === "nick" || undefined} />
             {err?.field === "nick" && <p className="f-field__msg" role="alert">{err.msg}</p>}
           </div>

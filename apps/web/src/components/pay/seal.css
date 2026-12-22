@@ -1,0 +1,24 @@
+/* Sealed parts of a reading: buttons that take you to the unlock (LockedSeal.tsx). */
+/* zero specificity: the module classes (ya-lockline, pr-hook__lock, pw-kootas__mark) keep their own look */
+:where(.seal) { appearance: none; font: inherit; color: inherit; text-align: left; background: none; border: 0; padding: 0; margin: 0; cursor: pointer; width: 100%; }
+.seal:focus-visible { outline: 2px solid var(--amber-400); outline-offset: 3px; }
+.seal-line { display: flex; gap: 8px; align-items: flex-start; min-height: 44px; padding: 4px 0; font-size: 13px; line-height: 1.4; color: var(--amber-400); }
+.seal-line .seal-lock { flex: none; margin-top: 2px; }
+.seal-line:hover span { text-decoration: underline; }
+.seal-line b { font-weight: 700; color: var(--text-primary); }
+/* a sealed tile: the shape of what opens, nothing of its content */
+.seal-tile { display: grid; gap: 6px; padding: 14px 16px; border: 1px dashed color-mix(in srgb, var(--amber-400) 45%, transparent); border-radius: 12px; background: color-mix(in srgb, var(--amber-400) 5%, transparent); transition: border-color .15s, background .15s; }
+.seal-tile:hover { border-color: var(--amber-400); background: color-mix(in srgb, var(--amber-400) 9%, transparent); }
+.seal-tile__h { display: flex; justify-content: space-between; align-items: center; gap: 10px; font-weight: 700; font-size: 15px; }
+.seal-tile__p { font-size: 13.5px; color: var(--text-muted); line-height: 1.45; }
+.seal-tile__cta { display: inline-flex; gap: 6px; align-items: center; font-size: 12.5px; font-weight: 600; color: var(--amber-400); }
+.seal-tiles { display: grid; gap: 10px; }
+@media (min-width: 640px) { .seal-tiles { grid-template-columns: 1fr 1fr; } }
+.seal-divider { display: flex; align-items: center; gap: 12px; margin: 18px 0 6px; color: var(--amber-400); font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; }
+.seal-divider::before, .seal-divider::after { content: ""; flex: 1; border-top: 1px dashed color-mix(in srgb, var(--amber-400) 50%, transparent); }
+.seal-divider span { display: inline-flex; gap: 6px; align-items: center; }
+/* bold hook lead (spec §2.3) */
+.hook-lead { font-weight: 700; color: var(--text-primary); }
+.hook-mark { display: inline-block; font-size: 11.5px; font-weight: 600; letter-spacing: .04em; padding: 2px 8px; border-radius: 99px; border: 1px solid color-mix(in srgb, var(--amber-400) 55%, transparent); color: var(--amber-400); margin: 0 6px 6px 0; }
+.pw-kootas__mark.seal, .pw-sealbtn.seal { width: auto; }
+.ya-lockline.seal b, .pr-hook__lock.seal b { font-weight: 700; color: var(--text-primary); }

@@ -2,16 +2,22 @@
  * THE single price source (PRD 00 #1, PRD 01 AC-35). Every ₹ amount shown anywhere is read from here.
  * A test (scripts/check-prices.mjs) fails the build if a component hard-codes a ₹ amount.
  *
- * Prices (owner, 16 Dec): Match ₹99 (full report, opens for BOTH people; split ₹50 + ₹49) · Your year ahead ₹99 ·
- *   bundle ₹149 (match + both people's year ahead) · 3-match pack ₹199 · Your year ahead + 30-day Daily pass ₹149 ·
- *   Daily ₹10 / 30-day pass ₹99. Orders paid at the older prices keep what they opened (lib/checks.ts covers a tier by
- *   paid parts, not by amount). Squad / Roast / Decoder are no longer sold.
+ * Prices (owner, 22 Dec, "post-launch changes" v2.0: Try now → preview → micro-unlock):
+ *   Kundli in detail ₹39 · Match in detail ₹39 (opens for both; no split) · Your year ahead in full ₹49 (gift ₹49) ·
+ *   Numerology in detail ₹29 · Ask one question ₹49 · Big Decisions ₹199 · My day today: completely free.
+ *   Packs (match + both years, 3-match pack, year + Daily pass) and the Daily day / 30-day pass are no longer sold.
+ *   Orders paid at older prices keep what they opened (lib/checks.ts covers a tier by paid parts, not by amount).
  */
 
 /** Paise. Server-side truth for every amount charged (CLAUDE.md rule 3). */
 export const PRICE = {
-  match: 9900,
-  year: 9900,
+  match: 3900,
+  year: 4900,
+  /** Kundli in detail: doshas, the full dasha timeline, yogas (the chart page's sealed blocks). */
+  kundli: 3900,
+  /** Numerology in detail: Lo Shu grid, pinnacles, remedies. */
+  numerology: 2900,
+  // not sold since 22 Dec (kept so old orders resolve and the numbers below stay real)
   bundle: 14900,
   pack3: 19900,
   /** Your year ahead full year + the 30-day Daily pass for the same person (owner, 16 Dec). */
@@ -33,13 +39,13 @@ export const TIERS: Record<TierId, {
   id: TierId; paise: number; name: string; people: string; blurb: string; perPerson?: string; product: string; sold: boolean;
 }> = {
   match:  { id: "match",  paise: PRICE.match,  name: "Full Match", people: "Opens for both of you", blurb: "Exact score · Guna Marksheet (all 8 kootas) · doshas · fights · red flags · survival tips · next 12 months", product: "compat_scan", sold: true },
-  bundle: { id: "bundle", paise: PRICE.bundle, name: "Match + both years ahead", people: "Opens for both of you", blurb: "The full match, plus each person's full year ahead", product: "match_bundle", sold: true },
+  bundle: { id: "bundle", paise: PRICE.bundle, name: "Match + both years ahead", people: "Opens for both of you", blurb: "The full match, plus each person's full year ahead", product: "match_bundle", sold: false },
   // legacy, not sold (old rows only)
   single: { id: "single", paise: 2900, name: "Single Scan", people: "1 person", blurb: "Your own chart, fully roasted", product: "single_scan", sold: false },
   squad:  { id: "squad",  paise: 6900, name: "Squad", people: "Up to 3 people", blurb: "Up to 3 people", product: "squad_small", sold: false },
 };
 /** What a check paywall offers, in display order. */
-export const TIER_ORDER: TierId[] = ["match", "bundle"];
+export const TIER_ORDER: TierId[] = ["match"];
 export const DEFAULT_TIER: TierId = "match";
 
 /** Show "Most picked" only when verified by real data (PRD 02 AC-23). */
@@ -76,14 +82,20 @@ export const PRICE_TEXT = {
   yearDailySeparate: rupees(PRICE.year + PRICE.dailyPass),
   /** what three single matches cost: the pack's real saving */
   pack3Separate: rupees(PRICE.match * PACK3_MATCHES),
+  kundli: rupees(PRICE.kundli),
+  numerology: rupees(PRICE.numerology),
 };
+/** Split pay is off since 22 Dec (₹39 is one person's payment). The code path stays for old half-paid matches. */
+export const SPLIT_SOLD = false;
+/** Packs and the paid Daily are off since 22 Dec (owner). */
+export const PACKS_SOLD = false;
 
 /** The four readings in the header, menu and footer, single format: Free or ₹ amount (PRD 01 §3.1). `short`: desktop nav. */
 export const MENU = [
-  { href: "/", name: "Your sky", short: "Your sky", price: "Free" },
-  { href: "/check", name: "Kundli milan", short: "Match", price: `Free · ${PRICE_TEXT.match}` },
-  { href: "/forecast", name: "Your year ahead", short: "Year ahead", price: `Free · ${PRICE_TEXT.year}` },
-  { href: "/daily", name: "Daily Kalesh", short: "Daily", price: `Free · ${rupees(PRICE.dailyDay)}` },
+  { href: "/", name: "Your kundli", short: "Kundli", price: `Try now · ${PRICE_TEXT.kundli}` },
+  { href: "/check", name: "Kundli milan", short: "Match", price: `Try now · ${PRICE_TEXT.match}` },
+  { href: "/forecast", name: "Your year ahead", short: "Year ahead", price: `Try now · ${PRICE_TEXT.year}` },
+  { href: "/daily", name: "Daily Kalesh", short: "Daily", price: "Free to use" },
 ] as const;
 
 /**

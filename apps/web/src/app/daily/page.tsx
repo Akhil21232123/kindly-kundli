@@ -8,24 +8,21 @@ import CheckinButton from "@/components/engagement/CheckinButton";
 import RashiSetup from "@/components/engagement/RashiSetup";
 import { DailyTomorrow } from "@/components/engagement/DailyTomorrow";
 import { DailyCity } from "@/components/engagement/DailyCity";
-import { DailyPay } from "@/components/engagement/DailyPay";
 import { DailyReport } from "@/components/engagement/DailyReport";
 import { ShareKit } from "@/components/share/ShareKit";
 import { BtnLink, Title } from "@/components/film";
 import "@/components/engagement/daily.css";
 import { RASHIS } from "@/lib/engagement/archetype";
-import { at, hm, ORD, REPORT_SECTIONS, span, subjectOf, type DayReport } from "@/lib/engagement/day";
+import { at, hm, ORD, span, type DayReport } from "@/lib/engagement/day";
 import { forecast, type Forecast } from "@/lib/engagement/forecast";
 import { getStreak } from "@/lib/engagement/progress";
 import { getDay, getTransits } from "@/lib/engagement/server";
 import { dailyPlace, shownDailyChoice } from "@/lib/engagement/daily-choice";
-import { dailyEntitlement } from "@/lib/engagement/daily-pass";
 import { DailyWho } from "@/components/engagement/DailyWho";
 import { getServerUser } from "@/lib/auth-server";
 import { listMySkies } from "@/lib/cosmic";
 import { indianText } from "@/lib/indian";
-import { DAILY_PASS_DAYS, PRICE_TEXT } from "@/lib/pricing";
-import { addDays, prettyDay, todayIST } from "@/lib/engagement/time";
+import { prettyDay, todayIST } from "@/lib/engagement/time";
 import { anonId } from "@/lib/server";
 import { aiAvailable } from "@/lib/writer/ai";
 import { dailyCopy, dailyReportCopy } from "@/lib/writer/daily";
@@ -88,7 +85,8 @@ async function Daily({ searchParams }: Props) {
   const place = await dailyPlace(isMine ? choice : null);
   const [t, streak, { d, placeId }, ent] = await Promise.all([
     getTransits(day), anon ? getStreak(anon) : null, dayFor(day, place.placeId, moon, nak),
-    isMine && choice ? dailyEntitlement(anon, user?.id ?? null, subjectOf(choice), day) : null,
+    // My day today is completely free (owner, 22 Dec): the full report opens for whoever's day it is
+    isMine && choice ? Promise.resolve(true) : null,
   ]);
   const f = forecast(moon, day, t, nak, isMine ? choice?.bav ?? null : null);
   const c = tone(f.kalesh);
@@ -133,18 +131,12 @@ async function Daily({ searchParams }: Props) {
         <section className="dk-full" aria-label="Full day report">
           <header className="dk-full__head">
             <p className="f-cap">Full day report · {who}</p>
-            <p className="dk-muted dk-small">{ent.product === "daily_pass30" ? `Pass active until ${prettyDay(ent.until)}.` : "Opened for today."} Computed for {d.city.name}.</p>
+            <p className="dk-muted dk-small">Free to use. Computed for {d.city.name}.</p>
           </header>
           <Suspense fallback={<DailyReport d={d} f={f} copy={null} pending={aiAvailable()} />}>
             <ReportAI d={d} f={f} k={reportKey(day, f.rashi, nak, placeId)} />
           </Suspense>
         </section>
-      ) : isMine ? (
-        <>
-        <DailyHooks d={d} />
-        <DailyPay who={who} sections={REPORT_SECTIONS} until={prettyDay(addDays(day, DAILY_PASS_DAYS - 1))}
-          prices={{ day: PRICE_TEXT.dailyDay, pass: PRICE_TEXT.dailyPass, passSeparate: PRICE_TEXT.dailyPassSeparate, passDays: DAILY_PASS_DAYS }} />
-        </>
       ) : null}
 
       <section className="dk-actions">
@@ -186,26 +178,6 @@ async function Daily({ searchParams }: Props) {
   );
 }
 
-const COUNT = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight"];
-/**
- * Free teasers for the paid day report, from the same computed day: the other clean choghadiya windows (names only;
- * their times and what each suits are in the report) and what today's nakshatra is classically good for.
- */
-function DailyHooks({ d }: { d: DayReport }) {
-  const others = d.good_windows.filter((w) => !d.best_window || w.start !== d.best_window.start);
-  const names = [...new Set(others.map((w) => w.name))];
-  const n = d.nakshatra;
-  const hooks = [
-    others.length ? `Besides the best window, today has ${COUNT[others.length] ?? others.length} more clean choghadiya slot${others.length === 1 ? "" : "s"} (${names.join(", ")}). The hour-by-hour plan gives each one's time and what it suits${names.includes("Labh") ? ": Labh is the one for deals and money talks" : ""}.` : null,
-    n.good_for.length ? `Today's nakshatra, ${n.name}, is a ${n.label} star, classically good for ${n.good_for[0]}. Your Do and Avoid lists fit the rest of it to your hours and your Chandra.` : null,
-  ].filter((x): x is string => !!x);
-  if (!hooks.length) return null;
-  return (
-    <section className="dk-hooks" aria-label="In today's full report">
-      {hooks.map((h) => <p key={h}>{h}</p>)}
-    </section>
-  );
-}
 
 async function DailyLine({ f }: { f: Forecast }) {
   const ai = await dailyCopy(f, 6000).catch(() => null);

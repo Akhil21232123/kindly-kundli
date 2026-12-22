@@ -18,7 +18,8 @@ export default function Shipping() {
           <li><b>Full match:</b> opens for both people on the shared match link.</li>
           <li><b>Your year ahead:</b> opens on your year ahead page.</li>
           <li><b>Gift a year ahead:</b> you get a gift link to send; it opens when your friend makes their year ahead.</li>
-          <li><b>Daily Kalesh:</b> the day report opens on the Daily page; a 30-day pass opens each day&apos;s report for that person.</li>
+          <li><b>Daily Kalesh:</b> the full day report is free and opens on the Daily page.</li>
+          <li><b>Kundli in detail:</b> opens on your kundli page. <b>Numerology in detail:</b> opens under your numerology reading.</li>
           <li><b>Ask one question:</b> the answer opens on your question&apos;s page, which only you can see.</li>
           <li><b>Big Decisions report:</b> opens on your report&apos;s page, which only you can see. The written report can take up to a minute to appear.</li>
         </ul>

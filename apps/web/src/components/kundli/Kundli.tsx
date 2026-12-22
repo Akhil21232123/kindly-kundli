@@ -2,8 +2,11 @@
  * "Your kundli" (owner only): North Indian chart (whole-sign houses from the lagna, or a Chandra chart when the birth
  * time is unknown), the graha table, yogas present, Mangal Dosh and the Vimshottari timeline. Server-safe SVG/HTML.
  */
-import type { KundliData } from "@/lib/cosmic";
+import type { KundliData, KundliTeaser } from "@/lib/cosmic";
 import { GRAHA_DEVA, RASHI_DEVA } from "@/lib/copy/id-lines";
+import { LockedSealButton, LockIcon, SealDivider } from "@/components/pay/LockedSeal";
+import { YearPay } from "@/components/year/YearPay";
+import { PRICE_TEXT } from "@/lib/pricing";
 
 const HI: Record<string, string> = { Sun: "Surya", Moon: "Chandra", Mars: "Mangal", Mercury: "Budh", Jupiter: "Guru", Venus: "Shukra", Saturn: "Shani", Rahu: "Rahu", Ketu: "Ketu" };
 const SHORT: Record<string, string> = { Sun: "सू", Moon: "चं", Mars: "मं", Mercury: "बु", Jupiter: "गु", Venus: "शु", Saturn: "श", Rahu: "रा", Ketu: "के" };
@@ -46,7 +49,11 @@ export function KundliChart({ k }: { k: KundliData }) {
   );
 }
 
-export function KundliSection({ k }: { k: KundliData }) {
+/**
+ * Free (spec v2.0 §1): the chart and the graha table, then a bold hook from real computed counts, then the sealed
+ * blocks as buttons to the Kundli-in-detail unlock. `k.teaser` is set when not bought: the sealed blocks are already empty.
+ */
+export function KundliSection({ k, id }: { k: KundliData; id: string }) {
   const now = new Date().toISOString().slice(0, 10);
   const span = k.mahadashas.length ? [k.mahadashas[0].start, k.mahadashas[k.mahadashas.length - 1].end] : null;
   const pos = (iso: string) => (span ? ((Date.parse(iso) - Date.parse(span[0])) / (Date.parse(span[1]) - Date.parse(span[0]))) * 100 : 0);
@@ -77,7 +84,7 @@ export function KundliSection({ k }: { k: KundliData }) {
         {!k.timeKnown && <p className="f-cap">No birth time, so houses are counted from your Chandra and Chandra&apos;s degree is approximate.</p>}
       </div>
 
-      <div className="kd-block">
+      {!k.teaser && <div className="kd-block">
         <h3 className="f-title f-title--s">Yogas in your chart</h3>
         {k.yogas.length ? k.yogas.map((y, i) => (
           <div key={`${y.name}:${i}`} className="kd-yoga">
@@ -85,7 +92,9 @@ export function KundliSection({ k }: { k: KundliData }) {
             <p className="f-cap">{y.rule}{y.evidence.length ? ` · ${y.evidence.join(", ")}` : ""}</p>
           </div>
         )) : <p className="f-cap">None of the classical yogas we check (Gajakesari, Budhaditya, Pancha Mahapurusha, Adhi, Chandra-Mangal, Kemadruma) is formed.</p>}
-      </div>
+      </div>}
+
+      {k.teaser && <KundliSeals t={k.teaser} id={id} timeKnown={k.timeKnown} />}
 
       {k.manglik && (
         <div className="kd-block">
@@ -113,6 +122,80 @@ export function KundliSection({ k }: { k: KundliData }) {
           <p className="f-cap">Vimshottari dasha: 120 years, 9 periods, starting from your Chandra&apos;s nakshatra.</p>
         </div>
       )}
+
+      {k.navamsa && (
+        <div className="kd-block">
+          <h3 className="f-title f-title--s">Navamsa (D9)</h3>
+          <p className="f-cap">The ninth-part chart: read for marriage, inner strength and how a graha really delivers.{k.navamsa.lagna ? ` Navamsa lagna: ${k.navamsa.lagna}.` : ""}</p>
+          <div className="kd-table kd-table--2" role="table" aria-label="Navamsa positions">
+            <div role="row" className="kd-tr kd-th"><span role="columnheader">Graha</span><span role="columnheader">Navamsa rashi</span></div>
+            {k.navamsa.planets.map((p) => (
+              <div role="row" key={p.planet} className="kd-tr">
+                <span role="cell"><b>{HI[p.planet]}</b>{k.navamsa!.vargottama.includes(p.planet) && <em className="kd-dig">Vargottama</em>}</span>
+                <span role="cell">{p.rashi}</span>
+              </div>
+            ))}
+          </div>
+          {k.navamsa.vargottama.length > 0 && <p className="f-cap">Vargottama: the same rashi in your birth chart and navamsa, so {k.navamsa.vargottama.map((p) => HI[p]).join(" and ")} {k.navamsa.vargottama.length > 1 ? "act" : "acts"} steadily and strongly.</p>}
+        </div>
+      )}
+
+      {k.houseLords && (
+        <div className="kd-block">
+          <h3 className="f-title f-title--s">Who rules each house</h3>
+          <div className="kd-table kd-table--3" role="table" aria-label="House lords">
+            <div role="row" className="kd-tr kd-th"><span role="columnheader">House</span><span role="columnheader">Lord</span><span role="columnheader">Sits in house</span></div>
+            {k.houseLords.map((h) => (
+              <div role="row" key={h.house} className="kd-tr">
+                <span role="cell">{h.house} · {h.rashi}</span><span role="cell">{HI[h.lord] ?? h.lord}</span><span role="cell">{h.inHouse}</span>
+              </div>
+            ))}
+          </div>
+          <p className="f-cap">A house&apos;s matters follow its lord: where the lord sits is where that part of life gets played out.</p>
+        </div>
+      )}
     </section>
+  );
+}
+
+/** The sealed part of the free kundli: a bold hook from real counts, then each sealed block as a button, then the pay panel. */
+function KundliSeals({ t, id, timeKnown }: { t: KundliTeaser; id: string; timeKnown: boolean }) {
+  const price = PRICE_TEXT.kundli;
+  const lead = t.yogas > 0
+    ? `${t.yogas === 1 ? "One classical yoga forms" : `${t.yogas} classical yogas form`} in your chart, and your Mangal Dosh check is done.`
+    : "Your Mangal Dosh check is done, and your dasha timeline is worked out to the day.";
+  const marks = [
+    t.yogas > 0 ? `${t.yogas} yoga${t.yogas === 1 ? "" : "s"} formed` : null,
+    t.manglikChecked ? "Mangal Dosh: verdict sealed" : null,
+    t.antarMonthsLeft != null && t.antar ? `${HI[t.antar] ?? t.antar} Antardasha ends in ${t.antarMonthsLeft <= 1 ? "under 2 months" : `about ${t.antarMonthsLeft} months`}` : null,
+    t.vargottama > 0 ? `${t.vargottama} vargottama graha${t.vargottama === 1 ? "" : "s"}` : null,
+  ].filter((x): x is string => !!x);
+  const tiles = [
+    { key: "yogas", chip: "Yogas", h: "Yogas in your chart", p: "Each yoga named, the rule that formed it, and how strong it is." },
+    { key: "mangal_dosh", chip: "Mangal Dosh", h: "Mangal Dosh", p: "Checked from your lagna, Chandra and Shukra, with any classical cancellations." },
+    { key: "dasha", chip: "Dasha timeline", h: "Your dasha timeline", p: "All nine Mahadashas with dates, the one you are in, and when your Antardasha changes." },
+    { key: "navamsa", chip: "Navamsa (D9)", h: "Navamsa (D9)", p: "Where each graha sits in the ninth-part chart, and which ones are vargottama." },
+    ...(timeKnown ? [{ key: "house_lords", chip: "House lords", h: "Who rules each house", p: "The lord of all twelve houses and where it sits." }] : []),
+  ];
+  return (
+    <div className="kd-block kd-seals">
+      <p className="hook-lead">{lead}</p>
+      {marks.length > 0 && <p>{marks.map((m) => <span key={m} className="hook-mark">{m}</span>)}</p>}
+      <SealDivider>The detailed kundli is sealed</SealDivider>
+      <div className="seal-tiles">
+        {tiles.map((x) => (
+          <LockedSealButton key={x.key} module="kundli" sku="kundli_detail" section={x.key} price={price} className="seal-tile" label={`Unlock ${x.h} for ${price}`}>
+            <span className="seal-tile__h"><span>{x.h}</span><LockIcon /></span>
+            <span className="seal-tile__p">{x.p}</span>
+            <span className="seal-tile__cta">Open for {price}</span>
+          </LockedSealButton>
+        ))}
+      </div>
+      <div id="unlock">
+        <YearPay product="kundli_detail" targetId={id} price={price} title="Your kundli in detail" description="Your kundli in detail" cta="Open my detailed kundli"
+          seals={tiles.map((x) => x.chip)} sealsLabel="Sealed until you unlock: your detailed kundli"
+          note="Your detailed kundli is being opened." perks={tiles.map((x) => `${x.h}: ${x.p.charAt(0).toLowerCase()}${x.p.slice(1)}`)} />
+      </div>
+    </div>
   );
 }
