@@ -17,6 +17,7 @@ import { rewindPlace, viewBodies } from "./sky-view";
 import { OPEN_FORM_EVENT } from "@/components/home/events";
 import { HomeTiles, type HomeTile } from "@/components/home/HomeTiles";
 import { PRICE_DEEP_TEXT, PRICE_TEXT } from "@/lib/pricing";
+import { FORECAST_YEAR } from "@/lib/year/when";
 
 /** The home page's first screen: what this is, and six plain choices (owner, 19 Dec: "people don't know what this is about"). */
 // badges (post-launch spec v2.0 §1): "Try now" = a free preview from your own chart, then a small one-time unlock;
@@ -143,7 +144,8 @@ export function HomeFilm({ deck }: { deck?: ReactNode } = {}) {
           <div className="hx" data-match-first={matchFirst || undefined}>
             <div className="hx-head">
               <h1 className="hx-h1"><span>Decode the apocalypse</span> <span>in your life,</span> <em>before it hits.</em></h1>
-              <p className="hx-what">Indian astrology from your birth date, time and place. Try any reading now: you see a real preview from your own chart first, and open the detailed reading only if you want it, from {PRICE_TEXT.numerology}.</p>
+              {/* owner's sub copy, 23 Dec; the year comes from lib/year/when.ts (no literal year in copy) */}
+              <p className="hx-what">Stop guessing through life&apos;s worst storms. From brutal compatibility checks and daily cosmic decoding to exploring potential {FORECAST_YEAR} transit themes, AstroApocalypse is your one-stop Vedic radar for what&apos;s coming next.</p>
             </div>
             <div className="hx-tiles">
               <p className="hx-ask">What would you like to do?</p>
