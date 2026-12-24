@@ -46,7 +46,14 @@ function emailError(e: unknown, step: "send" | "verify") {
  * it works even when the mail app opens links in another browser. The email also carries a sign-in link.
  * `after` runs once signed in (default: reload to `returnTo`, which carries the account to the server).
  */
-export function EmailSignIn({ returnTo, after }: { returnTo: () => string; after?: () => void }) {
+/** Off until email can be sent from astroapocalypse.com (DNS records for Resend): NEXT_PUBLIC_EMAIL_SIGNIN=true turns it on. */
+const EMAIL_ON = process.env.NEXT_PUBLIC_EMAIL_SIGNIN === "true";
+
+export function EmailSignIn(p: { returnTo: () => string; after?: () => void }) {
+  return EMAIL_ON ? <EmailSignInForm {...p} /> : null;
+}
+
+function EmailSignInForm({ returnTo, after }: { returnTo: () => string; after?: () => void }) {
   const [step, setStep] = useState<"idle" | "email" | "code">("idle");
   const [email, setEmail] = useState("");
   const [code, setCode] = useState("");
@@ -117,7 +124,7 @@ export function SignupGate({ gate }: { gate: SignupGateState }) {
   return (
     <BottomSheet open={gate.open} onClose={gate.close} title="Sign up to unlock" maxHeight="70svh" className="ps-sheet">
       <div className="sg">
-        <p className="sg-lede">Your reports stay with you on any phone. Sign up with Google or your email, then you&apos;re back here to pay.</p>
+        <p className="sg-lede">Your reports stay with you on any phone. Sign up with Google{EMAIL_ON ? " or your email" : ""}, then you&apos;re back here to pay.</p>
         <ul className="sg-list">
           <li>Everything you made on this phone moves into your account</li>
           <li>Paid reports open on any phone you sign in on</li>
@@ -144,7 +151,7 @@ export function SavePrompt({ what = "this" }: { what?: string }) {
     <aside className="sg-save f-in" aria-label="Save to your account">
       <div>
         <p className="sg-save__t">Save {what} to your account</p>
-        <p className="sg-save__s">Open it on any phone. Free, with Google or your email.</p>
+        <p className="sg-save__s">Open it on any phone. Free, with Google{EMAIL_ON ? " or your email" : ""}.</p>
       </div>
       <GoogleButton returnTo={here} label="Sign up with Google" variant="line" onError={setErr} />
       {err && <p className="hf-error" role="alert">{err}</p>}

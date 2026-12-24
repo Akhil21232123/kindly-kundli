@@ -13,6 +13,7 @@ import { Btn, Caption, Panel, Title } from "@/components/film";
 import { SignupGate } from "@/components/cosmic/SignupGate";
 import { useSignupGate, useUnlockReturn } from "@/lib/use-signup-gate";
 import { checkoutContext, type SealSku } from "@/components/pay/LockedSeal";
+import { celebrate } from "@/components/celebrate/Celebrate";
 
 declare global { interface Window { Razorpay?: new (o: object) => { open: () => void; on: (e: string, cb: (r: unknown) => void) => void } } }
 function loadRazorpay(): Promise<boolean> {
@@ -46,6 +47,7 @@ export function YearPay({ product, targetId, price, title, perks, description, c
   // a page that renders the paid part on the server refreshes; a client view (numerology) loads it itself
   const done = () => {
     loaderDone(); setUnlocking(true);
+    celebrate(product === "kundli_detail" ? "kundli" : product === "numerology_detail" ? "numerology" : product === "year_gift" ? "gift" : "year");
     if (onPaid) void Promise.resolve(onPaid()).finally(() => { setUnlocking(false); setBusy(false); });
     else setTimeout(() => router.refresh(), 400);
   };

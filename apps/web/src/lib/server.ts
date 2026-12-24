@@ -81,6 +81,7 @@ export async function markPaid(razorpayOrderId: string, paymentId: string | null
     if (o.product === "year_daily") await import("./engagement/daily-pass").then((m) => m.startBundledPass(o)).catch((e) => console.error("year+daily pass", e));
   }
   await onOrderPaid(o);
+  if (o.user_id) background(() => import("./receipt").then((m) => m.sendReceipt(o)));
   if (o.anon_id) await import("./engagement/progress").then((m) => m.recordAction(o.anon_id!, "payment_success", { product: o.product, orderId: o.id })).catch((e) => console.error("xp", e));
   await track("payment_success", {
     anon: o.anon_id, scanId: o.target_id,

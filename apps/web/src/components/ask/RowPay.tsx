@@ -14,6 +14,7 @@ import { useEffect, useState } from "react";
 import { Btn, Caption, Panel, Title } from "@/components/film";
 import { SignupGate } from "@/components/cosmic/SignupGate";
 import { useSignupGate, useUnlockReturn } from "@/lib/use-signup-gate";
+import { celebrate } from "@/components/celebrate/Celebrate";
 
 type Rzp = new (o: object) => { open: () => void; on: (e: string, cb: (r: unknown) => void) => void };
 function loadRazorpay(): Promise<Rzp | null> {
@@ -37,7 +38,7 @@ export function RowPay({ product, targetId, price, title, perks, description, ct
   useUnlockReturn(".rp");
   useEffect(() => { fetch("/api/event", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ name: "paywall_viewed", props: { product }, scanId: targetId }) }).catch(() => {}); }, [product, targetId]);
 
-  const done = () => { loaderDone(); setUnlocking(true); setTimeout(() => router.refresh(), 400); };
+  const done = () => { loaderDone(); setUnlocking(true); celebrate(product === "decide_report" ? "decide" : "ask"); setTimeout(() => router.refresh(), 400); };
   async function start() {
     setErr(null); setBusy(true);
     const r = await postJSON<{ alreadyPaid?: boolean; mock?: boolean; orderId: string; keyId: string; amount: number; prefill?: object }>("/api/checkout", { product, targetId }, "Couldn't start payment. You weren't charged.");

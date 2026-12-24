@@ -3,6 +3,7 @@ import Razorpay from "razorpay";
 import { cookies } from "next/headers";
 import { z } from "zod";
 import { getServerUser } from "@/lib/auth-server";
+import { compUnlock, isComp } from "@/lib/comp";
 import { tierRank, bundleEligible } from "@/lib/checks";
 import { pool, q } from "@/lib/db";
 import { getDiscountPaise } from "@/lib/discounts";
@@ -85,6 +86,10 @@ async function checkCheckout(checkId: string, tier: TierId, split: boolean) {
   if (authAvailable() && !user && !mockPayments()) return signupFirst(); // mock (local tests only) skips
   const product = TIERS[tier].product as ProductId;
   const listPrice = TIERS[tier].paise; // upgrades pay the full tier price; no proration (kept simple)
+  if (user && isComp(user)) { // owner account (lib/comp.ts): opens with no payment
+    await compUnlock({ product, targetId: checkId, checkId, tier, anon, userId: user.id, listPrice });
+    return Response.json({ alreadyPaid: true, unlocked: tier, comp: true });
+  }
   const client = await pool.connect();
   try {
     await client.query("begin");
@@ -182,6 +187,10 @@ async function rowCheckout(product: ProductId, targetId: string | undefined) {
 
   const [anon, user] = await Promise.all([anonId(true), getServerUser()]);
   if (authAvailable() && !user && !mockPayments()) return signupFirst(); // mock (local tests only) skips
+  if (user && isComp(user)) { // owner account (lib/comp.ts): opens with no payment
+    await compUnlock({ product, targetId, anon, userId: user.id, listPrice: spec.paise });
+    return Response.json({ alreadyPaid: true, comp: true });
+  }
   const open = await q<{ razorpay_order_id: string; amount_paise: number; discount_paise: number }>(
     `select razorpay_order_id, amount_paise, discount_paise from orders where product=$1 and target_id=$2 and status in ('created','failed')
        and anon_id is not distinct from $3 and amount_paise + discount_paise = $4 order by created_at desc limit 1`, [product, targetId, anon, spec.paise]);

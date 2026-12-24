@@ -10,6 +10,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { track } from "@/lib/analytics";
 import { checkoutContext } from "./LockedSeal";
+import { celebrate } from "@/components/celebrate/Celebrate";
 import type { TierId } from "@/lib/pricing";
 import { displayConfig, loadRazorpay, type RzpInstance, type RzpResponse } from "@/components/check/razorpay";
 
@@ -87,6 +88,7 @@ export function usePay({ checkId, desktop, onUnlocked, onCredits }: {
   const finish = useCallback((tier: TierId) => {
     stopPoll(); clearPending(); setOrderInUrl(null); setDev(null);
     setPhase("done");
+    celebrate("match");
     cb.current.onUnlocked(tier, true);
   }, [setPhase]);
 
