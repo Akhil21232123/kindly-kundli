@@ -4,7 +4,7 @@
  *
  * Prices (owner, 22 Dec, "post-launch changes" v2.0: Try now → preview → micro-unlock):
  *   Kundli in detail ₹39 · Match in detail ₹39 (opens for both; no split) · Your year ahead in full ₹49 (gift ₹49) ·
- *   Numerology in detail ₹29 · Ask one question ₹49 · Big Decisions ₹199 · My day today: completely free.
+ *   Numerology in detail ₹29 · Ask one question ₹29 · Big Decisions ₹149 (24 Dec) · My day today: completely free.
  *   Packs (match + both years, 3-match pack, year + Daily pass) and the Daily day / 30-day pass are no longer sold.
  *   Orders paid at older prices keep what they opened (lib/checks.ts covers a tier by paid parts, not by amount).
  */
@@ -103,7 +103,8 @@ export const MENU = [
  * report (career, studies, relationships and marriage timing, money habits, where to live, best months, remedies; the
  * next 24 months). Server-side prices like everything above.
  */
-export const PRICE_DEEP = { ask: 4900, decide: 19900 } as const;
+// owner, 24 Dec: Ask one question ₹29, Big Decisions ₹149 (both keep a free preview from the chart)
+export const PRICE_DEEP = { ask: 2900, decide: 14900 } as const;
 export const PRICE_DEEP_TEXT = { ask: rupees(PRICE_DEEP.ask), decide: rupees(PRICE_DEEP.decide) };
 /** Second row of the menu and footer: the paid-only readings. */
 export const MENU_DEEP = [

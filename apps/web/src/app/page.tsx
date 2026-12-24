@@ -45,10 +45,10 @@ const PRICES: Price[] = [
   { name: "Match in detail", what: "Preview free. Detail: score out of 36, all 8 kootas, doshas. Opens for both", price: PRICE_TEXT.match, href: "/check" },
   { name: "Your year ahead in full", what: "Preview free. Full: all nine life areas and all twelve months", price: PRICE_TEXT.year, href: "/forecast" },
   { name: "Numerology in detail", what: "Core numbers free. Detail: Lo Shu grid, pinnacles, remedies", price: PRICE_TEXT.numerology, href: "/numerology" },
-  { name: "Ask one question", what: "Your question, answered from your chart", price: PRICE_DEEP_TEXT.ask, href: "/ask" },
+  { name: "Ask one question", what: "Preview free. Detail: the full answer, best months and what to do", price: PRICE_DEEP_TEXT.ask, href: "/ask" },
 ];
 const MORE_PRICES: Price[] = [
-  { name: "Big Decisions report", what: "Career, studies, marriage timing, money, the next 24 months", price: PRICE_DEEP_TEXT.decide, href: "/decide" },
+  { name: "Big Decisions report", what: "Preview free. Full: career, studies, marriage timing, money, the next 24 months", price: PRICE_DEEP_TEXT.decide, href: "/decide" },
   { name: "Gift a year ahead", what: "Their year ahead, opened in full", price: PRICE_TEXT.year, href: "/gift" },
 ];
 function PriceRows({ items }: { items: Price[] }) {

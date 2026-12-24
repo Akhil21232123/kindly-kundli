@@ -92,3 +92,11 @@
 .fh-acct-t { display: none; }
 .me--guest { max-width: 520px; }
 .me-lede { font-size: 16px; line-height: 1.55; color: var(--text-secondary); margin: 0; }
+/* email sign-in (24 Dec) */
+.sg-email { display: grid; gap: 10px; }
+.sg-email__f { display: grid; gap: 6px; }
+.sg-email__code { letter-spacing: .35em; font-size: 20px; text-align: center; }
+.sg-email__sent { font-size: 14.5px; line-height: 1.5; color: var(--text-secondary); }
+.sg-email__alt { text-align: center; font-size: 13.5px; color: var(--text-muted); }
+.sg-email__link { background: none; border: 0; padding: 6px 2px; min-height: 36px; font: inherit; color: var(--amber-400); text-decoration: underline; cursor: pointer; }
+.sg-email__link:disabled { color: var(--text-faint); text-decoration: none; cursor: default; }

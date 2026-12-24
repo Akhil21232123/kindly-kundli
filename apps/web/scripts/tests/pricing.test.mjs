@@ -8,7 +8,7 @@ import { fileURLToPath } from "node:url";
 import { MENU, PACKS_SOLD, PRICE, PRICE_TEXT, SPLIT_SOLD, TIERS, TIER_ORDER, splitParts } from "../../src/lib/pricing.ts";
 import { PRODUCTS, isProduct } from "../../src/lib/products.ts";
 
-test("prices (owner 22 Dec, post-launch spec v2.0): kundli 39, match 39, year 49, numerology 29, ask 49, decide 199; every sold product reads pricing.ts", () => {
+test("prices (owner 22 + 24 Dec): kundli 39, match 39, year 49, numerology 29, ask 29, decide 149; every sold product reads pricing.ts", () => {
   assert.deepEqual(TIER_ORDER, ["match"]);
   assert.deepEqual(TIER_ORDER.map((t) => TIERS[t].paise), [3900]);
   for (const t of TIER_ORDER) assert.equal(PRODUCTS[TIERS[t].product].paise, TIERS[t].paise, `${t} -> ${TIERS[t].product}`);
@@ -19,8 +19,8 @@ test("prices (owner 22 Dec, post-launch spec v2.0): kundli 39, match 39, year 49
   assert.equal(PRODUCTS.kundli_detail.table, "cosmic_ids");
   assert.equal(PRODUCTS.numerology_detail.paise, 2900);
   assert.equal(PRODUCTS.numerology_detail.table, "numerology_readings");
-  assert.equal(PRODUCTS.ask_question.paise, 4900);
-  assert.equal(PRODUCTS.decide_report.paise, 19900);
+  assert.equal(PRODUCTS.ask_question.paise, 2900); // 24 Dec
+  assert.equal(PRODUCTS.decide_report.paise, 14900); // 24 Dec
   assert.deepEqual([PRICE_TEXT.kundli, PRICE_TEXT.match, PRICE_TEXT.year, PRICE_TEXT.numerology], ["₹39", "₹39", "₹49", "₹29"]);
 });
 

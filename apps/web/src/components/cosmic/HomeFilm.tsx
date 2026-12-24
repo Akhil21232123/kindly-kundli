@@ -27,7 +27,7 @@ const TILES: HomeTile[] = [
   { k: "match", title: "Match two kundlis", line: "Guna Milan out of 36 for two people", badge: "Try now", price: `Detailed ${PRICE_TEXT.match}`, href: "/check" },
   { k: "day", title: "My day today", line: "Good and bad hours, Rahu Kaal", badge: "Free to use", price: "Completely free", href: "/daily" },
   { k: "year", title: "My year ahead", line: "Your months, good and slow", badge: "Try now", price: `Full year ${PRICE_TEXT.year}`, href: "/forecast" },
-  { k: "ask", title: "Ask one question", line: "Job, marriage, study or money", badge: "Try now", price: PRICE_DEEP_TEXT.ask, href: "/ask" },
+  { k: "ask", title: "Ask one question", line: "Job, marriage, study or money", badge: "Try now", price: `Detailed ${PRICE_DEEP_TEXT.ask}`, href: "/ask" },
   { k: "num", title: "Numerology", line: "Your numbers from name and date", badge: "Free to use", price: `Detailed ${PRICE_TEXT.numerology}`, href: "/numerology" },
 ];
 import { prefetchCard, shareImage, withRef } from "@/lib/share";

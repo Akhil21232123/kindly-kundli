@@ -5,8 +5,9 @@ import { useRouter } from "next/navigation";
 import { Btn } from "@/components/film";
 import { authAvailable, signInWithGoogle, signOut } from "@/lib/auth-client";
 import { resetAccount } from "@/lib/use-signup-gate";
+import { EmailSignIn } from "./SignupGate";
 
-/** /me account box: Google sign-in (always offered when signed out, the way back on a new phone) or sign-out. */
+/** /me account box: Google or email sign-in (always offered when signed out, the way back on a new phone) or sign-out. */
 export function AccountPanel({ email, signedIn, status }: { email: string | null; signedIn: boolean; status: "ok" | "failed" | null }) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
@@ -33,6 +34,7 @@ export function AccountPanel({ email, signedIn, status }: { email: string | null
         try { await signInWithGoogle("/me"); } catch { setErr("Google sign-in didn't open. Check your connection and try again."); setBusy(false); }
       }}>Continue with Google</Btn>
       {err && <p className="hf-error" role="alert">{err}</p>}
+      <EmailSignIn returnTo={() => "/me?auth=ok"} />
       {busy && <CosmicLoader kind="page" label="Opening Google sign-in" />}
     </div>
   );

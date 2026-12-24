@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import { NextStep } from "@/components/ux/NextStep";
 import { connection } from "next/server";
 import { RowPay } from "@/components/ask/RowPay";
+import { SealDivider } from "@/components/pay/LockedSeal";
 import { DecideOutline, DecideView, StrengthChip } from "@/components/ask/views";
 import { SavePrompt } from "@/components/cosmic/SignupGate";
 import { BtnLink, Caption, EntertainmentNote, Title } from "@/components/film";
@@ -42,13 +43,14 @@ async function Report({ params }: P) {
       {!row.paid && (
         <section className="ak-teaser" aria-label="Preview from your chart">
           <Caption>Two true lines from your chart</Caption>
-          {t.hooks.map((h) => <p key={h} className="ak-hook">{h}</p>)}
+          {t.hooks.map((h, i) => <p key={h} className={i === 0 ? "ak-hook hook-lead" : "ak-hook"}>{h}</p>)}
         </section>
       )}
       {row.paid ? (
         <Suspense fallback={<CosmicLoader kind="decide" overlay={false} note="Writing your report from your computed chart facts. The longest part takes about a minute." />}><Full row={row} /></Suspense>
       ) : (
         <>
+          <SealDivider>The full report is sealed</SealDivider>
           <DecideOutline />
           <div id="unlock">
             <RowPay product="decide_report" targetId={row.id} price={PRICE_DEEP_TEXT.decide} title="Open your Big Decisions report"

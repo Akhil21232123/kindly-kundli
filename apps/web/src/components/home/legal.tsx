@@ -17,7 +17,7 @@ export function PriceList() {
       <li><b>Free extras</b>: the anonymous compatibility check, the friend group chart and the exam-day planner cost nothing. A match made through them opens at the match-in-detail price.</li>
       <li><b>Gift a year ahead, {PRICE_TEXT.year}</b>: the friend&apos;s next year ahead opens in full.</li>
       <li><b>Ask one question, {PRICE_DEEP_TEXT.ask}</b> (one person, one question): free preview of how strong that area is and one line from the chart; the full answer (short answer, why, best months in the next 12, what to do and avoid) is paid.</li>
-      <li><b>Big Decisions report, {PRICE_DEEP_TEXT.decide}</b> (one person, the next 24 months): career and job vs business, studies, relationships and marriage timing, money habits, where to live, best months for big moves, simple remedies. What&apos;s inside is free to see.</li>
+      <li><b>Big Decisions report, {PRICE_DEEP_TEXT.decide}</b> (one person, the next 24 months): career and job vs business, studies, relationships and marriage timing, money habits, where to live, best months for big moves, simple remedies. A free preview (two true lines from your chart) comes first.</li>
       <li>Bought earlier: a split match, a bundle, a 3-match pack or a Daily pass you already paid for keeps working.</li>
     </ul>
   );

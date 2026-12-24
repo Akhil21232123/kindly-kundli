@@ -19,7 +19,7 @@ export function AskTeaserCard({ label, strength, means, hook, timeKnown }: { lab
   return (
     <section className="ak-teaser" aria-label="Preview from your chart">
       <div className="ak-teaser-h"><Caption>Next 12 months</Caption><StrengthChip s={strength} label={label} /></div>
-      <p className="ak-means">{means}</p>
+      <p className="ak-means hook-lead">{means}</p>
       <p className="ak-hook"><span className="f-cap">From your chart</span>{hook}</p>
       {!timeKnown && <p className="ak-note">Birth time not given: houses are read from your Chandra, which is less exact.</p>}
     </section>

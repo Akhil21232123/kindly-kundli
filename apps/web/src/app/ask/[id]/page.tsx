@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import { NextStep } from "@/components/ux/NextStep";
 import { connection } from "next/server";
 import { RowPay } from "@/components/ask/RowPay";
+import { SealDivider } from "@/components/pay/LockedSeal";
 import { AnswerView, AskTeaserCard, LockedOutline } from "@/components/ask/views";
 import { SavePrompt } from "@/components/cosmic/SignupGate";
 import { BtnLink, Caption, EntertainmentNote, Title } from "@/components/film";
@@ -48,6 +49,7 @@ async function Question({ params }: P) {
         <Suspense fallback={<CosmicLoader kind="ask" overlay={false} note="Writing your answer from your computed chart facts." />}><Answer row={row} /></Suspense>
       ) : (
         <>
+          <SealDivider>The full answer is sealed</SealDivider>
           <LockedOutline items={OUTLINE} />
           <div id="unlock">
             <RowPay product="ask_question" targetId={row.id} price={PRICE_DEEP_TEXT.ask} title="Open your full answer"

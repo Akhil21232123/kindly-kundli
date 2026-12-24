@@ -158,8 +158,8 @@ export const openrouterChoice = () => ({ ...orChosen, denied: [...orDenied] });
 
 /**
  * Margins (owner, 17 Dec: 70-80% after AI costs): the ₹99 match report and full 2027 use the mid model (Gemini 4
- * Hydrogen, ~₹1.5/₹7.5 per M tokens) instead of Argon (~₹4/₹20), which is kept for Ask (₹49, short) and Big Decisions
- * (₹199). Override with OPENROUTER_MODEL_MID.
+ * Hydrogen, ~₹1.5/₹7.5 per M tokens) instead of Argon (~₹4/₹20), which is kept for Ask and Big Decisions.
+ * Override with OPENROUTER_MODEL_MID.
  */
 const TIER_MODEL = { mid: () => process.env.OPENROUTER_MODEL_MID?.trim() || "google/gemini-4-hydrogen" };
 
