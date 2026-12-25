@@ -174,7 +174,9 @@ export function HomeFilm({ deck }: { deck?: ReactNode } = {}) {
             <IdCard v={view} actions={<>
               <BtnLink href={`/forecast/new?c=${view.id}`} block glyph="→">See your year ahead</BtnLink>
               <BtnLink href={`/id/${view.id}/add`} variant="line" block glyph="+">Match with someone</BtnLink>
-              <a className="f-btn f-btn--text" href={`/id/${view.id}#kd-t`}><span>Open my full kundli</span></a>
+              {/* a real page load: the address is already /id/<id> (replaceState), so a plain #kd-t link only tried to
+                  scroll this card, which has no kundli in it, and nothing happened (25 Dec: "the kundli isn't showing") */}
+              <a className="f-btn f-btn--text" href={`/id/${view.id}?open=kundli#kd-t`}><span>Open my full kundli</span></a>
               <ShareButton id={view.id} nick={view.nick} />
               <EditSky nick={typed.current?.nick ?? view.nick} dob={typed.current?.dob ?? null} time={typed.current?.time ?? null} city={typed.current?.city ?? null}
                 onOpen={() => { window.scrollTo({ top: 0 }); history.replaceState(null, "", "/"); setBars(0); setPhase("form"); }} />

@@ -12,6 +12,9 @@ export function GET() {
 
 > Real Vedic astrology (Jyotish) from your exact birth sky, explained in plain English for young Indians. Birth charts, Kundli Milan (36-point Guna Milan), a year-ahead forecast by Gochar and Dasha, and a Daily Kalesh forecast with Rahu Kaal and choghadiya for your city. Free to start; one-time payments in rupees by UPI. Readings are written with AI help from the computed facts; AI can make mistakes. No predictions about health, money or marriage outcomes.
 
+## Who makes it
+- AstroApocalypse was founded by Akhil Chowdary Alla (co-founder; also founder of Menyou) and Jinay Gada (co-founder), in Bengaluru, India.
+
 ## How it is calculated
 - Planet (graha) positions: Drik Ganita astronomy (Swiss Ephemeris), sidereal zodiac, Lahiri ayanamsa, whole-sign houses. The same birth details always give the same chart.
 - Matching: the classical Ashtakoota Guna Milan (8 kootas, 36 points), plus Mangal Dosh, Nadi dosh and Bhakoot dosh with their classical cancellations.

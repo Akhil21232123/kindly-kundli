@@ -63,7 +63,9 @@
 .f-note { text-align: center; color: var(--text-faint); font-size: 12px; padding: 24px 16px calc(24px + env(safe-area-inset-bottom)); }
 
 /* Scene layout: content sits on the ground (bottom) of a full-height sky. */
-.f-scene { position: relative; min-height: 100svh; isolation: isolate; overflow: hidden; }
+.f-scene { position: relative; min-height: 100svh; isolation: isolate; overflow: hidden; overflow: clip; }
+/* the sky behind a scene: one screen tall, stays put while the page scrolls over it (SkyStage) */
+.sky-host { position: sticky; top: 0; z-index: 0; height: 100vh; height: 100lvh; margin-bottom: -100vh; margin-bottom: -100lvh; overflow: hidden; background: #04050A; pointer-events: none; }
 .f-scene__ui { position: relative; z-index: 2; min-height: 100svh; display: flex; flex-direction: column; padding: calc(60px + env(safe-area-inset-top)) 16px calc(20px + env(safe-area-inset-bottom)); max-width: 480px; margin: 0 auto; }
 
 /* Film grain for pages without the sky canvas. */
@@ -236,3 +238,12 @@ a.rounded-full, button.rounded-full { border-radius: var(--radius-md) !important
 body { padding-bottom: calc(62px + env(safe-area-inset-bottom)); }
 @media (min-width: 1024px) { .bn { display: none; } body { padding-bottom: 0; } }
 @media print { .bn { display: none; } }
+
+/* Phones (25 Dec, "the site is laggy"): no live blur behind panels, the header or the bottom bar. A backdrop blur over
+   the moving sky is re-computed every frame for every panel, which is what made scrolling stutter on mid-range phones.
+   The backgrounds get a little more opaque instead, so text stays just as readable. */
+@media (pointer: coarse) {
+  .f-panel { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(10, 11, 16, .9); }
+  .fh::before { -webkit-backdrop-filter: none; backdrop-filter: none; background: linear-gradient(rgba(6,6,9,.96), rgba(6,6,9,.9)); }
+  .bn { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(8, 8, 11, .98); }
+}

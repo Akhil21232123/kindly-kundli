@@ -49,8 +49,10 @@ export function detectTier(): Tier {
   if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return "static";
   const nav = navigator as Navigator & { connection?: { saveData?: boolean }; deviceMemory?: number };
   if (nav.connection?.saveData) return "static";
-  // only genuinely weak devices get "lite" (most 4 GB Android phones handle the full sky fine)
   if ((nav.deviceMemory ?? 8) <= 2 || (nav.hardwareConcurrency ?? 8) <= 4) return "lite";
+  // phones (25 Dec, "the site is laggy"): the lite sky (39 KB of stars instead of 248 KB, a lower pixel budget) unless
+  // the phone is clearly high-end; on a small screen the difference is hard to see, the smoothness is not
+  if (window.matchMedia?.("(pointer: coarse)").matches && !((nav.deviceMemory ?? 0) >= 6 && (nav.hardwareConcurrency ?? 0) >= 8)) return "lite";
   return "full";
 }
 

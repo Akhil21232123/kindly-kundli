@@ -80,6 +80,8 @@ export function SkyStage({ scene, onFrame, className, ref, dim = 0, lift = 0, sc
     window.addEventListener("scroll", onScroll, { passive: true });
 
     let lastDraw = 0;
+    // phones: calm scenes at ~15 fps (the drift is slow; this keeps scrolling smooth on mid-range Android, 25 Dec)
+    const calmMs = window.matchMedia?.("(pointer: coarse)").matches ? 66 : 41;
     function frame(now: number) {
       raf = 0;
       if (dead || !r.data) return;
@@ -87,7 +89,7 @@ export function SkyStage({ scene, onFrame, className, ref, dim = 0, lift = 0, sc
       const sc = sceneRef.current, tt = (now - st.current.t0) / 1000;
       const rw = rew.current, turning = Math.abs(rw.want - rw.now) > 0.0008;
       const busy = (sc.kind === "rewind" && tt < REWIND.panEnd + 1.5) || Math.abs(liftRef.current - liftNow.current) > 0.002 || turning;
-      if (!busy && now - lastDraw < 41) { schedule(); return; }
+      if (!busy && now - lastDraw < calmMs) { schedule(); return; }
       lastDraw = now;
       r.governor(now - last); last = now;
       const t = (now - st.current.t0) / 1000;
@@ -130,7 +132,9 @@ export function SkyStage({ scene, onFrame, className, ref, dim = 0, lift = 0, sc
     st.current.kick();
   }, [scene]);
 
-  return <div ref={host} className={className} style={{ position: "absolute", inset: 0, overflow: "hidden", background: "#04050A" }} aria-hidden="true" />;
+  // one screen tall and sticky (film.css .sky-host), never the whole scene: on phones the home scene and the long
+  // reading pages are several screens tall, and three canvases that size made every frame slow (25 Dec)
+  return <div ref={host} className={`sky-host${className ? ` ${className}` : ""}`} aria-hidden="true" />;
 }
 
 function compute(s: SkyScene, t: number, r: SkyRenderer, mem: { lst: number; cam: Cam | null }): { frame: SkyFrame; info: Omit<SkyFrameInfo, "tier">; done: boolean } {

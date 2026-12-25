@@ -12,6 +12,16 @@ const inr = (paise: number) => (paise / 100).toFixed(2);
 export const SITE_DESCRIPTION =
   "Real Vedic astrology (Jyotish) from your exact birth sky, explained in plain English: free birth chart with Chandra rashi and nakshatra, Kundli Milan with the 36-point Guna Milan, your year ahead by Gochar and Dasha, and a Daily Kalesh forecast with Rahu Kaal and choghadiya for your city.";
 
+/**
+ * The founders (owner, 25 Dec): named here and in /llms.txt so search and answer engines connect them to the site,
+ * never shown on the pages (no names or photos in the UI). FOUNDER_LINKS adds their public profiles (sameAs) once known.
+ */
+const FOUNDER_LINKS: Record<string, string[]> = { akhil: [], jinay: [] };
+export const FOUNDERS = [
+  { "@type": "Person", "@id": `${SITE_URL}/#founder-akhil`, name: "Akhil Chowdary Alla", alternateName: ["Akhil Alla", "Akhil Chowdary"], jobTitle: "Co-founder", description: "Co-founder of AstroApocalypse; founder of Menyou.", worksFor: { "@id": `${SITE_URL}/#org` }, ...(FOUNDER_LINKS.akhil.length ? { sameAs: FOUNDER_LINKS.akhil } : {}) },
+  { "@type": "Person", "@id": `${SITE_URL}/#founder-jinay`, name: "Jinay Gada", jobTitle: "Co-founder", description: "Co-founder of AstroApocalypse.", worksFor: { "@id": `${SITE_URL}/#org` }, ...(FOUNDER_LINKS.jinay.length ? { sameAs: FOUNDER_LINKS.jinay } : {}) },
+];
+
 export const ORG_LD = {
   "@context": "https://schema.org",
   "@type": "Organization",
@@ -23,6 +33,8 @@ export const ORG_LD = {
   email: GRIEVANCE_EMAIL,
   address: { "@type": "PostalAddress", streetAddress: BUSINESS_ADDRESS.split(",")[0], addressLocality: "Bengaluru", addressRegion: "Karnataka", addressCountry: "IN" },
   contactPoint: { "@type": "ContactPoint", contactType: "customer support", email: GRIEVANCE_EMAIL, areaServed: "IN", availableLanguage: ["en", "hi"] },
+  founder: FOUNDERS,
+  foundingLocation: { "@type": "Place", name: "Bengaluru, Karnataka, India" },
 };
 
 export const WEBSITE_LD = {
