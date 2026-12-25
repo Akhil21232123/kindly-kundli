@@ -35,6 +35,10 @@ export function GET() {
 - [Friend group chart](${u}/group): who clicks with whom in a group of 2 to 8 friends. Free.
 - [Gift a year ahead](${u}/gift): buy someone their full year ahead. ${PRICE_TEXT.year}.
 
+## Guides
+- ${u}/nakshatra : all 27 nakshatras (deity, symbol, ruling graha, gana, yoni, nadi, padas), one page each, e.g. ${u}/nakshatra/punarvasu
+- ${u}/rashi : all 12 rashis (lord, element, nature, nakshatras), one page each, e.g. ${u}/rashi/mesha
+
 ## Policies
 - Payments: one-time, via Razorpay (UPI and cards). No subscriptions, no auto-debit.
 - Refunds: digital reports open instantly, so no refunds once unlocked; failed unlocks and duplicate charges are fixed or returned. ${u}/refunds

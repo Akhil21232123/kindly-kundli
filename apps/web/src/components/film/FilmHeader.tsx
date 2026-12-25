@@ -196,7 +196,7 @@ export function FilmFooter() {
             <li><Link href="/numerology">Numerology</Link></li>
           </ul></div>
           <div><h2>More</h2><ul>
-            <li><Link href="/about">About</Link></li><li><Link href="/how-we-calculate">How we calculate</Link></li>
+            <li><Link href="/about">About</Link></li><li><Link href="/how-we-calculate">How we calculate</Link></li><li><Link href="/nakshatra">Nakshatra guide</Link></li>
             <li><Link href="/gift">Gift a year ahead</Link></li><li><Link href="/group">Friend group chart</Link></li>
             <li><Link href="/daily/exam">Exam-day best time</Link></li><li><Link href="/me#refer">Refer a friend</Link></li>
             <li><Link href="/ambassador">Campus ambassadors</Link></li><li><Link href="/contact">Help and contact</Link></li>
