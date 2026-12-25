@@ -45,7 +45,7 @@ async function Year({ params }: P) {
   return (
     <main className="contents">
       <section className="yh">
-        <YearOrrery highlight={base.content.best.month} />
+        <div className="yh-orrery"><YearOrrery highlight={base.content.best.month} /></div>
         {/* the words wait for the AI reading behind a quiet line (never a pre-written paragraph); without it, the fact lines */}
         <Suspense fallback={<Hero v={base} who={who} waiting />}><AiHero row={row} nick={nick} anon={anon} who={who} /></Suspense>
       </section>

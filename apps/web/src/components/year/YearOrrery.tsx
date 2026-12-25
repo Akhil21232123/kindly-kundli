@@ -35,7 +35,7 @@ export function YearOrrery({ highlight }: { highlight?: number }) {
       const k = easeInOut(win(t, 0.3, SWEEP)), jd = JD0 + k * 364.99 + Math.max(0, t - SWEEP) * 0.6;
       const S = Math.min(w, h * 1.3) * 0.135, cx = w / 2, cy = h * 0.46, tilt = 0.62;
       const P = (p: number[]) => [cx + p[0] * S, cy - p[1] * S * tilt];
-      ctx.fillStyle = "#04050A"; ctx.fillRect(0, 0, w, h);
+      ctx.clearRect(0, 0, w, h); // transparent: the orrery sits on the page, no visible box around it (25 Dec)
       ctx.lineWidth = 0.7;
       orbits.forEach((o, i) => {
         ctx.strokeStyle = SOLAR_ORDER[i] === "Earth" ? "rgba(237,233,225,.3)" : "rgba(237,233,225,.13)";
@@ -76,9 +76,8 @@ export function YearOrrery({ highlight }: { highlight?: number }) {
         const m = Math.min(11, Math.floor(k * 12 - 1e-6));
         mon.current.textContent = t < 0.3 ? "1 JAN" : t >= SWEEP ? "ALL TWELVE MONTHS" : `${MON[Math.max(0, m)]}${highlight === m + 1 ? " · YOUR BEST MONTH" : ""}`;
       }
-      const vg = ctx.createRadialGradient(w / 2, h / 2, Math.min(w, h) * .3, w / 2, h / 2, Math.max(w, h) * .75);
-      vg.addColorStop(0, "rgba(0,0,0,0)"); vg.addColorStop(1, "rgba(0,0,0,.5)"); ctx.fillStyle = vg; ctx.fillRect(0, 0, w, h);
-      const fade = clamp(1 - t / 0.6); if (fade > 0) { ctx.fillStyle = `rgba(4,5,10,${fade})`; ctx.fillRect(0, 0, w, h); }
+      // (no vignette: it drew a dark box edge around the orrery on the page)
+      c.style.opacity = String(clamp(t / 0.6)); // fade in
     }
     const t0 = performance.now();
     let visible = true;

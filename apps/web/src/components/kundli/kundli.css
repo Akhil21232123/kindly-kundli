@@ -23,3 +23,14 @@
 .kd-table--3 .kd-tr { grid-template-columns: 1.3fr 1fr .8fr; }
 .kd-seals { gap: 12px; }
 .kd-seals #unlock { margin-top: 10px; scroll-margin-top: 90px; }
+.kd-yoga__ev { margin-top: 2px; }
+.kd-dlist { list-style: none; padding: 0; margin: 10px 0 0; display: grid; gap: 0; }
+.kd-dlist li { display: grid; grid-template-columns: 84px 1fr auto; gap: 10px; align-items: baseline; padding: 8px 0; border-bottom: 1px solid var(--border-subtle); font-size: 14.5px; }
+.kd-dlist li span { color: var(--text-secondary); font-variant-numeric: tabular-nums; }
+.kd-dlist li.is-on b { color: var(--amber-400); }
+.kd-dlist li em { font-style: normal; font-size: 12px; font-weight: 600; color: var(--amber-400); }
+/* the chart draws itself once, on load (not on a scroll timeline: some phones never finished it) */
+@media (prefers-reduced-motion: no-preference) {
+  .kd-chart .kd-l { stroke-dasharray: 2000; animation: kd-draw 1.4s .2s cubic-bezier(.4,0,.2,1) both; }
+  @keyframes kd-draw { from { stroke-dashoffset: 2000; } to { stroke-dashoffset: 0; } }
+}

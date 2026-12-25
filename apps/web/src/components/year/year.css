@@ -11,6 +11,12 @@
 
 .yh { position: relative; min-height: 100svh; overflow: hidden; isolation: isolate; }
 .yh-ui { position: relative; z-index: 2; min-height: 100svh; display: flex; flex-direction: column; justify-content: flex-end; max-width: 520px; margin: 0 auto; padding: 0 16px calc(28px + env(safe-area-inset-bottom)); gap: 8px; text-align: center; }
+/* the orrery sits in its own band above the words (25 Dec: on phones the words were drawn over the planets and the
+   name box covered Mangal, with an empty sky above) */
+.yh { display: flex; flex-direction: column; min-height: 0; }
+.yh-orrery { position: relative; flex: none; height: min(44svh, 360px); margin-top: calc(56px + env(safe-area-inset-top)); }
+.yh-orrery p { top: 6px !important; }
+.yh > .yh-ui { min-height: 0; justify-content: flex-start; padding-top: 0; }
 .yh-word { font-family: var(--font-display); font-weight: 600; font-size: 26px; color: var(--amber-400); }
 .yh-line { color: var(--text-secondary); font-size: 16px; max-width: 34ch; margin: 0 auto; }
 .yh-line--wait { display: inline-flex; align-items: center; gap: 10px; color: var(--text-muted); font-size: 15px; }

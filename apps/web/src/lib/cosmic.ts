@@ -178,7 +178,7 @@ export function sealKundli(k: KundliData, today = new Date()): KundliData {
   const months = Number.isFinite(end) ? Math.max(0, Math.round((end - today.getTime()) / (30.44 * 864e5))) : null;
   return {
     ...k, yogas: [], manglik: null, mahadashas: [], current: null, navamsa: null, houseLords: null,
-    teaser: { yogas: k.yogas.length, manglikChecked: !!k.manglik, antarMonthsLeft: months, maha: k.current?.maha ?? null, antar: k.current?.antar ?? null, vargottama: k.navamsa?.vargottama.length ?? 0 },
+    teaser: { yogas: new Set(k.yogas.map((y) => y.name)).size, manglikChecked: !!k.manglik, antarMonthsLeft: months, maha: k.current?.maha ?? null, antar: k.current?.antar ?? null, vargottama: k.navamsa?.vargottama.length ?? 0 },
   };
 }
 

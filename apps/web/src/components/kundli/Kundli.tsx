@@ -86,10 +86,11 @@ export function KundliSection({ k, id }: { k: KundliData; id: string }) {
 
       {!k.teaser && <div className="kd-block">
         <h3 className="f-title f-title--s">Yogas in your chart</h3>
-        {k.yogas.length ? k.yogas.map((y, i) => (
-          <div key={`${y.name}:${i}`} className="kd-yoga">
-            <p><b>{y.name} yoga</b>{y.strength ? <span className="f-cap"> · {y.strength}</span> : null}</p>
-            <p className="f-cap">{y.rule}{y.evidence.length ? ` · ${y.evidence.join(", ")}` : ""}</p>
+        {k.yogas.length ? groupYogas(k.yogas).map((g) => (
+          <div key={g.name} className="kd-yoga">
+            <p><b>{g.name} yoga</b>{g.items.length > 1 ? <span className="f-cap"> · formed {g.items.length} ways</span> : g.items[0].strength ? <span className="f-cap"> · {g.items[0].strength}</span> : null}</p>
+            <p className="f-cap">{g.items[0].rule}</p>
+            {g.items.map((y, i) => y.evidence.length ? <p key={i} className="f-cap kd-yoga__ev">{g.items.length > 1 ? `${i + 1}. ` : ""}{y.evidence.join(", ")}{g.items.length > 1 && y.strength ? ` · ${y.strength}` : ""}</p> : null)}
           </div>
         )) : <p className="f-cap">None of the classical yogas we check (Gajakesari, Budhaditya, Pancha Mahapurusha, Adhi, Chandra-Mangal, Kemadruma) is formed.</p>}
       </div>}
@@ -119,6 +120,13 @@ export function KundliSection({ k, id }: { k: KundliData; id: string }) {
             })}
             <div className="kd-now" style={{ left: `${pos(now)}%` }} aria-hidden="true" />
           </div>
+          {/* every period with its dates (25 Dec: short periods were blank slivers in the bar on phones) */}
+          <ol className="kd-dlist">
+            {k.mahadashas.map((m) => {
+              const on = m.start <= now && now < m.end;
+              return <li key={m.start} className={on ? "is-on" : undefined}><b>{HI[m.lord]}</b><span>{fmtD(m.start)} – {fmtD(m.end)}</span>{on ? <em>now</em> : null}</li>;
+            })}
+          </ol>
           <p className="f-cap">Vimshottari dasha: 120 years, 9 periods, starting from your Chandra&apos;s nakshatra.</p>
         </div>
       )}
@@ -198,4 +206,14 @@ function KundliSeals({ t, id, timeKnown }: { t: KundliTeaser; id: string; timeKn
       </div>
     </div>
   );
+}
+
+/** The same yoga can form through several combinations: one heading, each way listed under it. */
+function groupYogas(ys: KundliData["yogas"]) {
+  const out: { name: string; items: KundliData["yogas"] }[] = [];
+  for (const y of ys) {
+    const g = out.find((x) => x.name === y.name);
+    if (g) g.items.push(y); else out.push({ name: y.name, items: [y] });
+  }
+  return out;
 }
