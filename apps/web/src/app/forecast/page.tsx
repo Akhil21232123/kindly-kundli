@@ -11,7 +11,7 @@ import { YearExplainer } from "@/components/seo/explainers";
 
 export const metadata: Metadata = {
   title: "Your year-ahead Vedic forecast, month by month",
-  description: `Your year ahead from your own birth chart, not just your sign: Gochar of Shani, Guru, Rahu and Ketu from your Chandra rashi, your dasha periods, Sade Sati or Dhaiya if it is yours, best and toughest months. Try it free; full year ${PRICE_TEXT.year}.`,
+  description: `Your year ahead from your own birth chart: Shani, Guru and Rahu transits from your Chandra rashi, your dasha, Sade Sati and your best months. Try it free; full year ${PRICE_TEXT.year}.`,
   alternates: { canonical: "/forecast" },
 };
 

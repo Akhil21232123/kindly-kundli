@@ -18,7 +18,7 @@ import { skiesComputed } from "@/lib/site/stats";
 import { faqLd, JsonLd, textOf } from "@/components/seo/JsonLd";
 import { APP_LD } from "@/lib/site/seo";
 
-const DESCRIPTION = `Real Vedic astrology from your exact birth sky, explained in plain English: your nakshatra and kundli (free), Kundli milan with the 36-point Guna Milan, your year ahead by Gochar and Dasha, and a Daily Kalesh. Drik Ganita maths, Lahiri ayanamsa. Try any reading free; detailed readings from ${PRICE_TEXT.numerology}.`;
+const DESCRIPTION = `Free kundli and nakshatra from your exact birth sky, Kundli Milan with 36-point Guna Milan, your year ahead and a daily forecast. Real Vedic maths, plain English.`;
 
 export const metadata: Metadata = {
   title: { absolute: "AstroApocalypse · Real Vedic astrology from your birth sky, in plain English" },

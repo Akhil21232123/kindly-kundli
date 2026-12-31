@@ -17,7 +17,7 @@ function referrerType(): string {
 }
 
 /** Dynamic route ids become a placeholder so the route prop never carries an id. */
-const routeOf = (p: string) => p.replace(/\/(check|s|c|roast|decode|squad|orbit\/r|orbit\/duel)\/[A-Za-z0-9_-]{4,}/, "/$1/[id]");
+const routeOf = (p: string) => p.replace(/^\/(id|forecast|check|ask|decide|gift|r|s|c|v|k|roast|decode|squad|orbit\/r|orbit\/duel|group|numerology)\/(?!new$|exam$)[A-Za-z0-9_-]{4,}/, "/$1/[id]");
 
 export function PageView() {
   const path = usePathname();

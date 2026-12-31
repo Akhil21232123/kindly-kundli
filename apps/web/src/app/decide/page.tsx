@@ -13,7 +13,7 @@ import { ID_RE } from "@/lib/features/input";
 import { PRICE_DEEP_TEXT } from "@/lib/pricing";
 import { anonId } from "@/lib/server";
 
-const DESCRIPTION = "The Big Decisions report: career path and job vs business, studies and abroad, relationships and marriage timing, money habits, where to live, your best months for big moves and simple remedies. From your real Vedic chart, for the next 24 months.";
+const DESCRIPTION = "Career, studies abroad, relationships, where to live and your best months for big moves, read from your real Vedic chart for the next 24 months. Free preview.";
 export const metadata: Metadata = {
   title: "Big Decisions report",
   description: DESCRIPTION,

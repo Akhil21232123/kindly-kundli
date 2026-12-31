@@ -8,7 +8,7 @@ export const metadata: Metadata = {
   title: "Numerology: Mulank, Bhagyank and name number",
   description: DESCRIPTION,
   alternates: { canonical: "/numerology" },
-  openGraph: { title: "Numerology · AstroApocalypse", description: DESCRIPTION, url: "/numerology" },
+  openGraph: { description: DESCRIPTION, url: "/numerology", images: ["/opengraph-image"] },
 };
 
 export default function Page() {

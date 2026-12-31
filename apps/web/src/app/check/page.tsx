@@ -11,7 +11,7 @@ import { MatchExplainer } from "@/components/seo/explainers";
 
 export const metadata: Metadata = {
   title: "Kundli Milan: 36 Guna match from real birth charts",
-  description: `Kundli matching from both birth dates, times and cities: the classical 36-point Ashtakoota Guna Milan, Mangal Dosh, Nadi and Bhakoot with cancellations, in plain English. Free match receipt; the exact score and full report ${PRICE_TEXT.match}, for both of you.`,
+  description: `Kundli matching from both birth details: the 36-point Guna Milan, Mangal Dosh, Nadi and Bhakoot with cancellations, in plain English. Free preview; full report ${PRICE_TEXT.match}.`,
   alternates: { canonical: "/check" },
 };
 

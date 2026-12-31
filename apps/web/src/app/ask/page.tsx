@@ -17,7 +17,7 @@ import { anonId } from "@/lib/server";
 
 const DESCRIPTION = "Ask one question about career, studies, love, marriage timing, money habits, a business idea, travel, family or yourself. Answered from your real Vedic chart for the next 12 months, in plain English.";
 export const metadata: Metadata = {
-  title: "Ask one question",
+  title: "Ask your birth chart one question (free preview)",
   description: DESCRIPTION,
   alternates: { canonical: "/ask" },
   openGraph: { title: "Ask your chart one question", description: DESCRIPTION, url: "/ask" },

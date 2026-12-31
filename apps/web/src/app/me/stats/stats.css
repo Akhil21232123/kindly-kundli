@@ -1,0 +1,14 @@
+.st-wait { padding: 120px 20px; text-align: center; color: var(--text-secondary); }
+.st-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 8px 0 16px; }
+@media (min-width: 640px) { .st-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.st-card { border: 1px solid var(--border-subtle); border-radius: 12px; padding: 12px; background: rgba(255,255,255,.03); min-width: 0; }
+.st-k { margin: 0; font: 500 13px/1.3 var(--font-body); color: var(--text-secondary); }
+.st-v { margin: 4px 0 2px; font: 700 24px/1.2 var(--font-mono); color: var(--text-primary); }
+.st-v span { font: 400 12px/1 var(--font-body); color: var(--text-secondary); }
+.st-s { margin: 0; font: 400 12px/1.4 var(--font-body); color: var(--text-secondary); }
+.st-note { font-size: 14px; }
+.st-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.st-tight { font-size: 14px; }
+.st-tight th, .st-tight td { padding: 8px 6px; white-space: nowrap; }
+.st-paid { color: var(--lime-400); }
+.st-failed { color: #ff8a80; }

@@ -9,6 +9,7 @@ import { DepthFx } from "@/components/depth/DepthFx";
 import { NavProgress } from "@/components/ux/NavProgress";
 import { Toaster } from "@/components/ds/Toast";
 import { PageView } from "@/components/PageView";
+import { VercelAnalytics } from "@/components/VercelAnalytics";
 import InstallPrompt from "@/components/ux/InstallPrompt";
 import { InviteNote } from "@/components/share/InviteNote";
 import { Suspense } from "react";
@@ -39,7 +40,7 @@ export const metadata: Metadata = {
   description: SITE_DESCRIPTION,
   applicationName: "AstroApocalypse",
   keywords: ["kundli milan", "kundli matching", "guna milan", "vedic astrology", "free kundli", "yearly horoscope", "rashifal today", "rahu kaal today", "choghadiya", "nakshatra", "sade sati", "jyotish"],
-  openGraph: { title: "AstroApocalypse", description: "Real Vedic astrology from the sky you were born under, in plain English.", type: "website", siteName: "AstroApocalypse", locale: "en_IN" },
+  openGraph: { type: "website", siteName: "AstroApocalypse", locale: "en_IN" },
   twitter: { card: "summary_large_image" },
   appleWebApp: { capable: true, title: "AstroApocalypse", statusBarStyle: "black-translucent" },
 };
@@ -63,6 +64,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <Suspense fallback={null}><PageView /></Suspense>
         <Suspense fallback={null}><InstallPrompt /></Suspense>
         <InviteNote />
+        <VercelAnalytics />
       </body>
     </html>
   );
