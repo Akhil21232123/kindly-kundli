@@ -45,13 +45,22 @@ export type GenResult = {
 
 const mockUrl = () => process.env.WRITER_MOCK_URL?.trim() || undefined;
 
+// 31 Dec: a primary that refuses (4xx other than 429) is skipped for 10 minutes on this instance, so each reading
+// doesn't spend seconds on the refusal (free matches were waiting the full 10 s and losing their AI copy).
+const PRIMARY_PAUSE_MS = 10 * 60_000;
+let primaryDownUntil = 0;
+
 export async function generate(req: GenRequest): Promise<GenResult> {
   const p = activeProvider();
   if (!p) throw new Error("no AI provider configured");
+  const gemini = !!process.env.GEMINI_API_KEY?.trim();
+  if (p !== "gemini" && gemini && Date.now() < primaryDownUntil) return geminiGenerate(req);
   const r = p === "anthropic" ? await anthropicGenerate(req) : p === "openrouter" ? await openrouterGenerate(req) : await geminiGenerate(req);
-  // A misconfigured primary (bad key, account guardrails, unknown model: 4xx other than 429) falls back to Gemini
-  // when that key exists, so readings keep being written while the primary is fixed.
-  if (!r.data && p !== "gemini" && process.env.GEMINI_API_KEY?.trim() && /^4(0[0-9]|1[0-9]|2[0-8])\b/.test(r.error ?? "")) {
+  // A misconfigured primary (bad key, no credit, account guardrails, unknown model: 4xx other than 429) falls back to
+  // Gemini when that key exists, so readings keep being written while the primary is fixed.
+  if (!r.data && p !== "gemini" && gemini && /^4(0[0-9]|1[0-9]|2[0-8])\b/.test(r.error ?? "")) {
+    primaryDownUntil = Date.now() + PRIMARY_PAUSE_MS;
+    console.warn(`[writer] ${p} refused (${(r.error ?? "").slice(0, 160)}); using Gemini for 10 min`);
     const g = await geminiGenerate(req);
     return g.data ? g : r;
   }
@@ -180,6 +189,7 @@ async function openrouterGenerate(req: GenRequest): Promise<GenResult> {
       continue;
     }
     if (!/^(40[0-9]|41[0-9])\b/.test(msg) || /^429/.test(msg)) break;   // only refusals / unknown models switch models
+    if (/^40[12]\b/.test(msg)) break;   // bad key or no credit: another model won't help (31 Dec)
     orDenied.add(model);
     const alt = await orAlternative(req.kind);
     if (!alt || alt === model) break;
